@@ -48,6 +48,12 @@ never rename existing ones.
   a stable hash of the name. `showDot` adds the warning dot.
 - **`AnimatedGameBackground`**: faint drifting glyphs behind a screen. One
   30 s controller drives a `CustomPainter`; glyphs are laid out once.
+- **`FlipCard`**: turns a card over in 3D (Y axis, 650 ms) from `front` to
+  `back` when `isFlipped` becomes true; tapping the face-down card calls
+  `onTap`. Only front → back animates; going back is instant so a secret on
+  the back never shows again. Give each new owner of the secret a new `key`
+  (the role reveal keys it by player id). Reduce motion swaps faces with no
+  turn.
 
 ## Do
 

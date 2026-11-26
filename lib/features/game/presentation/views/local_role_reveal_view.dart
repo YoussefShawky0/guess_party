@@ -15,6 +15,7 @@ import 'package:guess_party/features/game/presentation/views/widgets/local_role_
 import 'package:guess_party/features/game/presentation/views/widgets/local_role_reveal/role_reveal_loading.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/local_role_reveal/role_reveal_progress.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/flip_card.dart';
 
 /// Shared-Device screen where each player sees their role one by one.
 /// before the game starts. This ensures privacy on a shared device.
@@ -133,16 +134,21 @@ class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
             ),
             const Spacer(),
 
-            // Pass-the-phone step, then the role reveal step
-            if (!_isRoleRevealed)
-              PassPhoneCard(player: currentPlayer, isTablet: isTablet)
-            else
-              RoleRevealCard(
+            // Pass-the-phone card that turns over to show the role. Keyed by
+            // player so the next player's card starts face down instead of
+            // turning back (which would flash their role).
+            FlipCard(
+              key: ValueKey('role-card-${currentPlayer.id}'),
+              isFlipped: _isRoleRevealed,
+              onTap: _handleAction,
+              front: PassPhoneCard(player: currentPlayer, isTablet: isTablet),
+              back: RoleRevealCard(
                 player: currentPlayer,
                 isImposter: isImposter,
                 character: _character!,
                 isTablet: isTablet,
               ),
+            ),
 
             const Spacer(),
 
