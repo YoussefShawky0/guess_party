@@ -45,7 +45,8 @@ Future<(Size, Border)> _pumpCard(
       ),
     ),
   );
-  final size = tester.getSize(find.byKey(const Key('card')));
+  // The scratch cover is what the player sees, so measure that.
+  final size = tester.getSize(find.byKey(const Key('scratch-cover')));
   final container = tester.widget<Container>(
     find
         .descendant(
@@ -73,6 +74,36 @@ void main() {
 
     expect(imposterSize.width, playerSize.width);
     expect(imposterBorder.top.color, playerBorder.top.color);
+  });
+
+  testWidgets('the secret sits in the middle of the card in Arabic', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      gameTestApp(
+        locale: const Locale('ar'),
+        home: const Scaffold(
+          body: Center(
+            child: RoleRevealCard(
+              key: Key('card'),
+              player: _player,
+              isImposter: false,
+              character: _character,
+              isTablet: false,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final cover = tester.getCenter(find.byKey(const Key('scratch-cover')));
+    // The row holding the character name, which is centred as a whole.
+    final name = tester.getCenter(
+      find
+          .ancestor(of: find.text(_character.name), matching: find.byType(Row))
+          .first,
+    );
+    expect(name.dx, moreOrLessEquals(cover.dx, epsilon: 1));
   });
 
   testWidgets('after scratching, the border shows the role colour', (

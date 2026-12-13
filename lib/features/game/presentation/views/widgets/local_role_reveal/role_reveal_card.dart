@@ -68,11 +68,15 @@ class RoleRevealCard extends StatelessWidget {
           SizedBox(height: isTablet ? 24 : 20),
 
           // Everything that gives the role away sits under the scratch cover.
-          ScratchCard(
-            key: const Key('role-scratch'),
-            coverLabel: context.l10n.scratchToReveal,
-            onRevealed: onScratched,
-            child: _secret(context, accent, roleIcon),
+          // Full width so the cover's size doesn't follow the hidden text.
+          SizedBox(
+            width: double.infinity,
+            child: ScratchCard(
+              key: const Key('role-scratch'),
+              coverLabel: context.l10n.scratchToReveal,
+              onRevealed: onScratched,
+              child: _secret(context, accent, roleIcon),
+            ),
           ),
         ],
       ),

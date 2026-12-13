@@ -80,6 +80,8 @@ class _ScratchCardState extends State<ScratchCard> {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Stack(
+      // Centred, so a cover wider than the secret doesn't push it to one side.
+      alignment: Alignment.center,
       children: [
         // The secret, laid out normally so the card keeps its size.
         ExcludeSemantics(excluding: !_revealed, child: widget.child),
