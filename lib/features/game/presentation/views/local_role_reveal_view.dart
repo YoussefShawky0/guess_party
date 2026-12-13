@@ -136,27 +136,41 @@ class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
               total: _players.length,
               isTablet: isTablet,
             ),
-            const Spacer(),
-
             // Pass-the-phone card that turns over to show the role. Keyed by
             // player so the next player's card starts face down instead of
-            // turning back (which would flash their role).
-            FlipCard(
-              key: ValueKey('role-card-${currentPlayer.id}'),
-              isFlipped: _isRoleRevealed,
-              onTap: _handleAction,
-              front: PassPhoneCard(player: currentPlayer, isTablet: isTablet),
-              back: RoleRevealCard(
-                player: currentPlayer,
-                isImposter: isImposter,
-                character: _character!,
-                isTablet: isTablet,
-                onScratched: () => setState(() => _isRoleScratched = true),
-                isScratched: _isRoleScratched,
+            // turning back (which would flash their role). It keeps a playing
+            // card's shape and fits the free space, whatever the text says.
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: isTablet ? 32 : 20),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: isTablet ? 440 : 380),
+                    child: AspectRatio(
+                      aspectRatio: 5 / 7,
+                      child: FlipCard(
+                        key: ValueKey('role-card-${currentPlayer.id}'),
+                        isFlipped: _isRoleRevealed,
+                        onTap: _handleAction,
+                        front: PassPhoneCard(
+                          player: currentPlayer,
+                          isTablet: isTablet,
+                        ),
+                        back: RoleRevealCard(
+                          player: currentPlayer,
+                          isImposter: isImposter,
+                          character: _character!,
+                          isTablet: isTablet,
+                          onScratched: () =>
+                              setState(() => _isRoleScratched = true),
+                          isScratched: _isRoleScratched,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-
-            const Spacer(),
 
             RoleRevealActionButton(
               isRoleRevealed: _isRoleRevealed,
