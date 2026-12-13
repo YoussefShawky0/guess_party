@@ -890,6 +890,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get protectRole => 'Make sure others cannot see!';
 
   @override
+  String get scratchToReveal => 'Scratch to see your role';
+
+  @override
   String get youAreThe => 'You are the';
 
   @override

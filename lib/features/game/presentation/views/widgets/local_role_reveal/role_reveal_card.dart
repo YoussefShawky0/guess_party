@@ -4,6 +4,7 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/character.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/scratch_card.dart';
 
 /// Reveal step: the player's secret role (imposter or character).
 class RoleRevealCard extends StatelessWidget {
@@ -12,12 +13,21 @@ class RoleRevealCard extends StatelessWidget {
   final Character character;
   final bool isTablet;
 
+  /// Called once the player has scratched enough to see the role.
+  final VoidCallback? onScratched;
+
+  /// Whether the cover is gone. Until then the card must not hint at the
+  /// role, so the border stays neutral.
+  final bool isScratched;
+
   const RoleRevealCard({
     super.key,
     required this.player,
     required this.isImposter,
     required this.character,
     required this.isTablet,
+    this.onScratched,
+    this.isScratched = false,
   });
 
   @override
@@ -27,12 +37,21 @@ class RoleRevealCard extends StatelessWidget {
         ? FontAwesomeIcons.userSecret
         : FontAwesomeIcons.userCheck;
 
+    // Fixed width: a size that followed the hidden text would tell the
+    // imposter's card apart from the others before scratching.
     return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 480),
       padding: EdgeInsets.all(isTablet ? 40 : 32),
       decoration: BoxDecoration(
         color: AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: accent.withValues(alpha: 0.6), width: 2),
+        border: Border.all(
+          color: isScratched
+              ? accent.withValues(alpha: 0.6)
+              : AppColors.primary.withValues(alpha: 0.3),
+          width: 2,
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -48,6 +67,24 @@ class RoleRevealCard extends StatelessWidget {
           ),
           SizedBox(height: isTablet ? 24 : 20),
 
+          // Everything that gives the role away sits under the scratch cover.
+          ScratchCard(
+            key: const Key('role-scratch'),
+            coverLabel: context.l10n.scratchToReveal,
+            onRevealed: onScratched,
+            child: _secret(context, accent, roleIcon),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _secret(BuildContext context, Color accent, FaIconData roleIcon) {
+    return Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           // Role icon in circle
           Container(
             padding: EdgeInsets.all(isTablet ? 28 : 24),

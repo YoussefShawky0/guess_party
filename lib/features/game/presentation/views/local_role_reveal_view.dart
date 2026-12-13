@@ -36,6 +36,10 @@ class LocalRoleRevealScreen extends StatefulWidget {
 class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
   int _currentPlayerIndex = 0;
   bool _isRoleRevealed = false;
+  bool _isRoleScratched = false;
+
+  /// The start-game request is in flight; extra taps are ignored.
+  bool _isStarting = false;
   List<Player> _players = [];
   String? _roundId;
   String? _imposterPlayerId;
@@ -147,6 +151,8 @@ class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
                 isImposter: isImposter,
                 character: _character!,
                 isTablet: isTablet,
+                onScratched: () => setState(() => _isRoleScratched = true),
+                isScratched: _isRoleScratched,
               ),
             ),
 
@@ -156,7 +162,11 @@ class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
               isRoleRevealed: _isRoleRevealed,
               isLastPlayer: isLastPlayer,
               isTablet: isTablet,
-              onPressed: _handleAction,
+              // After the flip, Next waits until the role was scratched;
+              // Start waits for the request already in flight.
+              onPressed: _isStarting || (_isRoleRevealed && !_isRoleScratched)
+                  ? null
+                  : _handleAction,
             ),
             SizedBox(height: isTablet ? 32 : 24),
           ],
@@ -177,20 +187,24 @@ class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
         setState(() {
           _currentPlayerIndex++;
           _isRoleRevealed = false;
+          _isRoleScratched = false;
         });
       } else {
         // All players have seen their roles, start the game
         // Calculate elapsed time and adjust timer
+        if (_isStarting) return;
         if (_roleRevealStartTime != null && _roundId != null) {
           final elapsedSeconds = DateTime.now()
               .difference(_roleRevealStartTime!)
               .inSeconds;
 
+          setState(() => _isStarting = true);
           final extended = await context
               .read<LocalRoleRevealCubit>()
               .extendReveal(roundId: _roundId!, seconds: elapsedSeconds);
+          if (!mounted) return;
           if (!extended) {
-            if (!mounted) return;
+            setState(() => _isStarting = false);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(context.l10n.couldNotStartSafely)),
             );

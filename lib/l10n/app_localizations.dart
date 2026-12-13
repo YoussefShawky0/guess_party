@@ -1700,6 +1700,12 @@ abstract class AppLocalizations {
   /// **'Make sure others cannot see!'**
   String get protectRole;
 
+  /// No description provided for @scratchToReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Scratch to see your role'**
+  String get scratchToReveal;
+
   /// No description provided for @youAreThe.
   ///
   /// In en, this message translates to:

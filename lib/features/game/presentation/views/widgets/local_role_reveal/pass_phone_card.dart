@@ -18,7 +18,10 @@ class PassPhoneCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Same width as RoleRevealCard so the flip turns one card, not two sizes.
     return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(maxWidth: 480),
       padding: EdgeInsets.all(isTablet ? 48 : 32),
       decoration: BoxDecoration(
         color: AppColors.of(context).surface,

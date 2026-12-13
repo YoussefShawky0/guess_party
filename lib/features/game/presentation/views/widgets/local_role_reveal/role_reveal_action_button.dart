@@ -9,7 +9,9 @@ class RoleRevealActionButton extends StatelessWidget {
   final bool isRoleRevealed;
   final bool isLastPlayer;
   final bool isTablet;
-  final VoidCallback onPressed;
+
+  /// Null shows the disabled look (role not scratched yet, or starting).
+  final VoidCallback? onPressed;
 
   const RoleRevealActionButton({
     super.key,

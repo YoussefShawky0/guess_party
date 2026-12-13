@@ -877,6 +877,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get protectRole => 'تأكد من ألا يرى الآخرون!';
 
   @override
+  String get scratchToReveal => 'اخربش عشان تعرف دورك';
+
+  @override
   String get youAreThe => 'أنت';
 
   @override
