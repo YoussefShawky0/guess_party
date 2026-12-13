@@ -17,6 +17,8 @@ import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubi
 import 'package:in_app_update/in_app_update.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/animated_game_background.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import 'widgets/guest_banner.dart';
@@ -131,6 +133,13 @@ class _HomeViewState extends State<HomeView> {
         router.push(AppRoutes.stats);
       case ProfileAction.logout:
         await _logout(user, homeCubit, router);
+      case ProfileAction.changeAvatar:
+        final picked = await showAvatarPicker(
+          context,
+          selectedId: AvatarCatalog.resolve(user.avatarId, seed: user.id),
+        );
+        if (!mounted || picked == null || picked == user.avatarId) return;
+        await homeCubit.changeAvatar(picked);
     }
   }
 
@@ -205,6 +214,13 @@ class _HomeViewState extends State<HomeView> {
           // Forget the cached trophy count of the user who just left.
           if (state is HomeSignedOut) {
             context.read<BadgeSummaryCubit>().clear();
+          }
+          if (state is HomeLoaded && state.avatarSaveFailed) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(content: Text(context.l10n.avatarSaveFailed)),
+              );
           }
         },
         child: AnimatedGameBackground(

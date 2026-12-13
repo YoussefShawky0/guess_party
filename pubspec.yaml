@@ -47,6 +47,7 @@ flutter:
     - assets/icons/
     - assets/images/
     - assets/sounds/
+    - assets/avatars/
   fonts:
     - family: BalooBhaijaan2
       fonts:

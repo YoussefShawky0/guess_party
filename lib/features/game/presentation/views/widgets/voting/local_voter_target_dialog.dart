@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -66,16 +68,14 @@ void showLocalVoterTargetDialog(
                         ? context.l10n.cannotVoteForSelf
                         : context.l10n.tapPlayerToSuspect,
                     child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: isVotingForSelf
-                            ? theme.surfaceLight
-                            : AppColors.primary,
-                        child: Text(
-                          player.username[0].toUpperCase(),
-                          style: TextStyle(
-                            color: isVotingForSelf
-                                ? theme.textMuted
-                                : theme.textPrimary,
+                      leading: Opacity(
+                        opacity: isVotingForSelf ? 0.4 : 1,
+                        child: PlayerAvatar(
+                          name: player.username,
+                          size: 40,
+                          avatarId: AvatarCatalog.resolve(
+                            player.avatarId,
+                            seed: player.userId,
                           ),
                         ),
                       ),

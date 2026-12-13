@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -77,7 +78,14 @@ class PassPhoneCard extends StatelessWidget {
               ),
             ],
           ),
-          child: PlayerAvatar(name: player.username, size: isTablet ? 112 : 96),
+          child: PlayerAvatar(
+            name: player.username,
+            size: isTablet ? 112 : 96,
+            avatarId: AvatarCatalog.resolve(
+              player.avatarId,
+              seed: player.userId,
+            ),
+          ),
         ),
         SizedBox(height: isTablet ? 24 : 20),
         Text(

@@ -5,6 +5,7 @@ import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/game_chip.dart';
 import 'package:guess_party/shared/design/game_icon_button.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
@@ -56,6 +57,10 @@ class HomeTopBar extends StatelessWidget {
                   semanticLabel: '${l10n.profileTitle}: ${user.username}',
                   icon: PlayerAvatar(
                     name: user.username,
+                    avatarId: AvatarCatalog.resolve(
+                      user.avatarId,
+                      seed: user.id,
+                    ),
                     size: 28,
                     showDot: user.isAnonymous || user.isLegacyAccount,
                   ),

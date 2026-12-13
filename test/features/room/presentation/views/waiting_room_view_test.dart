@@ -92,6 +92,8 @@ class FakeRoomRepository implements RoomRepository {
     required int roundDuration,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   }) async => throw UnimplementedError();
 
   @override
@@ -120,6 +122,8 @@ class FakeRoomRepository implements RoomRepository {
     required String gameMode,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   }) async {
     final room = roomWithStatus('waiting');
     final currentPlayer = player(room.id);

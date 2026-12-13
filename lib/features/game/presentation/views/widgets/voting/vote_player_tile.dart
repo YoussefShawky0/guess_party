@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -48,15 +50,12 @@ class VotePlayerTile extends StatelessWidget {
           leading: Stack(
             clipBehavior: Clip.none,
             children: [
-              CircleAvatar(
-                radius: isTablet ? 24 : 20,
-                backgroundColor: AppColors.primary,
-                child: Text(
-                  player.username[0].toUpperCase(),
-                  style: TextStyle(
-                    color: AppColors.of(context).textPrimary,
-                    fontSize: isTablet ? 20 : 16,
-                  ),
+              PlayerAvatar(
+                name: player.username,
+                size: isTablet ? 48 : 40,
+                avatarId: AvatarCatalog.resolve(
+                  player.avatarId,
+                  seed: player.userId,
                 ),
               ),
               // Vote count badge

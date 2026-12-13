@@ -1,6 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
 
 class PodiumWidget extends StatelessWidget {
   /// Top 3 players already sorted by score descending (index 0 = 1st place)
@@ -100,11 +102,6 @@ class _PodiumBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial = player.username.isNotEmpty
-        ? player.username[0].toUpperCase()
-        : '?';
-    final avatarColor = AppColors.getAvatarColor(avatarIndex);
-
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
@@ -148,17 +145,14 @@ class _PodiumBar extends StatelessWidget {
           height: 62,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: avatarColor,
             border: Border.all(color: medalColor, width: 2.5),
           ),
-          child: Center(
-            child: Text(
-              initial,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+          child: PlayerAvatar(
+            name: player.username,
+            size: 57,
+            avatarId: AvatarCatalog.resolve(
+              player.avatarId,
+              seed: player.userId,
             ),
           ),
         ),

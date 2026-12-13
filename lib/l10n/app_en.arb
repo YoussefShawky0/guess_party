@@ -460,5 +460,10 @@
   "guestLogoutWarning": "You're playing as a guest. If you log out, you can't get this account or its stats back.",
   "secureAccount": "Secure account",
   "logoutAnyway": "Log out anyway",
-  "syncingYourPlayer": "Syncing your player..."
+  "syncingYourPlayer": "Syncing your player...",
+  "chooseAvatar": "Choose your avatar",
+  "changeAvatar": "Change avatar",
+  "avatarOption": "Avatar {index}",
+  "@avatarOption": {"placeholders": {"index": {"type": "int"}}},
+  "avatarSaveFailed": "Couldn't save your avatar. Try again."
 }

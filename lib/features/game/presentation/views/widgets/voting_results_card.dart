@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/l10n/l10n.dart';
@@ -106,18 +108,12 @@ class _VoteResultRow extends StatelessWidget {
         Expanded(
           child: Row(
             children: [
-              CircleAvatar(
-                radius: isTablet ? 20 : 16,
-                backgroundColor: isImposter
-                    ? AppColors.imposterCardBorder
-                    : AppColors.of(context).characterCardBorder,
-                child: Text(
-                  player.username[0].toUpperCase(),
-                  style: TextStyle(
-                    color: AppColors.of(context).textPrimary,
-                    fontSize: isTablet ? 18 : 14,
-                    fontWeight: FontWeight.bold,
-                  ),
+              PlayerAvatar(
+                name: player.username,
+                size: isTablet ? 40 : 32,
+                avatarId: AvatarCatalog.resolve(
+                  player.avatarId,
+                  seed: player.userId,
                 ),
               ),
               SizedBox(width: isTablet ? 12 : 8),

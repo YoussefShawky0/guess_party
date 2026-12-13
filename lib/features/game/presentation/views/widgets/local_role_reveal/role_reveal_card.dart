@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -83,7 +84,11 @@ class RoleRevealCard extends StatelessWidget {
   Widget _nameStrip(BuildContext context) {
     return Row(
       children: [
-        PlayerAvatar(name: player.username, size: isTablet ? 40 : 32),
+        PlayerAvatar(
+          name: player.username,
+          size: isTablet ? 40 : 32,
+          avatarId: AvatarCatalog.resolve(player.avatarId, seed: player.userId),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

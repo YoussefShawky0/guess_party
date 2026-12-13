@@ -1417,4 +1417,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncingYourPlayer => 'Syncing your player...';
+
+  @override
+  String get chooseAvatar => 'Choose your avatar';
+
+  @override
+  String get changeAvatar => 'Change avatar';
+
+  @override
+  String avatarOption(int index) {
+    return 'Avatar $index';
+  }
+
+  @override
+  String get avatarSaveFailed => 'Couldn\'t save your avatar. Try again.';
 }

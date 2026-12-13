@@ -110,6 +110,10 @@ class FakeHomeRepository implements HomeRepository {
   Future<Either<Failure, UserInfo>> getCurrentUser() async => Right(user);
 
   @override
+  Future<Either<Failure, void>> updateAvatar(String avatarId) async =>
+      const Right<Failure, void>(null);
+
+  @override
   Future<Either<Failure, void>> signOut() async {
     signOutCalls++;
     return const Right(null);

@@ -455,5 +455,9 @@
   "guestLogoutWarning": "إنت بتلعب كضيف. لو سجلت خروج مش هتقدر ترجّع الحساب ده ولا إحصائياته.",
   "secureAccount": "أمّن الحساب",
   "logoutAnyway": "سجّل خروج برضه",
-  "syncingYourPlayer": "بنزامن بيانات لاعبك..."
+  "syncingYourPlayer": "بنزامن بيانات لاعبك...",
+  "chooseAvatar": "اختر صورتك",
+  "changeAvatar": "غيّر صورتك",
+  "avatarOption": "صورة {index}",
+  "avatarSaveFailed": "تعذّر حفظ صورتك. حاول مرة أخرى."
 }

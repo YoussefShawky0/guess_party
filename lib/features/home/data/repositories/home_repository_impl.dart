@@ -20,6 +20,16 @@ class HomeRepositoryImpl implements HomeRepository {
   }
 
   @override
+  Future<Either<Failure, void>> updateAvatar(String avatarId) async {
+    try {
+      await remoteDataSource.updateAvatar(avatarId);
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure.from(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> signOut() async {
     try {
       await remoteDataSource.signOut();

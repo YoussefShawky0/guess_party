@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -155,16 +157,10 @@ class _ScoreRow extends StatelessWidget {
           ),
         ),
         SizedBox(width: isTablet ? 16 : 12),
-        CircleAvatar(
-          radius: isTablet ? 22 : 18,
-          backgroundColor: AppColors.primary,
-          child: Text(
-            player.username[0].toUpperCase(),
-            style: TextStyle(
-              fontSize: isTablet ? 20 : 16,
-              color: AppColors.of(context).textPrimary,
-            ),
-          ),
+        PlayerAvatar(
+          name: player.username,
+          size: isTablet ? 44 : 36,
+          avatarId: AvatarCatalog.resolve(player.avatarId, seed: player.userId),
         ),
         SizedBox(width: isTablet ? 16 : 12),
         Expanded(

@@ -45,6 +45,18 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
        _pollFallbackInterval = pollFallbackInterval,
        super(RoomInitial());
 
+  /// Avatars travel with the names: the first name is the host, so its
+  /// avatar is the host avatar and the rest belong to the other players.
+  static String? _hostAvatarOf(List<String?>? ids, List<String> names) =>
+      names.isNotEmpty && ids != null && ids.isNotEmpty ? ids.first : null;
+
+  static List<String?> _localAvatarsOf(
+    List<String?>? ids,
+    List<String> names,
+  ) => names.length > 1 && ids != null && ids.length > 1
+      ? ids.sublist(1)
+      : const [];
+
   Future<void> createNewRoom({
     required String category,
     required int maxRounds,
@@ -53,6 +65,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     required int roundDuration,
     required String gameMode,
     List<String>? localPlayerNames,
+    List<String?>? localPlayerAvatarIds,
   }) async {
     if (isClosed) return;
     emit(RoomLoading());
@@ -85,6 +98,8 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
       gameMode: gameMode,
       hostUsername: hostUsername,
       localNames: localNames.length > 1 ? localNames.sublist(1) : const [],
+      hostAvatarId: _hostAvatarOf(localPlayerAvatarIds, localNames),
+      localAvatarIds: _localAvatarsOf(localPlayerAvatarIds, localNames),
     );
 
     if (isClosed) return;
@@ -117,6 +132,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     required int roundDuration,
     required String username,
     List<String>? localPlayerNames,
+    List<String?>? localPlayerAvatarIds,
   }) async {
     if (isClosed) return;
     emit(RoomLoading());
@@ -150,6 +166,8 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
       roundDuration: roundDuration,
       hostUsername: hostUsername,
       localNames: localNames.length > 1 ? localNames.sublist(1) : const [],
+      hostAvatarId: _hostAvatarOf(localPlayerAvatarIds, localNames),
+      localAvatarIds: _localAvatarsOf(localPlayerAvatarIds, localNames),
     );
 
     if (isClosed) return;

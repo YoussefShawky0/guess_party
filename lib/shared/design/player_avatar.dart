@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 
 /// The username's initial in a circle. The color comes from a fixed palette
 /// and only depends on the name, so a player always looks the same.
@@ -9,10 +10,15 @@ class PlayerAvatar extends StatelessWidget {
     required this.name,
     this.size = 40,
     this.showDot = false,
+    this.avatarId,
   });
 
   final String name;
   final double size;
+
+  /// Catalog id of an illustrated avatar. When null or unknown the letter
+  /// avatar is shown instead.
+  final String? avatarId;
 
   /// Warning-yellow dot (for example "account not secured yet").
   final bool showDot;
@@ -52,20 +58,32 @@ class PlayerAvatar extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                child: Center(
-                  child: Text(
-                    initialOf(name),
-                    style: TextStyle(
-                      color: onColor,
-                      fontSize: size * 0.45,
-                      fontWeight: FontWeight.w800,
-                      height: 1,
+              child: AvatarCatalog.isValid(avatarId)
+                  ? ClipOval(
+                      child: Image.asset(
+                        AvatarCatalog.assetFor(avatarId!),
+                        fit: BoxFit.cover,
+                        filterQuality: FilterQuality.medium,
+                        excludeFromSemantics: true,
+                      ),
+                    )
+                  : DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          initialOf(name),
+                          style: TextStyle(
+                            color: onColor,
+                            fontSize: size * 0.45,
+                            fontWeight: FontWeight.w800,
+                            height: 1,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
             ),
             if (showDot)
               PositionedDirectional(

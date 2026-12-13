@@ -11,6 +11,7 @@ class PlayerModel extends Player {
     super.isOnline,
     super.lastSeenAt,
     super.createdAt,
+    super.avatarId,
   });
 
   Player toEntity() => Player(
@@ -23,6 +24,7 @@ class PlayerModel extends Player {
     isOnline: isOnline,
     lastSeenAt: lastSeenAt,
     createdAt: createdAt,
+    avatarId: avatarId,
   );
 
   /// Parses a Postgres timestamp as a UTC instant. Handles `timestamptz`
@@ -63,6 +65,7 @@ class PlayerModel extends Player {
       createdAt: json['created_at'] == null
           ? null
           : _tryParseUtc(json['created_at'].toString()),
+      avatarId: json['avatar_id'] as String?,
     );
   }
 
@@ -77,6 +80,7 @@ class PlayerModel extends Player {
       'is_online': isOnline,
       'last_seen_at': lastSeenAt?.toIso8601String(),
       'created_at': createdAt?.toIso8601String(),
+      'avatar_id': avatarId,
     };
   }
 }

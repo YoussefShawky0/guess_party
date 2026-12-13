@@ -1397,4 +1397,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get syncingYourPlayer => 'بنزامن بيانات لاعبك...';
+
+  @override
+  String get chooseAvatar => 'اختر صورتك';
+
+  @override
+  String get changeAvatar => 'غيّر صورتك';
+
+  @override
+  String avatarOption(int index) {
+    return 'صورة $index';
+  }
+
+  @override
+  String get avatarSaveFailed => 'تعذّر حفظ صورتك. حاول مرة أخرى.';
 }

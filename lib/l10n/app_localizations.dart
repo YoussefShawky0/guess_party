@@ -2671,6 +2671,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Syncing your player...'**
   String get syncingYourPlayer;
+
+  /// No description provided for @chooseAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your avatar'**
+  String get chooseAvatar;
+
+  /// No description provided for @changeAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Change avatar'**
+  String get changeAvatar;
+
+  /// No description provided for @avatarOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar {index}'**
+  String avatarOption(int index);
+
+  /// No description provided for @avatarSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your avatar. Try again.'**
+  String get avatarSaveFailed;
 }
 
 class _AppLocalizationsDelegate

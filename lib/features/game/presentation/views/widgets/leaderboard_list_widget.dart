@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
 
 class LeaderboardListWidget extends StatelessWidget {
   /// Players ranked 4th and below, sorted by score descending.
@@ -27,10 +29,6 @@ class LeaderboardListWidget extends StatelessWidget {
         final player = players[index];
         final rank = startRank + index;
         final score = playerScores[player.id] ?? 0;
-        final initial = player.username.isNotEmpty
-            ? player.username[0].toUpperCase()
-            : '?';
-        final avatarColor = AppColors.getAvatarColor(rank - 1);
 
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
@@ -66,22 +64,12 @@ class LeaderboardListWidget extends StatelessWidget {
               ),
               const SizedBox(width: 14),
               // Avatar
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: avatarColor,
-                ),
-                child: Center(
-                  child: Text(
-                    initial,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+              PlayerAvatar(
+                name: player.username,
+                size: 48,
+                avatarId: AvatarCatalog.resolve(
+                  player.avatarId,
+                  seed: player.userId,
                 ),
               ),
               const SizedBox(width: 14),

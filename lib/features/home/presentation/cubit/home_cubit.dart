@@ -23,6 +23,26 @@ class HomeCubit extends Cubit<HomeState> {
     );
   }
 
+  /// Shows [avatarId] right away and saves it; puts the previous avatar back
+  /// (with [HomeLoaded.avatarSaveFailed]) when saving fails.
+  Future<void> changeAvatar(String avatarId) async {
+    final current = state;
+    if (isClosed || current is! HomeLoaded) return;
+    final previous = current.userInfo;
+    if (previous.avatarId == avatarId) return;
+
+    emit(HomeLoaded(userInfo: previous.withAvatar(avatarId)));
+
+    final result = await _repository.updateAvatar(avatarId);
+
+    if (isClosed || state is! HomeLoaded) return;
+
+    result.fold(
+      (_) => emit(HomeLoaded(userInfo: previous, avatarSaveFailed: true)),
+      (_) {},
+    );
+  }
+
   Future<void> signOutUser() async {
     if (isClosed) return;
     final result = await _repository.signOut();

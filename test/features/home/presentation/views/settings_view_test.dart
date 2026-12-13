@@ -162,5 +162,9 @@ class _FakeHomeRepository implements HomeRepository {
       throw UnimplementedError();
 
   @override
+  Future<Either<Failure, void>> updateAvatar(String avatarId) async =>
+      const Right<Failure, void>(null);
+
+  @override
   Future<Either<Failure, void>> signOut() => throw UnimplementedError();
 }
