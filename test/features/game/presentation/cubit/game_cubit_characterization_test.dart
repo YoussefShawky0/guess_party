@@ -337,6 +337,10 @@ class CharacterizationGameRepository implements GameRepository {
   int finalizeCalls = 0;
   int nextRoundCalls = 0;
   int finishCalls = 0;
+  int getGameStateCalls = 0;
+
+  /// Failures returned by successive `getGameState` calls, then success.
+  final List<Failure> getGameStateFailures = [];
   Completer<void>? finalizeGate;
   Failure? hintFailure;
   Failure? voteFailure;
@@ -424,7 +428,14 @@ class CharacterizationGameRepository implements GameRepository {
   Future<Either<Failure, entity.GameState>> getGameState({
     required String roomId,
     required String currentPlayerId,
-  }) async => Right(phase2GameState());
+  }) async {
+    getGameStateCalls++;
+    if (getGameStateFailures.isNotEmpty) {
+      return Left(getGameStateFailures.removeAt(0));
+    }
+    return Right(phase2GameState());
+  }
+
   @override
   Future<Either<Failure, RoundInfo>> getCurrentRound({
     required String roomId,
