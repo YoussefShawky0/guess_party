@@ -1593,4 +1593,91 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inviteFriendInvited => 'اتعزم';
+
+  @override
+  String get friendHistoryTitle => 'تاريخكم سوا';
+
+  @override
+  String get friendHistoryYou => 'أنت';
+
+  @override
+  String friendHistoryOpenLabel(String name) {
+    return 'افتح تاريخك مع $name';
+  }
+
+  @override
+  String get friendHistoryHigherScoreTitle => 'أعلى نتيجة';
+
+  @override
+  String friendHistoryTiedGames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جيم متعادل',
+      many: '$count جيم متعادل',
+      few: '$count جيمات متعادلة',
+      two: 'جيمين متعادلين',
+      one: 'جيم واحد متعادل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendHistoryFirstGameTitle => 'أول جيم لعبتوه سوا';
+
+  @override
+  String get friendHistoryLatestGameTitle => 'آخر جيم لعبتوه سوا';
+
+  @override
+  String friendHistoryIdentified(String name, int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'كشفت $name إنه المحتال $count من $total مرة',
+      many: 'كشفت $name إنه المحتال $count من $total مرة',
+      few: 'كشفت $name إنه المحتال $count من $total مرات',
+      two: 'كشفت $name إنه المحتال $count من مرتين',
+      one: 'كشفت $name إنه المحتال $count من مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendHistoryGamesTogether => 'جيمات سوا';
+
+  @override
+  String get friendHistoryRoundsTogether => 'جولات سوا';
+
+  @override
+  String get friendHistoryRecentTitle => 'آخر الجيمات';
+
+  @override
+  String friendHistoryRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جولة',
+      many: '$count جولة',
+      few: '$count جولات',
+      two: 'جولتين',
+      one: 'جولة واحدة',
+      zero: 'مفيش جولات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendHistoryDifferentRounds => 'اتلعبت جولات مختلفة';
+
+  @override
+  String get friendHistoryPlayAgain => 'العبوا سوا تاني';
+
+  @override
+  String get friendHistoryEmptyTitle => 'لسه مخلصتوش جولة أونلاين سوا';
+
+  @override
+  String get friendHistoryCreateRoom => 'اعمل غرفة';
+
+  @override
+  String get friendHistoryUnavailable => 'التاريخ ده مش متاح';
 }

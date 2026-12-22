@@ -12,6 +12,7 @@ void main() {
     RoomJoinedEvent(),
     RematchStartedEvent(mode: 'online'),
     RematchInviteAnsweredEvent(accepted: true),
+    FriendHistoryOpenedEvent(),
     StatsViewedEvent(),
     BadgeUnlockedEvent(badge: 'champion'),
   ];
@@ -25,6 +26,7 @@ void main() {
       'room_joined',
       'rematch_started',
       'rematch_invite_answered',
+      'friend_history_opened',
       'stats_viewed',
       'badge_unlocked',
     ]);
@@ -44,7 +46,8 @@ void main() {
     expect(events[5].params, {'mode': 'online'});
     expect(events[6].params, {'accepted': 'true'});
     expect(events[7].params, isEmpty);
-    expect(events[8].params, {'badge': 'champion'});
+    expect(events[8].params, isEmpty);
+    expect(events[9].params, {'badge': 'champion'});
   });
 
   test('no event carries PII keys and values are String or num', () {

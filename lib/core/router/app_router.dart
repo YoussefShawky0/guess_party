@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/di/injection_container.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
 import 'package:guess_party/core/services/room_query_service.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
@@ -15,10 +17,12 @@ import 'package:guess_party/features/auth/presentation/views/auth_view.dart';
 import 'package:guess_party/features/auth/presentation/views/login_view.dart';
 import 'package:guess_party/features/auth/presentation/views/reset_password_view.dart';
 import 'package:guess_party/features/auth/presentation/views/account_upgrade_view.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friend_history_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/invite_friends_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
+import 'package:guess_party/features/friends/presentation/views/friend_history_view.dart';
 import 'package:guess_party/features/friends/presentation/views/friends_view.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/cubit/local_role_reveal_cubit.dart';
@@ -152,6 +156,25 @@ class AppRouter {
           create: (_) => sl<FriendsCubit>()..load(),
           child: FriendsView(isGuest: sl<AuthSessionService>().isAnonymous),
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.friendHistoryTemplate,
+        builder: (context, state) {
+          final friendId = state.pathParameters['userId']!;
+          final myAvatar =
+              sl<SupabaseClient>().auth.currentUser?.userMetadata?['avatar_id'];
+          return BlocProvider(
+            create: (_) => sl<FriendHistoryCubit>(param1: friendId)
+              ..trackOpened()
+              ..load(),
+            child: FriendHistoryView(
+              myUserId: sl<AuthSessionService>().currentUserId ?? '',
+              myAvatarId: myAvatar is String && AvatarCatalog.isValid(myAvatar)
+                  ? myAvatar
+                  : null,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.settings,

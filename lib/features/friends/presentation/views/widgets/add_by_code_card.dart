@@ -40,17 +40,12 @@ class _AddByCodeCardState extends State<AddByCodeCard> {
       (failure) => _showError(localizedErrorMessage(l10n, failure.code)),
       (outcome) {
         _controller.clear();
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                outcome == FriendRequestOutcome.accepted
-                    ? l10n.friendRequestAcceptedNotice
-                    : l10n.friendRequestSentNotice,
-              ),
-            ),
-          );
+        ErrorSnackBar.showSuccess(
+          context,
+          outcome == FriendRequestOutcome.accepted
+              ? l10n.friendRequestAcceptedNotice
+              : l10n.friendRequestSentNotice,
+        );
       },
     );
   }

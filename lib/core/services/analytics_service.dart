@@ -175,6 +175,14 @@ final class FriendInviteAnsweredEvent extends AnalyticsEvent {
   Map<String, Object> get params => {'accepted': accepted ? 'true' : 'false'};
 }
 
+/// No params: who the friend is must never reach analytics.
+final class FriendHistoryOpenedEvent extends AnalyticsEvent {
+  const FriendHistoryOpenedEvent();
+
+  @override
+  String get name => 'friend_history_opened';
+}
+
 final class StatsViewedEvent extends AnalyticsEvent {
   const StatsViewedEvent();
 

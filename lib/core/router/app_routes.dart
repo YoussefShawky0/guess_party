@@ -18,6 +18,7 @@ class AppRoutes {
   static const String friends = '/friends';
 
   // ── Route templates (GoRouter path: definitions — keep :roomId syntax) ──
+  static const String friendHistoryTemplate = '/friends/:userId/history';
   static const String roomWaitingTemplate = '/room/:roomId/waiting';
   static const String roomCountdownTemplate = '/room/:roomId/countdown';
   static const String roomRoleRevealTemplate = '/room/:roomId/role-reveal';
@@ -26,6 +27,8 @@ class AppRoutes {
   static const String roomGameOverTemplate = '/room/:roomId/game-over';
 
   // ── Route builders (context.go / context.push navigation) ────────────────
+  static String friendHistory(String userId) =>
+      '/friends/${Uri.encodeComponent(userId)}/history';
   static String roomWaiting(String roomId) => '/room/$roomId/waiting';
   static String roomCountdown(String roomId) => '/room/$roomId/countdown';
   static String roomRoleReveal(String roomId) => '/room/$roomId/role-reveal';

@@ -1,3 +1,4 @@
+import 'package:guess_party/features/friends/data/models/friend_history_model.dart';
 import 'package:guess_party/features/friends/data/models/friend_relation_model.dart';
 import 'package:guess_party/features/friends/data/models/friend_room_invite_model.dart';
 import 'package:guess_party/features/friends/data/models/friends_overview_model.dart';
@@ -18,6 +19,7 @@ abstract class FriendsRemoteDataSource {
   Stream<void> watchMyRoomInviteChanges({required String userId});
   Future<JoinedFriendRoomModel> acceptRoomInvite(String inviteId);
   Future<void> declineRoomInvite(String inviteId);
+  Future<FriendHistoryModel> getHistory(String friendId);
 }
 
 class FriendsRemoteDataSourceImpl implements FriendsRemoteDataSource {
@@ -122,4 +124,13 @@ class FriendsRemoteDataSourceImpl implements FriendsRemoteDataSource {
       params: {'p_invite_id': inviteId, 'p_accept': false},
     );
   }
+
+  @override
+  Future<FriendHistoryModel> getHistory(String friendId) async =>
+      FriendHistoryModel.fromJson(
+        await client.rpc(
+          'get_friend_history',
+          params: {'p_friend_id': friendId},
+        ),
+      );
 }

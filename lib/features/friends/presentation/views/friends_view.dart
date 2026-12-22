@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -143,6 +145,15 @@ class _FriendsBodyState extends State<_FriendsBody> {
     );
   }
 
+  /// Whatever way the player comes back (arrow, gesture, button), the list is
+  /// reloaded: the history may have found out the friend is gone.
+  Future<void> _openHistory(FriendPerson person) async {
+    final cubit = _cubit;
+    await context.push<void>(AppRoutes.friendHistory(person.userId));
+    if (!mounted) return;
+    unawaited(cubit.load());
+  }
+
   Future<void> _blockIncoming(FriendPerson person) async {
     final l10n = context.l10n;
     final confirmed = await _confirm(
@@ -259,6 +270,7 @@ class _FriendsBodyState extends State<_FriendsBody> {
                         person: p,
                         busy: busy.contains(p.userId),
                         onMenu: (action) => _onFriendMenu(p, action),
+                        onOpen: () => _openHistory(p),
                       ),
                   ] else if (noPeople) ...[
                     const SizedBox(height: 24),

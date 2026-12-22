@@ -3019,6 +3019,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invited'**
   String get inviteFriendInvited;
+
+  /// No description provided for @friendHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History together'**
+  String get friendHistoryTitle;
+
+  /// No description provided for @friendHistoryYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get friendHistoryYou;
+
+  /// No description provided for @friendHistoryOpenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your history with {name}'**
+  String friendHistoryOpenLabel(String name);
+
+  /// No description provided for @friendHistoryHigherScoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher score'**
+  String get friendHistoryHigherScoreTitle;
+
+  /// No description provided for @friendHistoryTiedGames.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tied game} other{{count} tied games}}'**
+  String friendHistoryTiedGames(int count);
+
+  /// No description provided for @friendHistoryFirstGameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first game together'**
+  String get friendHistoryFirstGameTitle;
+
+  /// No description provided for @friendHistoryLatestGameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest game together'**
+  String get friendHistoryLatestGameTitle;
+
+  /// No description provided for @friendHistoryIdentified.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{You spotted {name} as the impostor {count} of {total} time} other{You spotted {name} as the impostor {count} of {total} times}}'**
+  String friendHistoryIdentified(String name, int count, int total);
+
+  /// No description provided for @friendHistoryGamesTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Games together'**
+  String get friendHistoryGamesTogether;
+
+  /// No description provided for @friendHistoryRoundsTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds together'**
+  String get friendHistoryRoundsTogether;
+
+  /// No description provided for @friendHistoryRecentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent games'**
+  String get friendHistoryRecentTitle;
+
+  /// No description provided for @friendHistoryRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 round} other{{count} rounds}}'**
+  String friendHistoryRounds(int count);
+
+  /// No description provided for @friendHistoryDifferentRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Different rounds played'**
+  String get friendHistoryDifferentRounds;
+
+  /// No description provided for @friendHistoryPlayAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play together again'**
+  String get friendHistoryPlayAgain;
+
+  /// No description provided for @friendHistoryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t finished an online round together yet'**
+  String get friendHistoryEmptyTitle;
+
+  /// No description provided for @friendHistoryCreateRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a room'**
+  String get friendHistoryCreateRoom;
+
+  /// No description provided for @friendHistoryUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This history isn\'t available'**
+  String get friendHistoryUnavailable;
 }
 
 class _AppLocalizationsDelegate
