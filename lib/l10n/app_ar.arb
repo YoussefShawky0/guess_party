@@ -517,7 +517,7 @@
   "friendHistoryTitle": "تاريخكم سوا",
   "friendHistoryYou": "أنت",
   "friendHistoryOpenLabel": "افتح تاريخك مع {name}",
-  "friendHistoryHigherScoreTitle": "أعلى نتيجة",
+  "friendHistoryHigherScoreTitle": "مين نتيجته أعلى أكتر؟",
   "friendHistoryTiedGames": "{count, plural, =1{جيم واحد متعادل} =2{جيمين متعادلين} few{{count} جيمات متعادلة} many{{count} جيم متعادل} other{{count} جيم متعادل}}",
   "friendHistoryFirstGameTitle": "أول جيم لعبتوه سوا",
   "friendHistoryLatestGameTitle": "آخر جيم لعبتوه سوا",

@@ -74,7 +74,7 @@ stays as it is. The header comes from the RPC, so the route needs only the id.
   lines with ellipsis for the friend) and, under each, that person's number.
   Never one interpolated "4 - 2" string: bidirectional text can swap it.
 - (A) 3 or more comparable games: the numbers are games with the higher score,
-  titled "Higher score", tied games under it when not zero.
+  titled "Who scored higher more often", tied games under it when not zero.
   Fewer: lead with the latest game instead, titled "Your first game together"
   (games = 1) or "Your latest game together": category, date, rounds and, if
   comparable, both scores under the names.

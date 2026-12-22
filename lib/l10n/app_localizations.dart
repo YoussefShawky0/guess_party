@@ -3041,7 +3041,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendHistoryHigherScoreTitle.
   ///
   /// In en, this message translates to:
-  /// **'Higher score'**
+  /// **'Who scored higher more often'**
   String get friendHistoryHigherScoreTitle;
 
   /// No description provided for @friendHistoryTiedGames.

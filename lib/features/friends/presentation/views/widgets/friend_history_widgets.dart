@@ -81,29 +81,32 @@ class HistoryColumns extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = GameTokens.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _PersonColumn(
-            columnKey: const Key('friend-history-me'),
-            numberKey: const Key('friend-history-me-number'),
-            person: me,
-            nameLines: 1,
-            number: myNumber,
+    // Equal heights, so the numbers line up when only one name wraps.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _PersonColumn(
+              columnKey: const Key('friend-history-me'),
+              numberKey: const Key('friend-history-me-number'),
+              person: me,
+              nameLines: 1,
+              number: myNumber,
+            ),
           ),
-        ),
-        SizedBox(width: tokens.spacing.md),
-        Expanded(
-          child: _PersonColumn(
-            columnKey: const Key('friend-history-friend'),
-            numberKey: const Key('friend-history-friend-number'),
-            person: friend,
-            nameLines: 2,
-            number: friendNumber,
+          SizedBox(width: tokens.spacing.md),
+          Expanded(
+            child: _PersonColumn(
+              columnKey: const Key('friend-history-friend'),
+              numberKey: const Key('friend-history-friend-number'),
+              person: friend,
+              nameLines: 2,
+              number: friendNumber,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -145,6 +148,7 @@ class _PersonColumn extends StatelessWidget {
         ),
         if (number != null) ...[
           SizedBox(height: tokens.spacing.xs),
+          const Spacer(),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -320,7 +324,8 @@ class _ScorePair extends StatelessWidget {
     final colors = AppColors.of(context);
     return Row(
       children: [
-        Expanded(
+        // Not Expanded: the score stays next to its own name.
+        Flexible(
           child: Text(
             name,
             maxLines: 1,
@@ -328,7 +333,7 @@ class _ScorePair extends StatelessWidget {
             style: TextStyle(color: colors.textSecondary, fontSize: 14),
           ),
         ),
-        SizedBox(width: GameTokens.of(context).spacing.xs),
+        SizedBox(width: GameTokens.of(context).spacing.sm),
         Text(
           '${score ?? 0}',
           style: TextStyle(

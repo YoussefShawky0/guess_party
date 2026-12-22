@@ -101,7 +101,7 @@ void main() {
   ) async {
     await _pump(tester, _data(historyJson()));
 
-    expect(find.text('Higher score'), findsOneWidget);
+    expect(find.text('Who scored higher more often'), findsOneWidget);
     expect(find.text('You'), findsWidgets);
     expect(find.text('Bob'), findsWidgets);
     expect(_text(tester, 'friend-history-me-number'), '3');
@@ -112,6 +112,42 @@ void main() {
     // The two numbers are separate widgets, never one string.
     expect(find.textContaining('3 - 2'), findsNothing);
     expect(find.byKey(const Key('friend-history-latest-facts')), findsNothing);
+  });
+
+  testWidgets('numbers line up when only the friend name wraps', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _data(
+        historyJson(
+          overrides: {
+            'friend': {
+              'user_id': 'f1',
+              'display_name': 'Mohamed Abo Eldahab7',
+              'avatar_id': 'a05',
+            },
+          },
+        ),
+      ),
+      textScale: 1.3,
+      size: const Size(320, 3000),
+    );
+
+    double top(String key) => tester.getTopLeft(find.byKey(Key(key))).dy;
+    expect(
+      top('friend-history-me-number'),
+      top('friend-history-friend-number'),
+    );
+  });
+
+  testWidgets('a recent score sits next to its own name', (tester) async {
+    await _pump(tester, _data(historyJson()));
+
+    final you = tester.getRect(find.text('You').last);
+    final mine = tester.getRect(find.text('40'));
+    final friend = tester.getRect(find.text('Bob').last);
+    expect(mine.left - you.right, lessThan(friend.left - mine.right));
   });
 
   testWidgets('no tied line when no game was level', (tester) async {
@@ -152,7 +188,7 @@ void main() {
     await _pump(tester, _data(_two()));
 
     expect(find.text('Your latest game together'), findsOneWidget);
-    expect(find.text('Higher score'), findsNothing);
+    expect(find.text('Who scored higher more often'), findsNothing);
     expect(_text(tester, 'friend-history-me-number'), '40');
     expect(find.text('Recent games'), findsOneWidget);
     expect(find.text('Animals'), findsOneWidget);
@@ -302,7 +338,7 @@ void main() {
     await _pump(tester, _data(historyJson()), locale: const Locale('ar'));
 
     expect(find.text('أنت'), findsWidgets);
-    expect(find.text('أعلى نتيجة'), findsOneWidget);
+    expect(find.text('مين نتيجته أعلى أكتر؟'), findsOneWidget);
     expect(find.text('جيمات سوا'), findsOneWidget);
     expect(find.text('لاعبو كرة القدم'), findsOneWidget);
     expect(

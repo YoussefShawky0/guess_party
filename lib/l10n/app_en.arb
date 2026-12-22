@@ -532,7 +532,7 @@
   "friendHistoryYou": "You",
   "friendHistoryOpenLabel": "Open your history with {name}",
   "@friendHistoryOpenLabel": {"placeholders": {"name": {"type": "String"}}},
-  "friendHistoryHigherScoreTitle": "Higher score",
+  "friendHistoryHigherScoreTitle": "Who scored higher more often",
   "friendHistoryTiedGames": "{count, plural, =1{1 tied game} other{{count} tied games}}",
   "@friendHistoryTiedGames": {"placeholders": {"count": {"type": "int"}}},
   "friendHistoryFirstGameTitle": "Your first game together",

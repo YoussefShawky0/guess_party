@@ -1631,7 +1631,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get friendHistoryHigherScoreTitle => 'Higher score';
+  String get friendHistoryHigherScoreTitle => 'Who scored higher more often';
 
   @override
   String friendHistoryTiedGames(int count) {
