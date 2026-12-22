@@ -8,6 +8,9 @@ import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/challenges/domain/entities/weekly_challenges.dart';
+import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
+import 'package:guess_party/features/challenges/presentation/views/widgets/new_challenges_card.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
@@ -49,6 +52,11 @@ class GameOverView extends StatefulWidget {
   /// view loads and closes it; failures stay silent.
   final RoomFriendsCubit Function()? createRoomFriendsCubit;
 
+  /// Builds the cubit behind the "Challenge complete!" card. Online Mode
+  /// only, like the friend controls: never used in Shared-Device Mode, even
+  /// when set. The view loads and closes it; failures stay silent.
+  final ChallengesCubit Function()? createChallengesCubit;
+
   const GameOverView({
     super.key,
     required this.players,
@@ -61,6 +69,7 @@ class GameOverView extends StatefulWidget {
     this.createRematchInviteCubit,
     this.createPlayerStatsCubit,
     this.createRoomFriendsCubit,
+    this.createChallengesCubit,
   });
 
   @override
@@ -74,6 +83,7 @@ class _GameOverViewState extends State<GameOverView> {
   RematchInviteCubit? _inviteCubit;
   PlayerStatsCubit? _statsCubit;
   RoomFriendsCubit? _friendsCubit;
+  ChallengesCubit? _challengesCubit;
 
   List<Player> get players => widget.players;
   Map<String, int> get playerScores => widget.playerScores;
@@ -90,6 +100,22 @@ class _GameOverViewState extends State<GameOverView> {
     // for the stats.
     _statsCubit = widget.createPlayerStatsCubit?.call()?..load();
     _startFriends();
+    _startChallenges();
+  }
+
+  /// Challenges are an extra: every failure ends in "no card".
+  void _startChallenges() {
+    if (widget.createChallengesCubit == null ||
+        widget.gameMode != GameConstants.gameModeOnline) {
+      return;
+    }
+    try {
+      final cubit = widget.createChallengesCubit!();
+      _challengesCubit = cubit;
+      cubit.load().catchError((_) {});
+    } catch (_) {
+      // Keeps the cubit (if it was built) with no data.
+    }
   }
 
   /// Friends are an extra: nothing here may break the results, so every
@@ -113,6 +139,7 @@ class _GameOverViewState extends State<GameOverView> {
     _inviteCubit?.close();
     _statsCubit?.close();
     _friendsCubit?.close();
+    _challengesCubit?.close();
     super.dispose();
   }
 
@@ -275,6 +302,26 @@ class _GameOverViewState extends State<GameOverView> {
     );
   }
 
+  Widget _buildNewChallengesCard() {
+    return BlocBuilder<ChallengesCubit, ChallengesState>(
+      bloc: _challengesCubit,
+      builder: (context, state) {
+        final data = state.data;
+        final announced = state.announcement?.keys ?? const [];
+        final earned = <WeeklyChallenge>[
+          for (final key in announced)
+            if (data?.challenge(key) case final WeeklyChallenge challenge)
+              challenge,
+        ];
+        if (earned.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: 16),
+          child: NewChallengesCard(challenges: earned),
+        );
+      },
+    );
+  }
+
   /// The game is over, so the ad can't interrupt play in either mode.
   Future<void> _goHome() async {
     if (_leaving) return;
@@ -375,6 +422,8 @@ class _GameOverViewState extends State<GameOverView> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (_statsCubit != null) _buildNewBadgesCard(),
+                          if (_challengesCubit != null)
+                            _buildNewChallengesCard(),
                           if (_inviteCubit != null) _buildInviteCard(),
                           if (_canPlayAgain) ...[
                             GameButton(

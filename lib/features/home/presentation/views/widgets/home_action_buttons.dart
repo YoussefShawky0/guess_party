@@ -12,13 +12,19 @@ import 'package:guess_party/shared/widgets/directional_fa_icon.dart';
 class HomeActionButtons extends StatelessWidget {
   final bool isTablet;
 
-  const HomeActionButtons({super.key, required this.isTablet});
+  /// Optional extra above the buttons. Home pins them to the bottom, so one
+  /// that appears late takes free space instead of moving a button under the
+  /// thumb. It brings its own bottom spacing.
+  final Widget? extra;
+
+  const HomeActionButtons({super.key, required this.isTablet, this.extra});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ?extra,
         GameButton(
           label: context.l10n.createRoom,
           icon: const FaIcon(FontAwesomeIcons.plus),

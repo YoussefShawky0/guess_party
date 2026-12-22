@@ -15,6 +15,8 @@ void main() {
     FriendHistoryOpenedEvent(),
     StatsViewedEvent(),
     BadgeUnlockedEvent(badge: 'champion'),
+    ChallengesViewedEvent(),
+    ChallengeCompletedEvent(key: 'spot_impostor'),
   ];
 
   test('event names are the documented snake_case names', () {
@@ -29,6 +31,8 @@ void main() {
       'friend_history_opened',
       'stats_viewed',
       'badge_unlocked',
+      'challenges_viewed',
+      'challenge_completed',
     ]);
   });
 
@@ -48,6 +52,8 @@ void main() {
     expect(events[7].params, isEmpty);
     expect(events[8].params, isEmpty);
     expect(events[9].params, {'badge': 'champion'});
+    expect(events[10].params, isEmpty);
+    expect(events[11].params, {'key': 'spot_impostor'});
   });
 
   test('no event carries PII keys and values are String or num', () {

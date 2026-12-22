@@ -8,6 +8,8 @@ import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/update_service.dart';
+import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
+import 'package:guess_party/features/challenges/presentation/views/widgets/challenges_home_row.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_room_invite.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
@@ -67,7 +69,33 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _reloadFriends(invites: true);
+    if (state == AppLifecycleState.resumed) {
+      _reloadFriends(invites: true);
+      _reloadChallenges();
+    }
+  }
+
+  // ── Weekly challenges ────────────────────────────────────────────────────
+  // Same rule as friends: whatever goes wrong, Home shows no row.
+
+  void _reloadChallenges() {
+    // Another screen is on top: it may be the one to announce what was earned.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final challenges = _optional<ChallengesCubit>();
+    if (challenges != null) _silently(challenges.load);
+  }
+
+  Future<void> _openChallenges() async {
+    final router = GoRouter.of(context);
+    await router.push<void>(AppRoutes.challenges);
+    if (!mounted) return;
+    _reloadChallenges();
+  }
+
+  Widget? _buildChallengesRow() {
+    final cubit = _optional<ChallengesCubit>();
+    if (cubit == null) return null;
+    return ChallengesHomeRow(cubit: cubit, onOpen: _openChallenges);
   }
 
   // ── Friends ──────────────────────────────────────────────────────────────
@@ -416,7 +444,10 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                       HomeHero(isTablet: isTablet),
                       SizedBox(height: isTablet ? 24 : 16),
                       const Spacer(flex: 2),
-                      HomeActionButtons(isTablet: isTablet),
+                      HomeActionButtons(
+                        isTablet: isTablet,
+                        extra: _buildChallengesRow(),
+                      ),
                     ],
                   ),
                 ),

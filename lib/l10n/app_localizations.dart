@@ -3121,6 +3121,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This history isn\'t available'**
   String get friendHistoryUnavailable;
+
+  /// No description provided for @challengesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly challenges'**
+  String get challengesTitle;
+
+  /// No description provided for @challengesRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Online rounds you vote in count. A game counts after 3 of them.'**
+  String get challengesRule;
+
+  /// No description provided for @challengesRowSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done · {timeLeft}'**
+  String challengesRowSummary(int done, int total, String timeLeft);
+
+  /// No description provided for @challengesTimeLeftDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String challengesTimeLeftDays(int count);
+
+  /// No description provided for @challengesTimeLeftHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour left} other{{count} hours left}}'**
+  String challengesTimeLeftHours(int count);
+
+  /// No description provided for @challengesTimeLeftLessThanHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than an hour left'**
+  String get challengesTimeLeftLessThanHour;
+
+  /// No description provided for @challengePlayRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Play 1 round} other{Play {count} rounds}}'**
+  String challengePlayRounds(int count);
+
+  /// No description provided for @challengePlayGames.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Play 1 game} other{Play {count} games}}'**
+  String challengePlayGames(int count);
+
+  /// No description provided for @challengePlayCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Play 1 category} other{Play {count} different categories}}'**
+  String challengePlayCategories(int count);
+
+  /// No description provided for @challengeSpotImpostor.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Spot the impostor 1 time} other{Spot the impostor {count} times}}'**
+  String challengeSpotImpostor(int count);
+
+  /// No description provided for @challengeScorePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Score 1 point} other{Score {count} points}}'**
+  String challengeScorePoints(int count);
+
+  /// No description provided for @challengeGamesWithFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Play 1 game with a friend} other{Play {count} games with a friend}}'**
+  String challengeGamesWithFriend(int count);
+
+  /// No description provided for @challengeDifferentPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Play with 1 different player} other{Play with {count} different players}}'**
+  String challengeDifferentPlayers(int count);
+
+  /// No description provided for @challengeDifferentFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Play with 1 different friend} other{Play with {count} different friends}}'**
+  String challengeDifferentFriends(int count);
+
+  /// No description provided for @challengeProgressOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{progress} of {target}'**
+  String challengeProgressOf(int progress, int target);
+
+  /// No description provided for @challengeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get challengeDone;
+
+  /// No description provided for @challengesStreakTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get challengesStreakTitle;
+
+  /// No description provided for @challengesStreakNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No streak yet'**
+  String get challengesStreakNone;
+
+  /// No description provided for @challengesStreakWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week in a row} other{{count} weeks in a row}}'**
+  String challengesStreakWeeks(int count);
+
+  /// No description provided for @challengesKeepStreakHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish 2 of the 3 every week to grow your streak'**
+  String get challengesKeepStreakHint;
+
+  /// No description provided for @challengesStreakSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Your streak is safe this week'**
+  String get challengesStreakSafe;
+
+  /// No description provided for @challengesPerfectWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect week! You finished all 3'**
+  String get challengesPerfectWeek;
+
+  /// No description provided for @challengesNewOnSaturday.
+  ///
+  /// In en, this message translates to:
+  /// **'New challenges on Saturday'**
+  String get challengesNewOnSaturday;
+
+  /// No description provided for @challengesInviteFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a room and invite friends'**
+  String get challengesInviteFriends;
+
+  /// No description provided for @challengesCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Challenge complete!} other{{count} challenges complete!}}'**
+  String challengesCompleted(int count);
 }
 
 class _AppLocalizationsDelegate
