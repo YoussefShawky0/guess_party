@@ -14,6 +14,9 @@ import 'package:guess_party/features/auth/data/datasources/auth_api_client.dart'
 import 'package:guess_party/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:guess_party/features/auth/domain/repositories/auth_repository.dart';
 import 'package:guess_party/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:guess_party/features/friends/data/datasources/friends_remote_data_source.dart';
+import 'package:guess_party/features/friends/data/repositories/friends_repository_impl.dart';
+import 'package:guess_party/features/friends/domain/repositories/friends_repository.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/invite_friends_cubit.dart';
@@ -189,6 +192,13 @@ Future<void> init({required AppConfig config}) async {
   );
 
   // ============= Friends Feature =============
+
+  sl.registerLazySingleton<FriendsRemoteDataSource>(
+    () => FriendsRemoteDataSourceImpl(client: sl()),
+  );
+  sl.registerLazySingleton<FriendsRepository>(
+    () => FriendsRepositoryImpl(remoteDataSource: sl()),
+  );
 
   sl.registerFactory(() => FriendsCubit(repository: sl(), analytics: sl()));
 
