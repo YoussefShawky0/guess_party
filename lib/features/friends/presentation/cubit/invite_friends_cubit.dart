@@ -43,14 +43,73 @@ class InviteFriendsCubit extends Cubit<InviteFriendsState> {
        _analytics = analytics,
        super(const InviteFriendsState());
 
-  // ignore: unused_field
   final FriendsRepository _repository;
-  // ignore: unused_field
   final AnalyticsService _analytics;
   final String roomId;
 
-  Future<void> load() => throw UnimplementedError();
+  int _loadVersion = 0;
+
+  Future<void> load() async {
+    if (isClosed) return;
+    final version = ++_loadVersion;
+    emit(
+      InviteFriendsState(
+        friends: state.friends,
+        isLoading: true,
+        busyUserIds: state.busyUserIds,
+        invitedUserIds: state.invitedUserIds,
+      ),
+    );
+
+    final result = await _repository.getOverview();
+    if (isClosed || version != _loadVersion) return;
+    emit(
+      InviteFriendsState(
+        friends: result.fold(
+          (_) => state.friends,
+          (overview) => List.unmodifiable(overview.friends),
+        ),
+        loadError: result.fold((failure) => failure.code, (_) => null),
+        busyUserIds: state.busyUserIds,
+        invitedUserIds: state.invitedUserIds,
+      ),
+    );
+  }
 
   /// Null on success.
-  Future<AppErrorCode?> invite(String userId) => throw UnimplementedError();
+  Future<AppErrorCode?> invite(String userId) async {
+    if (isClosed || state.busyUserIds.contains(userId)) {
+      return AppErrorCode.duplicateAction;
+    }
+    if (state.invitedUserIds.contains(userId)) return null;
+    emit(
+      InviteFriendsState(
+        friends: state.friends,
+        isLoading: state.isLoading,
+        loadError: state.loadError,
+        busyUserIds: Set.unmodifiable({...state.busyUserIds, userId}),
+        invitedUserIds: state.invitedUserIds,
+      ),
+    );
+
+    final result = await _repository.inviteToRoom(
+      roomId: roomId,
+      friendId: userId,
+    );
+    final error = result.fold((failure) => failure.code, (_) => null);
+    if (isClosed) return error;
+    if (error == null) _analytics.track(const FriendInviteSentEvent());
+    emit(
+      InviteFriendsState(
+        friends: state.friends,
+        isLoading: state.isLoading,
+        loadError: state.loadError,
+        busyUserIds: Set.unmodifiable({...state.busyUserIds}..remove(userId)),
+        invitedUserIds: error == null
+            ? Set.unmodifiable({...state.invitedUserIds, userId})
+            : state.invitedUserIds,
+      ),
+    );
+    return error;
+  }
 }
