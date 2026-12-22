@@ -139,7 +139,10 @@ void main() {
       // The pull must cover a quarter of the (tall) test viewport.
       const Offset(0, 1800),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(cubit.loads, 1);
     expect(find.byKey(const Key('friend-row-f1')), findsOneWidget);
@@ -197,7 +200,8 @@ void main() {
 
       await type(tester, 'NOPE1234');
       await tester.tap(find.byKey(const Key('add-by-code-button')));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(
         tester
@@ -307,7 +311,8 @@ void main() {
     await _pump(tester, cubit);
 
     await tester.tap(find.byKey(const Key('incoming-accept-i1')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(
       find.text('The friends or requests limit is reached.'),
