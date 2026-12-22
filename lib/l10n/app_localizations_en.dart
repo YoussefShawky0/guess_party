@@ -1873,4 +1873,271 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errInvalidCupName => 'A cup name needs 2 to 24 characters.';
+
+  @override
+  String get errCupLimitReached =>
+      'You are in 5 running cups already. Leave one or wait for one to end.';
+
+  @override
+  String get errCupFull => 'This cup already has 12 members.';
+
+  @override
+  String get errCupNotFound =>
+      'We could not find this cup. The code may be wrong, the cup may have ended, or you may have left it.';
+
+  @override
+  String get errCupRoomLocked =>
+      'Only the host can choose the cup, and only while the room is waiting.';
+
+  @override
+  String get cupsTitle => 'Cups';
+
+  @override
+  String get cupsEntrySubtitle => 'Keep score with your group for two weeks';
+
+  @override
+  String get cupsCreateButton => 'Create a cup';
+
+  @override
+  String get cupsJoinButton => 'Join with a code';
+
+  @override
+  String get cupsRunningTitle => 'Running cups';
+
+  @override
+  String get cupsFinishedTitle => 'Finished cups';
+
+  @override
+  String get cupsEmptyTitle => 'No cups yet';
+
+  @override
+  String get cupsEmptyBody =>
+      'Create a cup for your group, or join one with its code.';
+
+  @override
+  String get cupFinished => 'Finished';
+
+  @override
+  String cupMembersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cupGamesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games',
+      one: '1 game',
+      zero: 'No games yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cupPlace(int place) {
+    return 'Place $place';
+  }
+
+  @override
+  String cupPoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cupChampion => 'Champion';
+
+  @override
+  String cupChampionsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Champions',
+      one: 'Champion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cupNoChampion =>
+      'No champion this time: a cup needs at least 2 cup games.';
+
+  @override
+  String get cupCreateTitle => 'Create a cup';
+
+  @override
+  String get cupNameLabel => 'Cup name';
+
+  @override
+  String get cupNameHelp => '2 to 24 characters. The cup runs for 14 days.';
+
+  @override
+  String get cupCreateAction => 'Create';
+
+  @override
+  String get cupJoinTitle => 'Join with a code';
+
+  @override
+  String get cupJoinHelp => 'Ask the person who made the cup for its code.';
+
+  @override
+  String get cupCodeFieldLabel => 'Cup code';
+
+  @override
+  String get cupJoinAction => 'Join';
+
+  @override
+  String get cupStandingsTitle => 'Standings';
+
+  @override
+  String get cupYou => 'You';
+
+  @override
+  String get cupLeftTag => 'Left';
+
+  @override
+  String get cupFormerPlayer => 'Former player';
+
+  @override
+  String get cupCodeTitle => 'Cup code';
+
+  @override
+  String get cupCodeHelp => 'Share it so others can join until the cup ends.';
+
+  @override
+  String get cupCodeCopy => 'Copy cup code';
+
+  @override
+  String get cupCodeShare => 'Share cup code';
+
+  @override
+  String get cupShareStandings => 'Share standings';
+
+  @override
+  String cupShareHeader(String name) {
+    return '$name cup standings';
+  }
+
+  @override
+  String cupShareLine(int place, String name, String points) {
+    return 'Place $place: $name, $points';
+  }
+
+  @override
+  String cupShareFooter(String code) {
+    return 'Join with the code $code on Guess Party.';
+  }
+
+  @override
+  String cupShareCode(String name, String code) {
+    return 'Join my cup $name on Guess Party! The code is $code.';
+  }
+
+  @override
+  String get cupHowTitle => 'How it works';
+
+  @override
+  String get cupHowEnds =>
+      'A cup lasts 14 days. You can join with its code until it ends.';
+
+  @override
+  String get cupHowGames =>
+      'A game counts for the cup when it finished, at least 3 of its rounds were scored with at least 3 votes each, its last scored round was before the cup ended, and at least 3 cup members count in it. You count in a game when you joined the cup before its first round and took part in at least 3 of those scored rounds.';
+
+  @override
+  String get cupHowPoints =>
+      'Everyone who counts is ranked by their final score in that game, the same numbers as on the podium. Place 1 gets 3 cup points, place 2 gets 2, place 3 gets 1, and everyone else gets 0. Equal scores share the higher place: two players tied for place 1 get 3 each, and the next player is in place 3. A final score of 0 gets 0 points.';
+
+  @override
+  String get cupHowBest =>
+      'Your best 5 cup games count, so missing an evening does not decide the cup. Players with the same total share the place. There is no tie-breaker.';
+
+  @override
+  String get cupHowChampion =>
+      'Everyone in place 1 with more than 0 points is champion, if the cup has at least 2 cup games. Otherwise there is no champion.';
+
+  @override
+  String get cupLeaveButton => 'Leave this cup';
+
+  @override
+  String cupLeaveTitle(String name) {
+    return 'Leave $name?';
+  }
+
+  @override
+  String get cupLeaveBody =>
+      'Results that are already recorded stay and still count. You can join again with the code while the cup runs.';
+
+  @override
+  String get cupLeftNotice => 'You left the cup';
+
+  @override
+  String get cupPlayFor => 'Play for a cup';
+
+  @override
+  String cupPlayingFor(String name) {
+    return 'Playing for the $name cup';
+  }
+
+  @override
+  String get cupNeedMembers =>
+      'At least 3 cup members must be in the room for the game to count.';
+
+  @override
+  String get cupNotMember =>
+      'You are not in this cup, so this game will not count for you. Join it with its code.';
+
+  @override
+  String get cupPickerTitle => 'Play for a cup';
+
+  @override
+  String get cupPickerHelp =>
+      'Pick one of your running cups. You can change it until the game starts.';
+
+  @override
+  String get cupPickerNone => 'No cup';
+
+  @override
+  String cupGameOverTitle(String name) {
+    return '$name cup';
+  }
+
+  @override
+  String cupGameOverPoints(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'You got $points cup points',
+      one: 'You got 1 cup point',
+      zero: 'No cup points this time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cupGameOverNow(int place) {
+    return 'Now in place $place';
+  }
+
+  @override
+  String get cupGameOverNotCounted => 'This game did not count for the cup';
+
+  @override
+  String get cupGameOverWhy =>
+      'It may not count when fewer than 3 rounds were scored with at least 3 votes each, when fewer than 3 cup members who joined before the game played at least 3 of those rounds, or when the cup had already ended. Tap to see how it works.';
 }

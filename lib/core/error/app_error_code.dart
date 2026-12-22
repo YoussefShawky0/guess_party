@@ -54,6 +54,11 @@ enum AppErrorCode {
   notFriends,
   unblockFirst,
   inviteExpired,
+  invalidCupName,
+  cupLimitReached,
+  cupFull,
+  cupNotFound,
+  cupRoomLocked,
 
   // Client-side and constraint-derived gameplay codes.
   selfVote,
@@ -121,6 +126,11 @@ const _dbCodes = <String, AppErrorCode>{
   'NOT_FRIENDS': AppErrorCode.notFriends,
   'UNBLOCK_FIRST': AppErrorCode.unblockFirst,
   'INVITE_EXPIRED': AppErrorCode.inviteExpired,
+  'INVALID_CUP_NAME': AppErrorCode.invalidCupName,
+  'CUP_LIMIT_REACHED': AppErrorCode.cupLimitReached,
+  'CUP_FULL': AppErrorCode.cupFull,
+  'CUP_NOT_FOUND': AppErrorCode.cupNotFound,
+  'CUP_ROOM_LOCKED': AppErrorCode.cupRoomLocked,
   'INVALID_CATEGORY': AppErrorCode.invalidInput,
   'INVALID_GAME_MODE': AppErrorCode.invalidInput,
   'INVALID_LOCAL_PLAYER_COUNT': AppErrorCode.invalidInput,

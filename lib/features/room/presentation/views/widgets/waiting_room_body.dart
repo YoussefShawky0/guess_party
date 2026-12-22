@@ -20,6 +20,10 @@ class WaitingRoomBody extends StatefulWidget {
   /// not available) hides the button.
   final VoidCallback? onInviteFriends;
 
+  /// The cup this room plays for (Online Mode). It sits at the bottom of the
+  /// players area, above Start, so that when it appears late no button moves.
+  final Widget? cupSection;
+
   const WaitingRoomBody({
     super.key,
     required this.roomId,
@@ -29,6 +33,7 @@ class WaitingRoomBody extends StatefulWidget {
     required this.onStartGame,
     this.playersListBuilder,
     this.onInviteFriends,
+    this.cupSection,
   });
 
   @override
@@ -87,10 +92,29 @@ class _WaitingRoomBodyState extends State<WaitingRoomBody> {
             ],
             SizedBox(height: isTablet ? 32 : 24),
             if (widget.isHost) const InvitedPlayersScope(),
+            // The cup section lives inside the area of the list, never next to
+            // it: when it arrives late it takes room from the list (at most
+            // half of it, and it scrolls if that is not enough), so it cannot
+            // push anything off screen or move a button.
             Expanded(
-              child: widget.playersListBuilder != null
-                  ? widget.playersListBuilder!(widget.roomId)
-                  : PlayersList(roomId: widget.roomId),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Column(
+                  children: [
+                    Expanded(
+                      child: widget.playersListBuilder != null
+                          ? widget.playersListBuilder!(widget.roomId)
+                          : PlayersList(roomId: widget.roomId),
+                    ),
+                    if (widget.cupSection != null)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: constraints.maxHeight / 2,
+                        ),
+                        child: SingleChildScrollView(child: widget.cupSection),
+                      ),
+                  ],
+                ),
+              ),
             ),
             if (widget.isHost) ...[
               SizedBox(height: isTablet ? 24 : 20),

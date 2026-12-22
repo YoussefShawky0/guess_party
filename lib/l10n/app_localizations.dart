@@ -3271,6 +3271,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Challenge complete!} other{{count} challenges complete!}}'**
   String challengesCompleted(int count);
+
+  /// No description provided for @errInvalidCupName.
+  ///
+  /// In en, this message translates to:
+  /// **'A cup name needs 2 to 24 characters.'**
+  String get errInvalidCupName;
+
+  /// No description provided for @errCupLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You are in 5 running cups already. Leave one or wait for one to end.'**
+  String get errCupLimitReached;
+
+  /// No description provided for @errCupFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This cup already has 12 members.'**
+  String get errCupFull;
+
+  /// No description provided for @errCupNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not find this cup. The code may be wrong, the cup may have ended, or you may have left it.'**
+  String get errCupNotFound;
+
+  /// No description provided for @errCupRoomLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the host can choose the cup, and only while the room is waiting.'**
+  String get errCupRoomLocked;
+
+  /// No description provided for @cupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cups'**
+  String get cupsTitle;
+
+  /// No description provided for @cupsEntrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep score with your group for two weeks'**
+  String get cupsEntrySubtitle;
+
+  /// No description provided for @cupsCreateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a cup'**
+  String get cupsCreateButton;
+
+  /// No description provided for @cupsJoinButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get cupsJoinButton;
+
+  /// No description provided for @cupsRunningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Running cups'**
+  String get cupsRunningTitle;
+
+  /// No description provided for @cupsFinishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished cups'**
+  String get cupsFinishedTitle;
+
+  /// No description provided for @cupsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No cups yet'**
+  String get cupsEmptyTitle;
+
+  /// No description provided for @cupsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a cup for your group, or join one with its code.'**
+  String get cupsEmptyBody;
+
+  /// No description provided for @cupFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get cupFinished;
+
+  /// No description provided for @cupMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String cupMembersCount(int count);
+
+  /// No description provided for @cupGamesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No games yet} =1{1 game} other{{count} games}}'**
+  String cupGamesCount(int count);
+
+  /// No description provided for @cupPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place {place}'**
+  String cupPlace(int place);
+
+  /// No description provided for @cupPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point} other{{count} points}}'**
+  String cupPoints(int count);
+
+  /// No description provided for @cupChampion.
+  ///
+  /// In en, this message translates to:
+  /// **'Champion'**
+  String get cupChampion;
+
+  /// No description provided for @cupChampionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Champion} other{Champions}}'**
+  String cupChampionsTitle(int count);
+
+  /// No description provided for @cupNoChampion.
+  ///
+  /// In en, this message translates to:
+  /// **'No champion this time: a cup needs at least 2 cup games.'**
+  String get cupNoChampion;
+
+  /// No description provided for @cupCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a cup'**
+  String get cupCreateTitle;
+
+  /// No description provided for @cupNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cup name'**
+  String get cupNameLabel;
+
+  /// No description provided for @cupNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'2 to 24 characters. The cup runs for 14 days.'**
+  String get cupNameHelp;
+
+  /// No description provided for @cupCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get cupCreateAction;
+
+  /// No description provided for @cupJoinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a code'**
+  String get cupJoinTitle;
+
+  /// No description provided for @cupJoinHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the person who made the cup for its code.'**
+  String get cupJoinHelp;
+
+  /// No description provided for @cupCodeFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cup code'**
+  String get cupCodeFieldLabel;
+
+  /// No description provided for @cupJoinAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get cupJoinAction;
+
+  /// No description provided for @cupStandingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Standings'**
+  String get cupStandingsTitle;
+
+  /// No description provided for @cupYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get cupYou;
+
+  /// No description provided for @cupLeftTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get cupLeftTag;
+
+  /// No description provided for @cupFormerPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Former player'**
+  String get cupFormerPlayer;
+
+  /// No description provided for @cupCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cup code'**
+  String get cupCodeTitle;
+
+  /// No description provided for @cupCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share it so others can join until the cup ends.'**
+  String get cupCodeHelp;
+
+  /// No description provided for @cupCodeCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy cup code'**
+  String get cupCodeCopy;
+
+  /// No description provided for @cupCodeShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share cup code'**
+  String get cupCodeShare;
+
+  /// No description provided for @cupShareStandings.
+  ///
+  /// In en, this message translates to:
+  /// **'Share standings'**
+  String get cupShareStandings;
+
+  /// No description provided for @cupShareHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cup standings'**
+  String cupShareHeader(String name);
+
+  /// No description provided for @cupShareLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Place {place}: {name}, {points}'**
+  String cupShareLine(int place, String name, String points);
+
+  /// No description provided for @cupShareFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with the code {code} on Guess Party.'**
+  String cupShareFooter(String code);
+
+  /// No description provided for @cupShareCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Join my cup {name} on Guess Party! The code is {code}.'**
+  String cupShareCode(String name, String code);
+
+  /// No description provided for @cupHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get cupHowTitle;
+
+  /// No description provided for @cupHowEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'A cup lasts 14 days. You can join with its code until it ends.'**
+  String get cupHowEnds;
+
+  /// No description provided for @cupHowGames.
+  ///
+  /// In en, this message translates to:
+  /// **'A game counts for the cup when it finished, at least 3 of its rounds were scored with at least 3 votes each, its last scored round was before the cup ended, and at least 3 cup members count in it. You count in a game when you joined the cup before its first round and took part in at least 3 of those scored rounds.'**
+  String get cupHowGames;
+
+  /// No description provided for @cupHowPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who counts is ranked by their final score in that game, the same numbers as on the podium. Place 1 gets 3 cup points, place 2 gets 2, place 3 gets 1, and everyone else gets 0. Equal scores share the higher place: two players tied for place 1 get 3 each, and the next player is in place 3. A final score of 0 gets 0 points.'**
+  String get cupHowPoints;
+
+  /// No description provided for @cupHowBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Your best 5 cup games count, so missing an evening does not decide the cup. Players with the same total share the place. There is no tie-breaker.'**
+  String get cupHowBest;
+
+  /// No description provided for @cupHowChampion.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in place 1 with more than 0 points is champion, if the cup has at least 2 cup games. Otherwise there is no champion.'**
+  String get cupHowChampion;
+
+  /// No description provided for @cupLeaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this cup'**
+  String get cupLeaveButton;
+
+  /// No description provided for @cupLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {name}?'**
+  String cupLeaveTitle(String name);
+
+  /// No description provided for @cupLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Results that are already recorded stay and still count. You can join again with the code while the cup runs.'**
+  String get cupLeaveBody;
+
+  /// No description provided for @cupLeftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the cup'**
+  String get cupLeftNotice;
+
+  /// No description provided for @cupPlayFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Play for a cup'**
+  String get cupPlayFor;
+
+  /// No description provided for @cupPlayingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing for the {name} cup'**
+  String cupPlayingFor(String name);
+
+  /// No description provided for @cupNeedMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 3 cup members must be in the room for the game to count.'**
+  String get cupNeedMembers;
+
+  /// No description provided for @cupNotMember.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in this cup, so this game will not count for you. Join it with its code.'**
+  String get cupNotMember;
+
+  /// No description provided for @cupPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play for a cup'**
+  String get cupPickerTitle;
+
+  /// No description provided for @cupPickerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one of your running cups. You can change it until the game starts.'**
+  String get cupPickerHelp;
+
+  /// No description provided for @cupPickerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No cup'**
+  String get cupPickerNone;
+
+  /// No description provided for @cupGameOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cup'**
+  String cupGameOverTitle(String name);
+
+  /// No description provided for @cupGameOverPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, =0{No cup points this time} =1{You got 1 cup point} other{You got {points} cup points}}'**
+  String cupGameOverPoints(int points);
+
+  /// No description provided for @cupGameOverNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now in place {place}'**
+  String cupGameOverNow(int place);
+
+  /// No description provided for @cupGameOverNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'This game did not count for the cup'**
+  String get cupGameOverNotCounted;
+
+  /// No description provided for @cupGameOverWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'It may not count when fewer than 3 rounds were scored with at least 3 votes each, when fewer than 3 cup members who joined before the game played at least 3 of those rounds, or when the cup had already ended. Tap to see how it works.'**
+  String get cupGameOverWhy;
 }
 
 class _AppLocalizationsDelegate

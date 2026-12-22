@@ -195,7 +195,12 @@ class _CreateRoomViewState extends State<CreateRoomView> {
               context.read<RoomCubit>().startGameSession(state.room.id);
               context.go(AppRoutes.roomCountdown(state.room.id));
             } else {
-              context.go(AppRoutes.roomWaiting(state.room.id));
+              // "Play again" hands the cup of the old room on; the waiting
+              // room sets it (and may fail) so that nothing here waits for it.
+              context.go(
+                AppRoutes.roomWaiting(state.room.id),
+                extra: widget.rematch?.cupId,
+              );
             }
           } else if (state is RoomError) {
             ErrorSnackBar.show(

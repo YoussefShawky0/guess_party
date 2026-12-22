@@ -17,6 +17,10 @@ void main() {
     BadgeUnlockedEvent(badge: 'champion'),
     ChallengesViewedEvent(),
     ChallengeCompletedEvent(key: 'spot_impostor'),
+    CupCreatedEvent(),
+    CupJoinedEvent(),
+    CupRoomChosenEvent(),
+    CupViewedEvent(),
   ];
 
   test('event names are the documented snake_case names', () {
@@ -33,6 +37,10 @@ void main() {
       'badge_unlocked',
       'challenges_viewed',
       'challenge_completed',
+      'cup_created',
+      'cup_joined',
+      'cup_room_chosen',
+      'cup_viewed',
     ]);
   });
 
@@ -54,6 +62,10 @@ void main() {
     expect(events[9].params, {'badge': 'champion'});
     expect(events[10].params, isEmpty);
     expect(events[11].params, {'key': 'spot_impostor'});
+    // Cup events carry no ids, names or codes.
+    for (final event in events.skip(12)) {
+      expect(event.params, isEmpty, reason: event.name);
+    }
   });
 
   test('no event carries PII keys and values are String or num', () {

@@ -1893,4 +1893,282 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get errInvalidCupName => 'اسم الكاس لازم يكون من 2 لـ 24 حرف.';
+
+  @override
+  String get errCupLimitReached =>
+      'إنت في 5 كاسات شغالة بالفعل. اخرج من واحد أو استنى لما واحد يخلص.';
+
+  @override
+  String get errCupFull => 'الكاس ده فيه 12 عضو بالفعل.';
+
+  @override
+  String get errCupNotFound =>
+      'مش لاقيين الكاس ده. يمكن الكود غلط، أو الكاس خلص، أو إنت سيبته.';
+
+  @override
+  String get errCupRoomLocked =>
+      'المضيف بس هو اللي يقدر يختار الكاس، وطول ما الغرفة لسه مستنية.';
+
+  @override
+  String get cupsTitle => 'الكاسات';
+
+  @override
+  String get cupsEntrySubtitle => 'احسبوا النقط مع شلّتكم لمدة أسبوعين';
+
+  @override
+  String get cupsCreateButton => 'اعمل كاس';
+
+  @override
+  String get cupsJoinButton => 'انضم بكود';
+
+  @override
+  String get cupsRunningTitle => 'الكاسات الشغالة';
+
+  @override
+  String get cupsFinishedTitle => 'الكاسات اللي خلصت';
+
+  @override
+  String get cupsEmptyTitle => 'لسه معندكش كاسات';
+
+  @override
+  String get cupsEmptyBody => 'اعمل كاس لشلّتك، أو انضم لكاس بالكود بتاعه.';
+
+  @override
+  String get cupFinished => 'خلص';
+
+  @override
+  String cupMembersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو',
+      many: '$count عضو',
+      few: '$count أعضاء',
+      two: 'عضوين',
+      one: 'عضو واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cupGamesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جيم',
+      many: '$count جيم',
+      few: '$count جيمات',
+      two: 'جيمين',
+      one: 'جيم واحد',
+      zero: 'لسه مفيش جيمات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cupPlace(int place) {
+    return 'المركز $place';
+  }
+
+  @override
+  String cupPoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نقطة',
+      many: '$count نقطة',
+      few: '$count نقط',
+      two: 'نقطتين',
+      one: 'نقطة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cupChampion => 'البطل';
+
+  @override
+  String cupChampionsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الأبطال',
+      two: 'البطلين',
+      one: 'البطل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cupNoChampion => 'مفيش بطل المرة دي: الكاس محتاج جيمين على الأقل.';
+
+  @override
+  String get cupCreateTitle => 'اعمل كاس';
+
+  @override
+  String get cupNameLabel => 'اسم الكاس';
+
+  @override
+  String get cupNameHelp => 'من 2 لـ 24 حرف. الكاس بيفضل شغال 14 يوم.';
+
+  @override
+  String get cupCreateAction => 'اعمل';
+
+  @override
+  String get cupJoinTitle => 'انضم بكود';
+
+  @override
+  String get cupJoinHelp => 'اسأل اللي عمل الكاس عن الكود بتاعه.';
+
+  @override
+  String get cupCodeFieldLabel => 'كود الكاس';
+
+  @override
+  String get cupJoinAction => 'انضم';
+
+  @override
+  String get cupStandingsTitle => 'الترتيب';
+
+  @override
+  String get cupYou => 'إنت';
+
+  @override
+  String get cupLeftTag => 'خرج';
+
+  @override
+  String get cupFormerPlayer => 'لاعب سابق';
+
+  @override
+  String get cupCodeTitle => 'كود الكاس';
+
+  @override
+  String get cupCodeHelp => 'ابعته عشان الناس تنضم لحد ما الكاس يخلص.';
+
+  @override
+  String get cupCodeCopy => 'انسخ كود الكاس';
+
+  @override
+  String get cupCodeShare => 'شارك كود الكاس';
+
+  @override
+  String get cupShareStandings => 'شارك الترتيب';
+
+  @override
+  String cupShareHeader(String name) {
+    return 'ترتيب كاس $name';
+  }
+
+  @override
+  String cupShareLine(int place, String name, String points) {
+    return 'المركز $place: $name، $points';
+  }
+
+  @override
+  String cupShareFooter(String code) {
+    return 'انضم بالكود $code على Guess Party.';
+  }
+
+  @override
+  String cupShareCode(String name, String code) {
+    return 'انضم لكاسي $name على Guess Party! الكود $code.';
+  }
+
+  @override
+  String get cupHowTitle => 'إزاي بيشتغل';
+
+  @override
+  String get cupHowEnds =>
+      'الكاس بيستمر 14 يوم. تقدر تنضم بالكود بتاعه لحد ما يخلص.';
+
+  @override
+  String get cupHowGames =>
+      'الجيم بيتحسب للكاس لو خلص، و 3 جولات على الأقل منه اتحسبت بـ 3 أصوات على الأقل لكل جولة، وآخر جولة اتحسبت كانت قبل ما الكاس يخلص، و 3 أعضاء على الأقل من الكاس بيتحسبوا فيه. إنت بتتحسب في الجيم لو انضميت للكاس قبل أول جولة فيه ولعبت 3 جولات على الأقل من الجولات المحسوبة دي.';
+
+  @override
+  String get cupHowPoints =>
+      'كل اللي بيتحسبوا بيترتبوا بنتيجتهم النهائية في الجيم، نفس الأرقام اللي في المنصة. المركز 1 بياخد 3 نقط للكاس، والمركز 2 ياخد 2، والمركز 3 ياخد 1، وباقي اللاعيبة صفر. لو النتيجة متساوية بياخدوا المركز الأعلى: اتنين متعادلين في المركز 1 ياخدوا 3 كل واحد، واللي بعدهم في المركز 3. النتيجة النهائية صفر بتاخد صفر نقط.';
+
+  @override
+  String get cupHowBest =>
+      'أحسن 5 جيمات ليك في الكاس هما اللي بيتحسبوا، فلو غبت سهرة مش هتحسم الكاس. اللي مجموعهم واحد بيشتركوا في نفس المركز. ومفيش كسر تعادل.';
+
+  @override
+  String get cupHowChampion =>
+      'كل اللي في المركز 1 وليه أكتر من صفر نقطة بيبقى بطل، لو الكاس فيه جيمين على الأقل. غير كده مفيش بطل.';
+
+  @override
+  String get cupLeaveButton => 'اخرج من الكاس';
+
+  @override
+  String cupLeaveTitle(String name) {
+    return 'تخرج من $name؟';
+  }
+
+  @override
+  String get cupLeaveBody =>
+      'النتايج اللي اتسجلت بالفعل هتفضل وتتحسب. تقدر تنضم تاني بالكود طول ما الكاس شغال.';
+
+  @override
+  String get cupLeftNotice => 'خرجت من الكاس';
+
+  @override
+  String get cupPlayFor => 'العبوا على كاس';
+
+  @override
+  String cupPlayingFor(String name) {
+    return 'بتلعبوا على كاس $name';
+  }
+
+  @override
+  String get cupNeedMembers =>
+      'لازم 3 أعضاء على الأقل من الكاس يكونوا في الغرفة عشان الجيم يتحسب.';
+
+  @override
+  String get cupNotMember =>
+      'إنت مش في الكاس ده، فالجيم ده مش هيتحسبلك. انضم ليه بالكود.';
+
+  @override
+  String get cupPickerTitle => 'العبوا على كاس';
+
+  @override
+  String get cupPickerHelp =>
+      'اختار واحد من كاساتك الشغالة. تقدر تغيّره لحد ما الجيم يبدأ.';
+
+  @override
+  String get cupPickerNone => 'من غير كاس';
+
+  @override
+  String cupGameOverTitle(String name) {
+    return 'كاس $name';
+  }
+
+  @override
+  String cupGameOverPoints(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'خدت $points نقطة للكاس',
+      many: 'خدت $points نقطة للكاس',
+      few: 'خدت $points نقط للكاس',
+      two: 'خدت نقطتين للكاس',
+      one: 'خدت نقطة واحدة للكاس',
+      zero: 'مفيش نقط للكاس المرة دي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cupGameOverNow(int place) {
+    return 'دلوقتي في المركز $place';
+  }
+
+  @override
+  String get cupGameOverNotCounted => 'الجيم ده ماتحسبش للكاس';
+
+  @override
+  String get cupGameOverWhy =>
+      'ممكن الجيم ما يتحسبش لو أقل من 3 جولات اتحسبوا بـ 3 أصوات على الأقل لكل جولة، أو لو أقل من 3 أعضاء من الكاس انضموا قبل الجيم ولعبوا 3 جولات على الأقل من دول، أو لو الكاس كان خلص. اضغط عشان تشوف إزاي بيشتغل.';
 }

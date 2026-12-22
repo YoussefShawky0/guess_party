@@ -18,6 +18,13 @@ import 'package:guess_party/features/challenges/data/datasources/challenges_remo
 import 'package:guess_party/features/challenges/data/repositories/challenges_repository_impl.dart';
 import 'package:guess_party/features/challenges/domain/repositories/challenges_repository.dart';
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
+import 'package:guess_party/features/cups/data/datasources/cups_remote_data_source.dart';
+import 'package:guess_party/features/cups/data/repositories/cups_repository_impl.dart';
+import 'package:guess_party/features/cups/domain/repositories/cups_repository.dart';
+import 'package:guess_party/features/cups/presentation/cubit/cup_cubit.dart';
+import 'package:guess_party/features/cups/presentation/cubit/cups_cubit.dart';
+import 'package:guess_party/features/cups/presentation/cubit/game_over_cup_cubit.dart';
+import 'package:guess_party/features/cups/presentation/cubit/room_cup_cubit.dart';
 import 'package:guess_party/features/friends/data/datasources/friends_remote_data_source.dart';
 import 'package:guess_party/features/friends/data/repositories/friends_repository_impl.dart';
 import 'package:guess_party/features/friends/domain/repositories/friends_repository.dart';
@@ -239,6 +246,28 @@ Future<void> init({required AppConfig config}) async {
   );
 
   sl.registerFactory(() => ChallengesCubit(repository: sl(), analytics: sl()));
+
+  // ============= Cups Feature =============
+
+  sl.registerLazySingleton<CupsRemoteDataSource>(
+    () => CupsRemoteDataSourceImpl(client: sl()),
+  );
+  sl.registerLazySingleton<CupsRepository>(
+    () => CupsRepositoryImpl(remoteDataSource: sl()),
+  );
+
+  sl.registerFactory(() => CupsCubit(repository: sl(), analytics: sl()));
+
+  sl.registerFactoryParam<CupCubit, String, void>(
+    (cupId, _) => CupCubit(repository: sl(), cupId: cupId, analytics: sl()),
+  );
+  sl.registerFactoryParam<RoomCupCubit, String, void>(
+    (roomId, _) =>
+        RoomCupCubit(repository: sl(), roomId: roomId, analytics: sl()),
+  );
+  sl.registerFactoryParam<GameOverCupCubit, String, void>(
+    (roomId, _) => GameOverCupCubit(repository: sl(), roomId: roomId),
+  );
 
   // ============= Stats Feature =============
 
