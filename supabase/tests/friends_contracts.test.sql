@@ -5,25 +5,25 @@ select plan(126);
 -- ---------------------------------------------------------------------------
 -- Fixtures
 -- ---------------------------------------------------------------------------
--- f1..01 Alice   f1..02 Bob     f1..03 Cara (guest, is_anonymous)
+-- f1..01 Alice   f1..02 Bob     f1..03 Cara (guest: no email, anonymous JWT)
 -- f1..04 Dan     f1..05 Eve     f1..06 Oldie (old client, no profile)
 -- f1..07 Mo (bad metadata)      f1..08 null metadata
 -- f1..09 Long (20-character name)
 -- f1..0a Zed (200 friends)      f1..0b Yan (50 sent requests)
 
-insert into auth.users (id, instance_id, aud, role, email, encrypted_password, raw_user_meta_data, is_anonymous, created_at, updated_at)
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, raw_user_meta_data, created_at, updated_at)
 values
-  ('f1000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-alice@example.test', '', '{"display_name":"Alice","avatar_id":"a03"}', false, now(), now()),
-  ('f1000000-0000-4000-8000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-bob@example.test', '', '{"display_name":"Bob"}', false, now(), now()),
-  ('f1000000-0000-4000-8000-000000000003', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', null, '', '{"username":"Cara"}', true, now(), now()),
-  ('f1000000-0000-4000-8000-000000000004', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-dan@example.test', '', '{"display_name":"Dan"}', false, now(), now()),
-  ('f1000000-0000-4000-8000-000000000005', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-eve@example.test', '', '{"display_name":"Eve"}', false, now(), now()),
-  ('f1000000-0000-4000-8000-000000000006', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-oldie@example.test', '', '{"display_name":"Oldie"}', false, now(), now()),
-  ('f1000000-0000-4000-8000-000000000007', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-mo@example.test', '', '{"display_name":42,"username":["Mo"],"avatar_id":7}', false, now(), now()),
-  ('f1000000-0000-4000-8000-000000000008', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'hidden-email@example.test', '', null, false, now(), now()),
-  ('f1000000-0000-4000-8000-000000000009', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-long@example.test', '', '{"display_name":"Abcdefghijklmnopqrst"}', false, now(), now()),
-  ('f1000000-0000-4000-8000-00000000000a', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-zed@example.test', '', '{"display_name":"Zed"}', false, now(), now()),
-  ('f1000000-0000-4000-8000-00000000000b', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-yan@example.test', '', '{"display_name":"Yan"}', false, now(), now());
+  ('f1000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-alice@example.test', '', '{"display_name":"Alice","avatar_id":"a03"}', now(), now()),
+  ('f1000000-0000-4000-8000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-bob@example.test', '', '{"display_name":"Bob"}', now(), now()),
+  ('f1000000-0000-4000-8000-000000000003', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', null, '', '{"username":"Cara"}', now(), now()),
+  ('f1000000-0000-4000-8000-000000000004', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-dan@example.test', '', '{"display_name":"Dan"}', now(), now()),
+  ('f1000000-0000-4000-8000-000000000005', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-eve@example.test', '', '{"display_name":"Eve"}', now(), now()),
+  ('f1000000-0000-4000-8000-000000000006', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-oldie@example.test', '', '{"display_name":"Oldie"}', now(), now()),
+  ('f1000000-0000-4000-8000-000000000007', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-mo@example.test', '', '{"display_name":42,"username":["Mo"],"avatar_id":7}', now(), now()),
+  ('f1000000-0000-4000-8000-000000000008', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'hidden-email@example.test', '', null, now(), now()),
+  ('f1000000-0000-4000-8000-000000000009', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-long@example.test', '', '{"display_name":"Abcdefghijklmnopqrst"}', now(), now()),
+  ('f1000000-0000-4000-8000-00000000000a', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-zed@example.test', '', '{"display_name":"Zed"}', now(), now()),
+  ('f1000000-0000-4000-8000-00000000000b', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'fr-yan@example.test', '', '{"display_name":"Yan"}', now(), now());
 
 -- 200 accounts befriended by Zed, 50 accounts with a pending request from Yan.
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
