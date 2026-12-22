@@ -15,6 +15,7 @@ class AppRoutes {
   static const String createRoom = '/create-room';
   static const String joinRoom = '/join-room';
   static const String stats = '/stats';
+  static const String friends = '/friends';
 
   // ── Route templates (GoRouter path: definitions — keep :roomId syntax) ──
   static const String roomWaitingTemplate = '/room/:roomId/waiting';

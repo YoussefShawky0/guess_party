@@ -1432,4 +1432,165 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get avatarSaveFailed => 'تعذّر حفظ صورتك. حاول مرة أخرى.';
+
+  @override
+  String get friendsTitle => 'الأصحاب';
+
+  @override
+  String get friendsEntryTooltip => 'الأصحاب';
+
+  @override
+  String friendsEntryRequestsTooltip(int count) {
+    return 'الأصحاب، $count مستنيينك';
+  }
+
+  @override
+  String get friendsMyCodeTitle => 'كود صداقتك';
+
+  @override
+  String get friendsMyCodeHelp => 'ابعته لأصحابك عشان يضيفوك.';
+
+  @override
+  String get friendCodeCopy => 'انسخ كود الصداقة';
+
+  @override
+  String get friendCodeCopied => 'الكود اتنسخ';
+
+  @override
+  String get friendCodeShare => 'شارك كود الصداقة';
+
+  @override
+  String friendCodeShareMessage(String code) {
+    return 'ضيفني على Guess Party! كود صداقتي $code.';
+  }
+
+  @override
+  String get friendsAddByCodeTitle => 'ضيف صاحب';
+
+  @override
+  String get friendCodeFieldLabel => 'كود الصداقة';
+
+  @override
+  String get friendAddButton => 'ضيف';
+
+  @override
+  String get friendRequestSentNotice => 'الطلب اتبعت';
+
+  @override
+  String get friendRequestAcceptedNotice => 'بقيتوا أصحاب';
+
+  @override
+  String get friendsIncomingTitle => 'طلبات الصداقة';
+
+  @override
+  String get friendAccept => 'اقبل';
+
+  @override
+  String get friendDecline => 'ارفض';
+
+  @override
+  String get friendsListTitle => 'الأصحاب';
+
+  @override
+  String get friendsSentTitle => 'الطلبات اللي بعتّها';
+
+  @override
+  String get friendCancelRequest => 'إلغاء';
+
+  @override
+  String get friendsBlockedTitle => 'اللي حظرتهم';
+
+  @override
+  String get friendUnblock => 'شيل الحظر';
+
+  @override
+  String friendMenuTooltip(String name) {
+    return 'خيارات $name';
+  }
+
+  @override
+  String get friendRemove => 'شيل الصاحب';
+
+  @override
+  String get friendBlock => 'احظر';
+
+  @override
+  String friendRemoveTitle(String name) {
+    return 'تشيل $name؟';
+  }
+
+  @override
+  String get friendRemoveBody =>
+      'مش هتبقوا أصحاب. تقدروا تضيفوا بعض تاني بعدين.';
+
+  @override
+  String get friendRemoveConfirm => 'شيل';
+
+  @override
+  String friendBlockTitle(String name) {
+    return 'تحظر $name؟';
+  }
+
+  @override
+  String get friendBlockBody =>
+      'هيتشال من أصحابك، ومش هتوصلك طلباته ولا دعواته.';
+
+  @override
+  String get friendBlockConfirm => 'احظر';
+
+  @override
+  String get friendsEmptyTitle => 'لسه معندكش أصحاب';
+
+  @override
+  String get friendsEmptyBody => 'ابعت كود صداقتك، أو ضيف ناس بعد الجيم.';
+
+  @override
+  String get friendsGuestNudge =>
+      'لو مسحت التطبيق، أصحابك هيضيعوا إلا لو أمّنت حسابك.';
+
+  @override
+  String friendInviteCardText(String name) {
+    return '$name عزمك تلعبوا';
+  }
+
+  @override
+  String get friendInviteJoin => 'انضم';
+
+  @override
+  String get friendInviteNotNow => 'مش دلوقتي';
+
+  @override
+  String friendAddToFriends(String name) {
+    return 'ضيف $name كصاحب';
+  }
+
+  @override
+  String friendAcceptRequestFrom(String name) {
+    return 'اقبل طلب الصداقة من $name';
+  }
+
+  @override
+  String get friendRequestSentLabel => 'طلب الصداقة اتبعت';
+
+  @override
+  String get friendAlreadyFriends => 'إنتوا أصحاب';
+
+  @override
+  String get inviteFriendsButton => 'اعزم أصحابك';
+
+  @override
+  String get inviteFriendsTitle => 'اعزم أصحابك';
+
+  @override
+  String get inviteFriendsEmpty =>
+      'لسه معندكش أصحاب. ابعت كود صداقتك من شاشة الأصحاب، أو ضيف ناس بعد الجيم.';
+
+  @override
+  String get inviteFriendsAllHere => 'كل أصحابك موجودين في الغرفة دي.';
+
+  @override
+  String get inviteFriendAction => 'اعزم';
+
+  @override
+  String get inviteFriendInvited => 'اتعزم';
 }

@@ -8,6 +8,8 @@ import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
+import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 import 'package:guess_party/features/room/presentation/cubit/rematch_invite_cubit.dart';
@@ -16,6 +18,7 @@ import 'package:guess_party/features/stats/presentation/views/widgets/new_badges
 import 'package:guess_party/shared/design/animated_game_background.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
+import 'widgets/friend_add_control.dart';
 import 'widgets/leaderboard_list_widget.dart';
 import 'widgets/rematch_invite_card.dart';
 import 'widgets/podium_widget.dart';
@@ -41,6 +44,11 @@ class GameOverView extends StatefulWidget {
   /// The view loads and closes it; failures stay silent.
   final PlayerStatsCubit Function()? createPlayerStatsCubit;
 
+  /// Builds the cubit behind the "add friend" controls. Online Mode only: the
+  /// controls never show in Shared-Device Mode, even when this is set. The
+  /// view loads and closes it; failures stay silent.
+  final RoomFriendsCubit Function()? createRoomFriendsCubit;
+
   const GameOverView({
     super.key,
     required this.players,
@@ -52,6 +60,7 @@ class GameOverView extends StatefulWidget {
     this.roomRepository,
     this.createRematchInviteCubit,
     this.createPlayerStatsCubit,
+    this.createRoomFriendsCubit,
   });
 
   @override
@@ -64,6 +73,7 @@ class _GameOverViewState extends State<GameOverView> {
   bool _preparingRematch = false;
   RematchInviteCubit? _inviteCubit;
   PlayerStatsCubit? _statsCubit;
+  RoomFriendsCubit? _friendsCubit;
 
   List<Player> get players => widget.players;
   Map<String, int> get playerScores => widget.playerScores;
@@ -79,12 +89,30 @@ class _GameOverViewState extends State<GameOverView> {
     // so they can unlock badges too. Fire and forget: the buttons never wait
     // for the stats.
     _statsCubit = widget.createPlayerStatsCubit?.call()?..load();
+    _startFriends();
+  }
+
+  /// Friends are an extra: nothing here may break the results, so every
+  /// failure ends in "no friend controls".
+  void _startFriends() {
+    if (widget.createRoomFriendsCubit == null ||
+        widget.gameMode != GameConstants.gameModeOnline) {
+      return;
+    }
+    try {
+      final cubit = widget.createRoomFriendsCubit!();
+      _friendsCubit = cubit;
+      cubit.load().catchError((_) {});
+    } catch (_) {
+      // Keeps the cubit (if it was built) with empty relations.
+    }
   }
 
   @override
   void dispose() {
     _inviteCubit?.close();
     _statsCubit?.close();
+    _friendsCubit?.close();
     super.dispose();
   }
 
@@ -188,6 +216,50 @@ class _GameOverViewState extends State<GameOverView> {
     );
   }
 
+  /// The control for [player], or null when friends are off. Relations are
+  /// keyed by the players row id, not the account id. Nothing is shown for
+  /// me: my own id is never in the map.
+  Widget Function(Player)? get _friendControlBuilder {
+    final cubit = _friendsCubit;
+    if (cubit == null) return null;
+    return (player) => BlocBuilder<RoomFriendsCubit, RoomFriendsState>(
+      bloc: cubit,
+      buildWhen: (a, b) =>
+          a.relations[player.id] != b.relations[player.id] ||
+          a.busyPlayerIds.contains(player.id) !=
+              b.busyPlayerIds.contains(player.id),
+      builder: (context, state) => FriendAddControl(
+        name: player.username,
+        relation: state.relations[player.id],
+        busy: state.busyPlayerIds.contains(player.id),
+        onPressed: () => _addFriend(cubit, player),
+      ),
+    );
+  }
+
+  Future<void> _addFriend(RoomFriendsCubit cubit, Player player) async {
+    final result = await cubit.add(player.id);
+    if (!mounted) return;
+    final l10n = context.l10n;
+    result.fold(
+      (failure) => ErrorSnackBar.show(
+        context,
+        localizedErrorMessage(l10n, failure.code),
+      ),
+      (outcome) => ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              outcome == FriendRequestOutcome.accepted
+                  ? l10n.friendRequestAcceptedNotice
+                  : l10n.friendRequestSentNotice,
+            ),
+          ),
+        ),
+    );
+  }
+
   Widget _buildNewBadgesCard() {
     return BlocBuilder<PlayerStatsCubit, PlayerStatsState>(
       bloc: _statsCubit,
@@ -272,6 +344,7 @@ class _GameOverViewState extends State<GameOverView> {
                     child: PodiumWidget(
                       topPlayers: top3,
                       playerScores: playerScores,
+                      friendControlBuilder: _friendControlBuilder,
                     ),
                   ),
                 ),
@@ -285,6 +358,7 @@ class _GameOverViewState extends State<GameOverView> {
                         players: rest,
                         playerScores: playerScores,
                         startRank: 4,
+                        friendControlBuilder: _friendControlBuilder,
                       ),
                     ),
                   ),

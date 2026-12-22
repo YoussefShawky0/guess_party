@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/invited_players_section.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/players_list.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/room_code_card.dart';
@@ -13,6 +16,10 @@ class WaitingRoomBody extends StatefulWidget {
   final VoidCallback onStartGame;
   final Widget Function(String roomId)? playersListBuilder;
 
+  /// Opens the "Invite friends" sheet. Null (Shared-Device Mode, or friends
+  /// not available) hides the button.
+  final VoidCallback? onInviteFriends;
+
   const WaitingRoomBody({
     super.key,
     required this.roomId,
@@ -21,6 +28,7 @@ class WaitingRoomBody extends StatefulWidget {
     required this.playerCount,
     required this.onStartGame,
     this.playersListBuilder,
+    this.onInviteFriends,
   });
 
   @override
@@ -66,6 +74,17 @@ class _WaitingRoomBodyState extends State<WaitingRoomBody> {
             RoomCodeCard(roomCode: widget.roomCode),
             SizedBox(height: isTablet ? 24 : 20),
             ShareRoomButton(roomCode: widget.roomCode),
+            if (widget.onInviteFriends != null) ...[
+              const SizedBox(height: 12),
+              GameButton(
+                key: const Key('waiting-room-invite-friends'),
+                variant: GameButtonVariant.secondary,
+                size: GameButtonSize.md,
+                label: context.l10n.inviteFriendsButton,
+                icon: const FaIcon(FontAwesomeIcons.userPlus),
+                onPressed: widget.onInviteFriends,
+              ),
+            ],
             SizedBox(height: isTablet ? 32 : 24),
             if (widget.isHost) const InvitedPlayersScope(),
             Expanded(

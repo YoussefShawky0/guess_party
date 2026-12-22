@@ -15,6 +15,11 @@ import 'package:guess_party/features/auth/presentation/views/auth_view.dart';
 import 'package:guess_party/features/auth/presentation/views/login_view.dart';
 import 'package:guess_party/features/auth/presentation/views/reset_password_view.dart';
 import 'package:guess_party/features/auth/presentation/views/account_upgrade_view.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/invite_friends_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
+import 'package:guess_party/features/friends/presentation/views/friends_view.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/cubit/local_role_reveal_cubit.dart';
 import 'package:guess_party/features/game/presentation/views/game_over_view.dart';
@@ -116,19 +121,36 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (_) => sl<HomeCubit>()..loadUserInfo()),
-            BlocProvider(
-              create: (_) => sl<BadgeSummaryCubit>(
-                param1: sl<AuthSessionService>().currentUserId ?? '',
-              )..load(),
+        builder: (context, state) {
+          final userId = sl<AuthSessionService>().currentUserId;
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => sl<HomeCubit>()..loadUserInfo()),
+              BlocProvider(
+                create: (_) =>
+                    sl<BadgeSummaryCubit>(param1: userId ?? '')..load(),
+              ),
+              // Friends are extras: HomeView shows nothing for them when
+              // these fail or are missing.
+              BlocProvider(create: (_) => sl<FriendsCubit>()..load()),
+              if (userId != null)
+                BlocProvider(
+                  create: (_) =>
+                      sl<FriendInvitesCubit>(param1: userId)..start(),
+                ),
+            ],
+            child: HomeView(
+              config: sl<AppConfig>(),
+              bannerStore: sl<GuestBannerStore>(),
             ),
-          ],
-          child: HomeView(
-            config: sl<AppConfig>(),
-            bannerStore: sl<GuestBannerStore>(),
-          ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.friends,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<FriendsCubit>()..load(),
+          child: FriendsView(isGuest: sl<AuthSessionService>().isAnonymous),
         ),
       ),
       GoRoute(
@@ -197,6 +219,9 @@ class AppRouter {
               roomId: roomId,
               currentUserIdResolver: () =>
                   sl<AuthSessionService>().currentUserId,
+              // The view only uses it for Online rooms.
+              createInviteFriendsCubit: () =>
+                  sl<InviteFriendsCubit>(param1: roomId),
             ),
           );
         },
@@ -338,6 +363,11 @@ class AppRouter {
                 : () => sl<RematchInviteCubit>(
                     param1: (previousRoomId: roomId, userId: currentUserId),
                   ),
+            // Online Mode only: Shared-Device players have no account.
+            createRoomFriendsCubit:
+                gameMode is! String || gameMode == GameConstants.gameModeOnline
+                ? () => sl<RoomFriendsCubit>(param1: roomId)
+                : null,
           );
         },
       ),
