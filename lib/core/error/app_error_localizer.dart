@@ -37,6 +37,13 @@ String localizedErrorMessage(
   AppErrorCode.invalidUsername => l10n.errInvalidUsername,
   AppErrorCode.roomNotFinished => l10n.errRoomNotFinished,
   AppErrorCode.inviteNotFound => l10n.errInviteNotFound,
+  AppErrorCode.friendCodeNotFound => l10n.errFriendCodeNotFound,
+  AppErrorCode.cannotAddSelf => l10n.errCannotAddSelf,
+  AppErrorCode.friendLimitReached => l10n.errFriendLimitReached,
+  AppErrorCode.friendRequestNotFound => l10n.errFriendRequestNotFound,
+  AppErrorCode.notFriends => l10n.errNotFriends,
+  AppErrorCode.unblockFirst => l10n.errUnblockFirst,
+  AppErrorCode.inviteExpired => l10n.errInviteExpired,
   AppErrorCode.selfVote => l10n.cannotVoteSelf,
   AppErrorCode.notEnoughPlayersToAdvance => l10n.connectedPlayersRequired(
     minConnectedPlayersToAdvance,

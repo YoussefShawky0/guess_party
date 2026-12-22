@@ -1320,6 +1320,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errInviteNotFound => 'This invite is no longer available.';
 
   @override
+  String get errFriendCodeNotFound =>
+      'No player has this code. Check it and try again.';
+
+  @override
+  String get errCannotAddSelf => 'That is your own code.';
+
+  @override
+  String get errFriendLimitReached =>
+      'The friends or requests limit is reached.';
+
+  @override
+  String get errFriendRequestNotFound =>
+      'This friend request is no longer available.';
+
+  @override
+  String get errNotFriends => 'You can only invite your friends.';
+
+  @override
+  String get errUnblockFirst => 'You blocked this player. Unblock them first.';
+
+  @override
+  String get errInviteExpired => 'This invite has expired.';
+
+  @override
   String get statsTitle => 'My Stats';
 
   @override

@@ -14,6 +14,10 @@ import 'package:guess_party/features/auth/data/datasources/auth_api_client.dart'
 import 'package:guess_party/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:guess_party/features/auth/domain/repositories/auth_repository.dart';
 import 'package:guess_party/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/invite_friends_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
 import 'package:guess_party/features/game/data/datasources/game_remote_data_source.dart';
 import 'package:guess_party/features/game/data/repositories/game_repository_impl.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
@@ -182,6 +186,25 @@ Future<void> init({required AppConfig config}) async {
 
   sl.registerFactoryParam<RoomInvitesCubit, String, void>(
     (roomId, _) => RoomInvitesCubit(repository: sl(), roomId: roomId),
+  );
+
+  // ============= Friends Feature =============
+
+  sl.registerFactory(() => FriendsCubit(repository: sl(), analytics: sl()));
+
+  sl.registerFactoryParam<RoomFriendsCubit, String, void>(
+    (roomId, _) =>
+        RoomFriendsCubit(repository: sl(), roomId: roomId, analytics: sl()),
+  );
+
+  sl.registerFactoryParam<InviteFriendsCubit, String, void>(
+    (roomId, _) =>
+        InviteFriendsCubit(repository: sl(), roomId: roomId, analytics: sl()),
+  );
+
+  sl.registerFactoryParam<FriendInvitesCubit, String, void>(
+    (userId, _) =>
+        FriendInvitesCubit(repository: sl(), userId: userId, analytics: sl()),
   );
 
   // ============= Stats Feature =============

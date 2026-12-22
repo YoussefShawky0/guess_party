@@ -2486,6 +2486,48 @@ abstract class AppLocalizations {
   /// **'This invite is no longer available.'**
   String get errInviteNotFound;
 
+  /// No description provided for @errFriendCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No player has this code. Check it and try again.'**
+  String get errFriendCodeNotFound;
+
+  /// No description provided for @errCannotAddSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'That is your own code.'**
+  String get errCannotAddSelf;
+
+  /// No description provided for @errFriendLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'The friends or requests limit is reached.'**
+  String get errFriendLimitReached;
+
+  /// No description provided for @errFriendRequestNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This friend request is no longer available.'**
+  String get errFriendRequestNotFound;
+
+  /// No description provided for @errNotFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only invite your friends.'**
+  String get errNotFriends;
+
+  /// No description provided for @errUnblockFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked this player. Unblock them first.'**
+  String get errUnblockFirst;
+
+  /// No description provided for @errInviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite has expired.'**
+  String get errInviteExpired;
+
   /// No description provided for @statsTitle.
   ///
   /// In en, this message translates to:

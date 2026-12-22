@@ -139,6 +139,42 @@ final class RematchInviteAnsweredEvent extends AnalyticsEvent {
   Map<String, Object> get params => {'accepted': accepted ? 'true' : 'false'};
 }
 
+/// Where a friend request was sent from.
+enum FriendRequestSource { code, gameOver }
+
+final class FriendRequestSentEvent extends AnalyticsEvent {
+  const FriendRequestSentEvent({required this.source});
+
+  final FriendRequestSource source;
+
+  @override
+  String get name => 'friend_request_sent';
+
+  @override
+  Map<String, Object> get params => {
+    'source': source == FriendRequestSource.code ? 'code' : 'game_over',
+  };
+}
+
+final class FriendInviteSentEvent extends AnalyticsEvent {
+  const FriendInviteSentEvent();
+
+  @override
+  String get name => 'friend_invite_sent';
+}
+
+final class FriendInviteAnsweredEvent extends AnalyticsEvent {
+  const FriendInviteAnsweredEvent({required this.accepted});
+
+  final bool accepted;
+
+  @override
+  String get name => 'friend_invite_answered';
+
+  @override
+  Map<String, Object> get params => {'accepted': accepted ? 'true' : 'false'};
+}
+
 final class StatsViewedEvent extends AnalyticsEvent {
   const StatsViewedEvent();
 

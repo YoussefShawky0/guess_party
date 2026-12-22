@@ -1303,6 +1303,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errInviteNotFound => 'الدعوة دي مبقتش متاحة.';
 
   @override
+  String get errFriendCodeNotFound => 'مفيش لاعب بالكود ده. راجعه وجرّب تاني.';
+
+  @override
+  String get errCannotAddSelf => 'ده الكود بتاعك إنت.';
+
+  @override
+  String get errFriendLimitReached => 'عدد الأصحاب أو الطلبات وصل للحد الأقصى.';
+
+  @override
+  String get errFriendRequestNotFound => 'طلب الصداقة ده مبقاش موجود.';
+
+  @override
+  String get errNotFriends => 'تقدر تعزم أصحابك بس.';
+
+  @override
+  String get errUnblockFirst => 'إنت حاظر اللاعب ده. شيل الحظر الأول.';
+
+  @override
+  String get errInviteExpired => 'الدعوة دي انتهت.';
+
+  @override
   String get statsTitle => 'إحصائياتي';
 
   @override
