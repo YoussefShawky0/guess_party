@@ -8,6 +8,9 @@ import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/update_service.dart';
+import 'package:guess_party/features/friends/domain/entities/friend_room_invite.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
@@ -17,8 +20,13 @@ import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubi
 import 'package:in_app_update/in_app_update.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/animated_game_background.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
+import 'package:guess_party/shared/widgets/error_snackbar.dart';
+
+import 'widgets/friend_invite_card.dart';
 import 'widgets/guest_banner.dart';
 import 'widgets/home_action_buttons.dart';
 import 'widgets/home_hero.dart';
@@ -43,11 +51,113 @@ class HomeView extends StatefulWidget {
   State<HomeView> createState() => _HomeViewState();
 }
 
-class _HomeViewState extends State<HomeView> {
+class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _checkForUpdates();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _reloadFriends(invites: true);
+  }
+
+  // ── Friends ──────────────────────────────────────────────────────────────
+  // Friends features must never affect Home: a missing provider, a failing
+  // factory or a failing call all end up as "nothing extra on screen".
+
+  T? _optional<T extends StateStreamableSource<Object?>>() {
+    try {
+      return context.read<T>();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _silently(Future<void> Function() call) {
+    try {
+      call().catchError((_) {});
+    } catch (_) {
+      // Stays silent: Home looks the same without friends.
+    }
+  }
+
+  void _reloadFriends({required bool invites}) {
+    final friends = _optional<FriendsCubit>();
+    if (friends != null) _silently(friends.load);
+    if (!invites) return;
+    final inviteCubit = _optional<FriendInvitesCubit>();
+    if (inviteCubit != null) _silently(inviteCubit.refresh);
+  }
+
+  Future<void> _openFriends() async {
+    final router = GoRouter.of(context);
+    await router.push<void>(AppRoutes.friends);
+    if (!mounted) return;
+    _reloadFriends(invites: false);
+  }
+
+  Future<void> _joinInvite(
+    FriendInvitesCubit cubit,
+    FriendRoomInvite invite,
+  ) async {
+    final result = await cubit.accept(invite);
+    if (!mounted) return;
+    result.fold(
+      (failure) => ErrorSnackBar.show(
+        context,
+        localizedErrorMessage(context.l10n, failure.code),
+      ),
+      (joined) => context.go(AppRoutes.roomWaiting(joined.roomId)),
+    );
+  }
+
+  Widget _buildInviteCard() {
+    final cubit = _optional<FriendInvitesCubit>();
+    if (cubit == null) return const SizedBox.shrink();
+    return BlocBuilder<FriendInvitesCubit, FriendInvitesState>(
+      bloc: cubit,
+      builder: (context, state) {
+        if (state.invites.isEmpty) return const SizedBox.shrink();
+        final invite = state.invites.first;
+        final joiningId = state.joiningInviteId;
+        return FriendInviteCard(
+          key: ValueKey(invite.id),
+          invite: invite,
+          isJoining: joiningId == invite.id,
+          disabled: joiningId != null && joiningId != invite.id,
+          onJoin: () => _joinInvite(cubit, invite),
+          onDecline: () => _silently(() => cubit.decline(invite)),
+        );
+      },
+    );
+  }
+
+  Widget _buildTopBar(UserInfo? user, BadgeSummary? summary) {
+    Widget bar(int pending, VoidCallback? onFriends) => HomeTopBar(
+      userInfo: user,
+      summary: summary,
+      onProfile: () => _openProfile(user!, summary),
+      onTrophy: () => context.push(AppRoutes.stats),
+      onSettings: () => context.push(AppRoutes.settings),
+      onFriends: onFriends,
+      pendingFriendRequests: pending,
+    );
+
+    final friends = _optional<FriendsCubit>();
+    if (friends == null) return bar(0, null);
+    return BlocBuilder<FriendsCubit, FriendsState>(
+      bloc: friends,
+      builder: (context, state) => bar(state.pendingCount, _openFriends),
+    );
   }
 
   // Check for app updates using the UpdateService
@@ -131,6 +241,13 @@ class _HomeViewState extends State<HomeView> {
         router.push(AppRoutes.stats);
       case ProfileAction.logout:
         await _logout(user, homeCubit, router);
+      case ProfileAction.changeAvatar:
+        final picked = await showAvatarPicker(
+          context,
+          selectedId: AvatarCatalog.resolve(user.avatarId, seed: user.id),
+        );
+        if (!mounted || picked == null || picked == user.avatarId) return;
+        await homeCubit.changeAvatar(picked);
     }
   }
 
@@ -206,6 +323,13 @@ class _HomeViewState extends State<HomeView> {
           if (state is HomeSignedOut) {
             context.read<BadgeSummaryCubit>().clear();
           }
+          if (state is HomeLoaded && state.avatarSaveFailed) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(content: Text(context.l10n.avatarSaveFailed)),
+              );
+          }
         },
         child: AnimatedGameBackground(
           child: SafeArea(
@@ -215,13 +339,7 @@ class _HomeViewState extends State<HomeView> {
                   final user = state is HomeLoaded ? state.userInfo : null;
                   return Column(
                     children: [
-                      HomeTopBar(
-                        userInfo: user,
-                        summary: summary,
-                        onProfile: () => _openProfile(user!, summary),
-                        onTrophy: () => context.push(AppRoutes.stats),
-                        onSettings: () => context.push(AppRoutes.settings),
-                      ),
+                      _buildTopBar(user, summary),
                       Expanded(
                         child: _buildBody(
                           context,
@@ -288,6 +406,7 @@ class _HomeViewState extends State<HomeView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _buildInviteCard(),
                       if (showBanner)
                         GuestBanner(userId: user.id, store: widget.bannerStore),
                       // 3:2 keeps the hero a little closer to the buttons

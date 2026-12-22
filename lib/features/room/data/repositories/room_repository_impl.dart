@@ -22,6 +22,8 @@ class RoomRepositoryImpl implements RoomRepository {
     required String gameMode,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   }) async {
     try {
       final room = await remoteDataSource.createRoom(
@@ -33,6 +35,8 @@ class RoomRepositoryImpl implements RoomRepository {
         gameMode: gameMode,
         hostUsername: hostUsername,
         localNames: localNames,
+        hostAvatarId: hostAvatarId,
+        localAvatarIds: localAvatarIds,
       );
       return Right(room);
     } catch (e) {
@@ -64,6 +68,8 @@ class RoomRepositoryImpl implements RoomRepository {
     required int roundDuration,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   }) async {
     try {
       return Right(
@@ -76,6 +82,8 @@ class RoomRepositoryImpl implements RoomRepository {
           roundDuration: roundDuration,
           hostUsername: hostUsername,
           localNames: localNames,
+          hostAvatarId: hostAvatarId,
+          localAvatarIds: localAvatarIds,
         ),
       );
     } catch (e) {

@@ -29,6 +29,26 @@ class _FakeGameRepository extends Fake implements GameRepository {
   }) async => result;
 }
 
+/// Fails [failures] times, then succeeds.
+class _FlakyExtendRepository extends Fake implements GameRepository {
+  _FlakyExtendRepository(this.failures);
+
+  int failures;
+  int calls = 0;
+
+  @override
+  Future<Either<Failure, void>> extendLocalRoleReveal({
+    required String roundId,
+    required int seconds,
+  }) async {
+    calls++;
+    if (failures-- > 0) return const Left(ServerFailure('offline'));
+    return const Right(null);
+  }
+}
+
+Future<void> _noWait(Duration _) async {}
+
 LocalRoleRevealCubit _cubit(Either<Failure, LocalRoleRevealData> result) =>
     LocalRoleRevealCubit(repository: _FakeGameRepository(result));
 
@@ -78,6 +98,32 @@ void main() {
     );
     await cubit.load('room-1');
     expect(cubit.state, isA<LocalRoleRevealFailure>());
+    await cubit.close();
+  });
+
+  test('extendReveal retries a dropped request and then succeeds', () async {
+    final repo = _FlakyExtendRepository(2);
+    final cubit = LocalRoleRevealCubit(repository: repo);
+    final ok = await cubit.extendReveal(
+      roundId: 'r1',
+      seconds: 30,
+      wait: _noWait,
+    );
+    expect(ok, isTrue);
+    expect(repo.calls, 3);
+    await cubit.close();
+  });
+
+  test('extendReveal gives up after three failed attempts', () async {
+    final repo = _FlakyExtendRepository(99);
+    final cubit = LocalRoleRevealCubit(repository: repo);
+    final ok = await cubit.extendReveal(
+      roundId: 'r1',
+      seconds: 30,
+      wait: _noWait,
+    );
+    expect(ok, isFalse);
+    expect(repo.calls, 3);
     await cubit.close();
   });
 }

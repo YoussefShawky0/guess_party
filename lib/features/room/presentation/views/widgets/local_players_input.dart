@@ -3,10 +3,20 @@ import 'package:flutter/scheduler.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
 
 class LocalPlayersInput extends StatefulWidget {
   final int maxPlayers;
   final ValueChanged<List<String>> onPlayersChanged;
+
+  /// Avatar ids of the same players, in the same order as the names reported
+  /// to [onPlayersChanged] (empty-name rows are dropped from both).
+  final ValueChanged<List<String>>? onAvatarsChanged;
+
+  /// Avatars to pre-fill, in field order (used by Play Again).
+  final List<String?> initialAvatarIds;
 
   /// Names to pre-fill, in field order (used by Play Again).
   final List<String> initialNames;
@@ -15,6 +25,8 @@ class LocalPlayersInput extends StatefulWidget {
     super.key,
     required this.maxPlayers,
     required this.onPlayersChanged,
+    this.onAvatarsChanged,
+    this.initialAvatarIds = const [],
     this.initialNames = const [],
   });
 
@@ -25,6 +37,12 @@ class LocalPlayersInput extends StatefulWidget {
 class _LocalPlayersInputState extends State<LocalPlayersInput> {
   final List<TextEditingController> _controllers = [];
   final List<String> _playerNames = [];
+  final List<String> _avatarIds = [];
+
+  /// Distinct by default (7 is coprime with the 24 avatars) so a fresh table
+  /// never starts with two identical faces.
+  static String _defaultAvatarFor(int index) =>
+      AvatarCatalog.ids[(index * 7) % AvatarCatalog.ids.length];
 
   @override
   void initState() {
@@ -54,6 +72,7 @@ class _LocalPlayersInputState extends State<LocalPlayersInput> {
         controller.addListener(() => _updatePlayerNames());
         _controllers.add(controller);
         _playerNames.add('');
+        _avatarIds.add(_defaultAvatarFor(i));
       }
     } else if (newMax < oldMax) {
       // Remove extra controllers
@@ -61,6 +80,7 @@ class _LocalPlayersInputState extends State<LocalPlayersInput> {
         _controllers[i].dispose();
         _controllers.removeAt(i);
         _playerNames.removeAt(i);
+        _avatarIds.removeAt(i);
       }
     }
     // Defer the callback to after the build phase
@@ -79,11 +99,20 @@ class _LocalPlayersInputState extends State<LocalPlayersInput> {
     }
     _controllers.clear();
     _playerNames.clear();
+    _avatarIds.clear();
 
     for (int i = 0; i < count; i++) {
       final initial = i < widget.initialNames.length
           ? widget.initialNames[i].trim()
           : '';
+      final initialAvatar = i < widget.initialAvatarIds.length
+          ? widget.initialAvatarIds[i]
+          : null;
+      _avatarIds.add(
+        AvatarCatalog.isValid(initialAvatar)
+            ? initialAvatar!
+            : _defaultAvatarFor(i),
+      );
       final controller = TextEditingController(text: initial);
       controller.addListener(() => _updatePlayerNames());
       _controllers.add(controller);
@@ -101,11 +130,26 @@ class _LocalPlayersInputState extends State<LocalPlayersInput> {
   }
 
   void _notifyPlayersChanged() {
-    final names = _controllers
-        .map((c) => c.text.trim())
-        .where((name) => name.isNotEmpty)
-        .toList();
+    final names = <String>[];
+    final avatars = <String>[];
+    for (var i = 0; i < _controllers.length; i++) {
+      final name = _controllers[i].text.trim();
+      if (name.isEmpty) continue;
+      names.add(name);
+      avatars.add(_avatarIds[i]);
+    }
     widget.onPlayersChanged(names);
+    widget.onAvatarsChanged?.call(avatars);
+  }
+
+  Future<void> _pickAvatar(int index) async {
+    final picked = await showAvatarPicker(
+      context,
+      selectedId: _avatarIds[index],
+    );
+    if (!mounted || picked == null || picked == _avatarIds[index]) return;
+    setState(() => _avatarIds[index] = picked);
+    _notifyPlayersChanged();
   }
 
   @override
@@ -180,14 +224,23 @@ class _LocalPlayersInputState extends State<LocalPlayersInput> {
                       context,
                     ).textSecondary.withValues(alpha: 0.5),
                   ),
-                  prefixIcon: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: FaIcon(
-                      FontAwesomeIcons.user,
-                      color: _playerNames[index].isEmpty
-                          ? AppColors.of(context).textSecondary
-                          : AppColors.primary,
-                      size: 18,
+                  prefixIcon: Semantics(
+                    button: true,
+                    label: context.l10n.changeAvatar,
+                    excludeSemantics: true,
+                    onTap: () => _pickAvatar(index),
+                    child: GestureDetector(
+                      key: Key('local-avatar-$index'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _pickAvatar(index),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: PlayerAvatar(
+                          name: _playerNames[index],
+                          size: 40,
+                          avatarId: _avatarIds[index],
+                        ),
+                      ),
                     ),
                   ),
                   border: OutlineInputBorder(

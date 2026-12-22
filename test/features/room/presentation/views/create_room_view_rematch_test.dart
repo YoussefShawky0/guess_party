@@ -29,6 +29,7 @@ class _RecordingCubit extends RoomCubit {
   _RecordingCubit() : super(repository: _FakeRepo());
 
   final calls = <Map<String, Object?>>[];
+  List<String?>? lastAvatars;
 
   @override
   Future<void> createRematch({
@@ -39,7 +40,9 @@ class _RecordingCubit extends RoomCubit {
     required int roundDuration,
     required String username,
     List<String>? localPlayerNames,
+    List<String?>? localPlayerAvatarIds,
   }) async {
+    lastAvatars = localPlayerAvatarIds;
     calls.add({
       'previous': seed.previousRoomId,
       'category': category,
@@ -123,6 +126,7 @@ void main() {
         maxPlayers: 4,
         roundDuration: 300,
         localNames: ['Sam', 'Ann', 'Bob', 'Cy'],
+        localAvatarIds: ['a05', null, 'a07', null],
       ),
     );
 
@@ -138,5 +142,8 @@ void main() {
 
     expect(cubit.calls.single['category'], 'animals'); // fallback to first
     expect(cubit.calls.single['names'], ['Sam', 'Ann', 'Bob', 'Cy']);
+    // Row 0 and 2 keep their avatars from the previous game; others get
+    // the distinct row defaults.
+    expect(cubit.lastAvatars, ['a05', 'a08', 'a07', 'a22']);
   });
 }

@@ -5,12 +5,13 @@ import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/widgets/directional_fa_icon.dart';
 
 /// What the player picked in the profile sheet. The sheet only reports the
 /// choice; the Home screen acts on it after the sheet is closed.
-enum ProfileAction { secureAccount, stats, logout }
+enum ProfileAction { secureAccount, stats, logout, changeAvatar }
 
 Future<ProfileAction?> showProfileSheet({
   required BuildContext context,
@@ -61,10 +62,58 @@ class ProfileSheet extends StatelessWidget {
           children: [
             Row(
               children: [
-                PlayerAvatar(
-                  name: userInfo.username,
-                  size: 56,
-                  showDot: _canSecure,
+                Semantics(
+                  button: true,
+                  label: l10n.changeAvatar,
+                  excludeSemantics: true,
+                  onTap: () => pick(ProfileAction.changeAvatar),
+                  child: Tooltip(
+                    message: l10n.changeAvatar,
+                    child: InkResponse(
+                      key: const Key('profile-avatar-edit'),
+                      onTap: () => pick(ProfileAction.changeAvatar),
+                      radius: 32,
+                      child: SizedBox(
+                        width: 56,
+                        height: 56,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            PlayerAvatar(
+                              name: userInfo.username,
+                              size: 56,
+                              showDot: _canSecure,
+                              avatarId: AvatarCatalog.resolve(
+                                userInfo.avatarId,
+                                seed: userInfo.id,
+                              ),
+                            ),
+                            PositionedDirectional(
+                              start: -4,
+                              bottom: -4,
+                              child: Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: colors.surface,
+                                    width: 2,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.edit,
+                                  size: 12,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
                 SizedBox(width: tokens.spacing.lg),
                 Expanded(

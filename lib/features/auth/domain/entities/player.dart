@@ -11,6 +11,9 @@ class Player extends Equatable {
   final DateTime? lastSeenAt;
   final DateTime? createdAt;
 
+  /// Catalog id of the illustrated avatar; null when none was chosen.
+  final String? avatarId;
+
   const Player({
     required this.id,
     required this.roomId,
@@ -21,6 +24,7 @@ class Player extends Equatable {
     this.isOnline = true,
     this.lastSeenAt,
     this.createdAt,
+    this.avatarId,
   });
 
   @override
@@ -34,5 +38,6 @@ class Player extends Equatable {
     isOnline,
     lastSeenAt,
     createdAt,
+    avatarId,
   ];
 }

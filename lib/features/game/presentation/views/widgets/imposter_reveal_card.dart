@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -105,16 +107,12 @@ class ImposterRevealCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CircleAvatar(
-                        radius: isTablet ? 32 : 24,
-                        backgroundColor: accent.withValues(alpha: 0.85),
-                        child: Text(
-                          imposter.username[0].toUpperCase(),
-                          style: TextStyle(
-                            fontSize: isTablet ? 32 : 24,
-                            color: AppColors.of(context).textPrimary,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      PlayerAvatar(
+                        name: imposter.username,
+                        size: isTablet ? 64 : 48,
+                        avatarId: AvatarCatalog.resolve(
+                          imposter.avatarId,
+                          seed: imposter.userId,
                         ),
                       ),
                       SizedBox(width: isTablet ? 16 : 12),

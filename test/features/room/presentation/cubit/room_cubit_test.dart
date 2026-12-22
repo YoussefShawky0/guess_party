@@ -179,6 +179,40 @@ void main() {
     },
   );
 
+  test(
+    'shared-device create sends the first avatar as host, rest as local',
+    () async {
+      await cubit.createNewRoom(
+        category: 'animals',
+        maxRounds: 3,
+        username: 'Ignored',
+        maxPlayers: 4,
+        roundDuration: 60,
+        gameMode: 'local',
+        localPlayerNames: const ['Ann', 'Bob', 'Cy', 'Di'],
+        localPlayerAvatarIds: const ['a03', 'a04', 'a05', 'a06'],
+      );
+
+      expect(repository.lastCreateHostAvatar, 'a03');
+      expect(repository.lastCreateLocalAvatars, ['a04', 'a05', 'a06']);
+    },
+  );
+
+  test('online create sends no local avatars', () async {
+    await cubit.createNewRoom(
+      category: 'animals',
+      maxRounds: 3,
+      username: 'Host',
+      maxPlayers: 4,
+      roundDuration: 60,
+      gameMode: 'online',
+      localPlayerAvatarIds: const ['a03', 'a04'],
+    );
+
+    expect(repository.lastCreateHostAvatar, isNull);
+    expect(repository.lastCreateLocalAvatars, isEmpty);
+  });
+
   RematchSeed rematchSeed({
     String gameMode = 'online',
     List<String> localNames = const [],
@@ -225,10 +259,13 @@ void main() {
       roundDuration: 60,
       username: 'Ignored',
       localPlayerNames: const ['Ann', 'Bob', 'Cy'],
+      localPlayerAvatarIds: const ['a10', 'a11', 'a12'],
     );
 
     expect(repository.lastRematchHost, 'Ann');
     expect(repository.lastRematchLocalNames, ['Bob', 'Cy']);
+    expect(repository.lastRematchHostAvatar, 'a10');
+    expect(repository.lastRematchLocalAvatars, ['a11', 'a12']);
     expect(cubit.state, isA<RoomWithPlayerCreated>());
   });
 
@@ -338,6 +375,10 @@ class FakeRoomRepository implements RoomRepository {
   String? lastRematchPreviousRoomId;
   String? lastRematchHost;
   List<String>? lastRematchLocalNames;
+  String? lastCreateHostAvatar;
+  List<String?> lastCreateLocalAvatars = const [];
+  String? lastRematchHostAvatar;
+  List<String?> lastRematchLocalAvatars = const [];
   Failure? rematchFailure;
   Failure? startFailure;
   int cleanupCalls = 0;
@@ -368,10 +409,14 @@ class FakeRoomRepository implements RoomRepository {
     required String gameMode,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   }) async {
     createCalls++;
     lastCreateCategory = category;
     lastCreateGameMode = gameMode;
+    lastCreateHostAvatar = hostAvatarId;
+    lastCreateLocalAvatars = localAvatarIds;
     final currentPlayer = player();
     return Right(
       RoomSession(
@@ -392,12 +437,16 @@ class FakeRoomRepository implements RoomRepository {
     required int roundDuration,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   }) async {
     rematchCalls++;
     lastRematchRequestId = requestId;
     lastRematchPreviousRoomId = previousRoomId;
     lastRematchHost = hostUsername;
     lastRematchLocalNames = localNames;
+    lastRematchHostAvatar = hostAvatarId;
+    lastRematchLocalAvatars = localAvatarIds;
     if (rematchFailure case final failure?) return Left(failure);
     final currentPlayer = player();
     return Right(

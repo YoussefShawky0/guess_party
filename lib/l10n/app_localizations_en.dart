@@ -890,6 +890,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get protectRole => 'Make sure others cannot see!';
 
   @override
+  String get scratchToReveal => 'Scratch to see your role';
+
+  @override
   String get youAreThe => 'You are the';
 
   @override
@@ -1317,6 +1320,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errInviteNotFound => 'This invite is no longer available.';
 
   @override
+  String get errFriendCodeNotFound =>
+      'No player has this code. Check it and try again.';
+
+  @override
+  String get errCannotAddSelf => 'That is your own code.';
+
+  @override
+  String get errFriendLimitReached =>
+      'The friends or requests limit is reached.';
+
+  @override
+  String get errFriendRequestNotFound =>
+      'This friend request is no longer available.';
+
+  @override
+  String get errNotFriends => 'You can only invite your friends.';
+
+  @override
+  String get errUnblockFirst => 'You blocked this player. Unblock them first.';
+
+  @override
+  String get errInviteExpired => 'This invite has expired.';
+
+  @override
   String get statsTitle => 'My Stats';
 
   @override
@@ -1414,4 +1441,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncingYourPlayer => 'Syncing your player...';
+
+  @override
+  String get chooseAvatar => 'Choose your avatar';
+
+  @override
+  String get changeAvatar => 'Change avatar';
+
+  @override
+  String avatarOption(int index) {
+    return 'Avatar $index';
+  }
+
+  @override
+  String get avatarSaveFailed => 'Couldn\'t save your avatar. Try again.';
+
+  @override
+  String get friendsTitle => 'Friends';
+
+  @override
+  String get friendsEntryTooltip => 'Friends';
+
+  @override
+  String friendsEntryRequestsTooltip(int count) {
+    return 'Friends, $count waiting for you';
+  }
+
+  @override
+  String get friendsMyCodeTitle => 'Your friend code';
+
+  @override
+  String get friendsMyCodeHelp => 'Share it so friends can add you.';
+
+  @override
+  String get friendCodeCopy => 'Copy friend code';
+
+  @override
+  String get friendCodeCopied => 'Code copied';
+
+  @override
+  String get friendCodeShare => 'Share friend code';
+
+  @override
+  String friendCodeShareMessage(String code) {
+    return 'Add me on Guess Party! My friend code is $code.';
+  }
+
+  @override
+  String get friendsAddByCodeTitle => 'Add a friend';
+
+  @override
+  String get friendCodeFieldLabel => 'Friend code';
+
+  @override
+  String get friendAddButton => 'Add';
+
+  @override
+  String get friendRequestSentNotice => 'Request sent';
+
+  @override
+  String get friendRequestAcceptedNotice => 'You are now friends';
+
+  @override
+  String get friendsIncomingTitle => 'Friend requests';
+
+  @override
+  String get friendAccept => 'Accept';
+
+  @override
+  String get friendDecline => 'Decline';
+
+  @override
+  String get friendsListTitle => 'Friends';
+
+  @override
+  String get friendsSentTitle => 'Sent requests';
+
+  @override
+  String get friendCancelRequest => 'Cancel';
+
+  @override
+  String get friendsBlockedTitle => 'Blocked people';
+
+  @override
+  String get friendUnblock => 'Unblock';
+
+  @override
+  String friendMenuTooltip(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get friendRemove => 'Remove friend';
+
+  @override
+  String get friendBlock => 'Block';
+
+  @override
+  String friendRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get friendRemoveBody =>
+      'You will no longer be friends. You can add each other again later.';
+
+  @override
+  String get friendRemoveConfirm => 'Remove';
+
+  @override
+  String friendBlockTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get friendBlockBody =>
+      'They will be removed from your friends, and you won\'t get their requests or invites.';
+
+  @override
+  String get friendBlockConfirm => 'Block';
+
+  @override
+  String get friendsEmptyTitle => 'No friends yet';
+
+  @override
+  String get friendsEmptyBody =>
+      'Share your friend code, or add people after a game.';
+
+  @override
+  String get friendsGuestNudge =>
+      'If you remove the app, your friends are lost unless you secure your account.';
+
+  @override
+  String friendInviteCardText(String name) {
+    return '$name invited you to play';
+  }
+
+  @override
+  String get friendInviteJoin => 'Join';
+
+  @override
+  String get friendInviteNotNow => 'Not now';
+
+  @override
+  String friendAddToFriends(String name) {
+    return 'Add $name as a friend';
+  }
+
+  @override
+  String friendAcceptRequestFrom(String name) {
+    return 'Accept friend request from $name';
+  }
+
+  @override
+  String get friendRequestSentLabel => 'Friend request sent';
+
+  @override
+  String get friendAlreadyFriends => 'You are friends';
+
+  @override
+  String get inviteFriendsButton => 'Invite friends';
+
+  @override
+  String get inviteFriendsTitle => 'Invite friends';
+
+  @override
+  String get inviteFriendsEmpty =>
+      'You have no friends yet. Share your friend code from the Friends screen, or add people after a game.';
+
+  @override
+  String get inviteFriendsAllHere =>
+      'All your friends are already in this room.';
+
+  @override
+  String get inviteFriendAction => 'Invite';
+
+  @override
+  String get inviteFriendInvited => 'Invited';
 }

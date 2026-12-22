@@ -1,10 +1,12 @@
 import 'package:guess_party/features/home/domain/entities/user_info.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/services/auth_session_service.dart';
 
 abstract class HomeRemoteDataSource {
   Future<UserInfo> getCurrentUser();
+  Future<void> updateAvatar(String avatarId);
   Future<void> signOut();
   Future<void> deleteAccount();
 }
@@ -32,8 +34,12 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
           user.userMetadata?['username'] ??
           'Guest';
       final email = user.email;
+      final avatarId = user.userMetadata?['avatar_id'];
 
       return UserInfo(
+        avatarId: avatarId is String && AvatarCatalog.isValid(avatarId)
+            ? avatarId
+            : null,
         id: user.id,
         username: username,
         isAnonymous: user.isAnonymous,
@@ -44,6 +50,21 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
       );
     } catch (e) {
       throw Exception('Failed to get current user: $e');
+    }
+  }
+
+  @override
+  Future<void> updateAvatar(String avatarId) async {
+    try {
+      // The auth server merges `data` into user_metadata key by key; the
+      // current values are sent along anyway so a replace-style server could
+      // never drop the username.
+      final current = supabaseClient.auth.currentUser?.userMetadata;
+      await supabaseClient.auth.updateUser(
+        UserAttributes(data: {...?current, 'avatar_id': avatarId}),
+      );
+    } catch (e) {
+      throw Exception('Failed to update avatar: $e');
     }
   }
 

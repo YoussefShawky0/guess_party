@@ -1,16 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/character.dart';
+import 'package:guess_party/features/game/presentation/views/widgets/local_role_reveal/reveal_card_frame.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/scratch_card.dart';
 
-/// Reveal step: the player's secret role (imposter or character).
+/// Reveal step: the face of the playing card. The player's name sits on top;
+/// the role (imposter, or the character to describe) is under a scratch
+/// window that fills the rest of the card.
 class RoleRevealCard extends StatelessWidget {
   final Player player;
   final bool isImposter;
   final Character character;
   final bool isTablet;
+
+  /// Called once the player has scratched enough to see the role.
+  final VoidCallback? onScratched;
+
+  /// Whether the cover is gone. Until then the card must not hint at the
+  /// role, so the border stays neutral.
+  final bool isScratched;
 
   const RoleRevealCard({
     super.key,
@@ -18,126 +31,141 @@ class RoleRevealCard extends StatelessWidget {
     required this.isImposter,
     required this.character,
     required this.isTablet,
+    this.onScratched,
+    this.isScratched = false,
   });
+
+  Color get _accent => isImposter ? AppColors.error : AppColors.success;
 
   @override
   Widget build(BuildContext context) {
-    final accent = isImposter ? AppColors.error : AppColors.success;
-    final roleIcon = isImposter
-        ? FontAwesomeIcons.userSecret
-        : FontAwesomeIcons.userCheck;
+    final pad = isTablet ? 24.0 : 16.0;
 
-    return Container(
-      padding: EdgeInsets.all(isTablet ? 40 : 32),
-      decoration: BoxDecoration(
-        color: AppColors.of(context).surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: accent.withValues(alpha: 0.6), width: 2),
+    // The window takes all the space under the name, so its size (and the
+    // cover's) is the same whatever the role says.
+    return RevealCardFrame(
+      face: AppColors.of(context).surface,
+      edge: AppColors.buttonDisabledEdge,
+      borderColor: isScratched ? _accent.withValues(alpha: 0.7) : null,
+      child: Padding(
+        padding: EdgeInsets.all(pad),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _nameStrip(context),
+            SizedBox(height: pad),
+            Expanded(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: _accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: ScratchCard(
+                  key: const Key('role-scratch'),
+                  coverLabel: context.l10n.scratchToReveal,
+                  onRevealed: onScratched,
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: ScaleDownToFit(
+                      child: isImposter
+                          ? _imposterSecret(context)
+                          : _characterSecret(context),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Player name
-          Text(
+    );
+  }
+
+  Widget _nameStrip(BuildContext context) {
+    return Row(
+      children: [
+        PlayerAvatar(
+          name: player.username,
+          size: isTablet ? 40 : 32,
+          avatarId: AvatarCatalog.resolve(player.avatarId, seed: player.userId),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
             player.username,
-            style: TextStyle(
-              color: AppColors.of(context).textSecondary,
-              fontSize: isTablet ? 20 : 18,
-              fontWeight: FontWeight.w500,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: AppColors.of(context).textPrimary,
             ),
           ),
-          SizedBox(height: isTablet ? 24 : 20),
+        ),
+      ],
+    );
+  }
 
-          // Role icon in circle
-          Container(
-            padding: EdgeInsets.all(isTablet ? 28 : 24),
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: FaIcon(roleIcon, color: accent, size: isTablet ? 56 : 48),
-          ),
-          SizedBox(height: isTablet ? 24 : 20),
+  /// Innocent: the character is what they must remember, so it is the
+  /// biggest thing on the card.
+  Widget _characterSecret(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '${context.l10n.youAreThe} ${context.l10n.innocentUpper}',
+          textAlign: TextAlign.center,
+          style: textTheme.titleMedium?.copyWith(color: _accent),
+        ),
+        SizedBox(height: isTablet ? 20 : 12),
+        Text(
+          character.emoji,
+          style: TextStyle(fontSize: isTablet ? 96 : 76, height: 1.1),
+        ),
+        SizedBox(height: isTablet ? 16 : 10),
+        Text(
+          character.displayName(Localizations.localeOf(context).languageCode),
+          textAlign: TextAlign.center,
+          style: (isTablet ? textTheme.displaySmall : textTheme.headlineLarge)
+              ?.copyWith(color: AppColors.of(context).textPrimary),
+        ),
+      ],
+    );
+  }
 
-          // "You are the" text
-          Text(
-            context.l10n.youAreThe,
-            style: TextStyle(
-              color: AppColors.of(context).textSecondary,
-              fontSize: isTablet ? 18 : 16,
-            ),
+  /// Imposter: the role itself is the news.
+  Widget _imposterSecret(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: EdgeInsets.all(isTablet ? 26 : 20),
+          decoration: BoxDecoration(
+            color: _accent.withValues(alpha: 0.18),
+            shape: BoxShape.circle,
           ),
-          const SizedBox(height: 8),
-
-          // Role name
-          Text(
-            isImposter
-                ? context.l10n.imposterUpper
-                : context.l10n.innocentUpper,
-            style: TextStyle(
-              color: accent,
-              fontSize: isTablet ? 36 : 32,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.2,
-            ),
+          child: FaIcon(
+            FontAwesomeIcons.userSecret,
+            color: _accent,
+            size: isTablet ? 64 : 52,
           ),
-          SizedBox(height: isTablet ? 24 : 20),
-
-          // Bottom hint box
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: isTablet ? 20 : 16,
-              vertical: isTablet ? 14 : 12,
-            ),
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!isImposter) ...[
-                  Text(
-                    character.emoji,
-                    style: TextStyle(fontSize: isTablet ? 24 : 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(
-                      character.displayName(
-                        Localizations.localeOf(context).languageCode,
-                      ),
-                      style: TextStyle(
-                        color: accent,
-                        fontSize: isTablet ? 18 : 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ] else ...[
-                  FaIcon(
-                    FontAwesomeIcons.circleExclamation,
-                    color: accent,
-                    size: isTablet ? 20 : 18,
-                  ),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      context.l10n.blendIn,
-                      style: TextStyle(
-                        color: accent,
-                        fontSize: isTablet ? 16 : 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+        ),
+        SizedBox(height: isTablet ? 20 : 16),
+        Text(
+          '${context.l10n.youAreThe} ${context.l10n.imposterUpper}',
+          textAlign: TextAlign.center,
+          style: (isTablet ? textTheme.displaySmall : textTheme.headlineLarge)
+              ?.copyWith(color: _accent),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          context.l10n.blendIn,
+          textAlign: TextAlign.center,
+          style: textTheme.bodyLarge?.copyWith(
+            color: AppColors.of(context).textSecondary,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

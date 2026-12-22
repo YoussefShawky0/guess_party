@@ -1700,6 +1700,12 @@ abstract class AppLocalizations {
   /// **'Make sure others cannot see!'**
   String get protectRole;
 
+  /// No description provided for @scratchToReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Scratch to see your role'**
+  String get scratchToReveal;
+
   /// No description provided for @youAreThe.
   ///
   /// In en, this message translates to:
@@ -2480,6 +2486,48 @@ abstract class AppLocalizations {
   /// **'This invite is no longer available.'**
   String get errInviteNotFound;
 
+  /// No description provided for @errFriendCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No player has this code. Check it and try again.'**
+  String get errFriendCodeNotFound;
+
+  /// No description provided for @errCannotAddSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'That is your own code.'**
+  String get errCannotAddSelf;
+
+  /// No description provided for @errFriendLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'The friends or requests limit is reached.'**
+  String get errFriendLimitReached;
+
+  /// No description provided for @errFriendRequestNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This friend request is no longer available.'**
+  String get errFriendRequestNotFound;
+
+  /// No description provided for @errNotFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only invite your friends.'**
+  String get errNotFriends;
+
+  /// No description provided for @errUnblockFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked this player. Unblock them first.'**
+  String get errUnblockFirst;
+
+  /// No description provided for @errInviteExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite has expired.'**
+  String get errInviteExpired;
+
   /// No description provided for @statsTitle.
   ///
   /// In en, this message translates to:
@@ -2665,6 +2713,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Syncing your player...'**
   String get syncingYourPlayer;
+
+  /// No description provided for @chooseAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your avatar'**
+  String get chooseAvatar;
+
+  /// No description provided for @changeAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Change avatar'**
+  String get changeAvatar;
+
+  /// No description provided for @avatarOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar {index}'**
+  String avatarOption(int index);
+
+  /// No description provided for @avatarSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your avatar. Try again.'**
+  String get avatarSaveFailed;
+
+  /// No description provided for @friendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsTitle;
+
+  /// No description provided for @friendsEntryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsEntryTooltip;
+
+  /// No description provided for @friendsEntryRequestsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends, {count} waiting for you'**
+  String friendsEntryRequestsTooltip(int count);
+
+  /// No description provided for @friendsMyCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friend code'**
+  String get friendsMyCodeTitle;
+
+  /// No description provided for @friendsMyCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share it so friends can add you.'**
+  String get friendsMyCodeHelp;
+
+  /// No description provided for @friendCodeCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy friend code'**
+  String get friendCodeCopy;
+
+  /// No description provided for @friendCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get friendCodeCopied;
+
+  /// No description provided for @friendCodeShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share friend code'**
+  String get friendCodeShare;
+
+  /// No description provided for @friendCodeShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add me on Guess Party! My friend code is {code}.'**
+  String friendCodeShareMessage(String code);
+
+  /// No description provided for @friendsAddByCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a friend'**
+  String get friendsAddByCodeTitle;
+
+  /// No description provided for @friendCodeFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend code'**
+  String get friendCodeFieldLabel;
+
+  /// No description provided for @friendAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get friendAddButton;
+
+  /// No description provided for @friendRequestSentNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get friendRequestSentNotice;
+
+  /// No description provided for @friendRequestAcceptedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now friends'**
+  String get friendRequestAcceptedNotice;
+
+  /// No description provided for @friendsIncomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend requests'**
+  String get friendsIncomingTitle;
+
+  /// No description provided for @friendAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get friendAccept;
+
+  /// No description provided for @friendDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get friendDecline;
+
+  /// No description provided for @friendsListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsListTitle;
+
+  /// No description provided for @friendsSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent requests'**
+  String get friendsSentTitle;
+
+  /// No description provided for @friendCancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get friendCancelRequest;
+
+  /// No description provided for @friendsBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked people'**
+  String get friendsBlockedTitle;
+
+  /// No description provided for @friendUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get friendUnblock;
+
+  /// No description provided for @friendMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String friendMenuTooltip(String name);
+
+  /// No description provided for @friendRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove friend'**
+  String get friendRemove;
+
+  /// No description provided for @friendBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get friendBlock;
+
+  /// No description provided for @friendRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String friendRemoveTitle(String name);
+
+  /// No description provided for @friendRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer be friends. You can add each other again later.'**
+  String get friendRemoveBody;
+
+  /// No description provided for @friendRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get friendRemoveConfirm;
+
+  /// No description provided for @friendBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String friendBlockTitle(String name);
+
+  /// No description provided for @friendBlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be removed from your friends, and you won\'t get their requests or invites.'**
+  String get friendBlockBody;
+
+  /// No description provided for @friendBlockConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get friendBlockConfirm;
+
+  /// No description provided for @friendsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends yet'**
+  String get friendsEmptyTitle;
+
+  /// No description provided for @friendsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your friend code, or add people after a game.'**
+  String get friendsEmptyBody;
+
+  /// No description provided for @friendsGuestNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'If you remove the app, your friends are lost unless you secure your account.'**
+  String get friendsGuestNudge;
+
+  /// No description provided for @friendInviteCardText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to play'**
+  String friendInviteCardText(String name);
+
+  /// No description provided for @friendInviteJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get friendInviteJoin;
+
+  /// No description provided for @friendInviteNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get friendInviteNotNow;
+
+  /// No description provided for @friendAddToFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {name} as a friend'**
+  String friendAddToFriends(String name);
+
+  /// No description provided for @friendAcceptRequestFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept friend request from {name}'**
+  String friendAcceptRequestFrom(String name);
+
+  /// No description provided for @friendRequestSentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent'**
+  String get friendRequestSentLabel;
+
+  /// No description provided for @friendAlreadyFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You are friends'**
+  String get friendAlreadyFriends;
+
+  /// No description provided for @inviteFriendsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get inviteFriendsButton;
+
+  /// No description provided for @inviteFriendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get inviteFriendsTitle;
+
+  /// No description provided for @inviteFriendsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no friends yet. Share your friend code from the Friends screen, or add people after a game.'**
+  String get inviteFriendsEmpty;
+
+  /// No description provided for @inviteFriendsAllHere.
+  ///
+  /// In en, this message translates to:
+  /// **'All your friends are already in this room.'**
+  String get inviteFriendsAllHere;
+
+  /// No description provided for @inviteFriendAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get inviteFriendAction;
+
+  /// No description provided for @inviteFriendInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get inviteFriendInvited;
 }
 
 class _AppLocalizationsDelegate

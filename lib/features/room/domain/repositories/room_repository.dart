@@ -14,6 +14,8 @@ abstract class RoomRepository {
     required String gameMode,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   });
 
   ResultFuture<RoomSession> joinRoom({
@@ -30,6 +32,8 @@ abstract class RoomRepository {
     required int roundDuration,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   });
 
   /// Right(null) when the invite was declined.

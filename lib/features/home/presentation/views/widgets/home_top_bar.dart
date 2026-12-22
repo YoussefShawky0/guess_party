@@ -5,6 +5,7 @@ import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/game_chip.dart';
 import 'package:guess_party/shared/design/game_icon_button.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
@@ -20,6 +21,8 @@ class HomeTopBar extends StatelessWidget {
     required this.onProfile,
     required this.onTrophy,
     required this.onSettings,
+    this.onFriends,
+    this.pendingFriendRequests = 0,
   });
 
   final UserInfo? userInfo;
@@ -27,6 +30,12 @@ class HomeTopBar extends StatelessWidget {
   final VoidCallback onProfile;
   final VoidCallback onTrophy;
   final VoidCallback onSettings;
+
+  /// Opens Friends. Null hides the entry (no friends cubit available).
+  final VoidCallback? onFriends;
+
+  /// Friend requests waiting for an answer; a badge shows above zero.
+  final int pendingFriendRequests;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +65,10 @@ class HomeTopBar extends StatelessWidget {
                   semanticLabel: '${l10n.profileTitle}: ${user.username}',
                   icon: PlayerAvatar(
                     name: user.username,
+                    avatarId: AvatarCatalog.resolve(
+                      user.avatarId,
+                      seed: user.id,
+                    ),
                     size: 28,
                     showDot: user.isAnonymous || user.isLegacyAccount,
                   ),
@@ -81,6 +94,22 @@ class HomeTopBar extends StatelessWidget {
             SizedBox(width: tokens.spacing.sm),
           ] else
             const Spacer(),
+          if (onFriends != null) ...[
+            Badge(
+              key: const Key('home-friends-badge'),
+              isLabelVisible: pendingFriendRequests > 0,
+              label: Text('$pendingFriendRequests'),
+              child: GameIconButton(
+                key: const Key('home-friends-button'),
+                icon: const FaIcon(FontAwesomeIcons.userGroup),
+                tooltip: pendingFriendRequests > 0
+                    ? l10n.friendsEntryRequestsTooltip(pendingFriendRequests)
+                    : l10n.friendsEntryTooltip,
+                onPressed: onFriends,
+              ),
+            ),
+            SizedBox(width: tokens.spacing.sm),
+          ],
           GameIconButton(
             key: const Key('home-settings-button'),
             icon: const FaIcon(FontAwesomeIcons.gear),

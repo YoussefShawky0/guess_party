@@ -16,10 +16,14 @@ class HomeLoading extends HomeState {}
 class HomeLoaded extends HomeState {
   final UserInfo userInfo;
 
-  const HomeLoaded({required this.userInfo});
+  /// True for the one emission that follows a failed avatar save (the avatar
+  /// itself is already rolled back). The view shows a message for it.
+  final bool avatarSaveFailed;
+
+  const HomeLoaded({required this.userInfo, this.avatarSaveFailed = false});
 
   @override
-  List<Object?> get props => [userInfo];
+  List<Object?> get props => [userInfo, avatarSaveFailed];
 }
 
 class HomeError extends HomeState {

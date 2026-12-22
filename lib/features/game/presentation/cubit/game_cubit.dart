@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
+import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/utils/time_sync_service.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -68,13 +69,23 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   String get currentPlayerId => _currentPlayerId;
 
   final AnalyticsService _analytics;
+
+  /// Waits between `loadGameState` attempts after a network failure; its
+  /// length is the number of retries.
+  final List<Duration> _loadRetryDelays;
   bool _gameStartedLogged = false;
 
   GameCubit({
     required this.gameRepository,
     required this.timeSyncService,
     AnalyticsService analytics = const NoopAnalyticsService(),
+    List<Duration> loadRetryDelays = const [
+      Duration(seconds: 1),
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+    ],
   }) : _analytics = analytics,
+       _loadRetryDelays = loadRetryDelays,
        super(GameInitial());
 
   /// Logged once per cubit, when the first round of a game is loaded.
@@ -146,35 +157,54 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       );
     }
 
-    final result = await gameRepository.getGameState(
-      roomId: roomId,
-      currentPlayerId: currentPlayerId,
-    );
+    // A brief connection drop at round start must not eject the players, so
+    // network failures are retried while the screen stays in GameLoading.
+    var attempt = 0;
+    while (true) {
+      attempt++;
+      final result = await gameRepository.getGameState(
+        roomId: roomId,
+        currentPlayerId: currentPlayerId,
+      );
+      if (isClosed) return;
 
-    if (isClosed) return;
-    result.fold(
-      (failure) {
+      final failure = result.fold<Failure?>((f) => f, (_) => null);
+      if (failure != null) {
         _addBreadcrumb(
           'loadGameState:failure',
-          data: {'roomId': roomId, 'error': failure.message},
+          data: {
+            'roomId': roomId,
+            'error': failure.message,
+            'attempt': attempt,
+          },
         );
+        final retryIndex = attempt - 1;
+        if (failure.code == AppErrorCode.network &&
+            retryIndex < _loadRetryDelays.length) {
+          await Future<void>.delayed(_loadRetryDelays[retryIndex]);
+          if (isClosed) return;
+          continue;
+        }
         _errorIdCounter++;
         emit(GameError(failure.code, errorId: _errorIdCounter));
-      },
-      (gameState) {
-        final stateToEmit = gameState;
-        _addBreadcrumb(
-          'loadGameState:success',
-          data: {'roomId': roomId, 'roundId': stateToEmit.currentRound.id},
-        );
-        emit(GameLoaded(stateToEmit));
-        _trackGameStarted(stateToEmit);
-        _subscribeToGameUpdates(
-          stateToEmit.currentRound.id,
-          roomId: stateToEmit.roomId,
-        );
-      },
-    );
+        return;
+      }
+
+      final stateToEmit = result.getOrElse(
+        () => throw StateError('unreachable'),
+      );
+      _addBreadcrumb(
+        'loadGameState:success',
+        data: {'roomId': roomId, 'roundId': stateToEmit.currentRound.id},
+      );
+      emit(GameLoaded(stateToEmit));
+      _trackGameStarted(stateToEmit);
+      _subscribeToGameUpdates(
+        stateToEmit.currentRound.id,
+        roomId: stateToEmit.roomId,
+      );
+      return;
+    }
   }
 
   /// Refresh game state when app is resumed.

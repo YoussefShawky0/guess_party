@@ -62,15 +62,30 @@ class LocalRoleRevealCubit extends Cubit<LocalRoleRevealState> {
     });
   }
 
+  /// Pauses between attempts of [extendReveal]. Tests pass a no-op.
+  static const retryDelays = [
+    Duration(milliseconds: 500),
+    Duration(milliseconds: 1500),
+  ];
+
+  /// Adds the reveal time to the hints timer. A dropped connection is the
+  /// usual failure here, so it tries up to three times before giving up. A
+  /// retry after a lost response can extend twice; the server caps the timer,
+  /// so the worst case is a little more hint time.
   Future<bool> extendReveal({
     required String roundId,
     required int seconds,
+    Future<void> Function(Duration) wait = Future<void>.delayed,
   }) async {
-    final result = await _repository.extendLocalRoleReveal(
-      roundId: roundId,
-      seconds: seconds.clamp(5, 300).toInt(),
-    );
-    return result.fold((_) => false, (_) => true);
+    for (var attempt = 0; ; attempt++) {
+      final result = await _repository.extendLocalRoleReveal(
+        roundId: roundId,
+        seconds: seconds.clamp(5, 300).toInt(),
+      );
+      if (result.isRight()) return true;
+      if (attempt >= retryDelays.length || isClosed) return false;
+      await wait(retryDelays[attempt]);
+    }
   }
 
   void clearSecrets() {

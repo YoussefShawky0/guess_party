@@ -94,7 +94,7 @@ select is(
 );
 
 select ok(
-  has_function_privilege('authenticated', 'public.create_room(uuid,text,integer,integer,integer,text,text,text[])', 'EXECUTE'),
+  has_function_privilege('authenticated', 'public.create_room(uuid,text,integer,integer,integer,text,text,text[],text,text[])', 'EXECUTE'),
   'authenticated can execute create_room'
 );
 select ok(
@@ -142,7 +142,7 @@ select is(
       and ppt.schemaname = 'public'
   ),
   array[
-    'characters', 'hints', 'messages', 'players', 'room_invites', 'rooms',
+    'characters', 'friend_room_invites', 'hints', 'messages', 'players', 'room_invites', 'rooms',
     'round_revisions', 'rounds', 'votes'
   ]::name[],
   'Realtime publication membership matches production exactly'

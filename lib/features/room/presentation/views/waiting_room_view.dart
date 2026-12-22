@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/features/friends/presentation/cubit/invite_friends_cubit.dart';
+import 'package:guess_party/features/friends/presentation/views/widgets/invite_friends_sheet.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
@@ -19,11 +22,17 @@ class WaitingRoomView extends StatefulWidget {
   final String? Function() currentUserIdResolver;
   final Widget Function(String roomId)? playersListBuilder;
 
+  /// Builds the cubit behind "Invite friends". Used only for Online rooms; the
+  /// view creates it on first use, keeps it for the whole visit (so the
+  /// "Invited" marks survive closing the sheet) and closes it.
+  final InviteFriendsCubit Function()? createInviteFriendsCubit;
+
   const WaitingRoomView({
     super.key,
     required this.roomId,
     required this.currentUserIdResolver,
     this.playersListBuilder,
+    this.createInviteFriendsCubit,
   });
 
   @override
@@ -35,6 +44,28 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
   bool? _isHost;
   bool _hasNavigatedToCountdown = false;
   bool _hasHandledFinishedRoom = false;
+  InviteFriendsCubit? _inviteFriendsCubit;
+
+  @override
+  void dispose() {
+    _inviteFriendsCubit?.close();
+    super.dispose();
+  }
+
+  Future<void> _openInviteFriends() async {
+    final roomCubit = context.read<RoomCubit>();
+    final InviteFriendsCubit cubit;
+    try {
+      cubit = _inviteFriendsCubit ??= widget.createInviteFriendsCubit!();
+    } catch (_) {
+      return; // Friends are an extra: the room keeps working without them.
+    }
+    await showInviteFriendsSheet(
+      context: context,
+      inviteCubit: cubit,
+      roomCubit: roomCubit,
+    );
+  }
 
   void _updatePlayerInfo(String playerId, bool isHost) {
     setState(() {
@@ -177,6 +208,11 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
                 isHost: isHost,
                 playerCount: playerCount,
                 playersListBuilder: widget.playersListBuilder,
+                onInviteFriends:
+                    widget.createInviteFriendsCubit != null &&
+                        state.room.gameMode == GameConstants.gameModeOnline
+                    ? _openInviteFriends
+                    : null,
                 onStartGame: () {
                   context.read<RoomCubit>().startGameSession(widget.roomId);
                 },

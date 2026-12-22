@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:guess_party/core/data/room_players_watcher.dart';
 import 'package:guess_party/features/auth/data/models/player_model.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -8,6 +9,7 @@ import 'package:guess_party/features/room/data/models/room_model.dart';
 import 'package:guess_party/features/room/domain/entities/room.dart';
 import 'package:guess_party/features/room/domain/entities/room_invite.dart';
 import 'package:guess_party/features/room/domain/entities/room_session.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract class RoomRemoteDataSource {
@@ -20,6 +22,8 @@ abstract class RoomRemoteDataSource {
     required String gameMode,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   });
 
   Future<RoomSession> joinRoom({
@@ -36,6 +40,8 @@ abstract class RoomRemoteDataSource {
     required int roundDuration,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   });
 
   /// Returns `null` when the invite is declined.
@@ -82,6 +88,35 @@ class RoomRemoteDataSourceImpl implements RoomRemoteDataSource {
   final SupabaseClient client;
 
   RoomRemoteDataSourceImpl({required this.client});
+
+  /// The avatar to send for the signed-in user: [picked] when valid, else the
+  /// one saved on their profile, else the stable default for their user id.
+  String? _hostAvatar(String? picked) {
+    final user = client.auth.currentUser;
+    return avatarForRequest(
+      picked,
+      userId: user?.id,
+      metadata: user?.userMetadata,
+    );
+  }
+
+  @visibleForTesting
+  static String? avatarForRequest(
+    String? picked, {
+    required String? userId,
+    required Map<String, dynamic>? metadata,
+  }) {
+    if (AvatarCatalog.isValid(picked)) return picked;
+    if (userId == null) return null;
+    final saved = metadata?['avatar_id'];
+    return saved is String && AvatarCatalog.isValid(saved)
+        ? saved
+        : AvatarCatalog.defaultFor(userId);
+  }
+
+  static List<String?> _sanitized(List<String?> ids) =>
+      ids.map((id) => AvatarCatalog.isValid(id) ? id : null).toList();
+
   @override
   Future<RoomSession> createRoom({
     required String requestId,
@@ -92,6 +127,8 @@ class RoomRemoteDataSourceImpl implements RoomRemoteDataSource {
     required String gameMode,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   }) async {
     final response = await client.rpc(
       'create_room',
@@ -104,6 +141,8 @@ class RoomRemoteDataSourceImpl implements RoomRemoteDataSource {
         'p_game_mode': gameMode,
         'p_host_username': hostUsername,
         'p_local_names': localNames,
+        'p_avatar_id': _hostAvatar(hostAvatarId),
+        'p_local_avatar_ids': _sanitized(localAvatarIds),
       },
     );
     return _parseCreatedSession(Map<String, dynamic>.from(response as Map));
@@ -116,7 +155,11 @@ class RoomRemoteDataSourceImpl implements RoomRemoteDataSource {
   }) async {
     final response = await client.rpc(
       'join_room',
-      params: {'p_room_code': roomCode, 'p_username': username},
+      params: {
+        'p_room_code': roomCode,
+        'p_username': username,
+        'p_avatar_id': _hostAvatar(null),
+      },
     );
     return _parseJoinedSession(Map<String, dynamic>.from(response as Map));
   }
@@ -131,6 +174,8 @@ class RoomRemoteDataSourceImpl implements RoomRemoteDataSource {
     required int roundDuration,
     required String hostUsername,
     required List<String> localNames,
+    String? hostAvatarId,
+    List<String?> localAvatarIds = const [],
   }) async {
     final response = await client.rpc(
       'create_rematch',
@@ -143,6 +188,8 @@ class RoomRemoteDataSourceImpl implements RoomRemoteDataSource {
         'p_round_duration': roundDuration,
         'p_host_username': hostUsername,
         'p_local_names': localNames,
+        'p_avatar_id': _hostAvatar(hostAvatarId),
+        'p_local_avatar_ids': _sanitized(localAvatarIds),
       },
     );
     return _parseCreatedSession(Map<String, dynamic>.from(response as Map));

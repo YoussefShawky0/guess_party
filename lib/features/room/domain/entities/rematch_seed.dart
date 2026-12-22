@@ -15,6 +15,9 @@ class RematchSeed extends Equatable {
   /// Empty for online rooms; host first for Shared-Device rooms.
   final List<String> localNames;
 
+  /// Avatar ids in the same order as [localNames]; null where none was set.
+  final List<String?> localAvatarIds;
+
   const RematchSeed({
     required this.previousRoomId,
     required this.gameMode,
@@ -23,6 +26,7 @@ class RematchSeed extends Equatable {
     required this.maxPlayers,
     required this.roundDuration,
     this.localNames = const [],
+    this.localAvatarIds = const [],
   });
 
   factory RematchSeed.fromFinishedRoom(Room room, List<Player> players) {
@@ -37,6 +41,9 @@ class RematchSeed extends Equatable {
       roundDuration: room.roundDuration,
       localNames: isLocal
           ? List<String>.unmodifiable(sorted.map((p) => p.username))
+          : const [],
+      localAvatarIds: isLocal
+          ? List<String?>.unmodifiable(sorted.map((p) => p.avatarId))
           : const [],
     );
   }
@@ -64,5 +71,6 @@ class RematchSeed extends Equatable {
     maxPlayers,
     roundDuration,
     localNames,
+    localAvatarIds,
   ];
 }

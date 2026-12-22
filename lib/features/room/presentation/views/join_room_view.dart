@@ -72,7 +72,6 @@ class _JoinRoomViewState extends State<JoinRoomView> {
               setState(() {
                 _roomCodeErrorMessage = message;
               });
-              ErrorSnackBar.showRoomCodeError(context);
             } else {
               if (_roomCodeErrorMessage != null) {
                 setState(() => _roomCodeErrorMessage = null);
