@@ -165,7 +165,7 @@ void main() {
     );
     expect(
       l10n.cupShareHeader('\u2068Friday\u2069'),
-      '\u2068Friday\u2069 cup standings',
+      '\u2068Friday\u2069 standings',
     );
   });
 
@@ -174,8 +174,8 @@ void main() {
       final l10n = lookupAppLocalizations(locale);
       String digits(String s) =>
           RegExp(r'\d+').allMatches(s).map((m) => m.group(0)).join(',');
-      // Rule 4: 3 rounds, 3 votes, 3 members, 3 rounds again.
-      expect(digits(l10n.cupHowGames), '3,3,3,3', reason: '$locale');
+      // Rule 4: 3 members, 3 rounds, 3 votes.
+      expect(digits(l10n.cupHowGames), '3,3,3', reason: '$locale');
       // Rule 5: places 1-3 and 3, 2, 1, 0 points; tie at 1 gets 3, next is 3;
       // a score of 0 gets 0.
       // Arabic says "zero" as a word.

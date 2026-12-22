@@ -241,7 +241,7 @@ void main() {
       await tester.pump();
 
       expect(built.shared, [
-        'Join my cup \u2068Friday\u2069 on Guess Party! '
+        'Join my cup on Guess Party: \u2068Friday\u2069. '
             'The code is \u2066ABCD-2345\u2069.',
       ]);
     });
@@ -265,7 +265,7 @@ void main() {
 
       expect(built.shared, [
         [
-          '\u2068Friday\u2069 cup standings',
+          '\u2068Friday\u2069 standings',
           'Place 1: \u2068Omar\u2069, 7 points',
           'Place 2: \u2068Layla\u2069, 5 points',
           'Place 3: \u2068Sam\u2069, 1 point',
@@ -434,7 +434,10 @@ void main() {
 
       expect(find.byKey(const Key('cup-no-champion')), findsOneWidget);
       expect(
-        find.text('No champion this time: a cup needs at least 2 cup games.'),
+        find.text(
+          'No champion this time: a cup needs at least 2 games and a '
+          'player with points.',
+        ),
         findsOneWidget,
       );
       expect(find.byKey(const Key('cup-champions')), findsNothing);
@@ -448,15 +451,13 @@ void main() {
 
       for (final part in [
         // Rule 4.
-        'A game counts for the cup when it finished, at least 3 of its '
-            'rounds were scored with at least 3 votes each, its last scored '
-            'round was before the cup ended, and at least 3 cup members '
-            'count in it.',
-        'You count in a game when you joined the cup before its first round '
-            'and took part in at least 3 of those scored rounds.',
+        'A game counts when it ends before the cup does and at least 3 cup '
+            'members play at least 3 full rounds in it.',
+        'A full round has at least 3 votes.',
+        'Join the cup before the game starts, or that game will not count '
+            'for you.',
         // Rule 5.
-        'Everyone who counts is ranked by their final score in that game, '
-            'the same numbers as on the podium.',
+        'Cup members are ranked by their final score in the game.',
         'Place 1 gets 3 cup points, place 2 gets 2, place 3 gets 1, and '
             'everyone else gets 0.',
         'Equal scores share the higher place: two players tied for place 1 '

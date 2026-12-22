@@ -2003,7 +2003,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get cupNoChampion => 'مفيش بطل المرة دي: الكاس محتاج جيمين على الأقل.';
+  String get cupNoChampion =>
+      'مفيش بطل المرة دي: الكاس محتاج جيمين على الأقل ولاعب معاه نقط.';
 
   @override
   String get cupCreateTitle => 'اعمل كاس';
@@ -2058,7 +2059,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String cupShareHeader(String name) {
-    return 'ترتيب كاس $name';
+    return 'ترتيب $name';
   }
 
   @override
@@ -2073,7 +2074,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String cupShareCode(String name, String code) {
-    return 'انضم لكاسي $name على Guess Party! الكود $code.';
+    return 'انضم للكاس بتاعي على Guess Party: $name. الكود $code.';
   }
 
   @override
@@ -2085,11 +2086,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cupHowGames =>
-      'الجيم بيتحسب للكاس لو خلص، و 3 جولات على الأقل منه اتحسبت بـ 3 أصوات على الأقل لكل جولة، وآخر جولة اتحسبت كانت قبل ما الكاس يخلص، و 3 أعضاء على الأقل من الكاس بيتحسبوا فيه. إنت بتتحسب في الجيم لو انضميت للكاس قبل أول جولة فيه ولعبت 3 جولات على الأقل من الجولات المحسوبة دي.';
+      'الجيم بيتحسب لو خلص قبل ما الكاس يخلص، و 3 أعضاء على الأقل من الكاس لعبوا فيه 3 جولات كاملة على الأقل. الجولة الكاملة فيها 3 أصوات على الأقل. لازم تنضم للكاس قبل ما الجيم يبدأ عشان يتحسبلك.';
 
   @override
   String get cupHowPoints =>
-      'كل اللي بيتحسبوا بيترتبوا بنتيجتهم النهائية في الجيم، نفس الأرقام اللي في المنصة. المركز 1 بياخد 3 نقط للكاس، والمركز 2 ياخد 2، والمركز 3 ياخد 1، وباقي اللاعيبة صفر. لو النتيجة متساوية بياخدوا المركز الأعلى: اتنين متعادلين في المركز 1 ياخدوا 3 كل واحد، واللي بعدهم في المركز 3. النتيجة النهائية صفر بتاخد صفر نقط.';
+      'أعضاء الكاس بيترتبوا بنتيجتهم النهائية في الجيم. المركز 1 بياخد 3 نقط للكاس، والمركز 2 ياخد 2، والمركز 3 ياخد 1، والباقي صفر. لو النتيجة متساوية بياخدوا المركز الأعلى: اتنين متعادلين في المركز 1 ياخدوا 3 كل واحد، واللي بعدهم في المركز 3. اللي نتيجته النهائية صفر مابياخدش نقط.';
 
   @override
   String get cupHowBest =>
@@ -2119,7 +2120,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String cupPlayingFor(String name) {
-    return 'بتلعبوا على كاس $name';
+    return 'بتلعبوا على: $name';
   }
 
   @override
@@ -2139,11 +2140,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cupPickerNone => 'من غير كاس';
-
-  @override
-  String cupGameOverTitle(String name) {
-    return 'كاس $name';
-  }
 
   @override
   String cupGameOverPoints(int points) {
@@ -2170,5 +2166,5 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cupGameOverWhy =>
-      'ممكن الجيم ما يتحسبش لو أقل من 3 جولات اتحسبوا بـ 3 أصوات على الأقل لكل جولة، أو لو أقل من 3 أعضاء من الكاس انضموا قبل الجيم ولعبوا 3 جولات على الأقل من دول، أو لو الكاس كان خلص. اضغط عشان تشوف إزاي بيشتغل.';
+      'الجيم بيتحسب لو 3 أعضاء على الأقل من الكاس لعبوا 3 جولات كاملة على الأقل قبل ما الكاس يخلص. اضغط عشان تشوف القواعد.';
 }

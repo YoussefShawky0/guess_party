@@ -74,7 +74,7 @@ class GameOverCupCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              l10n.cupGameOverTitle(isolate(cup.name)),
+                              isolate(cup.name),
                               style: TextStyle(
                                 color: colors.textPrimary,
                                 fontSize: 16,

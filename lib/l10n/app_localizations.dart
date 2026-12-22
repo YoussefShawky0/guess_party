@@ -3395,7 +3395,7 @@ abstract class AppLocalizations {
   /// No description provided for @cupNoChampion.
   ///
   /// In en, this message translates to:
-  /// **'No champion this time: a cup needs at least 2 cup games.'**
+  /// **'No champion this time: a cup needs at least 2 games and a player with points.'**
   String get cupNoChampion;
 
   /// No description provided for @cupCreateTitle.
@@ -3503,7 +3503,7 @@ abstract class AppLocalizations {
   /// No description provided for @cupShareHeader.
   ///
   /// In en, this message translates to:
-  /// **'{name} cup standings'**
+  /// **'{name} standings'**
   String cupShareHeader(String name);
 
   /// No description provided for @cupShareLine.
@@ -3521,7 +3521,7 @@ abstract class AppLocalizations {
   /// No description provided for @cupShareCode.
   ///
   /// In en, this message translates to:
-  /// **'Join my cup {name} on Guess Party! The code is {code}.'**
+  /// **'Join my cup on Guess Party: {name}. The code is {code}.'**
   String cupShareCode(String name, String code);
 
   /// No description provided for @cupHowTitle.
@@ -3539,13 +3539,13 @@ abstract class AppLocalizations {
   /// No description provided for @cupHowGames.
   ///
   /// In en, this message translates to:
-  /// **'A game counts for the cup when it finished, at least 3 of its rounds were scored with at least 3 votes each, its last scored round was before the cup ended, and at least 3 cup members count in it. You count in a game when you joined the cup before its first round and took part in at least 3 of those scored rounds.'**
+  /// **'A game counts when it ends before the cup does and at least 3 cup members play at least 3 full rounds in it. A full round has at least 3 votes. Join the cup before the game starts, or that game will not count for you.'**
   String get cupHowGames;
 
   /// No description provided for @cupHowPoints.
   ///
   /// In en, this message translates to:
-  /// **'Everyone who counts is ranked by their final score in that game, the same numbers as on the podium. Place 1 gets 3 cup points, place 2 gets 2, place 3 gets 1, and everyone else gets 0. Equal scores share the higher place: two players tied for place 1 get 3 each, and the next player is in place 3. A final score of 0 gets 0 points.'**
+  /// **'Cup members are ranked by their final score in the game. Place 1 gets 3 cup points, place 2 gets 2, place 3 gets 1, and everyone else gets 0. Equal scores share the higher place: two players tied for place 1 get 3 each, and the next player is in place 3. A final score of 0 gets 0 points.'**
   String get cupHowPoints;
 
   /// No description provided for @cupHowBest.
@@ -3593,7 +3593,7 @@ abstract class AppLocalizations {
   /// No description provided for @cupPlayingFor.
   ///
   /// In en, this message translates to:
-  /// **'Playing for the {name} cup'**
+  /// **'Playing for: {name}'**
   String cupPlayingFor(String name);
 
   /// No description provided for @cupNeedMembers.
@@ -3626,12 +3626,6 @@ abstract class AppLocalizations {
   /// **'No cup'**
   String get cupPickerNone;
 
-  /// No description provided for @cupGameOverTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} cup'**
-  String cupGameOverTitle(String name);
-
   /// No description provided for @cupGameOverPoints.
   ///
   /// In en, this message translates to:
@@ -3653,7 +3647,7 @@ abstract class AppLocalizations {
   /// No description provided for @cupGameOverWhy.
   ///
   /// In en, this message translates to:
-  /// **'It may not count when fewer than 3 rounds were scored with at least 3 votes each, when fewer than 3 cup members who joined before the game played at least 3 of those rounds, or when the cup had already ended. Tap to see how it works.'**
+  /// **'A game counts when at least 3 cup members play at least 3 full rounds before the cup ends. Tap to see the rules.'**
   String get cupGameOverWhy;
 }
 

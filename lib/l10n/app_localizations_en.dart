@@ -1975,7 +1975,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cupNoChampion =>
-      'No champion this time: a cup needs at least 2 cup games.';
+      'No champion this time: a cup needs at least 2 games and a player with points.';
 
   @override
   String get cupCreateTitle => 'Create a cup';
@@ -2030,7 +2030,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cupShareHeader(String name) {
-    return '$name cup standings';
+    return '$name standings';
   }
 
   @override
@@ -2045,7 +2045,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cupShareCode(String name, String code) {
-    return 'Join my cup $name on Guess Party! The code is $code.';
+    return 'Join my cup on Guess Party: $name. The code is $code.';
   }
 
   @override
@@ -2057,11 +2057,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cupHowGames =>
-      'A game counts for the cup when it finished, at least 3 of its rounds were scored with at least 3 votes each, its last scored round was before the cup ended, and at least 3 cup members count in it. You count in a game when you joined the cup before its first round and took part in at least 3 of those scored rounds.';
+      'A game counts when it ends before the cup does and at least 3 cup members play at least 3 full rounds in it. A full round has at least 3 votes. Join the cup before the game starts, or that game will not count for you.';
 
   @override
   String get cupHowPoints =>
-      'Everyone who counts is ranked by their final score in that game, the same numbers as on the podium. Place 1 gets 3 cup points, place 2 gets 2, place 3 gets 1, and everyone else gets 0. Equal scores share the higher place: two players tied for place 1 get 3 each, and the next player is in place 3. A final score of 0 gets 0 points.';
+      'Cup members are ranked by their final score in the game. Place 1 gets 3 cup points, place 2 gets 2, place 3 gets 1, and everyone else gets 0. Equal scores share the higher place: two players tied for place 1 get 3 each, and the next player is in place 3. A final score of 0 gets 0 points.';
 
   @override
   String get cupHowBest =>
@@ -2091,7 +2091,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cupPlayingFor(String name) {
-    return 'Playing for the $name cup';
+    return 'Playing for: $name';
   }
 
   @override
@@ -2111,11 +2111,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cupPickerNone => 'No cup';
-
-  @override
-  String cupGameOverTitle(String name) {
-    return '$name cup';
-  }
 
   @override
   String cupGameOverPoints(int points) {
@@ -2139,5 +2134,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cupGameOverWhy =>
-      'It may not count when fewer than 3 rounds were scored with at least 3 votes each, when fewer than 3 cup members who joined before the game played at least 3 of those rounds, or when the cup had already ended. Tap to see how it works.';
+      'A game counts when at least 3 cup members play at least 3 full rounds before the cup ends. Tap to see the rules.';
 }

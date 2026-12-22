@@ -147,10 +147,7 @@ void main() {
       final card = find.byKey(_card);
       expect(card, findsOneWidget);
       expect(
-        find.descendant(
-          of: card,
-          matching: find.text('\u2068Friday\u2069 cup'),
-        ),
+        find.descendant(of: card, matching: find.text('\u2068Friday\u2069')),
         findsOneWidget,
       );
       expect(find.text('You got 3 cup points'), findsOneWidget);
@@ -182,10 +179,8 @@ void main() {
       expect(find.text('This game did not count for the cup'), findsOneWidget);
       expect(
         find.text(
-          'It may not count when fewer than 3 rounds were scored with at least '
-          '3 votes each, when fewer than 3 cup members who joined before the '
-          'game played at least 3 of those rounds, or when the cup had '
-          'already ended. Tap to see how it works.',
+          'A game counts when at least 3 cup members play at least 3 full '
+          'rounds before the cup ends. Tap to see the rules.',
         ),
         findsOneWidget,
       );
@@ -205,7 +200,7 @@ void main() {
         repository: _answering(resultJson()),
         locale: const Locale('ar'),
       );
-      expect(find.text('كاس \u2068Friday\u2069'), findsOneWidget);
+      expect(find.text('\u2068Friday\u2069'), findsOneWidget);
       expect(find.text('خدت 3 نقط للكاس'), findsOneWidget);
       expect(find.text('دلوقتي في المركز 2'), findsOneWidget);
     });
