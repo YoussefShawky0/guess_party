@@ -1,5 +1,5 @@
 begin;
-select plan(117);
+select plan(118);
 
 set local timezone to 'UTC';
 
@@ -466,6 +466,15 @@ select is(public.get_cup(pg_temp.gc_cup(104)) -> 'games', '2'::jsonb, 'all-zero 
 select ok((select bool_and(m -> 'place' = '1'::jsonb and m -> 'champion' = 'false'::jsonb)
   from jsonb_array_elements(public.get_cup(pg_temp.gc_cup(104)) -> 'members') j(m)),
   'all zero members share first without a champion');
+
+-- Leaving stores a finished game nobody has read yet, so rejoining keeps it.
+select pg_temp.gc_game(38, 2, array[40,30,20,10]);
+select set_config('request.jwt.claim.sub', pg_temp.gc_user(4)::text, true);
+select public.leave_cup(pg_temp.gc_cup(2));
+select public.join_cup(pg_temp.gc_code(2));
+select is(public.get_room_cup(pg_temp.gc_room(38)) -> 'result' -> 'counted', 'true'::jsonb,
+  'a finished game survives leaving and rejoining before anyone read it');
+select set_config('request.jwt.claim.sub', pg_temp.gc_user(2)::text, true);
 
 -- The production account deletion RPC removes the player's seats and Auth
 -- row. The recorded results and titles keep the membership UUID.

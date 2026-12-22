@@ -336,6 +336,8 @@ begin
     raise exception using errcode = 'P0001', message = 'CUP_NOT_FOUND';
   end if;
 
+  -- Rejoining moves joined_at, so store what was already played first.
+  perform private.sync_cup(p_cup_id, pg_catalog.clock_timestamp());
   update public.cup_members m set left_at = pg_catalog.clock_timestamp()
   where m.cup_id = p_cup_id and m.user_id = v_me and m.left_at is null;
   return '{"status":"left"}'::jsonb;
