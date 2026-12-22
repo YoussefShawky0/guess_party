@@ -53,6 +53,10 @@ class _CreateRoomViewState extends State<CreateRoomView> {
   bool _isLoadingCategories = true;
   Map<String, String> _categories = {};
 
+  /// Closes the "could not load categories" message. It stays up while this
+  /// screen is open (it holds the only Retry) and must not outlive it.
+  VoidCallback? _closeLoadError;
+
   @override
   void initState() {
     super.initState();
@@ -64,6 +68,12 @@ class _CreateRoomViewState extends State<CreateRoomView> {
       _selectedGameMode = seed.gameMode;
     }
     _loadCategories();
+  }
+
+  @override
+  void dispose() {
+    _closeLoadError?.call();
+    super.dispose();
   }
 
   Future<void> _loadCategories() async {
@@ -84,8 +94,9 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     } catch (e) {
       if (mounted) {
         final isNetworkError = appErrorCodeFrom(e) == AppErrorCode.network;
-        ScaffoldMessenger.of(context).showSnackBar(
+        final loadError = ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            persist: true,
             content: Text(
               isNetworkError
                   ? context.l10n.noInternet
@@ -98,10 +109,13 @@ class _CreateRoomViewState extends State<CreateRoomView> {
                 _loadCategories();
               },
             ),
-            duration: const Duration(seconds: 6),
             behavior: SnackBarBehavior.floating,
           ),
         );
+        _closeLoadError = loadError.close;
+        loadError.closed.then((_) {
+          if (_closeLoadError == loadError.close) _closeLoadError = null;
+        });
         setState(() => _isLoadingCategories = false);
       }
     }
