@@ -79,6 +79,8 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   // Same rule as friends: whatever goes wrong, Home shows no row.
 
   void _reloadChallenges() {
+    // Another screen is on top: it may be the one to announce what was earned.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final challenges = _optional<ChallengesCubit>();
     if (challenges != null) _silently(challenges.load);
   }

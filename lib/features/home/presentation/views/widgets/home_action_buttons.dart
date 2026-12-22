@@ -12,8 +12,9 @@ import 'package:guess_party/shared/widgets/directional_fa_icon.dart';
 class HomeActionButtons extends StatelessWidget {
   final bool isTablet;
 
-  /// Optional extra between Join Room and How to Play. It brings its own top
-  /// spacing, so an empty one leaves the layout exactly as it was.
+  /// Optional extra above the buttons. Home pins them to the bottom, so one
+  /// that appears late takes free space instead of moving a button under the
+  /// thumb. It brings its own bottom spacing.
   final Widget? extra;
 
   const HomeActionButtons({super.key, required this.isTablet, this.extra});
@@ -23,6 +24,7 @@ class HomeActionButtons extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ?extra,
         GameButton(
           label: context.l10n.createRoom,
           icon: const FaIcon(FontAwesomeIcons.plus),
@@ -35,7 +37,6 @@ class HomeActionButtons extends StatelessWidget {
           icon: const DirectionalFaIcon(FontAwesomeIcons.rightToBracket),
           onPressed: () => context.push(AppRoutes.joinRoom),
         ),
-        ?extra,
         SizedBox(height: isTablet ? 12 : 8),
         TextButton(
           key: const Key('home-how-to-play-button'),

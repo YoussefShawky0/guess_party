@@ -98,12 +98,12 @@ with `on conflict do nothing`, and takes no room or account lock.
 
 ## App
 
-- Home (A): one compact tappable row "This week, 1 of 3, 2 days left", below
-  Join Room and above How to Play. Hidden while there is no data or on
+- Home (A): one compact tappable row "Weekly challenges, 1 of 3, 2 days
+  left", above Create Room, where a late arrival moves no button. Hidden while there is no data or on
   failure; it never blocks or moves the primary actions. Refreshed when Home
   is shown again, the same way the other Home extras are.
-- Screen `/challenges`: the three with progress bars; streak; "Finish 2 of 3
-  to keep your streak"; time left; perfect week message when all are done,
+- Screen `/challenges`: the three with progress bars; streak; which rounds count; "Finish 2 of the
+  3 every week to grow your streak"; time left; perfect week message when all are done,
   with "New challenges on Saturday"; button "Create a room and invite
   friends" to the existing create-room screen. Loading, error with retry,
   pull to refresh.

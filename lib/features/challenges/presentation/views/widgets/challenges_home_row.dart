@@ -8,7 +8,7 @@ import 'package:guess_party/features/challenges/presentation/cubit/challenges_cu
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 
-/// The compact "This week, 1 of 3, 2 days left" row on Home.
+/// The compact "Weekly challenges, 1 of 3, 2 days left" row on Home.
 ///
 /// Empty while there is no data or the last load failed: Home looks exactly
 /// as it did before challenges existed. It also says "Challenge complete!"
@@ -45,7 +45,7 @@ class ChallengesHomeRow extends StatelessWidget {
         final timeLeft = '\u2068${timeLeftText(l10n, data.timeLeft)}\u2069';
 
         return Padding(
-          padding: EdgeInsetsDirectional.only(top: tokens.spacing.md),
+          padding: EdgeInsetsDirectional.only(bottom: tokens.spacing.lg),
           child: Material(
             color: colors.surface,
             borderRadius: BorderRadius.circular(tokens.radius.md),
@@ -77,7 +77,7 @@ class ChallengesHomeRow extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            l10n.challengesThisWeek,
+                            l10n.challengesTitle,
                             style: TextStyle(
                               color: colors.textPrimary,
                               fontWeight: FontWeight.bold,

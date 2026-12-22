@@ -111,6 +111,13 @@ class _Body extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(color: colors.textMuted, fontSize: 14),
         ),
+        SizedBox(height: tokens.spacing.xs),
+        Text(
+          key: const Key('challenges-rule'),
+          l10n.challengesRule,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: colors.textMuted, fontSize: 13),
+        ),
         SizedBox(height: tokens.spacing.md),
         for (final challenge in data.challenges) ...[
           _ChallengeCard(challenge: challenge),

@@ -103,7 +103,7 @@ void main() {
     await _pumpHome(tester, challenges: FakeChallengesCubit(initial: _data()));
 
     expect(find.byKey(_row), findsOneWidget);
-    expect(find.text('This week'), findsOneWidget);
+    expect(find.text('Weekly challenges'), findsOneWidget);
     expect(find.text('1 of 3 done · \u20683 days left\u2069'), findsOneWidget);
     // Not a button of the main set.
     expect(find.byType(GameButton), findsNWidgets(2));
@@ -212,16 +212,34 @@ void main() {
     expect(cubit.loads, 1);
   });
 
-  testWidgets('sits between Join Room and How to Play', (tester) async {
-    await _pumpHome(tester, challenges: FakeChallengesCubit(initial: _data()));
-
+  testWidgets('arriving late it never moves a button', (tester) async {
+    final cubit = FakeChallengesCubit();
+    await _pumpHome(tester, challenges: cubit, size: const Size(360, 780));
+    final create = tester.getRect(find.text('Create Room'));
     final join = tester.getRect(find.text('Join Room'));
-    final row = tester.getRect(find.byKey(_row));
-    final how = tester.getRect(
-      find.byKey(const Key('home-how-to-play-button')),
+
+    cubit.setState(_data());
+    await tester.pump();
+
+    expect(tester.getRect(find.text('Create Room')), create);
+    expect(tester.getRect(find.text('Join Room')), join);
+    expect(
+      tester.getRect(find.byKey(_row)).bottom,
+      lessThanOrEqualTo(create.top),
     );
-    expect(join.bottom, lessThanOrEqualTo(row.top));
-    expect(row.bottom, lessThanOrEqualTo(how.top));
+  });
+
+  testWidgets('does not reload under another screen', (tester) async {
+    final cubit = FakeChallengesCubit(initial: _data());
+    await _pumpHome(tester, challenges: cubit);
+    await tester.tap(find.byKey(_row));
+    await _settle(tester);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+
+    expect(cubit.loads, 0);
   });
 
   testWidgets('says what was earned when Home hears about it first', (
@@ -300,7 +318,7 @@ void main() {
       locale: const Locale('ar'),
     );
 
-    expect(find.text('الأسبوع ده'), findsOneWidget);
+    expect(find.text('تحديات الأسبوع'), findsOneWidget);
     expect(find.text('خلّصت 1 من 3 · \u2068فاضل 3 أيام\u2069'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

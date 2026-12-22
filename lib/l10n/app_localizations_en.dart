@@ -1701,7 +1701,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengesTitle => 'Weekly challenges';
 
   @override
-  String get challengesThisWeek => 'This week';
+  String get challengesRule =>
+      'Online rounds you vote in count. A game counts after 3 of them.';
 
   @override
   String challengesRowSummary(int done, int total, String timeLeft) {
@@ -1848,7 +1849,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengesKeepStreakHint =>
-      'Finish 2 of the 3 to keep your streak';
+      'Finish 2 of the 3 every week to grow your streak';
 
   @override
   String get challengesStreakSafe => 'Your streak is safe this week';

@@ -3128,11 +3128,11 @@ abstract class AppLocalizations {
   /// **'Weekly challenges'**
   String get challengesTitle;
 
-  /// No description provided for @challengesThisWeek.
+  /// No description provided for @challengesRule.
   ///
   /// In en, this message translates to:
-  /// **'This week'**
-  String get challengesThisWeek;
+  /// **'Online rounds you vote in count. A game counts after 3 of them.'**
+  String get challengesRule;
 
   /// No description provided for @challengesRowSummary.
   ///
@@ -3239,7 +3239,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengesKeepStreakHint.
   ///
   /// In en, this message translates to:
-  /// **'Finish 2 of the 3 to keep your streak'**
+  /// **'Finish 2 of the 3 every week to grow your streak'**
   String get challengesKeepStreakHint;
 
   /// No description provided for @challengesStreakSafe.

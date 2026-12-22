@@ -187,7 +187,7 @@ void main() {
     ) async {
       await _pump(tester, _data());
       expect(
-        inStreak(find.text('Finish 2 of the 3 to keep your streak')),
+        inStreak(find.text('Finish 2 of the 3 every week to grow your streak')),
         findsOneWidget,
       );
       expect(find.text('Your streak is safe this week'), findsNothing);
@@ -441,7 +441,7 @@ void main() {
 
   testWidgets('Arabic plural forms of the streak', (tester) async {
     for (final entry in {
-      1: 'أسبوع ورا بعض',
+      1: 'أسبوع واحد',
       2: 'أسبوعين ورا بعض',
       3: '3 أسابيع ورا بعض',
       11: '11 أسبوع ورا بعض',

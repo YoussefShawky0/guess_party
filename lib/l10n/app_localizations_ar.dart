@@ -1685,7 +1685,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get challengesTitle => 'تحديات الأسبوع';
 
   @override
-  String get challengesThisWeek => 'الأسبوع ده';
+  String get challengesRule =>
+      'بتتحسب جولات الأونلاين اللي بتصوّت فيها، والجيم بيتحسب بعد 3 جولات منها.';
 
   @override
   String challengesRowSummary(int done, int total, String timeLeft) {
@@ -1858,14 +1859,14 @@ class AppLocalizationsAr extends AppLocalizations {
       many: '$count أسبوع ورا بعض',
       few: '$count أسابيع ورا بعض',
       two: 'أسبوعين ورا بعض',
-      one: 'أسبوع ورا بعض',
+      one: 'أسبوع واحد',
     );
     return '$_temp0';
   }
 
   @override
   String get challengesKeepStreakHint =>
-      'خلّص تحديين من التلاتة عشان سلسلتك تفضل';
+      'خلّص تحديين من التلاتة كل أسبوع عشان سلسلتك تكبر';
 
   @override
   String get challengesStreakSafe => 'سلسلتك في أمان الأسبوع ده';
