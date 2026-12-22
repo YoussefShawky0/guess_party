@@ -1680,4 +1680,216 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get friendHistoryUnavailable => 'التاريخ ده مش متاح';
+
+  @override
+  String get challengesTitle => 'تحديات الأسبوع';
+
+  @override
+  String get challengesThisWeek => 'الأسبوع ده';
+
+  @override
+  String challengesRowSummary(int done, int total, String timeLeft) {
+    return 'خلّصت $done من $total · $timeLeft';
+  }
+
+  @override
+  String challengesTimeLeftDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count يوم',
+      many: 'فاضل $count يوم',
+      few: 'فاضل $count أيام',
+      two: 'فاضل يومين',
+      one: 'فاضل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengesTimeLeftHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count ساعة',
+      many: 'فاضل $count ساعة',
+      few: 'فاضل $count ساعات',
+      two: 'فاضل ساعتين',
+      one: 'فاضل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get challengesTimeLeftLessThanHour => 'فاضل أقل من ساعة';
+
+  @override
+  String challengePlayRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'العب $count جولة',
+      many: 'العب $count جولة',
+      few: 'العب $count جولات',
+      two: 'العب جولتين',
+      one: 'العب جولة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengePlayGames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'العب $count جيم',
+      many: 'العب $count جيم',
+      few: 'العب $count جيمات',
+      two: 'العب جيمين',
+      one: 'العب جيم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengePlayCategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'العب في $count فئة مختلفة',
+      many: 'العب في $count فئة مختلفة',
+      few: 'العب في $count فئات مختلفة',
+      two: 'العب في فئتين مختلفتين',
+      one: 'العب في فئة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeSpotImpostor(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اكشف المحتال $count مرة',
+      many: 'اكشف المحتال $count مرة',
+      few: 'اكشف المحتال $count مرات',
+      two: 'اكشف المحتال مرتين',
+      one: 'اكشف المحتال مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeScorePoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اكسب $count نقطة',
+      many: 'اكسب $count نقطة',
+      few: 'اكسب $count نقط',
+      two: 'اكسب نقطتين',
+      one: 'اكسب نقطة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeGamesWithFriend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'العب $count جيم مع صاحب',
+      many: 'العب $count جيم مع صاحب',
+      few: 'العب $count جيمات مع صاحب',
+      two: 'العب جيمين مع صاحب',
+      one: 'العب جيم واحد مع صاحب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeDifferentPlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'العب مع $count لاعب مختلف',
+      many: 'العب مع $count لاعب مختلف',
+      few: 'العب مع $count لاعبين مختلفين',
+      two: 'العب مع لاعبين مختلفين',
+      one: 'العب مع لاعب واحد مختلف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeDifferentFriends(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'العب مع $count صاحب مختلف',
+      many: 'العب مع $count صاحب مختلف',
+      few: 'العب مع $count أصحاب مختلفين',
+      two: 'العب مع صاحبين مختلفين',
+      one: 'العب مع صاحب واحد مختلف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeProgressOf(int progress, int target) {
+    return '$progress من $target';
+  }
+
+  @override
+  String get challengeDone => 'تم';
+
+  @override
+  String get challengesStreakTitle => 'السلسلة';
+
+  @override
+  String get challengesStreakNone => 'لسه مفيش سلسلة';
+
+  @override
+  String challengesStreakWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أسبوع ورا بعض',
+      many: '$count أسبوع ورا بعض',
+      few: '$count أسابيع ورا بعض',
+      two: 'أسبوعين ورا بعض',
+      one: 'أسبوع ورا بعض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get challengesKeepStreakHint =>
+      'خلّص تحديين من التلاتة عشان سلسلتك تفضل';
+
+  @override
+  String get challengesStreakSafe => 'سلسلتك في أمان الأسبوع ده';
+
+  @override
+  String get challengesPerfectWeek => 'أسبوع كامل! خلّصت التلاتة';
+
+  @override
+  String get challengesNewOnSaturday => 'تحديات جديدة يوم السبت';
+
+  @override
+  String get challengesInviteFriends => 'اعمل غرفة وادعي أصحابك';
+
+  @override
+  String challengesCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'خلّصت $count تحدي!',
+      many: 'خلّصت $count تحدي!',
+      few: 'خلّصت $count تحديات!',
+      two: 'خلّصت تحديين!',
+      one: 'خلّصت تحدي!',
+    );
+    return '$_temp0';
+  }
 }

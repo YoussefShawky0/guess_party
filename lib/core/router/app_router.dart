@@ -17,6 +17,8 @@ import 'package:guess_party/features/auth/presentation/views/auth_view.dart';
 import 'package:guess_party/features/auth/presentation/views/login_view.dart';
 import 'package:guess_party/features/auth/presentation/views/reset_password_view.dart';
 import 'package:guess_party/features/auth/presentation/views/account_upgrade_view.dart';
+import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
+import 'package:guess_party/features/challenges/presentation/views/challenges_view.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_history_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
@@ -142,6 +144,9 @@ class AppRouter {
                   create: (_) =>
                       sl<FriendInvitesCubit>(param1: userId)..start(),
                 ),
+              // Weekly challenges are an extra too: no row when missing.
+              if (userId != null)
+                BlocProvider(create: (_) => sl<ChallengesCubit>()..load()),
             ],
             child: HomeView(
               config: sl<AppConfig>(),
@@ -155,6 +160,15 @@ class AppRouter {
         builder: (context, state) => BlocProvider(
           create: (_) => sl<FriendsCubit>()..load(),
           child: FriendsView(isGuest: sl<AuthSessionService>().isAnonymous),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.challenges,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<ChallengesCubit>()
+            ..trackViewed()
+            ..load(),
+          child: const ChallengesView(),
         ),
       ),
       GoRoute(
@@ -390,6 +404,10 @@ class AppRouter {
             createRoomFriendsCubit:
                 gameMode is! String || gameMode == GameConstants.gameModeOnline
                 ? () => sl<RoomFriendsCubit>(param1: roomId)
+                : null,
+            createChallengesCubit:
+                gameMode is! String || gameMode == GameConstants.gameModeOnline
+                ? () => sl<ChallengesCubit>()
                 : null,
           );
         },

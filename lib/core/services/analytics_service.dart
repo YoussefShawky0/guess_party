@@ -183,6 +183,26 @@ final class FriendHistoryOpenedEvent extends AnalyticsEvent {
   String get name => 'friend_history_opened';
 }
 
+final class ChallengesViewedEvent extends AnalyticsEvent {
+  const ChallengesViewedEvent();
+
+  @override
+  String get name => 'challenges_viewed';
+}
+
+final class ChallengeCompletedEvent extends AnalyticsEvent {
+  const ChallengeCompletedEvent({required this.key});
+
+  /// The challenge key (for example `spot_impostor`), never a player value.
+  final String key;
+
+  @override
+  String get name => 'challenge_completed';
+
+  @override
+  Map<String, Object> get params => {'key': key};
+}
+
 final class StatsViewedEvent extends AnalyticsEvent {
   const StatsViewedEvent();
 

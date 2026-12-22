@@ -14,6 +14,10 @@ import 'package:guess_party/features/auth/data/datasources/auth_api_client.dart'
 import 'package:guess_party/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:guess_party/features/auth/domain/repositories/auth_repository.dart';
 import 'package:guess_party/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:guess_party/features/challenges/data/datasources/challenges_remote_data_source.dart';
+import 'package:guess_party/features/challenges/data/repositories/challenges_repository_impl.dart';
+import 'package:guess_party/features/challenges/domain/repositories/challenges_repository.dart';
+import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
 import 'package:guess_party/features/friends/data/datasources/friends_remote_data_source.dart';
 import 'package:guess_party/features/friends/data/repositories/friends_repository_impl.dart';
 import 'package:guess_party/features/friends/domain/repositories/friends_repository.dart';
@@ -224,6 +228,17 @@ Future<void> init({required AppConfig config}) async {
     (userId, _) =>
         FriendInvitesCubit(repository: sl(), userId: userId, analytics: sl()),
   );
+
+  // ============= Challenges Feature =============
+
+  sl.registerLazySingleton<ChallengesRemoteDataSource>(
+    () => ChallengesRemoteDataSourceImpl(client: sl()),
+  );
+  sl.registerLazySingleton<ChallengesRepository>(
+    () => ChallengesRepositoryImpl(remoteDataSource: sl()),
+  );
+
+  sl.registerFactory(() => ChallengesCubit(repository: sl(), analytics: sl()));
 
   // ============= Stats Feature =============
 
