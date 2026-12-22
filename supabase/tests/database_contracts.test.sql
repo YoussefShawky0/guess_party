@@ -94,7 +94,7 @@ select is(
 );
 
 select ok(
-  has_function_privilege('authenticated', 'public.create_room(uuid,text,integer,integer,integer,text,text,text[])', 'EXECUTE'),
+  has_function_privilege('authenticated', 'public.create_room(uuid,text,integer,integer,integer,text,text,text[],text,text[])', 'EXECUTE'),
   'authenticated can execute create_room'
 );
 select ok(
