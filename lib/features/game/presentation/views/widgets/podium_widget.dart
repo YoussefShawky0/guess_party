@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/game/presentation/views/widgets/friend_add_control.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 
@@ -9,10 +10,15 @@ class PodiumWidget extends StatelessWidget {
   final List<Player> topPlayers;
   final Map<String, int> playerScores;
 
+  /// Optional friend control per player (Online Mode). It sits above the
+  /// score badge, so it never covers the avatar or the name.
+  final Widget Function(Player player)? friendControlBuilder;
+
   const PodiumWidget({
     super.key,
     required this.topPlayers,
     required this.playerScores,
+    this.friendControlBuilder,
   });
 
   @override
@@ -37,6 +43,7 @@ class PodiumWidget extends StatelessWidget {
                   showCrown: true,
                   crownColor: AppColors.silverMedal,
                   avatarIndex: 1,
+                  friendControlBuilder: friendControlBuilder,
                 )
               : const SizedBox(),
         ),
@@ -53,6 +60,7 @@ class PodiumWidget extends StatelessWidget {
                   avatarIndex: 0,
                   showCrown: true,
                   crownColor: AppColors.goldMedal,
+                  friendControlBuilder: friendControlBuilder,
                 )
               : const SizedBox(),
         ),
@@ -69,6 +77,7 @@ class PodiumWidget extends StatelessWidget {
                   showCrown: true,
                   avatarIndex: 2,
                   crownColor: AppColors.bronzeMedal,
+                  friendControlBuilder: friendControlBuilder,
                 )
               : const SizedBox(),
         ),
@@ -87,6 +96,7 @@ class _PodiumBar extends StatelessWidget {
   final int avatarIndex;
   final bool showCrown;
   final Color crownColor;
+  final Widget Function(Player player)? friendControlBuilder;
 
   const _PodiumBar({
     required this.player,
@@ -98,6 +108,7 @@ class _PodiumBar extends StatelessWidget {
     required this.avatarIndex,
     this.showCrown = false,
     this.crownColor = AppColors.goldMedal,
+    this.friendControlBuilder,
   });
 
   @override
@@ -105,6 +116,13 @@ class _PodiumBar extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
+        if (friendControlBuilder != null)
+          // Fixed height, so the podium does not jump when the control
+          // appears after the relations load.
+          SizedBox(
+            height: friendAddControlSize,
+            child: friendControlBuilder!(player),
+          ),
         // Score badge
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),

@@ -13,11 +13,15 @@ class LeaderboardListWidget extends StatelessWidget {
   /// Rank number offset (default 4 for the 4th place onward).
   final int startRank;
 
+  /// Optional trailing control per player (Online Mode friend button).
+  final Widget Function(Player player)? friendControlBuilder;
+
   const LeaderboardListWidget({
     super.key,
     required this.players,
     required this.playerScores,
     this.startRank = 4,
+    this.friendControlBuilder,
   });
 
   @override
@@ -80,6 +84,8 @@ class LeaderboardListWidget extends StatelessWidget {
                   children: [
                     Text(
                       player.username,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppColors.of(context).textPrimary,
                         fontSize: 16,
@@ -97,6 +103,7 @@ class LeaderboardListWidget extends StatelessWidget {
                   ],
                 ),
               ),
+              if (friendControlBuilder != null) friendControlBuilder!(player),
             ],
           ),
         );
