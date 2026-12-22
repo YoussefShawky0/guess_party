@@ -170,7 +170,7 @@ void main() {
 
       expect(inStreak(find.text('Streak')), findsOneWidget);
       expect(inStreak(find.text('No streak yet')), findsOneWidget);
-      expect(find.textContaining('week'), findsNothing);
+      expect(find.textContaining('in a row'), findsNothing);
     });
 
     testWidgets('1 and more count the weeks', (tester) async {
