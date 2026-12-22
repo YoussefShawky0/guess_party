@@ -513,5 +513,22 @@
   "inviteFriendsEmpty": "لسه معندكش أصحاب. ابعت كود صداقتك من شاشة الأصحاب، أو ضيف ناس بعد الجيم.",
   "inviteFriendsAllHere": "كل أصحابك موجودين في الغرفة دي.",
   "inviteFriendAction": "اعزم",
-  "inviteFriendInvited": "اتعزم"
+  "inviteFriendInvited": "اتعزم",
+  "friendHistoryTitle": "تاريخكم سوا",
+  "friendHistoryYou": "أنت",
+  "friendHistoryOpenLabel": "افتح تاريخك مع {name}",
+  "friendHistoryHigherScoreTitle": "مين نتيجته أعلى أكتر؟",
+  "friendHistoryTiedGames": "{count, plural, =1{جيم واحد متعادل} =2{جيمين متعادلين} few{{count} جيمات متعادلة} many{{count} جيم متعادل} other{{count} جيم متعادل}}",
+  "friendHistoryFirstGameTitle": "أول جيم لعبتوه سوا",
+  "friendHistoryLatestGameTitle": "آخر جيم لعبتوه سوا",
+  "friendHistoryIdentified": "{total, plural, =1{كشفت {name} إنه المحتال {count} من مرة واحدة} =2{كشفت {name} إنه المحتال {count} من مرتين} few{كشفت {name} إنه المحتال {count} من {total} مرات} many{كشفت {name} إنه المحتال {count} من {total} مرة} other{كشفت {name} إنه المحتال {count} من {total} مرة}}",
+  "friendHistoryGamesTogether": "جيمات سوا",
+  "friendHistoryRoundsTogether": "جولات سوا",
+  "friendHistoryRecentTitle": "آخر الجيمات",
+  "friendHistoryRounds": "{count, plural, =0{مفيش جولات} =1{جولة واحدة} =2{جولتين} few{{count} جولات} many{{count} جولة} other{{count} جولة}}",
+  "friendHistoryDifferentRounds": "اتلعبت جولات مختلفة",
+  "friendHistoryPlayAgain": "العبوا سوا تاني",
+  "friendHistoryEmptyTitle": "لسه مخلصتوش جولة أونلاين سوا",
+  "friendHistoryCreateRoom": "اعمل غرفة",
+  "friendHistoryUnavailable": "التاريخ ده مش متاح"
 }

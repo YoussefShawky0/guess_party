@@ -15,17 +15,65 @@ class _PersonCard extends StatelessWidget {
     required this.cardKey,
     this.trailing,
     this.bottom,
+    this.onTap,
+    this.tapLabel,
   });
 
   final FriendPerson person;
   final Key cardKey;
+
+  /// Makes the avatar and name a button; [trailing] stays separate.
+  final VoidCallback? onTap;
+  final String? tapLabel;
   final Widget? trailing;
   final Widget? bottom;
+
+  Widget _tappable(Widget child) {
+    if (onTap == null) return child;
+    return Semantics(
+      button: true,
+      label: tapLabel,
+      onTap: onTap,
+      excludeSemantics: true,
+      // The card behind paints an opaque colour, so the ripple needs its own
+      // Material above it.
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final tokens = GameTokens.of(context);
+
+    final identity = Row(
+      children: [
+        FriendPersonAvatar(person: person),
+        SizedBox(width: tokens.spacing.md),
+        Expanded(
+          child: Text(
+            person.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: colors.textPrimary,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
 
     return Container(
       key: cardKey,
@@ -47,20 +95,7 @@ class _PersonCard extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 56),
             child: Row(
               children: [
-                FriendPersonAvatar(person: person),
-                SizedBox(width: tokens.spacing.md),
-                Expanded(
-                  child: Text(
-                    person.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+                Expanded(child: _tappable(identity)),
                 if (trailing != null) trailing!,
               ],
             ),
@@ -116,16 +151,22 @@ class FriendRow extends StatelessWidget {
     required this.person,
     required this.busy,
     required this.onMenu,
+    required this.onOpen,
   });
 
   final FriendPerson person;
   final bool busy;
   final ValueChanged<FriendMenuAction> onMenu;
 
+  /// Tapping the person (not the menu) opens their history.
+  final VoidCallback onOpen;
+
   @override
   Widget build(BuildContext context) => _PersonCard(
     cardKey: Key('friend-row-${person.userId}'),
     person: person,
+    onTap: onOpen,
+    tapLabel: context.l10n.friendHistoryOpenLabel(person.displayName),
     trailing: _PersonMenu(
       person: person,
       enabled: !busy,

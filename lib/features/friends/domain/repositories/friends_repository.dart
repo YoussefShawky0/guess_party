@@ -1,4 +1,5 @@
 import 'package:guess_party/core/utils/typedef.dart';
+import 'package:guess_party/features/friends/domain/entities/friend_history.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_room_invite.dart';
 import 'package:guess_party/features/friends/domain/entities/friends_overview.dart';
@@ -35,4 +36,8 @@ abstract class FriendsRepository {
   ResultFuture<JoinedFriendRoom> acceptRoomInvite(String inviteId);
 
   ResultVoid declineRoomInvite(String inviteId);
+
+  /// What I and the accepted friend [friendId] did together online. Fails with
+  /// `AppErrorCode.notFriends` for anyone who is not an accepted friend.
+  ResultFuture<FriendHistory> getHistory(String friendId);
 }

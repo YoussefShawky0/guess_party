@@ -48,6 +48,47 @@ class ErrorSnackBar {
     );
   }
 
+  /// A confirmation ("Code copied"): dark card like the rest of the app, with
+  /// a green check, replacing any snackbar on screen.
+  static void showSuccess(BuildContext context, String message) {
+    final colors = AppColors.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const FaIcon(
+                FontAwesomeIcons.circleCheck,
+                color: AppColors.success,
+                size: 20,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  message,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: colors.surface,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(color: colors.cardBorder),
+          ),
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+  }
+
   static void showWarning(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

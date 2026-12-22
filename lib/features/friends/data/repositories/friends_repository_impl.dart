@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/utils/typedef.dart';
 import 'package:guess_party/features/friends/data/datasources/friends_remote_data_source.dart';
+import 'package:guess_party/features/friends/domain/entities/friend_history.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_room_invite.dart';
 import 'package:guess_party/features/friends/domain/entities/friends_overview.dart';
@@ -67,6 +68,10 @@ class FriendsRepositoryImpl implements FriendsRepository {
   @override
   ResultVoid declineRoomInvite(String inviteId) =>
       _request(() => remoteDataSource.declineRoomInvite(inviteId));
+
+  @override
+  ResultFuture<FriendHistory> getHistory(String friendId) =>
+      _request(() => remoteDataSource.getHistory(friendId));
 
   ResultFuture<T> _request<T>(Future<T> Function() request) async {
     try {

@@ -6,6 +6,7 @@ import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/utils/typedef.dart';
+import 'package:guess_party/features/friends/domain/entities/friend_history.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_person.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_room_invite.dart';
@@ -40,6 +41,8 @@ class FakeFriendsRepository extends Fake implements FriendsRepository {
   final roomRelations =
       <Completer<Either<Failure, Map<String, FriendRelation>>>>[];
   final invites = <Completer<Either<Failure, List<FriendRoomInvite>>>>[];
+  final histories = <Completer<Either<Failure, FriendHistory>>>[];
+  final historyRequests = <String>[];
   final writes = <Object>[];
   final watchedUsers = <String>[];
   final signalStreams = <StreamController<void>>[];
@@ -67,6 +70,14 @@ class FakeFriendsRepository extends Fake implements FriendsRepository {
   ResultFuture<List<FriendRoomInvite>> getMyRoomInvites() {
     final response = Completer<Either<Failure, List<FriendRoomInvite>>>();
     invites.add(response);
+    return response.future;
+  }
+
+  @override
+  ResultFuture<FriendHistory> getHistory(String friendId) {
+    historyRequests.add(friendId);
+    final response = Completer<Either<Failure, FriendHistory>>();
+    histories.add(response);
     return response.future;
   }
 

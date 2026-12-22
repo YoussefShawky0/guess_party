@@ -1618,4 +1618,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteFriendInvited => 'Invited';
+
+  @override
+  String get friendHistoryTitle => 'History together';
+
+  @override
+  String get friendHistoryYou => 'You';
+
+  @override
+  String friendHistoryOpenLabel(String name) {
+    return 'Open your history with $name';
+  }
+
+  @override
+  String get friendHistoryHigherScoreTitle => 'Who scored higher more often';
+
+  @override
+  String friendHistoryTiedGames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tied games',
+      one: '1 tied game',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendHistoryFirstGameTitle => 'Your first game together';
+
+  @override
+  String get friendHistoryLatestGameTitle => 'Your latest game together';
+
+  @override
+  String friendHistoryIdentified(String name, int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'You spotted $name as the impostor $count of $total times',
+      one: 'You spotted $name as the impostor $count of $total time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendHistoryGamesTogether => 'Games together';
+
+  @override
+  String get friendHistoryRoundsTogether => 'Rounds together';
+
+  @override
+  String get friendHistoryRecentTitle => 'Recent games';
+
+  @override
+  String friendHistoryRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get friendHistoryDifferentRounds => 'Different rounds played';
+
+  @override
+  String get friendHistoryPlayAgain => 'Play together again';
+
+  @override
+  String get friendHistoryEmptyTitle =>
+      'You haven\'t finished an online round together yet';
+
+  @override
+  String get friendHistoryCreateRoom => 'Create a room';
+
+  @override
+  String get friendHistoryUnavailable => 'This history isn\'t available';
 }

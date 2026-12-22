@@ -120,7 +120,7 @@ class PlayersList extends StatelessWidget {
                                       ),
                                       if (player.isHost)
                                         Text(
-                                          'Host',
+                                          context.l10n.host,
                                           style: TextStyle(
                                             fontSize: isTablet ? 16 : 14,
                                             color: AppColors.primaryLight,

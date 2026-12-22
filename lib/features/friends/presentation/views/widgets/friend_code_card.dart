@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/widgets/error_snackbar.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// `ABCD2345` -> `ABCD-2345`. Anything that is not 8 characters is left alone.
@@ -17,12 +18,10 @@ class FriendCodeCard extends StatelessWidget {
   final String code;
 
   Future<void> _copy(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
     final message = context.l10n.friendCodeCopied;
     await Clipboard.setData(ClipboardData(text: formatFriendCode(code)));
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    if (!context.mounted) return;
+    ErrorSnackBar.showSuccess(context, message);
   }
 
   void _share(BuildContext context) {
