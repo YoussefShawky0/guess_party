@@ -38,7 +38,7 @@ as $$
 $$;
 
 create or replace function private.weekly_challenge_rotation(p_week_start date)
-returns table (position integer, challenge_key text, target integer)
+returns table (sort_order integer, challenge_key text, target integer)
 language sql
 immutable
 strict
@@ -53,7 +53,7 @@ as $$
            ((i + pg_catalog.floor(i / 3.0)::integer) % 3 + 3) % 3 as together
     from week_index
   )
-  select rotation.position, rotation.challenge_key, rotation.target
+  select rotation.sort_order, rotation.challenge_key, rotation.target
   from slots s
   cross join (values
     (1, 0, 'play_rounds', 5),
@@ -64,9 +64,9 @@ as $$
     (3, 0, 'different_players', 3),
     (3, 1, 'games_with_friend', 1),
     (3, 2, 'different_friends', 2)
-  ) as rotation(position, slot, challenge_key, target)
-  where rotation.slot = case rotation.position when 1 then s.play when 2 then s.skill else s.together end
-  order by rotation.position;
+  ) as rotation(sort_order, slot, challenge_key, target)
+  where rotation.slot = case rotation.sort_order when 1 then s.play when 2 then s.skill else s.together end
+  order by rotation.sort_order;
 $$;
 
 create or replace function private.weekly_challenge_metrics(
@@ -256,8 +256,8 @@ begin
                               else least((v_progress ->> c.challenge_key)::bigint, c.target) end,
              'target', c.target,
              'earned', e.challenge_key is not null
-           ) order by c.position) as challenges,
-           coalesce(pg_catalog.jsonb_agg(c.challenge_key order by c.position)
+           ) order by c.sort_order) as challenges,
+           coalesce(pg_catalog.jsonb_agg(c.challenge_key order by c.sort_order)
              filter (where c.challenge_key = any(v_new_keys)), '[]'::jsonb) as newly_earned
     from private.weekly_challenge_rotation(v_week) c
     left join earned e on e.week_start = v_week and e.challenge_key = c.challenge_key

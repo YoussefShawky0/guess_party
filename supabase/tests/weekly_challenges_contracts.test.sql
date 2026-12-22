@@ -83,7 +83,7 @@ select is(current_setting('wc.empty')::jsonb, jsonb_build_object(
   'earned_count', 0,
   'challenges', (
     select jsonb_agg(jsonb_build_object('key', c.challenge_key, 'progress', 0,
-      'target', c.target, 'earned', false) order by c.position)
+      'target', c.target, 'earned', false) order by c.sort_order)
     from private.weekly_challenge_rotation(w.week_start) c
   ),
   'newly_earned', '[]'::jsonb
@@ -93,11 +93,11 @@ cross join lateral private.weekly_challenge_week_bounds(w.week_start) b;
 
 -- Rotation and Cairo calendar.
 select is((
-  select array_agg(challenge_key order by position)
+  select array_agg(challenge_key order by sort_order)
   from private.weekly_challenge_rotation(date '2026-12-19')
 ), array['play_rounds', 'spot_impostor', 'different_players'], 'anchor week starts with slot zero in each group');
 select is((
-  select array_agg(challenge_key order by position)
+  select array_agg(challenge_key order by sort_order)
   from private.weekly_challenge_rotation(date '2026-12-12')
 ), array['play_categories', 'score_points', 'games_with_friend'], 'pre-anchor rotation uses floor and positive modulo');
 select ok(not exists (
@@ -105,7 +105,7 @@ select ok(not exists (
   from generate_series(-6, 10) as offsets(i)
   cross join lateral private.weekly_challenge_rotation(date '2026-12-19' + i * 7) a
   join lateral private.weekly_challenge_rotation(date '2026-12-19' + (i + 1) * 7) b
-    on b.position = a.position and b.challenge_key = a.challenge_key
+    on b.sort_order = a.sort_order and b.challenge_key = a.challenge_key
 ), 'no group repeats across any pair of neighbours in 18 consecutive weeks');
 select is((
   select jsonb_object_agg(c.challenge_key, c.target)
@@ -266,11 +266,11 @@ reset role;
 
 select is(current_setting('wc.first')::jsonb -> 'challenges', (
   select jsonb_agg(jsonb_build_object('key', c.challenge_key, 'progress', c.target,
-    'target', c.target, 'earned', true) order by c.position)
+    'target', c.target, 'earned', true) order by c.sort_order)
   from private.weekly_challenge_rotation(private.weekly_challenge_week_start(now())) c
 ), 'all current challenges earn and progress is capped');
 select is(current_setting('wc.first')::jsonb -> 'newly_earned', (
-  select jsonb_agg(c.challenge_key order by c.position)
+  select jsonb_agg(c.challenge_key order by c.sort_order)
   from private.weekly_challenge_rotation(private.weekly_challenge_week_start(now())) c
 ), 'only the three newly inserted current keys are announced, in challenge order');
 select is(current_setting('wc.second')::jsonb -> 'newly_earned', '[]'::jsonb, 'a second sync announces nothing');
@@ -330,7 +330,7 @@ select 'd8000000-0000-4000-8000-000000000006', w.week_start, c.challenge_key
 from (values (-4, 2), (-3, 1), (-2, 2), (-1, 2), (0, 1)) f(week_offset, earned_count)
 cross join lateral (select private.weekly_challenge_week_start(now()) + f.week_offset * 7 as week_start) w
 cross join lateral private.weekly_challenge_rotation(w.week_start) c
-where c.position <= f.earned_count;
+where c.sort_order <= f.earned_count;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'd8000000-0000-4000-8000-000000000006', true);
@@ -352,7 +352,7 @@ select 'd8000000-0000-4000-8000-000000000006', w.week_start, c.challenge_key
 from generate_series(1, 53) as offsets(week_offset)
 cross join lateral (select private.weekly_challenge_week_start(now()) - offsets.week_offset * 7 as week_start) w
 cross join lateral private.weekly_challenge_rotation(w.week_start) c
-where c.position <= 2
+where c.sort_order <= 2
 on conflict do nothing;
 set local role authenticated;
 select set_config('wc.long', public.sync_my_weekly_challenges()::text, true);
