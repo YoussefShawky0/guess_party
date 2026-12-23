@@ -162,6 +162,8 @@ class _LockedAvatarSheetState extends State<LockedAvatarSheet> {
     if (!mounted) return;
     switch (result) {
       case AvatarTrialResult.earned:
+        // If something covers the sheet it stays open: leave it usable.
+        setState(() => _watching = false);
         _close(LockedAvatarOutcome.usable);
       case AvatarTrialResult.dismissed:
         // Closing the ad early is the player's choice: say nothing.
