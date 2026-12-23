@@ -20,6 +20,7 @@ import 'core/services/auth_navigation_coordinator.dart';
 import 'core/services/auth_session_service.dart';
 import 'core/services/game_feedback.dart';
 import 'core/services/interstitial_ad_service.dart';
+import 'core/services/store_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +39,7 @@ void main() async {
   );
 
   await di.init(config: config);
+  unawaited(di.sl<StoreService>().initialize());
 
   final sentryDsn = config.sentryDsn;
   const telemetryScrubber = TelemetryScrubber();
