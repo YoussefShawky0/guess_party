@@ -2140,7 +2140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeTitle => 'Store';
 
   @override
-  String get storeTileSubtitle => 'Avatars and no ads';
+  String get storeTileSubtitle => 'Avatars and no ad after a game';
 
   @override
   String get adPrivacyChoices => 'Ad privacy choices';
@@ -2152,7 +2152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storePassTitle => 'Party Pass';
 
   @override
-  String get storePassBody => 'No ads, plus both avatar packs.';
+  String get storePassBody => 'No ad after a game, plus both avatar packs.';
 
   @override
   String get storePassOnePayment => 'One payment, no subscription';
@@ -2172,7 +2172,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeRemoveAdsBody =>
-      'No ad after a game. The game itself stays the same.';
+      'No ad after a game. An ad you choose to watch stays optional. The game itself stays the same.';
 
   @override
   String get storeDisguisesTitle => 'Disguises pack';
@@ -2246,8 +2246,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String avatarLocked(int index) {
-    return 'Avatar $index, locked. Opens the store';
+    return 'Avatar $index, locked. Shows how to get it';
   }
+
+  @override
+  String avatarTrialOption(int index) {
+    return 'Avatar $index, on a 24-hour trial';
+  }
+
+  @override
+  String get avatarTrialBadge => '24h';
+
+  @override
+  String lockedAvatarPreview(int index, String pack) {
+    return 'Avatar $index from the $pack';
+  }
+
+  @override
+  String lockedAvatarBuyHint(String pack) {
+    return 'Buys the $pack';
+  }
+
+  @override
+  String get lockedAvatarSeeStore => 'See the store';
+
+  @override
+  String get lockedAvatarWatchAd =>
+      'Watch one ad to use this avatar for 24 hours';
+
+  @override
+  String get lockedAvatarAdUnavailable =>
+      'No ad is available right now. Try again later.';
+
+  @override
+  String get lockedAvatarClose => 'Close';
+
+  @override
+  String get avatarTrialOver => 'Your 24 hours with this avatar are over.';
+
+  @override
+  String get avatarTrialOverAction => 'See the pack';
 
   @override
   String get removeAdsLine => 'Remove ads';

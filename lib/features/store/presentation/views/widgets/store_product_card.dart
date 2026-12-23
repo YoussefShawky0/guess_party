@@ -93,14 +93,44 @@ class StoreProductCard extends StatelessWidget {
               ),
             ],
             SizedBox(height: tokens.spacing.md),
-            _action(context),
+            StoreProductAction(
+              product: product,
+              snapshot: snapshot,
+              onBuy: onBuy,
+            ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _action(BuildContext context) {
+/// What a product offers right now: its price button, Owned, Pending or a
+/// spinner. Shared by the store cards and the locked-avatar sheet.
+class StoreProductAction extends StatelessWidget {
+  const StoreProductAction({
+    super.key,
+    required this.product,
+    required this.snapshot,
+    required this.onBuy,
+    this.variant,
+    this.semanticHint,
+    this.enabled = true,
+  });
+
+  final StoreProduct product;
+  final StoreSnapshot snapshot;
+  final VoidCallback onBuy;
+
+  /// False greys the price button out (for example while an ad is loading).
+  final bool enabled;
+
+  /// Defaults to primary for the Party Pass and secondary for the rest.
+  final GameButtonVariant? variant;
+  final String? semanticHint;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = AppColors.of(context);
 
@@ -163,13 +193,16 @@ class StoreProductCard extends StatelessWidget {
       key: Key('store-buy-${product.id}'),
       label: offer.price,
       size: GameButtonSize.md,
-      variant: product == StoreProduct.partyPass
-          ? GameButtonVariant.primary
-          : GameButtonVariant.secondary,
+      variant:
+          variant ??
+          (product == StoreProduct.partyPass
+              ? GameButtonVariant.primary
+              : GameButtonVariant.secondary),
+      semanticHint: semanticHint,
       isLoading: buyingThis,
-      onPressed: snapshot.buying == null ? onBuy : null,
+      onPressed: snapshot.buying == null && enabled ? onBuy : null,
     );
-    final direction = priceDirection(offer.price);
+    final direction = StoreProductCard.priceDirection(offer.price);
     return direction == null
         ? button
         : Directionality(textDirection: direction, child: button);

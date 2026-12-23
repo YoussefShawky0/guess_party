@@ -69,6 +69,152 @@ void main() {
 
       expect(repository.saved, isEmpty);
     });
+
+    test('says whether the avatar was saved', () async {
+      final ok = _AvatarRepository();
+      final okCubit = _buildCubit(ok);
+      addTearDown(okCubit.close);
+      await okCubit.loadUserInfo();
+      expect(await okCubit.changeAvatar('a07'), isTrue);
+      expect(await okCubit.changeAvatar('a07'), isTrue, reason: 'already');
+
+      final bad = _AvatarRepository(failUpdate: true);
+      final badCubit = _buildCubit(bad);
+      addTearDown(badCubit.close);
+      await badCubit.loadUserInfo();
+      expect(await badCubit.changeAvatar('a07'), isFalse);
+    });
+
+    test('a quiet failure raises no flag', () async {
+      final cubit = _buildCubit(_AvatarRepository(failUpdate: true));
+      addTearDown(cubit.close);
+      await cubit.loadUserInfo();
+      await cubit.changeAvatar('a07', quiet: true);
+      final state = cubit.state as HomeLoaded;
+      expect(state.userInfo.avatarId, 'a01');
+      expect(state.avatarSaveFailed, isFalse);
+    });
+
+    group('with saves that finish later', () {
+      late _GateRepository repository;
+      late HomeCubit cubit;
+
+      setUp(() async {
+        repository = _GateRepository();
+        cubit = _buildCubit(repository);
+        addTearDown(cubit.close);
+        await cubit.loadUserInfo();
+      });
+
+      String? shown() => (cubit.state as HomeLoaded).userInfo.avatarId;
+
+      test('a failed quiet reset never overwrites a newer pick', () async {
+        final reset = cubit.changeAvatar('a02', quiet: true);
+        final pick = cubit.changeAvatar('a07');
+        expect(shown(), 'a07');
+
+        await repository.waitForCall(0);
+
+        repository.finish(0, ok: false);
+        expect(await reset, isFalse);
+        await Future<void>.delayed(Duration.zero);
+        expect(shown(), 'a07', reason: 'the pick stays on screen');
+        expect((cubit.state as HomeLoaded).avatarSaveFailed, isFalse);
+
+        await repository.waitForCall(1);
+        repository.finish(1, ok: true);
+        expect(await pick, isTrue);
+        expect(shown(), 'a07');
+        expect(repository.saved, ['a02', 'a07']);
+      });
+
+      test(
+        'a newer pick of the same avatar still wins over a failure',
+        () async {
+          final first = cubit.changeAvatar('a02');
+          final second = cubit.changeAvatar('a03');
+          final third = cubit.changeAvatar('a02');
+          expect(shown(), 'a02');
+
+          await repository.waitForCall(0);
+          repository.finish(0, ok: false);
+          await first;
+          expect(shown(), 'a02', reason: 'the third pick is on screen');
+
+          await repository.waitForCall(1);
+          repository.finish(1, ok: true);
+          await second;
+          await repository.waitForCall(2);
+          repository.finish(2, ok: true);
+          expect(await third, isTrue);
+          expect(shown(), 'a02');
+          expect(repository.saved, ['a02', 'a03', 'a02']);
+        },
+      );
+
+      test('saves leave one at a time, in the order asked', () async {
+        final first = cubit.changeAvatar('a02');
+        final second = cubit.changeAvatar('a03');
+        await Future<void>.delayed(Duration.zero);
+        expect(repository.saved, ['a02'], reason: 'the second waits');
+        expect(cubit.isSavingAvatar, isTrue);
+
+        await repository.waitForCall(0);
+
+        repository.finish(0, ok: true);
+        await first;
+        await repository.waitForCall(1);
+        expect(repository.saved, ['a02', 'a03']);
+        repository.finish(1, ok: true);
+        await second;
+        expect(cubit.isSavingAvatar, isFalse);
+        expect(shown(), 'a03');
+      });
+
+      test(
+        'a failure puts back what the server has, not an older guess',
+        () async {
+          final first = cubit.changeAvatar('a02');
+          final second = cubit.changeAvatar('a03');
+
+          await repository.waitForCall(0);
+
+          repository.finish(0, ok: false);
+          await first;
+          await repository.waitForCall(1);
+          repository.finish(1, ok: false);
+          await second;
+
+          expect(shown(), 'a01');
+          expect((cubit.state as HomeLoaded).avatarSaveFailed, isTrue);
+        },
+      );
+
+      test('never saves for an account that is no longer on screen', () async {
+        final first = cubit.changeAvatar('a02');
+        final second = cubit.changeAvatar('a03');
+        await repository.waitForCall(0);
+        repository.next = const UserInfo(
+          id: 'other',
+          username: 'Kim',
+          isAnonymous: false,
+          email: 'k@example.com',
+          isLegacyAccount: false,
+          avatarId: 'a09',
+        );
+        await cubit.loadUserInfo();
+
+        await repository.waitForCall(0);
+
+        repository.finish(0, ok: true);
+        await first;
+        expect(await second, isFalse);
+
+        expect(repository.saved, ['a02']);
+        expect(shown(), 'a09');
+        expect((cubit.state as HomeLoaded).userInfo.id, 'other');
+      });
+    });
   });
 
   test('does not emit when sign out finishes after the cubit closes', () async {
@@ -117,6 +263,37 @@ class _AvatarRepository implements HomeRepository {
   @override
   Future<Either<Failure, void>> deleteAccount() async =>
       const Right<Failure, void>(null);
+}
+
+/// Saves wait until the test finishes them, one by one.
+class _GateRepository extends _AvatarRepository {
+  final _gates = <Completer<bool>>[];
+  UserInfo? next;
+
+  @override
+  Future<Either<Failure, UserInfo>> getCurrentUser() async {
+    final other = next;
+    return other != null ? Right(other) : super.getCurrentUser();
+  }
+
+  @override
+  Future<Either<Failure, void>> updateAvatar(String avatarId) async {
+    saved.add(avatarId);
+    final gate = Completer<bool>();
+    _gates.add(gate);
+    return await gate.future
+        ? const Right<Failure, void>(null)
+        : const Left<Failure, void>(ServerFailure('boom'));
+  }
+
+  /// Completes the [index]th save that started.
+  void finish(int index, {required bool ok}) => _gates[index].complete(ok);
+
+  Future<void> waitForCall(int index) async {
+    while (_gates.length <= index) {
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
 }
 
 HomeCubit _buildCubit(HomeRepository repository) {

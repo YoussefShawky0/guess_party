@@ -2172,7 +2172,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storeTitle => 'المتجر';
 
   @override
-  String get storeTileSubtitle => 'أفاتارات وبدون إعلانات';
+  String get storeTileSubtitle => 'أفاتارات وبدون إعلان بعد الجيم';
 
   @override
   String get adPrivacyChoices => 'خيارات خصوصية الإعلانات';
@@ -2185,7 +2185,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storePassBody =>
-      'من غير إعلانات، وكمان باكيت التنكّر وباكيت الحيوانات.';
+      'من غير إعلان بعد الجيم، وكمان باكيت التنكّر وباكيت الحيوانات.';
 
   @override
   String get storePassOnePayment => 'دفعة واحدة، من غير اشتراك';
@@ -2205,7 +2205,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storeRemoveAdsBody =>
-      'من غير إعلان بعد الجيم. اللعبة نفسها زي ما هي.';
+      'من غير إعلان بعد الجيم. والإعلان اللي بتختار تشوفه بيفضل اختياري. اللعبة نفسها زي ما هي.';
 
   @override
   String get storeDisguisesTitle => 'باكيت التنكّر';
@@ -2276,8 +2276,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String avatarLocked(int index) {
-    return 'أفاتار $index، مقفول. بيفتح المتجر';
+    return 'أفاتار $index، مقفول. اضغط تعرف تجيبه إزاي';
   }
+
+  @override
+  String avatarTrialOption(int index) {
+    return 'أفاتار $index، تجربة 24 ساعة';
+  }
+
+  @override
+  String get avatarTrialBadge => '24س';
+
+  @override
+  String lockedAvatarPreview(int index, String pack) {
+    return 'أفاتار $index من $pack';
+  }
+
+  @override
+  String lockedAvatarBuyHint(String pack) {
+    return 'بيشتري $pack';
+  }
+
+  @override
+  String get lockedAvatarSeeStore => 'شوف المتجر';
+
+  @override
+  String get lockedAvatarWatchAd =>
+      'شوف إعلان واحد واستخدم الأفاتار ده 24 ساعة';
+
+  @override
+  String get lockedAvatarAdUnavailable =>
+      'مفيش إعلان متاح دلوقتي. جرّب تاني بعد شوية.';
+
+  @override
+  String get lockedAvatarClose => 'إغلاق';
+
+  @override
+  String get avatarTrialOver => 'الـ24 ساعة بتوع الأفاتار ده خلصوا.';
+
+  @override
+  String get avatarTrialOverAction => 'شوف الباكيت';
 
   @override
   String get removeAdsLine => 'شيل الإعلانات';

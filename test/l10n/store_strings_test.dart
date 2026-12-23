@@ -38,6 +38,16 @@ Map<String, String> _strings(AppLocalizations l) => {
   'avatarSectionDisguises': l.avatarSectionDisguises,
   'avatarSectionAnimals': l.avatarSectionAnimals,
   'avatarLocked': l.avatarLocked(30),
+  'avatarTrialOption': l.avatarTrialOption(30),
+  'avatarTrialBadge': l.avatarTrialBadge,
+  'lockedAvatarPreview': l.lockedAvatarPreview(30, 'PACK'),
+  'lockedAvatarBuyHint': l.lockedAvatarBuyHint('PACK'),
+  'lockedAvatarSeeStore': l.lockedAvatarSeeStore,
+  'lockedAvatarWatchAd': l.lockedAvatarWatchAd,
+  'lockedAvatarAdUnavailable': l.lockedAvatarAdUnavailable,
+  'lockedAvatarClose': l.lockedAvatarClose,
+  'avatarTrialOver': l.avatarTrialOver,
+  'avatarTrialOverAction': l.avatarTrialOverAction,
   'removeAdsLine': l.removeAdsLine,
   'removeAdsLineHide': l.removeAdsLineHide,
 };
@@ -61,6 +71,50 @@ void main() {
     expect(ar['storePassFaces'], contains('24'));
     expect(en['avatarLocked'], contains('30'));
     expect(ar['avatarLocked'], contains('30'));
+  });
+
+  test('values reach the new sentences in both languages', () {
+    for (final strings in [en, ar]) {
+      expect(strings['avatarTrialOption'], contains('30'));
+      expect(
+        strings['lockedAvatarPreview'],
+        allOf(contains('30'), contains('PACK')),
+      );
+      expect(strings['lockedAvatarBuyHint'], contains('PACK'));
+      expect(strings['lockedAvatarWatchAd'], contains('24'));
+      expect(strings['avatarTrialBadge'], contains('24'));
+    }
+    expect(en['lockedAvatarWatchAd'], contains('ad'));
+  });
+
+  test('Arabic uses the avatar word the store already uses', () {
+    for (final key in [
+      'avatarLocked',
+      'avatarTrialOption',
+      'lockedAvatarPreview',
+      'lockedAvatarWatchAd',
+      'avatarTrialOver',
+    ]) {
+      expect(ar[key], contains('أفاتار'), reason: key);
+    }
+  });
+
+  test('"Remove ads" and the pass say it is the ad after a game', () {
+    // The optional ad for an avatar must not contradict them.
+    expect(en['storeRemoveAdsBody'], startsWith('No ad after a game'));
+    expect(en['storePassBody'], contains('after a game'));
+    expect(en['storeTileSubtitle'], contains('after a game'));
+    for (final key in [
+      'storeRemoveAdsBody',
+      'storePassBody',
+      'storeTileSubtitle',
+    ]) {
+      expect(ar[key], contains('بعد الجيم'), reason: key);
+      expect(en[key]!.toLowerCase(), isNot(contains('no ads')), reason: key);
+      expect(ar[key], isNot(contains('إعلانات')), reason: key);
+    }
+    expect(en['storeRemoveAdsBody'], contains('optional'));
+    expect(ar['storeRemoveAdsBody'], contains('اختياري'));
   });
 
   test('the pass says what it is, in plain words', () {
