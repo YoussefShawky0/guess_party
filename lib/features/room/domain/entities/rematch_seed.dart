@@ -18,6 +18,10 @@ class RematchSeed extends Equatable {
   /// Avatar ids in the same order as [localNames]; null where none was set.
   final List<String?> localAvatarIds;
 
+  /// The cup the finished online room played for, if any. The new room gets it
+  /// once, silently skipped when that fails.
+  final String? cupId;
+
   const RematchSeed({
     required this.previousRoomId,
     required this.gameMode,
@@ -27,9 +31,14 @@ class RematchSeed extends Equatable {
     required this.roundDuration,
     this.localNames = const [],
     this.localAvatarIds = const [],
+    this.cupId,
   });
 
-  factory RematchSeed.fromFinishedRoom(Room room, List<Player> players) {
+  factory RematchSeed.fromFinishedRoom(
+    Room room,
+    List<Player> players, {
+    String? cupId,
+  }) {
     final isLocal = room.gameMode == GameConstants.gameModeLocal;
     final sorted = [...players]..sort(_oldestFirst);
     return RematchSeed(
@@ -45,6 +54,8 @@ class RematchSeed extends Equatable {
       localAvatarIds: isLocal
           ? List<String?>.unmodifiable(sorted.map((p) => p.avatarId))
           : const [],
+      // Cups are for Online rooms only.
+      cupId: isLocal ? null : cupId,
     );
   }
 
@@ -72,5 +83,6 @@ class RematchSeed extends Equatable {
     roundDuration,
     localNames,
     localAvatarIds,
+    cupId,
   ];
 }

@@ -19,6 +19,12 @@ import 'package:guess_party/features/auth/presentation/views/reset_password_view
 import 'package:guess_party/features/auth/presentation/views/account_upgrade_view.dart';
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
 import 'package:guess_party/features/challenges/presentation/views/challenges_view.dart';
+import 'package:guess_party/features/cups/presentation/cubit/cup_cubit.dart';
+import 'package:guess_party/features/cups/presentation/cubit/cups_cubit.dart';
+import 'package:guess_party/features/cups/presentation/cubit/game_over_cup_cubit.dart';
+import 'package:guess_party/features/cups/presentation/cubit/room_cup_cubit.dart';
+import 'package:guess_party/features/cups/presentation/views/cup_view.dart';
+import 'package:guess_party/features/cups/presentation/views/cups_view.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_history_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
@@ -172,6 +178,25 @@ class AppRouter {
         ),
       ),
       GoRoute(
+        path: AppRoutes.cups,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<CupsCubit>()..load(),
+          child: const CupsView(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.cupTemplate,
+        builder: (context, state) {
+          final cupId = state.pathParameters['cupId']!;
+          return BlocProvider(
+            create: (_) => sl<CupCubit>(param1: cupId)
+              ..trackViewed()
+              ..load(),
+            child: const CupView(),
+          );
+        },
+      ),
+      GoRoute(
         path: AppRoutes.friendHistoryTemplate,
         builder: (context, state) {
           final friendId = state.pathParameters['userId']!;
@@ -259,6 +284,11 @@ class AppRouter {
               // The view only uses it for Online rooms.
               createInviteFriendsCubit: () =>
                   sl<InviteFriendsCubit>(param1: roomId),
+              // Also only for Online rooms; "Play again" sends its cup along.
+              createRoomCupCubit: () => sl<RoomCupCubit>(param1: roomId),
+              initialCupId: state.extra is String
+                  ? state.extra as String
+                  : null,
             ),
           );
         },
@@ -408,6 +438,10 @@ class AppRouter {
             createChallengesCubit:
                 gameMode is! String || gameMode == GameConstants.gameModeOnline
                 ? () => sl<ChallengesCubit>()
+                : null,
+            createGameOverCupCubit:
+                gameMode is! String || gameMode == GameConstants.gameModeOnline
+                ? () => sl<GameOverCupCubit>(param1: roomId)
                 : null,
           );
         },

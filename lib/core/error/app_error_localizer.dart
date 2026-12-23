@@ -44,6 +44,11 @@ String localizedErrorMessage(
   AppErrorCode.notFriends => l10n.errNotFriends,
   AppErrorCode.unblockFirst => l10n.errUnblockFirst,
   AppErrorCode.inviteExpired => l10n.errInviteExpired,
+  AppErrorCode.invalidCupName => l10n.errInvalidCupName,
+  AppErrorCode.cupLimitReached => l10n.errCupLimitReached,
+  AppErrorCode.cupFull => l10n.errCupFull,
+  AppErrorCode.cupNotFound => l10n.errCupNotFound,
+  AppErrorCode.cupRoomLocked => l10n.errCupRoomLocked,
   AppErrorCode.selfVote => l10n.cannotVoteSelf,
   AppErrorCode.notEnoughPlayersToAdvance => l10n.connectedPlayersRequired(
     minConnectedPlayersToAdvance,

@@ -203,6 +203,35 @@ final class ChallengeCompletedEvent extends AnalyticsEvent {
   Map<String, Object> get params => {'key': key};
 }
 
+/// Cup events carry no ids, names or codes.
+final class CupCreatedEvent extends AnalyticsEvent {
+  const CupCreatedEvent();
+
+  @override
+  String get name => 'cup_created';
+}
+
+final class CupJoinedEvent extends AnalyticsEvent {
+  const CupJoinedEvent();
+
+  @override
+  String get name => 'cup_joined';
+}
+
+final class CupRoomChosenEvent extends AnalyticsEvent {
+  const CupRoomChosenEvent();
+
+  @override
+  String get name => 'cup_room_chosen';
+}
+
+final class CupViewedEvent extends AnalyticsEvent {
+  const CupViewedEvent();
+
+  @override
+  String get name => 'cup_viewed';
+}
+
 final class StatsViewedEvent extends AnalyticsEvent {
   const StatsViewedEvent();
 

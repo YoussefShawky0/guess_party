@@ -11,6 +11,8 @@ import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/challenges/domain/entities/weekly_challenges.dart';
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
 import 'package:guess_party/features/challenges/presentation/views/widgets/new_challenges_card.dart';
+import 'package:guess_party/features/cups/presentation/cubit/game_over_cup_cubit.dart';
+import 'package:guess_party/features/cups/presentation/views/widgets/game_over_cup_card.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
@@ -57,6 +59,11 @@ class GameOverView extends StatefulWidget {
   /// when set. The view loads and closes it; failures stay silent.
   final ChallengesCubit Function()? createChallengesCubit;
 
+  /// Builds the cubit behind the cup card and "Play again keeps the cup".
+  /// Online Mode only, like the friend controls: never used in Shared-Device
+  /// Mode, even when set. The view loads and closes it; failures stay silent.
+  final GameOverCupCubit Function()? createGameOverCupCubit;
+
   const GameOverView({
     super.key,
     required this.players,
@@ -70,6 +77,7 @@ class GameOverView extends StatefulWidget {
     this.createPlayerStatsCubit,
     this.createRoomFriendsCubit,
     this.createChallengesCubit,
+    this.createGameOverCupCubit,
   });
 
   @override
@@ -84,6 +92,7 @@ class _GameOverViewState extends State<GameOverView> {
   PlayerStatsCubit? _statsCubit;
   RoomFriendsCubit? _friendsCubit;
   ChallengesCubit? _challengesCubit;
+  GameOverCupCubit? _cupCubit;
 
   List<Player> get players => widget.players;
   Map<String, int> get playerScores => widget.playerScores;
@@ -101,6 +110,22 @@ class _GameOverViewState extends State<GameOverView> {
     _statsCubit = widget.createPlayerStatsCubit?.call()?..load();
     _startFriends();
     _startChallenges();
+    _startCup();
+  }
+
+  /// The cup is an extra: every failure ends in "no card".
+  void _startCup() {
+    if (widget.createGameOverCupCubit == null ||
+        widget.gameMode != GameConstants.gameModeOnline) {
+      return;
+    }
+    try {
+      final cubit = widget.createGameOverCupCubit!();
+      _cupCubit = cubit;
+      cubit.load().catchError((_) {});
+    } catch (_) {
+      // Keeps the cubit (if it was built) with no data.
+    }
   }
 
   /// Challenges are an extra: every failure ends in "no card".
@@ -140,6 +165,7 @@ class _GameOverViewState extends State<GameOverView> {
     _statsCubit?.close();
     _friendsCubit?.close();
     _challengesCubit?.close();
+    _cupCubit?.close();
     super.dispose();
   }
 
@@ -198,7 +224,12 @@ class _GameOverViewState extends State<GameOverView> {
       seedPlayers = playersResult.getOrElse(() => players);
     }
 
-    final seed = RematchSeed.fromFinishedRoom(room, seedPlayers);
+    // Whatever the cup card knows now; a missing answer just means no cup.
+    final seed = RematchSeed.fromFinishedRoom(
+      room,
+      seedPlayers,
+      cupId: _cupCubit?.state.roomCup?.cup?.id,
+    );
     await widget.adService.showAfterGameIfReady();
     if (!mounted) return;
     context.go(AppRoutes.createRoom, extra: seed);
@@ -424,6 +455,12 @@ class _GameOverViewState extends State<GameOverView> {
                           if (_statsCubit != null) _buildNewBadgesCard(),
                           if (_challengesCubit != null)
                             _buildNewChallengesCard(),
+                          if (_cupCubit != null)
+                            GameOverCupCard(
+                              cubit: _cupCubit!,
+                              onOpen: (cupId) =>
+                                  context.push(AppRoutes.cup(cupId)),
+                            ),
                           if (_inviteCubit != null) _buildInviteCard(),
                           if (_canPlayAgain) ...[
                             GameButton(
