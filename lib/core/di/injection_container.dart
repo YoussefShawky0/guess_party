@@ -72,14 +72,19 @@ import 'package:guess_party/core/config/app_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:guess_party/core/data/google_ad_consent_service.dart';
+import 'package:guess_party/core/data/google_avatar_trial_service.dart';
 import 'package:guess_party/core/data/google_interstitial_ad_service.dart';
 import 'package:guess_party/core/data/google_play_store_service.dart';
+import 'package:guess_party/core/data/google_rewarded_ad_gateway.dart';
+import 'package:guess_party/core/data/mobile_ads_coordinator.dart';
+import 'package:guess_party/core/data/shared_prefs_avatar_trial_storage.dart';
 import 'package:guess_party/core/data/store_selection.dart';
 import 'package:guess_party/core/data/test_store_service.dart';
 import 'package:guess_party/core/services/ad_consent_service.dart';
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
+import 'package:flutter/widgets.dart';
 
 final sl = GetIt.instance;
 
@@ -121,15 +126,19 @@ Future<AnalyticsService> _createAnalytics(AppConfig config) async {
   }
 }
 
-Future<void> init({required AppConfig config}) async {
-  sl.registerSingleton<AppConfig>(config);
-  sl.registerSingleton<AnalyticsService>(await _createAnalytics(config));
+@visibleForTesting
+void registerStoreAndAds({
+  required AppConfig config,
+  required TargetPlatform? platform,
+  required String? flavor,
+}) {
   // Ads are Android-only for now: iOS has no AdMob app ID configured yet.
   final adUnitId = config.adMobInterstitialUnitId;
+  final rewardedUnitId = config.adMobRewardedUnitId;
   final selection = selectStore(
-    platform: kIsWeb ? null : defaultTargetPlatform,
+    platform: platform,
     environment: config.environment,
-    appFlavor: appFlavor,
+    appFlavor: flavor,
     adsEnabled: adUnitId != null,
   );
   final store = switch (selection.kind) {
@@ -141,7 +150,9 @@ Future<void> init({required AppConfig config}) async {
     store,
     dispose: (service) => service.dispose(),
   );
-  final AdConsentService consent = selection.adsEnabled
+  final rewardedEnabled =
+      selection.kind != StoreKind.disabled && rewardedUnitId != null;
+  final AdConsentService consent = selection.adsEnabled || rewardedEnabled
       ? GoogleAdConsentService()
       : const NoAdConsentService();
   sl.registerSingleton<AdConsentService>(consent);
@@ -160,8 +171,37 @@ Future<void> init({required AppConfig config}) async {
       const DisabledInterstitialAdService(),
     );
   }
-  sl.registerSingleton<AvatarTrialService>(const DisabledAvatarTrialService());
+  if (rewardedEnabled) {
+    sl.registerLazySingleton<AvatarTrialService>(
+      () => GoogleAvatarTrialService(
+        adUnitId: rewardedUnitId,
+        consent: consent,
+        store: store,
+        users: sl<AuthSessionService>(),
+        serverClock: sl(),
+        ads: GoogleRewardedAdGateway(),
+        storage: SharedPrefsAvatarTrialStorage(),
+        coordinator: MobileAdsCoordinator.shared,
+        binding: WidgetsBinding.instance,
+      ),
+      dispose: (service) => service.dispose(),
+    );
+  } else {
+    sl.registerSingleton<AvatarTrialService>(
+      const DisabledAvatarTrialService(),
+    );
+  }
   sl.registerFactory(() => StoreCubit(service: sl(), analytics: sl()));
+}
+
+Future<void> init({required AppConfig config}) async {
+  sl.registerSingleton<AppConfig>(config);
+  sl.registerSingleton<AnalyticsService>(await _createAnalytics(config));
+  registerStoreAndAds(
+    config: config,
+    platform: kIsWeb ? null : defaultTargetPlatform,
+    flavor: appFlavor,
+  );
   sl.registerSingleton<GameFeedback>(await _createGameFeedback());
   // ============= Theme =============
   final themeCubit = ThemeCubit();

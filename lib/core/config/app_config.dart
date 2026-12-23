@@ -51,6 +51,7 @@ class AppConfig {
     required this.sentryRelease,
     required this.sentryDist,
     this.adMobInterstitialUnitId,
+    this.adMobRewardedUnitId,
     this.firebaseApiKey,
     this.firebaseAppId,
     this.firebaseProjectId,
@@ -62,6 +63,7 @@ class AppConfig {
   /// it: tapping real ads in your own builds can get the AdMob account banned.
   static const testInterstitialUnitId =
       'ca-app-pub-3940256099942544/1033173712';
+  static const testRewardedUnitId = 'ca-app-pub-3940256099942544/5224354917';
   static const _googleTestPublisher = 'ca-app-pub-3940256099942544';
 
   final AppEnvironment environment;
@@ -73,8 +75,11 @@ class AppConfig {
   final String? sentryRelease;
   final String? sentryDist;
 
-  /// Null means ads are off (production without ADMOB_INTERSTITIAL_ID).
+  /// Null disables after-game ads.
   final String? adMobInterstitialUnitId;
+
+  /// Null disables rewarded avatar trials.
+  final String? adMobRewardedUnitId;
 
   /// Optional Firebase options, read from dart-defines (no google-services
   /// file). Analytics falls back to a no-op unless all four are set.
@@ -114,6 +119,7 @@ class AppConfig {
     'SENTRY_RELEASE': String.fromEnvironment('SENTRY_RELEASE'),
     'SENTRY_DIST': String.fromEnvironment('SENTRY_DIST'),
     'ADMOB_INTERSTITIAL_ID': String.fromEnvironment('ADMOB_INTERSTITIAL_ID'),
+    'ADMOB_REWARDED_ID': String.fromEnvironment('ADMOB_REWARDED_ID'),
     'FIREBASE_API_KEY': String.fromEnvironment('FIREBASE_API_KEY'),
     'FIREBASE_APP_ID': String.fromEnvironment('FIREBASE_APP_ID'),
     'FIREBASE_PROJECT_ID': String.fromEnvironment('FIREBASE_PROJECT_ID'),
@@ -165,9 +171,17 @@ class AppConfig {
       sentryTracesSampleRate: sampleRate,
       sentryRelease: sentryRelease,
       sentryDist: sentryDist,
-      adMobInterstitialUnitId: _resolveInterstitialUnitId(
+      adMobInterstitialUnitId: _resolveAdUnitId(
         appEnvironment,
-        _optional(values, 'ADMOB_INTERSTITIAL_ID'),
+        values,
+        'ADMOB_INTERSTITIAL_ID',
+        testInterstitialUnitId,
+      ),
+      adMobRewardedUnitId: _resolveAdUnitId(
+        appEnvironment,
+        values,
+        'ADMOB_REWARDED_ID',
+        testRewardedUnitId,
       ),
       firebaseApiKey: _optional(values, 'FIREBASE_API_KEY'),
       firebaseAppId: _optional(values, 'FIREBASE_APP_ID'),
@@ -181,17 +195,20 @@ class AppConfig {
     );
   }
 
-  static String? _resolveInterstitialUnitId(
+  static String? _resolveAdUnitId(
     AppEnvironment environment,
-    String? configured,
+    Map<String, String> values,
+    String key,
+    String testUnitId,
   ) {
     if (environment != AppEnvironment.production) {
-      return testInterstitialUnitId;
+      return testUnitId;
     }
+    final configured = _optional(values, key);
     if (configured == null) return null;
     if (!RegExp(r'^ca-app-pub-\d+/\d+$').hasMatch(configured)) {
-      throw const AppConfigException(
-        'ADMOB_INTERSTITIAL_ID must look like ca-app-pub-<publisher>/<unit>.',
+      throw AppConfigException(
+        '$key must look like ca-app-pub-<publisher>/<unit>.',
       );
     }
     if (configured.startsWith(_googleTestPublisher)) {

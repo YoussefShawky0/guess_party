@@ -7,15 +7,18 @@ enum AuthLifecycleEvent {
   passwordRecovery,
 }
 
-abstract interface class AuthSessionService {
+abstract interface class CurrentUserSource {
   String? get currentUserId;
+  Stream<String?> get userIdChanges;
+}
+
+abstract interface class AuthSessionService implements CurrentUserSource {
   String get currentUsername;
   String? get currentEmail;
   bool get isAnonymous;
   bool get isLegacyAccount;
   bool get isEmailVerified;
   bool get hasPasswordRecoverySession;
-  Stream<String?> get userIdChanges;
   Stream<AuthLifecycleEvent> get lifecycleEvents;
   Future<void> signOut();
   void consumePasswordRecoverySession();
