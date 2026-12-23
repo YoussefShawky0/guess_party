@@ -114,8 +114,14 @@ class _LockedAvatarSheetState extends State<LockedAvatarSheet> {
   void _track(AvatarSheetStep step, StoreProduct pack) =>
       widget.analytics.track(AvatarSheetEvent(step: step, product: pack));
 
+  /// False as soon as the sheet starts closing, however it was closed. It
+  /// stays mounted until the closing animation ends.
+  bool get _isOpen =>
+      mounted && !_closing && (ModalRoute.of(context)?.isCurrent ?? false);
+
   void _close(LockedAvatarOutcome outcome) {
-    if (_closing || !mounted) return;
+    // A second pop would take the screen under the sheet with it.
+    if (!_isOpen) return;
     _closing = true;
     Navigator.of(context).pop(outcome);
   }
@@ -143,7 +149,10 @@ class _LockedAvatarSheetState extends State<LockedAvatarSheet> {
       _purchaseFailed = false;
     });
     _track(AvatarSheetStep.trialStarted, pack);
-    final result = await service.watch(widget.avatarId);
+    final result = await service.watch(
+      widget.avatarId,
+      isCancelled: () => !_isOpen,
+    );
     // The reward is saved by the service whatever happens to this widget.
     _track(switch (result) {
       AvatarTrialResult.earned => AvatarSheetStep.trialEarned,

@@ -67,7 +67,14 @@ abstract interface class AvatarTrialService {
 
   /// Loads and shows one rewarded ad. Completes when the ad is closed. Checks
   /// [canOffer] again right before showing. Never throws.
-  Future<AvatarTrialResult> watch(String avatarId);
+  ///
+  /// Loading takes seconds. [isCancelled] is asked once it is done: when true
+  /// (the player left the screen) the ad is dropped, never shown over whatever
+  /// is open now, and the result is [AvatarTrialResult.dismissed].
+  Future<AvatarTrialResult> watch(
+    String avatarId, {
+    bool Function()? isCancelled,
+  });
 
   Future<void> dispose();
 }
@@ -89,8 +96,10 @@ class DisabledAvatarTrialService implements AvatarTrialService {
   bool canOffer(String avatarId) => false;
 
   @override
-  Future<AvatarTrialResult> watch(String avatarId) async =>
-      AvatarTrialResult.unavailable;
+  Future<AvatarTrialResult> watch(
+    String avatarId, {
+    bool Function()? isCancelled,
+  }) async => AvatarTrialResult.unavailable;
 
   @override
   Future<void> dispose() async {}

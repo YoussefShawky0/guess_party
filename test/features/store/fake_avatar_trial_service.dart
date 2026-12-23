@@ -21,6 +21,9 @@ class FakeAvatarTrialService implements AvatarTrialService {
   final watched = <String>[];
   Completer<AvatarTrialResult>? _watch;
 
+  /// What the caller of the last [watch] passed.
+  bool Function()? isCancelled;
+
   @override
   AvatarTrialSnapshot get current => _current;
 
@@ -61,7 +64,11 @@ class FakeAvatarTrialService implements AvatarTrialService {
   }
 
   @override
-  Future<AvatarTrialResult> watch(String avatarId) {
+  Future<AvatarTrialResult> watch(
+    String avatarId, {
+    bool Function()? isCancelled,
+  }) {
+    this.isCancelled = isCancelled;
     watched.add(avatarId);
     return (_watch = Completer<AvatarTrialResult>()).future;
   }

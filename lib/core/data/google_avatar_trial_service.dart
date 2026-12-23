@@ -204,7 +204,10 @@ class GoogleAvatarTrialService
   }
 
   @override
-  Future<AvatarTrialResult> watch(String avatarId) async {
+  Future<AvatarTrialResult> watch(
+    String avatarId, {
+    bool Function()? isCancelled,
+  }) async {
     const unavailable = AvatarTrialResult.unavailable;
     if (_watching || _coordinator.isShowing || !canOffer(avatarId)) {
       return unavailable;
@@ -216,7 +219,9 @@ class GoogleAvatarTrialService
     LoadedRewardedAd? ad;
     try {
       if (!await _consent.gather() || _disposed) return unavailable;
+      if (isCancelled?.call() ?? false) return AvatarTrialResult.dismissed;
       ad = await _loadAd();
+      if (isCancelled?.call() ?? false) return AvatarTrialResult.dismissed;
       if (!canOffer(avatarId) || _accountVersion != accountVersion) {
         return unavailable;
       }

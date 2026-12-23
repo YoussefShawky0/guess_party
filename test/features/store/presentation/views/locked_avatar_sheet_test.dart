@@ -465,6 +465,41 @@ void main() {
       expect(analytics.names, contains('avatar_trial_earned'));
     });
 
+    testWidgets('leaving the sheet cancels the ad that is still loading', (
+      tester,
+    ) async {
+      final trial = FakeAvatarTrialService(offerable: {'a25'});
+      await _open(tester, FakeStoreService(availableSnapshot()), trial: trial);
+      await tester.tap(_watch);
+      await tester.pump();
+      expect(trial.isCancelled!(), isFalse);
+
+      await tester.tap(_key('locked-close'));
+      await tester.pump();
+      expect(_key('locked-close'), findsOneWidget, reason: 'still animating');
+      expect(trial.isCancelled!(), isTrue);
+
+      await tester.pumpAndSettle();
+      expect(trial.isCancelled!(), isTrue);
+    });
+
+    testWidgets('a reward while the sheet is closing pops nothing else', (
+      tester,
+    ) async {
+      final trial = FakeAvatarTrialService(offerable: {'a25'});
+      await _open(tester, FakeStoreService(availableSnapshot()), trial: trial);
+      await tester.tap(_watch);
+      await tester.pump();
+      await tester.tap(_key('locked-close'));
+      await tester.pump();
+
+      trial.finishWatch(AvatarTrialResult.earned);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('open'), findsOneWidget, reason: 'the screen below');
+    });
+
     testWidgets('an offer withdrawn before the tap starts no ad', (
       tester,
     ) async {

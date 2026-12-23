@@ -233,6 +233,23 @@ void main() {
     expect(lateAd.shows, 0);
   });
 
+  test('an ad the player walked away from is never shown', () async {
+    await service.initialize();
+    var left = false;
+    final result = service.watch('a25', isCancelled: () => left);
+    await _flush();
+    expect(gateway.loads, 1);
+    left = true;
+    final ad = _Rewarded();
+    gateway.loaded.complete(ad);
+    expect(await result, AvatarTrialResult.dismissed);
+    await _flush();
+    expect(ad.shows, 0);
+    expect(ad.disposals, 1);
+    expect(coordinator.isShowing, isFalse);
+    expect(service.canOffer('a25'), isTrue, reason: 'nothing was used up');
+  });
+
   test(
     'ad load failure returns unavailable and permits another watch',
     () async {

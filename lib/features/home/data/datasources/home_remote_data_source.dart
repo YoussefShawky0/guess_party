@@ -60,9 +60,12 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
       // current values are sent along anyway so a replace-style server could
       // never drop the username.
       final current = supabaseClient.auth.currentUser?.userMetadata;
-      await supabaseClient.auth.updateUser(
-        UserAttributes(data: {...?current, 'avatar_id': avatarId}),
-      );
+      // Saves go out one at a time: one that hangs must not block the next.
+      await supabaseClient.auth
+          .updateUser(
+            UserAttributes(data: {...?current, 'avatar_id': avatarId}),
+          )
+          .timeout(const Duration(seconds: 15));
     } catch (e) {
       throw Exception('Failed to update avatar: $e');
     }

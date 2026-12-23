@@ -191,7 +191,9 @@ void registerStoreAndAds({
       const DisabledAvatarTrialService(),
     );
   }
-  sl.registerFactory(() => StoreCubit(service: sl(), analytics: sl()));
+  sl.registerFactory(
+    () => StoreCubit(service: sl(), analytics: sl(), trialService: sl()),
+  );
 }
 
 Future<void> init({required AppConfig config}) async {
