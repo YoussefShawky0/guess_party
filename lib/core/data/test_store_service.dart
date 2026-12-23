@@ -29,10 +29,9 @@ class TestStoreService implements StoreService, ResettableStore {
   final Map<StoreProduct, StoreOffer> _catalog;
   final _storage = const StoreStorage.test();
   final _state = StoreStateController(
-    current: const StoreSnapshot(
-      ownership: OwnershipStatus.confirmed,
-      isTestStore: true,
-    ),
+    // Stays `checking` until the saved purchases are read: "confirmed" with
+    // nothing owned would look like a refund.
+    current: const StoreSnapshot(isTestStore: true),
   );
 
   Future<void> _queue = Future.value();
@@ -70,12 +69,18 @@ class TestStoreService implements StoreService, ResettableStore {
       _update(
         current.copyWith(
           availability: StoreAvailability.available,
+          ownership: OwnershipStatus.confirmed,
           owned: Set.unmodifiable(owned),
         ),
       );
       return !_disposed;
     } catch (_) {
-      _update(current.copyWith(availability: StoreAvailability.unavailable));
+      _update(
+        current.copyWith(
+          availability: StoreAvailability.unavailable,
+          ownership: OwnershipStatus.cached,
+        ),
+      );
       return false;
     }
   });

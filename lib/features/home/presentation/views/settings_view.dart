@@ -219,18 +219,15 @@ class _SettingsViewState extends State<SettingsView> {
             title: context.l10n.storeTitle,
             isTablet: isTablet,
             children: [
-              if (showStore)
-                SettingsTile(
-                  key: const Key('settings-store'),
-                  icon: FontAwesomeIcons.bagShopping,
-                  title: context.l10n.storeTitle,
-                  subtitle: context.l10n.storeTileSubtitle,
-                  isTablet: isTablet,
-                  onTap: () => context.push(
-                    AppRoutes.store,
-                    extra: StoreSource.settings,
-                  ),
-                ),
+              SettingsTile(
+                key: const Key('settings-store'),
+                icon: FontAwesomeIcons.bagShopping,
+                title: context.l10n.storeTitle,
+                subtitle: context.l10n.storeTileSubtitle,
+                isTablet: isTablet,
+                onTap: () =>
+                    context.push(AppRoutes.store, extra: StoreSource.settings),
+              ),
             ],
           ),
         );

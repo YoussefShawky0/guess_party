@@ -2181,10 +2181,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adPrivacyChoicesSubtitle => 'غيّر اللي الإعلانات تقدر تستخدمه';
 
   @override
-  String get storePassTitle => 'باس الحفلة';
+  String get storePassTitle => 'بارتي باس';
 
   @override
-  String get storePassBody => 'من غير إعلانات، وكمان باكيتين الأفاتار.';
+  String get storePassBody =>
+      'من غير إعلانات، وكمان باكيت التنكّر وباكيت الحيوانات.';
 
   @override
   String get storePassOnePayment => 'دفعة واحدة، من غير اشتراك';
@@ -2196,7 +2197,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String storeSaving(int percent) {
-    return 'بيوفّر $percent% لو اشتريتهم لوحدهم';
+    return 'أوفر $percent% من إنك تشتريهم واحد واحد';
   }
 
   @override

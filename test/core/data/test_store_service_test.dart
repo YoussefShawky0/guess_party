@@ -14,6 +14,26 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test('never confirms an empty set before the saved purchases are read, '
+      'which would look like a refund', () async {
+    await const StoreStorage.test().save({pack});
+    final store = TestStoreService(adsEnabled: true);
+    addTearDown(store.dispose);
+    final seen = <StoreSnapshot>[store.current];
+    store.changes.listen(seen.add);
+
+    await store.initialize();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(seen.first.ownership, OwnershipStatus.checking);
+    expect(seen.last.owned, {pack});
+    for (final snapshot in seen) {
+      if (snapshot.ownership == OwnershipStatus.confirmed) {
+        expect(snapshot.owned, {pack});
+      }
+    }
+  });
+
   test(
     'test prices, delayed purchase, persistence, restore and reset',
     () async {

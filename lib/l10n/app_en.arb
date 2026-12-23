@@ -664,7 +664,7 @@
   "@cupGameOverNow": {"placeholders": {"place": {"type": "int"}}},
   "cupGameOverNotCounted": "This game did not count for the cup",
   "cupGameOverWhy": "A game counts when at least 3 cup members play at least 3 full rounds before the cup ends. Tap to see the rules.",
-"storeTitle": "Store",
+  "storeTitle": "Store",
   "storeTileSubtitle": "Avatars and no ads",
   "adPrivacyChoices": "Ad privacy choices",
   "adPrivacyChoicesSubtitle": "Change what ads may use",
