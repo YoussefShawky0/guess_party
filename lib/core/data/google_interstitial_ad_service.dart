@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:guess_party/core/data/mobile_ads_coordinator.dart';
 import 'package:guess_party/core/services/ad_consent_service.dart';
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
@@ -34,12 +35,18 @@ class GoogleInterstitialAdService implements InterstitialAdService {
     required AdConsentService consent,
     required StoreService store,
     InterstitialAdGateway? gateway,
+    MobileAdsCoordinator? coordinator,
     AdFrequencyPolicy policy = const AdFrequencyPolicy(),
     DateTime Function() now = DateTime.now,
   }) : _adUnitId = adUnitId,
        _consent = consent,
        _store = store,
-       _gateway = gateway ?? _GoogleInterstitialAdGateway(),
+       _coordinator = coordinator ?? MobileAdsCoordinator.shared,
+       _gateway =
+           gateway ??
+           _GoogleInterstitialAdGateway(
+             coordinator ?? MobileAdsCoordinator.shared,
+           ),
        _policy = policy,
        _now = now;
 
@@ -47,6 +54,7 @@ class GoogleInterstitialAdService implements InterstitialAdService {
   final AdConsentService _consent;
   final StoreService _store;
   final InterstitialAdGateway _gateway;
+  final MobileAdsCoordinator _coordinator;
   final AdFrequencyPolicy _policy;
   final DateTime Function() _now;
 
@@ -160,12 +168,16 @@ class GoogleInterstitialAdService implements InterstitialAdService {
       return;
     }
 
+    final release = _coordinator.tryAcquire();
+    if (release == null) return;
+
     _ad = null;
     _showing = true;
     final closed = Completer<void>();
     void finish() {
       if (closed.isCompleted) return;
       _showing = false;
+      release();
       unawaited(_disposeAd(ad));
       closed.complete();
       preload();
@@ -198,10 +210,12 @@ class GoogleInterstitialAdService implements InterstitialAdService {
 }
 
 class _GoogleInterstitialAdGateway implements InterstitialAdGateway {
+  _GoogleInterstitialAdGateway(this._coordinator);
+
+  final MobileAdsCoordinator _coordinator;
+
   @override
-  Future<void> initialize() async {
-    await MobileAds.instance.initialize();
-  }
+  Future<void> initialize() => _coordinator.start();
 
   @override
   Future<LoadedInterstitial> load(String adUnitId) async {
