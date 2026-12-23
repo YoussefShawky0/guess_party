@@ -2135,4 +2135,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cupGameOverWhy =>
       'A game counts when at least 3 cup members play at least 3 full rounds before the cup ends. Tap to see the rules.';
+
+  @override
+  String get storeTitle => 'Store';
+
+  @override
+  String get storeTileSubtitle => 'Avatars and no ads';
+
+  @override
+  String get adPrivacyChoices => 'Ad privacy choices';
+
+  @override
+  String get adPrivacyChoicesSubtitle => 'Change what ads may use';
+
+  @override
+  String get storePassTitle => 'Party Pass';
+
+  @override
+  String get storePassBody => 'No ads, plus both avatar packs.';
+
+  @override
+  String get storePassOnePayment => 'One payment, no subscription';
+
+  @override
+  String storePassFaces(int count) {
+    return '$count new avatars';
+  }
+
+  @override
+  String storeSaving(int percent) {
+    return 'Saves $percent% compared to buying them one by one';
+  }
+
+  @override
+  String get storeRemoveAdsTitle => 'Remove ads';
+
+  @override
+  String get storeRemoveAdsBody =>
+      'No ad after a game. The game itself stays the same.';
+
+  @override
+  String get storeDisguisesTitle => 'Disguises pack';
+
+  @override
+  String get storeDisguisesBody =>
+      '12 avatars of the game\'s character in disguise.';
+
+  @override
+  String get storeAnimalsTitle => 'Animals pack';
+
+  @override
+  String get storeAnimalsBody => '12 animal avatars.';
+
+  @override
+  String get storeOwned => 'Owned';
+
+  @override
+  String get storePending => 'Pending';
+
+  @override
+  String get storePendingBody =>
+      'Your payment is still going through. This unlocks by itself when it clears.';
+
+  @override
+  String get storeRestore => 'Restore purchases';
+
+  @override
+  String get storeRestoreFound => 'Your purchases are back';
+
+  @override
+  String get storeRestoreNothing => 'No purchases found on this Google account';
+
+  @override
+  String get storeRestoreUnreachable =>
+      'Couldn\'t reach the store. Try again later.';
+
+  @override
+  String get storePurchased => 'Thank you! It\'s yours now.';
+
+  @override
+  String get storePurchasePending =>
+      'Payment is pending. It unlocks when it clears.';
+
+  @override
+  String get storePurchaseFailed => 'The purchase didn\'t go through.';
+
+  @override
+  String get storeTestBanner => 'Test store: no real money';
+
+  @override
+  String get storeResetTest => 'Reset test purchases';
+
+  @override
+  String get storeUnavailable => 'The store isn\'t available right now.';
+
+  @override
+  String get storeTryAgain => 'Try again';
+
+  @override
+  String get storeAllOwned => 'You have everything. Thank you!';
+
+  @override
+  String get avatarSectionFree => 'Free';
+
+  @override
+  String get avatarSectionDisguises => 'Disguises';
+
+  @override
+  String get avatarSectionAnimals => 'Animals';
+
+  @override
+  String avatarLocked(int index) {
+    return 'Avatar $index, locked. Opens the store';
+  }
+
+  @override
+  String get removeAdsLine => 'Remove ads';
+
+  @override
+  String get removeAdsLineHide => 'Hide';
 }

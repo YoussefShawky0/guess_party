@@ -11,19 +11,24 @@ import 'package:guess_party/shared/widgets/directional_fa_icon.dart';
 
 /// What the player picked in the profile sheet. The sheet only reports the
 /// choice; the Home screen acts on it after the sheet is closed.
-enum ProfileAction { secureAccount, stats, logout, changeAvatar }
+enum ProfileAction { secureAccount, stats, store, logout, changeAvatar }
 
 Future<ProfileAction?> showProfileSheet({
   required BuildContext context,
   required UserInfo userInfo,
   required BadgeSummary? summary,
+  bool showStore = false,
 }) {
   return showModalBottomSheet<ProfileAction>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: AppColors.of(context).surface,
-    builder: (_) => ProfileSheet(userInfo: userInfo, summary: summary),
+    builder: (_) => ProfileSheet(
+      userInfo: userInfo,
+      summary: summary,
+      showStore: showStore,
+    ),
   );
 }
 
@@ -32,10 +37,14 @@ class ProfileSheet extends StatelessWidget {
     super.key,
     required this.userInfo,
     required this.summary,
+    this.showStore = false,
   });
 
   final UserInfo userInfo;
   final BadgeSummary? summary;
+
+  /// The Store row. Hidden when the store is unavailable and nothing is owned.
+  final bool showStore;
 
   bool get _canSecure => userInfo.isAnonymous || userInfo.isLegacyAccount;
 
@@ -171,6 +180,13 @@ class ProfileSheet extends StatelessWidget {
               label: l10n.statsTitle,
               onTap: () => pick(ProfileAction.stats),
             ),
+            if (showStore)
+              _Row(
+                key: const Key('profile-store'),
+                icon: const FaIcon(FontAwesomeIcons.store),
+                label: l10n.storeTitle,
+                onTap: () => pick(ProfileAction.store),
+              ),
             _Row(
               key: const Key('profile-logout'),
               icon: const DirectionalFaIcon(FontAwesomeIcons.rightFromBracket),

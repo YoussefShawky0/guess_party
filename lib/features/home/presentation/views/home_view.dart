@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,9 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/core/services/analytics_service.dart'
+    show StoreSource;
+import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/services/update_service.dart';
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
 import 'package:guess_party/features/challenges/presentation/views/widgets/challenges_home_row.dart';
@@ -41,10 +45,14 @@ class HomeView extends StatefulWidget {
   const HomeView({
     required this.config,
     this.bannerStore = const SharedPrefsBadgeSummaryStore(),
+    this.storeService = const DisabledStoreService(),
     super.key,
   });
 
   final AppConfig config;
+
+  /// Decides the Store row, which avatars may be picked, and the refund repair.
+  final StoreService storeService;
 
   /// Remembers a dismissed "secure your account" banner, per user.
   final GuestBannerStore bannerStore;
@@ -54,17 +62,58 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
+  StreamSubscription<StoreSnapshot>? _storeChanges;
+
+  /// The refund repair runs at most once per Home screen, whatever happens.
+  bool _avatarRepairTried = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _checkForUpdates();
+    _storeChanges = widget.storeService.changes.listen(
+      (_) => _repairPaidAvatar(),
+    );
   }
 
   @override
   void dispose() {
+    _storeChanges?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  bool get _storeVisible {
+    final snapshot = widget.storeService.current;
+    return snapshot.availability != StoreAvailability.unavailable ||
+        snapshot.owned.isNotEmpty;
+  }
+
+  /// Refund: once the store has *confirmed* the pack is not owned (never from
+  /// the cache, never while still checking), a saved paid avatar goes back to
+  /// the free default. Quiet: a failed save shows nothing.
+  void _repairPaidAvatar() {
+    if (_avatarRepairTried || !mounted) return;
+    final snapshot = widget.storeService.current;
+    if (snapshot.ownership != OwnershipStatus.confirmed) return;
+    final homeCubit = _optional<HomeCubit>();
+    final state = homeCubit?.state;
+    if (homeCubit == null || state is! HomeLoaded) return;
+    final user = state.userInfo;
+    final saved = user.avatarId;
+    if (saved == null ||
+        !AvatarCatalog.isValid(saved) ||
+        snapshot.canUseAvatar(saved)) {
+      return;
+    }
+    _avatarRepairTried = true;
+    _silently(
+      () => homeCubit.changeAvatar(
+        AvatarCatalog.defaultFor(user.id),
+        quiet: true,
+      ),
+    );
   }
 
   @override
@@ -259,6 +308,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
       context: context,
       userInfo: user,
       summary: summary,
+      showStore: _storeVisible,
     );
     if (!mounted || action == null) return;
 
@@ -267,15 +317,28 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
         router.push(AppRoutes.accountUpgrade);
       case ProfileAction.stats:
         router.push(AppRoutes.stats);
+      case ProfileAction.store:
+        router.push(AppRoutes.store, extra: StoreSource.profile);
       case ProfileAction.logout:
         await _logout(user, homeCubit, router);
       case ProfileAction.changeAvatar:
+        // Read now, so a pack bought a minute ago is usable.
+        final snapshot = widget.storeService.current;
         final picked = await showAvatarPicker(
           context,
           selectedId: AvatarCatalog.resolve(user.avatarId, seed: user.id),
+          canUse: snapshot.canUseAvatar,
+          storeAvailable:
+              snapshot.availability != StoreAvailability.unavailable,
         );
-        if (!mounted || picked == null || picked == user.avatarId) return;
-        await homeCubit.changeAvatar(picked);
+        if (!mounted || picked == null) return;
+        switch (picked) {
+          case AvatarPickerOpenStore():
+            router.push(AppRoutes.store, extra: StoreSource.avatarPicker);
+          case AvatarPicked(:final id):
+            if (id == user.avatarId) return;
+            await homeCubit.changeAvatar(id);
+        }
     }
   }
 
@@ -351,6 +414,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
           if (state is HomeSignedOut) {
             context.read<BadgeSummaryCubit>().clear();
           }
+          if (state is HomeLoaded) _repairPaidAvatar();
           if (state is HomeLoaded && state.avatarSaveFailed) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
