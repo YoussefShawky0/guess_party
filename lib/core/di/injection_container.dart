@@ -70,7 +70,10 @@ import 'package:guess_party/features/chat/domain/repositories/chat_repository.da
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:guess_party/core/data/google_interstitial_ad_service.dart';
+import 'package:guess_party/core/services/ad_consent_service.dart';
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
+import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -122,6 +125,9 @@ Future<void> init({required AppConfig config}) async {
         ? GoogleInterstitialAdService(adUnitId: adUnitId)
         : const DisabledInterstitialAdService(),
   );
+  sl.registerSingleton<AdConsentService>(const NoAdConsentService());
+  sl.registerSingleton<StoreService>(const DisabledStoreService());
+  sl.registerFactory(() => StoreCubit(service: sl(), analytics: sl()));
   sl.registerSingleton<GameFeedback>(await _createGameFeedback());
   // ============= Theme =============
   final themeCubit = ThemeCubit();

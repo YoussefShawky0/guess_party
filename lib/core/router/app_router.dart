@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/di/injection_container.dart';
+import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
@@ -61,6 +62,8 @@ import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
+import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
+import 'package:guess_party/features/store/presentation/views/store_view.dart';
 import 'package:guess_party/shared/presentation/views/splash_screen.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
@@ -175,6 +178,19 @@ class AppRouter {
             ..trackViewed()
             ..load(),
           child: const ChallengesView(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.store,
+        builder: (context, state) => BlocProvider(
+          create: (_) {
+            final cubit = sl<StoreCubit>();
+            if (state.extra case final StoreSource source) {
+              cubit.trackOpened(source);
+            }
+            return cubit;
+          },
+          child: const StoreView(),
         ),
       ),
       GoRoute(

@@ -106,7 +106,7 @@ void main() {
       expect(tester.takeException(), isNull);
       // The last avatar is reachable by scrolling.
       await tester.scrollUntilVisible(
-        find.byKey(Key('avatar-option-${AvatarCatalog.ids.last}')),
+        find.byKey(Key('avatar-option-${AvatarCatalog.freeIds.last}')),
         200,
         scrollable: find.byType(Scrollable).last,
       );

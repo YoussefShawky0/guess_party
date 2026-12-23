@@ -24,6 +24,9 @@ class GoogleInterstitialAdService implements InterstitialAdService {
   int _gamesSinceLastAd = 0;
 
   @override
+  bool get hasShownAd => _lastShownAt != null;
+
+  @override
   Future<void> initialize() async {
     try {
       await _gatherConsent();

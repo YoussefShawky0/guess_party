@@ -16,6 +16,9 @@ class _FakeAdService implements InterstitialAdService {
   final closeAd = Completer<void>();
 
   @override
+  bool hasShownAd = false;
+
+  @override
   Future<void> initialize() async {}
 
   @override

@@ -32,7 +32,7 @@ class AvatarPickerSheet extends StatelessWidget {
     final l10n = context.l10n;
     final tokens = GameTokens.of(context);
     final colors = AppColors.of(context);
-    final ids = AvatarCatalog.ids;
+    final ids = AvatarCatalog.freeIds;
 
     return SafeArea(
       top: false,

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:guess_party/core/services/store_service.dart';
+
 /// Product analytics. Events carry no personal data: never add usernames,
 /// room codes, user ids, chat text or character names to an event.
 abstract class AnalyticsService {
@@ -250,4 +252,54 @@ final class BadgeUnlockedEvent extends AnalyticsEvent {
 
   @override
   Map<String, Object> get params => {'badge': badge};
+}
+
+/// Where the store was opened from.
+enum StoreSource { profile, settings, avatarPicker, gameOver }
+
+/// Store events carry the product id only: no prices, tokens or accounts.
+final class StoreOpenedEvent extends AnalyticsEvent {
+  const StoreOpenedEvent({required this.source});
+
+  final StoreSource source;
+
+  @override
+  String get name => 'store_opened';
+
+  @override
+  Map<String, Object> get params => {
+    'source': switch (source) {
+      StoreSource.profile => 'profile',
+      StoreSource.settings => 'settings',
+      StoreSource.avatarPicker => 'avatar_picker',
+      StoreSource.gameOver => 'game_over',
+    },
+  };
+}
+
+final class StoreCheckoutStartedEvent extends AnalyticsEvent {
+  const StoreCheckoutStartedEvent({required this.product});
+
+  final StoreProduct product;
+
+  @override
+  String get name => 'store_checkout_started';
+
+  @override
+  Map<String, Object> get params => {'product': product.id};
+}
+
+final class StoreCheckoutEndedEvent extends AnalyticsEvent {
+  const StoreCheckoutEndedEvent({required this.outcome});
+
+  final StoreOutcome outcome;
+
+  @override
+  String get name => 'store_checkout_ended';
+
+  @override
+  Map<String, Object> get params => {
+    'product': outcome.product.id,
+    'result': outcome.kind.name,
+  };
 }

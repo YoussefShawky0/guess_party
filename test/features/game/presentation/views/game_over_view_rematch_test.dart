@@ -24,6 +24,9 @@ class _FakeAds implements InterstitialAdService {
   int shows = 0;
 
   @override
+  bool hasShownAd = false;
+
+  @override
   Future<void> initialize() async {}
 
   @override

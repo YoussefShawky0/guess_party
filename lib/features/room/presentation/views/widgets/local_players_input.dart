@@ -42,7 +42,7 @@ class _LocalPlayersInputState extends State<LocalPlayersInput> {
   /// Distinct by default (7 is coprime with the 24 avatars) so a fresh table
   /// never starts with two identical faces.
   static String _defaultAvatarFor(int index) =>
-      AvatarCatalog.ids[(index * 7) % AvatarCatalog.ids.length];
+      AvatarCatalog.freeIds[(index * 7) % AvatarCatalog.freeIds.length];
 
   @override
   void initState() {
