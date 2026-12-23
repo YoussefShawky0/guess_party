@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:get_it/get_it.dart';
 import 'package:guess_party/core/data/firebase_analytics_service.dart';
+import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/data/audioplayers_cue_player.dart';
 import 'package:guess_party/core/data/device_game_feedback.dart';
@@ -159,6 +160,7 @@ Future<void> init({required AppConfig config}) async {
       const DisabledInterstitialAdService(),
     );
   }
+  sl.registerSingleton<AvatarTrialService>(const DisabledAvatarTrialService());
   sl.registerFactory(() => StoreCubit(service: sl(), analytics: sl()));
   sl.registerSingleton<GameFeedback>(await _createGameFeedback());
   // ============= Theme =============
