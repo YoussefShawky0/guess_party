@@ -1,0 +1,276 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:guess_party/core/data/google_interstitial_ad_service.dart';
+import 'package:guess_party/core/services/ad_consent_service.dart';
+import 'package:guess_party/core/services/store_service.dart';
+
+const removeAds = StoreProduct.removeAds;
+const pass = StoreProduct.partyPass;
+const pack = StoreProduct.avatarPack01;
+
+void main() {
+  const allowed = StoreSnapshot(ownership: OwnershipStatus.confirmed);
+  const gateCases = [
+    (
+      'confirmed ad removal',
+      StoreSnapshot(ownership: OwnershipStatus.confirmed, owned: {removeAds}),
+      false,
+    ),
+    (
+      'cached Party Pass',
+      StoreSnapshot(ownership: OwnershipStatus.cached, owned: {pass}),
+      false,
+    ),
+    ('first check', StoreSnapshot(), false),
+    (
+      'ad removal pending',
+      StoreSnapshot(ownership: OwnershipStatus.confirmed, pending: {removeAds}),
+      false,
+    ),
+    (
+      'Party Pass pending',
+      StoreSnapshot(ownership: OwnershipStatus.cached, pending: {pass}),
+      false,
+    ),
+    (
+      'ad removal checkout',
+      StoreSnapshot(ownership: OwnershipStatus.confirmed, buying: removeAds),
+      false,
+    ),
+    (
+      'Party Pass checkout',
+      StoreSnapshot(ownership: OwnershipStatus.cached, buying: pass),
+      false,
+    ),
+    ('confirmed without ad removal', allowed, true),
+    (
+      'cached without ad removal',
+      StoreSnapshot(ownership: OwnershipStatus.cached),
+      true,
+    ),
+    (
+      'pack ownership and checkout',
+      StoreSnapshot(
+        ownership: OwnershipStatus.confirmed,
+        owned: {pack},
+        buying: StoreProduct.avatarPack02,
+      ),
+      true,
+    ),
+    (
+      'pack pending',
+      StoreSnapshot(ownership: OwnershipStatus.confirmed, pending: {pack}),
+      true,
+    ),
+  ];
+
+  for (final (name, snapshot, expected) in gateCases) {
+    test(
+      'ad gate: $name',
+      () => expect(canShowInterstitial(snapshot), expected),
+    );
+  }
+
+  late _Store store;
+  late _Ads gateway;
+  late GoogleInterstitialAdService ads;
+
+  setUp(() {
+    store = _Store(allowed);
+    gateway = _Ads();
+    ads = GoogleInterstitialAdService(
+      adUnitId: 'fake',
+      store: store,
+      consent: const _Consent(),
+      gateway: gateway,
+    );
+  });
+
+  tearDown(() async {
+    await ads.dispose();
+    await store.dispose();
+  });
+
+  test(
+    'does not preload during the first check or while ads are owned',
+    () async {
+      store.update(const StoreSnapshot());
+      await ads.initialize();
+      await ads.showAfterGameIfReady();
+      expect(gateway.loads, 0);
+
+      store.update(allowed.copyWith(owned: {removeAds}));
+      await _flush();
+      ads.preload();
+      await ads.showAfterGameIfReady();
+      expect(gateway.loads, 0);
+
+      store.update(allowed);
+      await _flush();
+      expect(gateway.loads, 1);
+    },
+  );
+
+  test('drops a loaded ad as soon as ad removal becomes owned', () async {
+    await ads.initialize();
+    final ad = _LoadedAd();
+    gateway.loaded.complete(ad);
+    await _flush();
+    store.update(allowed.copyWith(owned: {removeAds}));
+    await _flush();
+    expect(ad.disposals, 1);
+    expect(gateway.loads, 1);
+    await ads.showAfterGameIfReady();
+    expect(ad.shows, 0);
+  });
+
+  test(
+    'disposes an ad that finishes loading after ownership changes',
+    () async {
+      await ads.initialize();
+      await _flush();
+      expect(gateway.loads, 1);
+      store.update(allowed.copyWith(owned: {pass}));
+      final ad = _LoadedAd();
+      gateway.loaded.complete(ad);
+      await _flush();
+      expect(ad.disposals, 1);
+      expect(gateway.loads, 1);
+      await ads.showAfterGameIfReady();
+      expect(ad.shows, 0);
+    },
+  );
+
+  test(
+    'synchronous check uses current ownership even before the stream fires',
+    () async {
+      await ads.dispose();
+      ads = GoogleInterstitialAdService(
+        adUnitId: 'fake',
+        store: store,
+        consent: const _Consent(),
+        gateway: gateway,
+        now: () {
+          store.update(allowed.copyWith(owned: {pass}));
+          return DateTime(2026);
+        },
+      );
+      await ads.initialize();
+      final ad = _LoadedAd();
+      gateway.loaded.complete(ad);
+      await _flush();
+
+      await ads.showAfterGameIfReady();
+      expect(ad.shows, 0);
+      expect(ad.disposals, 1);
+      expect(ads.hasShownAd, isFalse);
+    },
+  );
+
+  test(
+    'marks actual display, resolves on dismissal and preloads again',
+    () async {
+      await ads.initialize();
+      final ad = _LoadedAd();
+      gateway.loaded.complete(ad);
+      await _flush();
+      expect(ads.hasShownAd, isFalse);
+
+      var finished = false;
+      final showing = ads.showAfterGameIfReady().then((_) => finished = true);
+      await _flush();
+      expect(ad.shows, 1);
+      expect(finished, isFalse);
+      expect(ads.hasShownAd, isFalse);
+      ad.onShown!();
+      expect(ads.hasShownAd, isTrue);
+      ad.onClosed!();
+      await showing;
+      await _flush();
+      expect(ad.disposals, 1);
+      expect(gateway.loads, 2);
+    },
+  );
+}
+
+Future<void> _flush() => Future<void>.delayed(Duration.zero);
+
+class _Consent implements AdConsentService {
+  const _Consent();
+
+  @override
+  Future<bool> gather() async => true;
+
+  @override
+  Future<bool> privacyOptionsRequired() async => false;
+
+  @override
+  Future<void> showPrivacyOptions() async {}
+}
+
+class _Store implements StoreService {
+  _Store(this.current);
+
+  @override
+  StoreSnapshot current;
+  final controller = StreamController<StoreSnapshot>.broadcast();
+
+  void update(StoreSnapshot snapshot) {
+    current = snapshot;
+    controller.add(snapshot);
+  }
+
+  @override
+  Stream<StoreSnapshot> get changes => controller.stream;
+
+  @override
+  Stream<StoreOutcome> get outcomes => const Stream.empty();
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<bool> restore() async => false;
+
+  @override
+  Future<void> buy(StoreProduct product) async {}
+
+  @override
+  Future<void> dispose() => controller.close();
+}
+
+class _Ads implements InterstitialAdGateway {
+  int loads = 0;
+  final loaded = Completer<LoadedInterstitial>();
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<LoadedInterstitial> load(String adUnitId) {
+    loads++;
+    return loads == 1 ? loaded.future : Completer<LoadedInterstitial>().future;
+  }
+}
+
+class _LoadedAd implements LoadedInterstitial {
+  int shows = 0;
+  int disposals = 0;
+  VoidCallback? onShown;
+  VoidCallback? onClosed;
+
+  @override
+  Future<void> show({
+    required VoidCallback onShown,
+    required VoidCallback onClosed,
+  }) async {
+    shows++;
+    this.onShown = onShown;
+    this.onClosed = onClosed;
+  }
+
+  @override
+  Future<void> dispose() async => disposals++;
+}
