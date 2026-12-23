@@ -4,35 +4,84 @@ import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 
-/// Bottom sheet with every catalog avatar. Pops with the tapped id, or null
-/// when dismissed.
-Future<String?> showAvatarPicker(
+/// What the player did in the avatar picker.
+sealed class AvatarPickerResult {
+  const AvatarPickerResult();
+}
+
+/// An avatar the player may use was tapped.
+final class AvatarPicked extends AvatarPickerResult {
+  const AvatarPicked(this.id);
+
+  final String id;
+}
+
+/// A locked avatar was tapped. The picker is already closed; the caller opens
+/// the store.
+final class AvatarPickerOpenStore extends AvatarPickerResult {
+  const AvatarPickerOpenStore();
+}
+
+/// Bottom sheet with every avatar in sections: Free, Disguises, Animals.
+/// Pops with an [AvatarPickerResult], or null when dismissed.
+///
+/// [canUse] says which avatars may be picked (default: the free ones). Read it
+/// from the store at the moment the picker opens, so a pack bought a minute
+/// ago is usable. Locked avatars stay fully visible with a lock badge. A paid
+/// section is hidden when nothing in it is usable, the store is not
+/// [storeAvailable] and the selected avatar is not in it.
+Future<AvatarPickerResult?> showAvatarPicker(
   BuildContext context, {
   required String? selectedId,
+  bool Function(String id) canUse = AvatarCatalog.isFree,
+  bool storeAvailable = false,
 }) {
-  return showModalBottomSheet<String>(
+  return showModalBottomSheet<AvatarPickerResult>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
     backgroundColor: AppColors.of(context).surface,
-    builder: (_) => AvatarPickerSheet(selectedId: selectedId),
+    builder: (_) => AvatarPickerSheet(
+      selectedId: selectedId,
+      canUse: canUse,
+      storeAvailable: storeAvailable,
+    ),
   );
 }
 
 class AvatarPickerSheet extends StatelessWidget {
-  const AvatarPickerSheet({super.key, required this.selectedId});
+  const AvatarPickerSheet({
+    super.key,
+    required this.selectedId,
+    this.canUse = AvatarCatalog.isFree,
+    this.storeAvailable = false,
+  });
 
   final String? selectedId;
+  final bool Function(String id) canUse;
+  final bool storeAvailable;
 
   static const _columns = 4;
+
+  bool _showSection(List<String> ids, {required bool paid}) {
+    if (!paid) return true;
+    return storeAvailable ||
+        ids.any(canUse) ||
+        (selectedId != null && ids.contains(selectedId));
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = GameTokens.of(context);
     final colors = AppColors.of(context);
-    final ids = AvatarCatalog.freeIds;
+
+    final sections = [
+      (l10n.avatarSectionFree, AvatarCatalog.freeIds, false),
+      (l10n.avatarSectionDisguises, AvatarCatalog.disguiseIds, true),
+      (l10n.avatarSectionAnimals, AvatarCatalog.animalIds, true),
+    ];
 
     return SafeArea(
       top: false,
@@ -56,27 +105,70 @@ class AvatarPickerSheet extends StatelessWidget {
             ),
           ),
           Flexible(
-            child: GridView.builder(
+            child: CustomScrollView(
               shrinkWrap: true,
-              padding: EdgeInsetsDirectional.fromSTEB(
-                tokens.spacing.xl,
-                0,
-                tokens.spacing.xl,
-                tokens.spacing.lg,
-              ),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: _columns,
-                mainAxisSpacing: tokens.spacing.md,
-                crossAxisSpacing: tokens.spacing.md,
-              ),
-              itemCount: ids.length,
-              itemBuilder: (context, index) => _AvatarTile(
-                key: Key('avatar-option-${ids[index]}'),
-                id: ids[index],
-                label: l10n.avatarOption(index + 1),
-                selected: ids[index] == selectedId,
-                onTap: () => Navigator.of(context).pop(ids[index]),
-              ),
+              slivers: [
+                for (final (title, ids, paid) in sections)
+                  if (_showSection(ids, paid: paid)) ...[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          tokens.spacing.xl,
+                          tokens.spacing.sm,
+                          tokens.spacing.xl,
+                          tokens.spacing.sm,
+                        ),
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            style: TextStyle(
+                              color: colors.textSecondary,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        tokens.spacing.xl,
+                        0,
+                        tokens.spacing.xl,
+                        tokens.spacing.lg,
+                      ),
+                      sliver: SliverGrid.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: _columns,
+                          mainAxisSpacing: tokens.spacing.md,
+                          crossAxisSpacing: tokens.spacing.md,
+                        ),
+                        itemCount: ids.length,
+                        itemBuilder: (context, index) {
+                          final id = ids[index];
+                          final usable = canUse(id);
+                          final number = AvatarCatalog.allIds.indexOf(id) + 1;
+                          return _AvatarTile(
+                            key: Key('avatar-option-$id'),
+                            id: id,
+                            label: usable
+                                ? l10n.avatarOption(number)
+                                : l10n.avatarLocked(number),
+                            selected: id == selectedId,
+                            locked: !usable,
+                            onTap: () =>
+                                Navigator.of(context).pop<AvatarPickerResult>(
+                                  usable
+                                      ? AvatarPicked(id)
+                                      : const AvatarPickerOpenStore(),
+                                ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+              ],
             ),
           ),
         ],
@@ -91,12 +183,14 @@ class _AvatarTile extends StatelessWidget {
     required this.id,
     required this.label,
     required this.selected,
+    required this.locked,
     required this.onTap,
   });
 
   final String id;
   final String label;
   final bool selected;
+  final bool locked;
   final VoidCallback onTap;
 
   @override
@@ -157,6 +251,26 @@ class _AvatarTile extends StatelessWidget {
                       child: Icon(
                         Icons.check,
                         size: badge * 0.65,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                if (locked)
+                  PositionedDirectional(
+                    end: 0,
+                    top: 0,
+                    child: Container(
+                      key: const Key('avatar-lock-badge'),
+                      width: badge,
+                      height: badge,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryDark,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                      child: Icon(
+                        Icons.lock_rounded,
+                        size: badge * 0.6,
                         color: Colors.white,
                       ),
                     ),

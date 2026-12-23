@@ -3649,6 +3649,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A game counts when at least 3 cup members play at least 3 full rounds before the cup ends. Tap to see the rules.'**
   String get cupGameOverWhy;
+
+  /// No description provided for @storeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get storeTitle;
+
+  /// No description provided for @storeTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatars and no ads'**
+  String get storeTileSubtitle;
+
+  /// No description provided for @adPrivacyChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad privacy choices'**
+  String get adPrivacyChoices;
+
+  /// No description provided for @adPrivacyChoicesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change what ads may use'**
+  String get adPrivacyChoicesSubtitle;
+
+  /// No description provided for @storePassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Party Pass'**
+  String get storePassTitle;
+
+  /// No description provided for @storePassBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads, plus both avatar packs.'**
+  String get storePassBody;
+
+  /// No description provided for @storePassOnePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'One payment, no subscription'**
+  String get storePassOnePayment;
+
+  /// No description provided for @storePassFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new avatars'**
+  String storePassFaces(int count);
+
+  /// No description provided for @storeSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves {percent}% compared to buying them one by one'**
+  String storeSaving(int percent);
+
+  /// No description provided for @storeRemoveAdsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads'**
+  String get storeRemoveAdsTitle;
+
+  /// No description provided for @storeRemoveAdsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No ad after a game. The game itself stays the same.'**
+  String get storeRemoveAdsBody;
+
+  /// No description provided for @storeDisguisesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disguises pack'**
+  String get storeDisguisesTitle;
+
+  /// No description provided for @storeDisguisesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'12 avatars of the game\'s character in disguise.'**
+  String get storeDisguisesBody;
+
+  /// No description provided for @storeAnimalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals pack'**
+  String get storeAnimalsTitle;
+
+  /// No description provided for @storeAnimalsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'12 animal avatars.'**
+  String get storeAnimalsBody;
+
+  /// No description provided for @storeOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned'**
+  String get storeOwned;
+
+  /// No description provided for @storePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get storePending;
+
+  /// No description provided for @storePendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is still going through. This unlocks by itself when it clears.'**
+  String get storePendingBody;
+
+  /// No description provided for @storeRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get storeRestore;
+
+  /// No description provided for @storeRestoreFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchases are back'**
+  String get storeRestoreFound;
+
+  /// No description provided for @storeRestoreNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases found on this Google account'**
+  String get storeRestoreNothing;
+
+  /// No description provided for @storeRestoreUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the store. Try again later.'**
+  String get storeRestoreUnreachable;
+
+  /// No description provided for @storePurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! It\'s yours now.'**
+  String get storePurchased;
+
+  /// No description provided for @storePurchasePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is pending. It unlocks when it clears.'**
+  String get storePurchasePending;
+
+  /// No description provided for @storePurchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase didn\'t go through.'**
+  String get storePurchaseFailed;
+
+  /// No description provided for @storeTestBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Test store: no real money'**
+  String get storeTestBanner;
+
+  /// No description provided for @storeResetTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset test purchases'**
+  String get storeResetTest;
+
+  /// No description provided for @storeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The store isn\'t available right now.'**
+  String get storeUnavailable;
+
+  /// No description provided for @storeTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get storeTryAgain;
+
+  /// No description provided for @storeAllOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'You have everything. Thank you!'**
+  String get storeAllOwned;
+
+  /// No description provided for @avatarSectionFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get avatarSectionFree;
+
+  /// No description provided for @avatarSectionDisguises.
+  ///
+  /// In en, this message translates to:
+  /// **'Disguises'**
+  String get avatarSectionDisguises;
+
+  /// No description provided for @avatarSectionAnimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals'**
+  String get avatarSectionAnimals;
+
+  /// No description provided for @avatarLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar {index}, locked. Opens the store'**
+  String avatarLocked(int index);
+
+  /// No description provided for @removeAdsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads'**
+  String get removeAdsLine;
+
+  /// No description provided for @removeAdsLineHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get removeAdsLineHide;
 }
 
 class _AppLocalizationsDelegate

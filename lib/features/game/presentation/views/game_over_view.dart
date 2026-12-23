@@ -6,7 +6,10 @@ import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/core/services/analytics_service.dart'
+    show StoreSource;
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
+import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/challenges/domain/entities/weekly_challenges.dart';
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
@@ -24,6 +27,7 @@ import 'package:guess_party/shared/design/animated_game_background.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 import 'widgets/friend_add_control.dart';
+import 'widgets/game_over_remove_ads_line.dart';
 import 'widgets/leaderboard_list_widget.dart';
 import 'widgets/rematch_invite_card.dart';
 import 'widgets/podium_widget.dart';
@@ -64,6 +68,10 @@ class GameOverView extends StatefulWidget {
   /// Mode, even when set. The view loads and closes it; failures stay silent.
   final GameOverCupCubit Function()? createGameOverCupCubit;
 
+  /// Without it there is no "Remove ads" line. With it, the line shows only
+  /// when an ad had already appeared by the time this screen opened.
+  final StoreService? storeService;
+
   const GameOverView({
     super.key,
     required this.players,
@@ -78,6 +86,7 @@ class GameOverView extends StatefulWidget {
     this.createRoomFriendsCubit,
     this.createChallengesCubit,
     this.createGameOverCupCubit,
+    this.storeService,
   });
 
   @override
@@ -94,12 +103,17 @@ class _GameOverViewState extends State<GameOverView> {
   ChallengesCubit? _challengesCubit;
   GameOverCupCubit? _cupCubit;
 
+  /// Read when the screen opens: the ad this very game ends with is not a
+  /// reason to offer "Remove ads".
+  late final bool _adWasShown;
+
   List<Player> get players => widget.players;
   Map<String, int> get playerScores => widget.playerScores;
 
   @override
   void initState() {
     super.initState();
+    _adWasShown = widget.adService.hasShownAd;
     widget.adService.preload();
     if (_canInvite) {
       _inviteCubit = widget.createRematchInviteCubit!()..start();
@@ -353,6 +367,12 @@ class _GameOverViewState extends State<GameOverView> {
     );
   }
 
+  void _openStore() {
+    // Not while leaving or joining a rematch: those flows own the screen.
+    if (_leaving || _inviteCubit?.state is RematchJoining) return;
+    context.push<void>(AppRoutes.store, extra: StoreSource.gameOver);
+  }
+
   /// The game is over, so the ad can't interrupt play in either mode.
   Future<void> _goHome() async {
     if (_leaving) return;
@@ -492,6 +512,11 @@ class _GameOverViewState extends State<GameOverView> {
                                 : GameButtonVariant.primary,
                             onPressed: _goHome,
                           ),
+                          if (widget.storeService != null && _adWasShown)
+                            GameOverRemoveAdsLine(
+                              store: widget.storeService!,
+                              onOpen: _openStore,
+                            ),
                         ],
                       ),
                     ),

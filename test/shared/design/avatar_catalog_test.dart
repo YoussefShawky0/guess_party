@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/features/room/data/datasources/room_remote_data_source.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
 
 void main() {
   group('AvatarCatalog', () {
@@ -11,6 +14,76 @@ void main() {
       expect(AvatarCatalog.assetFor('a07'), 'assets/avatars/a07.png');
     });
 
+    test('has 48 ids a01..a48, free then disguises then animals', () {
+      expect(AvatarCatalog.allIds, hasLength(48));
+      expect(AvatarCatalog.allIds.toSet(), hasLength(48));
+      expect(AvatarCatalog.allIds.first, 'a01');
+      expect(AvatarCatalog.allIds.last, 'a48');
+      expect(AvatarCatalog.disguiseIds, hasLength(12));
+      expect(AvatarCatalog.disguiseIds.first, 'a25');
+      expect(AvatarCatalog.disguiseIds.last, 'a36');
+      expect(AvatarCatalog.animalIds, hasLength(12));
+      expect(AvatarCatalog.animalIds.first, 'a37');
+      expect(AvatarCatalog.animalIds.last, 'a48');
+      expect(AvatarCatalog.allIds, [
+        ...AvatarCatalog.freeIds,
+        ...AvatarCatalog.disguiseIds,
+        ...AvatarCatalog.animalIds,
+      ]);
+    });
+
+    test('every id has its picture in assets/avatars', () {
+      for (final id in AvatarCatalog.allIds) {
+        expect(
+          File(AvatarCatalog.assetFor(id)).existsSync(),
+          isTrue,
+          reason: AvatarCatalog.assetFor(id),
+        );
+      }
+    });
+
+    test('the three groups do not overlap and isFree tells them apart', () {
+      final free = AvatarCatalog.freeIds.toSet();
+      final disguises = AvatarCatalog.disguiseIds.toSet();
+      final animals = AvatarCatalog.animalIds.toSet();
+      expect(free.intersection(disguises), isEmpty);
+      expect(free.intersection(animals), isEmpty);
+      expect(disguises.intersection(animals), isEmpty);
+      expect(AvatarCatalog.isFree('a01'), isTrue);
+      expect(AvatarCatalog.isFree('a24'), isTrue);
+      expect(AvatarCatalog.isFree('a25'), isFalse);
+      expect(AvatarCatalog.isFree('a36'), isFalse);
+      expect(AvatarCatalog.isFree('a37'), isFalse);
+      expect(AvatarCatalog.isFree('a48'), isFalse);
+      expect(AvatarCatalog.isFree('a49'), isFalse);
+      expect(AvatarCatalog.isFree(''), isFalse);
+    });
+
+    test('free defaults did not change for known seeds', () {
+      // Worked out by hand with the logic of the 24-avatar catalog:
+      // ids[stableHash(seed) % 24]. Everyone who never chose keeps this face.
+      const expected = {
+        'user-1': 'a24',
+        'u': 'a22',
+        'x': 'a01',
+        'abc': 'a19',
+        'u1': 'a05',
+        'omar': 'a24',
+      };
+      expected.forEach((seed, id) {
+        expect(AvatarCatalog.defaultFor(seed), id, reason: seed);
+      });
+    });
+
+    test('defaults never leave the free 24, for any seed', () {
+      for (var i = 0; i < 1000; i++) {
+        final seed = 'seed-$i';
+        final old =
+            'a${(PlayerAvatar.stableHash(seed) % 24 + 1).toString().padLeft(2, '0')}';
+        expect(AvatarCatalog.defaultFor(seed), old, reason: seed);
+        expect(AvatarCatalog.isFree(AvatarCatalog.defaultFor(seed)), isTrue);
+      }
+    });
     test('isValid accepts catalog ids only', () {
       expect(AvatarCatalog.isValid('a01'), isTrue);
       expect(AvatarCatalog.isValid('a24'), isTrue);

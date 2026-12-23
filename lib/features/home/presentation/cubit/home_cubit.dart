@@ -24,8 +24,9 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   /// Shows [avatarId] right away and saves it; puts the previous avatar back
-  /// (with [HomeLoaded.avatarSaveFailed]) when saving fails.
-  Future<void> changeAvatar(String avatarId) async {
+  /// (with [HomeLoaded.avatarSaveFailed]) when saving fails. With [quiet] the
+  /// failure only puts the previous avatar back and raises no flag.
+  Future<void> changeAvatar(String avatarId, {bool quiet = false}) async {
     final current = state;
     if (isClosed || current is! HomeLoaded) return;
     final previous = current.userInfo;
@@ -38,7 +39,7 @@ class HomeCubit extends Cubit<HomeState> {
     if (isClosed || state is! HomeLoaded) return;
 
     result.fold(
-      (_) => emit(HomeLoaded(userInfo: previous, avatarSaveFailed: true)),
+      (_) => emit(HomeLoaded(userInfo: previous, avatarSaveFailed: !quiet)),
       (_) {},
     );
   }

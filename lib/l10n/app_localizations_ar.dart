@@ -2167,4 +2167,120 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get cupGameOverWhy =>
       'الجيم بيتحسب لو 3 أعضاء على الأقل من الكاس لعبوا 3 جولات كاملة على الأقل قبل ما الكاس يخلص. اضغط عشان تشوف القواعد.';
+
+  @override
+  String get storeTitle => 'المتجر';
+
+  @override
+  String get storeTileSubtitle => 'أفاتارات وبدون إعلانات';
+
+  @override
+  String get adPrivacyChoices => 'خيارات خصوصية الإعلانات';
+
+  @override
+  String get adPrivacyChoicesSubtitle => 'غيّر اللي الإعلانات تقدر تستخدمه';
+
+  @override
+  String get storePassTitle => 'باس الحفلة';
+
+  @override
+  String get storePassBody => 'من غير إعلانات، وكمان باكيتين الأفاتار.';
+
+  @override
+  String get storePassOnePayment => 'دفعة واحدة، من غير اشتراك';
+
+  @override
+  String storePassFaces(int count) {
+    return '$count أفاتار جديد';
+  }
+
+  @override
+  String storeSaving(int percent) {
+    return 'بيوفّر $percent% لو اشتريتهم لوحدهم';
+  }
+
+  @override
+  String get storeRemoveAdsTitle => 'شيل الإعلانات';
+
+  @override
+  String get storeRemoveAdsBody =>
+      'من غير إعلان بعد الجيم. اللعبة نفسها زي ما هي.';
+
+  @override
+  String get storeDisguisesTitle => 'باكيت التنكّر';
+
+  @override
+  String get storeDisguisesBody => '12 أفاتار لشخصية اللعبة وهي متنكرة.';
+
+  @override
+  String get storeAnimalsTitle => 'باكيت الحيوانات';
+
+  @override
+  String get storeAnimalsBody => '12 أفاتار حيوانات.';
+
+  @override
+  String get storeOwned => 'ملكك';
+
+  @override
+  String get storePending => 'في الانتظار';
+
+  @override
+  String get storePendingBody => 'الدفع لسه بيتم. هيتفتح لوحده أول ما يخلص.';
+
+  @override
+  String get storeRestore => 'استرجع مشترياتك';
+
+  @override
+  String get storeRestoreFound => 'مشترياتك رجعت';
+
+  @override
+  String get storeRestoreNothing => 'مفيش مشتريات على حساب جوجل ده';
+
+  @override
+  String get storeRestoreUnreachable =>
+      'ماقدرناش نوصل للمتجر. جرّب تاني بعد شوية.';
+
+  @override
+  String get storePurchased => 'شكراً! بقى ملكك.';
+
+  @override
+  String get storePurchasePending => 'الدفع لسه معلّق. هيتفتح أول ما يخلص.';
+
+  @override
+  String get storePurchaseFailed => 'الشراء ماتمش.';
+
+  @override
+  String get storeTestBanner => 'متجر تجريبي: مفيش فلوس حقيقية';
+
+  @override
+  String get storeResetTest => 'امسح المشتريات التجريبية';
+
+  @override
+  String get storeUnavailable => 'المتجر مش متاح دلوقتي.';
+
+  @override
+  String get storeTryAgain => 'جرّب تاني';
+
+  @override
+  String get storeAllOwned => 'عندك كل حاجة. شكراً!';
+
+  @override
+  String get avatarSectionFree => 'مجاني';
+
+  @override
+  String get avatarSectionDisguises => 'تنكّر';
+
+  @override
+  String get avatarSectionAnimals => 'حيوانات';
+
+  @override
+  String avatarLocked(int index) {
+    return 'أفاتار $index، مقفول. بيفتح المتجر';
+  }
+
+  @override
+  String get removeAdsLine => 'شيل الإعلانات';
+
+  @override
+  String get removeAdsLineHide => 'إخفاء';
 }

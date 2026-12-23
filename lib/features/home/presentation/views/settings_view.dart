@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -5,6 +7,11 @@ import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/localization/locale_cubit.dart';
+import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/core/services/ad_consent_service.dart';
+import 'package:guess_party/core/services/analytics_service.dart'
+    show StoreSource;
+import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/services/update_service.dart';
 import 'package:guess_party/core/theme/theme_cubit.dart';
 import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
@@ -25,6 +32,8 @@ class SettingsView extends StatefulWidget {
     required this.localeCubit,
     required this.config,
     required this.homeRepository,
+    this.storeService = const DisabledStoreService(),
+    this.adConsent = const NoAdConsentService(),
     super.key,
   });
 
@@ -32,6 +41,12 @@ class SettingsView extends StatefulWidget {
   final LocaleCubit localeCubit;
   final AppConfig config;
   final HomeRepository homeRepository;
+
+  /// The Store tile shows unless the store is unavailable and nothing is owned.
+  final StoreService storeService;
+
+  /// The Ad privacy choices tile shows only when Google says it is required.
+  final AdConsentService adConsent;
 
   @override
   State<SettingsView> createState() => _SettingsViewState();
@@ -46,11 +61,22 @@ class _SettingsViewState extends State<SettingsView> {
   );
 
   String _appVersion = '...';
+  bool _privacyOptionsRequired = false;
 
   @override
   void initState() {
     super.initState();
     _loadAppVersion();
+    unawaited(_loadPrivacyOptions());
+  }
+
+  Future<void> _loadPrivacyOptions() async {
+    try {
+      final required = await widget.adConsent.privacyOptionsRequired();
+      if (mounted && required) setState(() => _privacyOptionsRequired = true);
+    } catch (_) {
+      // No tile when Google cannot say.
+    }
   }
 
   Future<void> _loadAppVersion() async {
@@ -85,6 +111,7 @@ class _SettingsViewState extends State<SettingsView> {
           spacing,
           FeedbackSettingsSection(isTablet: isTablet),
           spacing,
+          _buildStoreSection(isTablet),
           _buildAccountSection(context, isTablet),
           spacing,
           _buildAboutSection(context, isTablet),
@@ -175,6 +202,42 @@ class _SettingsViewState extends State<SettingsView> {
     );
   }
 
+  Widget _buildStoreSection(bool isTablet) {
+    return StreamBuilder<StoreSnapshot>(
+      stream: widget.storeService.changes,
+      initialData: widget.storeService.current,
+      builder: (context, snapshot) {
+        final store = snapshot.data ?? widget.storeService.current;
+        final showStore =
+            store.availability != StoreAvailability.unavailable ||
+            store.owned.isNotEmpty;
+        if (!showStore) return const SizedBox.shrink();
+        return Padding(
+          padding: EdgeInsets.only(bottom: isTablet ? 24 : 16),
+          child: SettingsSection(
+            icon: FontAwesomeIcons.store,
+            title: context.l10n.storeTitle,
+            isTablet: isTablet,
+            children: [
+              if (showStore)
+                SettingsTile(
+                  key: const Key('settings-store'),
+                  icon: FontAwesomeIcons.bagShopping,
+                  title: context.l10n.storeTitle,
+                  subtitle: context.l10n.storeTileSubtitle,
+                  isTablet: isTablet,
+                  onTap: () => context.push(
+                    AppRoutes.store,
+                    extra: StoreSource.settings,
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildAccountSection(BuildContext context, bool isTablet) {
     return SettingsSection(
       icon: FontAwesomeIcons.userShield,
@@ -228,6 +291,15 @@ class _SettingsViewState extends State<SettingsView> {
               config: config,
               appVersion: _appVersion,
             ),
+          ),
+        if (_privacyOptionsRequired)
+          SettingsTile(
+            key: const Key('settings-ad-privacy'),
+            icon: FontAwesomeIcons.userLock,
+            title: context.l10n.adPrivacyChoices,
+            subtitle: context.l10n.adPrivacyChoicesSubtitle,
+            isTablet: isTablet,
+            onTap: () => unawaited(widget.adConsent.showPrivacyOptions()),
           ),
         SettingsTile(
           icon: FontAwesomeIcons.fileShield,
