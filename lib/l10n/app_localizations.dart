@@ -3659,7 +3659,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeTileSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Avatars and no ads'**
+  /// **'Avatars and no ad after a game'**
   String get storeTileSubtitle;
 
   /// No description provided for @adPrivacyChoices.
@@ -3683,7 +3683,7 @@ abstract class AppLocalizations {
   /// No description provided for @storePassBody.
   ///
   /// In en, this message translates to:
-  /// **'No ads, plus both avatar packs.'**
+  /// **'No ad after a game, plus both avatar packs.'**
   String get storePassBody;
 
   /// No description provided for @storePassOnePayment.
@@ -3713,7 +3713,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeRemoveAdsBody.
   ///
   /// In en, this message translates to:
-  /// **'No ad after a game. The game itself stays the same.'**
+  /// **'No ad after a game. An ad you choose to watch stays optional. The game itself stays the same.'**
   String get storeRemoveAdsBody;
 
   /// No description provided for @storeDisguisesTitle.
@@ -3851,8 +3851,68 @@ abstract class AppLocalizations {
   /// No description provided for @avatarLocked.
   ///
   /// In en, this message translates to:
-  /// **'Avatar {index}, locked. Opens the store'**
+  /// **'Avatar {index}, locked. Shows how to get it'**
   String avatarLocked(int index);
+
+  /// No description provided for @avatarTrialOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar {index}, on a 24-hour trial'**
+  String avatarTrialOption(int index);
+
+  /// No description provided for @avatarTrialBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'24h'**
+  String get avatarTrialBadge;
+
+  /// No description provided for @lockedAvatarPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar {index} from the {pack}'**
+  String lockedAvatarPreview(int index, String pack);
+
+  /// No description provided for @lockedAvatarBuyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Buys the {pack}'**
+  String lockedAvatarBuyHint(String pack);
+
+  /// No description provided for @lockedAvatarSeeStore.
+  ///
+  /// In en, this message translates to:
+  /// **'See the store'**
+  String get lockedAvatarSeeStore;
+
+  /// No description provided for @lockedAvatarWatchAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch one ad to use this avatar for 24 hours'**
+  String get lockedAvatarWatchAd;
+
+  /// No description provided for @lockedAvatarAdUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No ad is available right now. Try again later.'**
+  String get lockedAvatarAdUnavailable;
+
+  /// No description provided for @lockedAvatarClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get lockedAvatarClose;
+
+  /// No description provided for @avatarTrialOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Your 24 hours with this avatar are over.'**
+  String get avatarTrialOver;
+
+  /// No description provided for @avatarTrialOverAction.
+  ///
+  /// In en, this message translates to:
+  /// **'See the pack'**
+  String get avatarTrialOverAction;
 
   /// No description provided for @removeAdsLine.
   ///

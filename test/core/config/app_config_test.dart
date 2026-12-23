@@ -168,6 +168,28 @@ void main() {
       expect(config.adMobInterstitialUnitId, AppConfig.testInterstitialUnitId);
     });
 
+    test(
+      'development and staging always use the Android rewarded test unit',
+      () {
+        for (final environment in ['development', 'staging']) {
+          final config = AppConfig.fromMap({
+            ..._baseConfig(
+              environment: environment,
+              distribution: 'internal',
+              url: 'https://staging-project.supabase.co',
+              release: 'guess-party@1.0.4',
+              dist: '5',
+            ),
+            'ADMOB_REWARDED_ID': 'ignored',
+          });
+          expect(
+            config.adMobRewardedUnitId,
+            'ca-app-pub-3940256099942544/5224354917',
+          );
+        }
+      },
+    );
+
     group('production ad unit', () {
       Map<String, String> production([String? unitId]) => {
         ..._baseConfig(
@@ -202,6 +224,36 @@ void main() {
             () => AppConfig.fromMap(production(bad)),
             throwsA(isA<AppConfigException>()),
             reason: bad,
+          );
+        }
+      });
+
+      test('a production rewarded unit is optional and independent', () {
+        expect(AppConfig.fromMap(production()).adMobRewardedUnitId, isNull);
+        expect(
+          AppConfig.fromMap({
+            ...production(),
+            'ADMOB_REWARDED_ID': ' ',
+          }).adMobRewardedUnitId,
+          isNull,
+        );
+        const unit = 'ca-app-pub-1111111111111111/2222222222';
+        final config = AppConfig.fromMap({
+          ...production(),
+          'ADMOB_REWARDED_ID': ' $unit ',
+        });
+        expect(config.adMobRewardedUnitId, unit);
+        expect(config.adMobInterstitialUnitId, isNull);
+        for (final invalid in [
+          AppConfig.testRewardedUnitId,
+          'ca-app-pub-1~2',
+        ]) {
+          expect(
+            () => AppConfig.fromMap({
+              ...production(),
+              'ADMOB_REWARDED_ID': invalid,
+            }),
+            throwsA(isA<AppConfigException>()),
           );
         }
       });

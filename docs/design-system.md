@@ -54,8 +54,9 @@ never rename existing ones.
   the back never shows again. Give each new owner of the secret a new `key`
   (the role reveal keys it by player id). Reduce motion swaps faces with no
   turn.
-- **`showAvatarPicker`**: sections Free, Disguises, Animals; `canUse` (default free only) decides what is pickable, locked avatars stay visible with a lock badge and return `AvatarPickerOpenStore`.
-- **`StoreProductCard`** and **`GameOverRemoveAdsLine`**: a product with its avatars and price/Owned/Pending state (only the Party Pass is primary), and the small dismissible Game Over line.
+- **`showAvatarPicker`**: sections Free, Disguises, Animals; `canUse` (default free only) decides what is pickable, locked avatars stay visible with a lock badge and return `AvatarPickerLocked(id)` (the tapped avatar). `trialId` marks the one avatar that is usable only through a running trial: a small "24h" badge (clock icon + text, spoken label), no lock.
+- **`StoreProductCard`**, **`StoreProductAction`** and **`GameOverRemoveAdsLine`**: a product with its avatars and price/Owned/Pending state (only the Party Pass is primary), the price/Owned/Pending part on its own (shared with the locked-avatar sheet), and the small dismissible Game Over line.
+- **`showLockedAvatarSheet`** / **`LockedAvatarSheet`**: opened by the caller after the picker closed. The avatar large, its pack, the 12 avatars, Buy with the store's own price (primary), then, for the profile only and only when `AvatarTrialService.canOffer`, "Watch one ad to use this avatar for 24 hours" (secondary, with a video icon, so it is plainly an ad), then "See the store" as a text button. Messages (failed purchase, no ad) sit inside the sheet with an icon, never a snack bar. Pops `LockedAvatarOutcome.usable` after a purchase or an earned trial, `openStore`, or null. No countdown, no pre-selection; a seat on the Shared-Device screen passes no trial service.
 
 ## Do
 

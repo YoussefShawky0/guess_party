@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
+import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 
 class StoreState extends Equatable {
   const StoreState({
@@ -58,23 +60,54 @@ class StoreState extends Equatable {
 /// Screens talk to the store through this. The purchases themselves live in
 /// [StoreService], so closing a screen never loses one.
 class StoreCubit extends Cubit<StoreState> {
+  /// With a [trialService], a purchase of a pack one of whose avatars this
+  /// account has tried is reported (product id only).
   StoreCubit({
     required StoreService service,
     required AnalyticsService analytics,
+    AvatarTrialService? trialService,
   }) : _service = service,
        _analytics = analytics,
+       _trialService = trialService,
        super(StoreState(snapshot: service.current)) {
     _changes = service.changes.listen(
       (snapshot) => emit(state.copyWith(snapshot: snapshot)),
     );
     _outcomes = service.outcomes.listen((outcome) {
       _analytics.track(StoreCheckoutEndedEvent(outcome: outcome));
+      if (outcome.kind == StoreOutcomeKind.purchased) {
+        _trackBoughtAfterTrial(outcome.product);
+      }
       emit(state.copyWith(outcome: outcome, outcomeSeq: state.outcomeSeq + 1));
     });
   }
 
   final StoreService _service;
   final AnalyticsService _analytics;
+  final AvatarTrialService? _trialService;
+
+  void _trackBoughtAfterTrial(StoreProduct product) {
+    final tried = _trialService?.current.tried;
+    if (tried == null || tried.isEmpty) return;
+    final avatars = switch (product) {
+      StoreProduct.avatarPack01 => AvatarCatalog.disguiseIds,
+      StoreProduct.avatarPack02 => AvatarCatalog.animalIds,
+      StoreProduct.partyPass => [
+        ...AvatarCatalog.disguiseIds,
+        ...AvatarCatalog.animalIds,
+      ],
+      StoreProduct.removeAds => const <String>[],
+    };
+    if (avatars.any(tried.contains)) {
+      _analytics.track(
+        AvatarSheetEvent(
+          step: AvatarSheetStep.packBoughtAfterTrial,
+          product: product,
+        ),
+      );
+    }
+  }
+
   late final StreamSubscription<StoreSnapshot> _changes;
   late final StreamSubscription<StoreOutcome> _outcomes;
 

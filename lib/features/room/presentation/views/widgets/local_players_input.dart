@@ -4,9 +4,10 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/router/app_routes.dart';
-import 'package:guess_party/core/services/analytics_service.dart'
-    show StoreSource;
+import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
+import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_sheet.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
@@ -30,6 +31,9 @@ class LocalPlayersInput extends StatefulWidget {
   /// stay free. Read when a picker opens, so a fresh purchase counts.
   final StoreService storeService;
 
+  /// Null: the app-wide one.
+  final AnalyticsService? analytics;
+
   const LocalPlayersInput({
     super.key,
     required this.maxPlayers,
@@ -38,6 +42,7 @@ class LocalPlayersInput extends StatefulWidget {
     this.initialAvatarIds = const [],
     this.initialNames = const [],
     this.storeService = const DisabledStoreService(),
+    this.analytics,
   });
 
   @override
@@ -162,16 +167,45 @@ class _LocalPlayersInputState extends State<LocalPlayersInput> {
     );
     if (!mounted || picked == null) return;
     switch (picked) {
-      case AvatarPickerOpenStore():
+      case AvatarPickerLocked(:final id):
+        await _openLockedSheet(index, id);
+      case AvatarPicked(:final id):
+        _takeAvatar(index, id);
+    }
+  }
+
+  void _takeAvatar(int index, String id) {
+    if (index >= _avatarIds.length || id == _avatarIds[index]) return;
+    setState(() => _avatarIds[index] = id);
+    _notifyPlayersChanged();
+  }
+
+  /// The same sheet as the profile's, without the trial: a table seat only
+  /// ever uses packs this phone owns.
+  Future<void> _openLockedSheet(int index, String avatarId) async {
+    final router = GoRouter.of(context);
+    final atOpen = index < _avatarIds.length ? _avatarIds[index] : null;
+    final outcome = await showLockedAvatarSheet(
+      context,
+      avatarId: avatarId,
+      storeService: widget.storeService,
+      analytics: widget.analytics ?? resolveAnalyticsService(),
+    );
+    if (!mounted || outcome == null) return;
+    switch (outcome) {
+      case LockedAvatarOutcome.openStore:
         // push, not go: this form keeps every name typed so far.
-        await context.push<void>(
+        await router.push<void>(
           AppRoutes.store,
           extra: StoreSource.avatarPicker,
         );
-      case AvatarPicked(:final id):
-        if (id == _avatarIds[index]) return;
-        setState(() => _avatarIds[index] = id);
-        _notifyPlayersChanged();
+      case LockedAvatarOutcome.usable:
+        // The seat takes it only if it still shows what it showed before.
+        if (index < _avatarIds.length &&
+            _avatarIds[index] == atOpen &&
+            widget.storeService.current.canUseAvatar(avatarId)) {
+          _takeAvatar(index, avatarId);
+        }
     }
   }
 

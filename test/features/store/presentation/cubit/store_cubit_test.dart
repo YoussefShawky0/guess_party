@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
+import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
+
+import '../../fake_avatar_trial_service.dart';
 
 const pack = StoreProduct.avatarPack01;
 const offer = StoreOffer(
@@ -40,6 +43,73 @@ void main() {
       expect(cubit.state.snapshot.owned, {pack});
     },
   );
+
+  group('pack bought after a trial', () {
+    const purchased = StoreOutcome(pack, StoreOutcomeKind.purchased);
+    const animals = StoreOutcome(
+      StoreProduct.avatarPack02,
+      StoreOutcomeKind.purchased,
+    );
+
+    Future<StoreCubit> withTried(Set<String> tried) async {
+      final trial = FakeAvatarTrialService(
+        initial: AvatarTrialSnapshot(ready: true, tried: tried),
+      );
+      final made = StoreCubit(
+        service: service,
+        analytics: analytics,
+        trialService: trial,
+      );
+      addTearDown(made.close);
+      return made;
+    }
+
+    List<String> bought() => [
+      for (final event in analytics.events)
+        if (event.name == 'avatar_pack_bought_after_trial')
+          '${event.params['product']}',
+    ];
+
+    test('is reported with the pack id only', () async {
+      await withTried({'a30'});
+      service.results.add(purchased);
+      await _flush();
+      expect(bought(), [pack.id]);
+    });
+
+    test('the Party Pass counts when either pack had a tried avatar', () async {
+      await withTried({'a40'});
+      service.results.add(
+        const StoreOutcome(StoreProduct.partyPass, StoreOutcomeKind.purchased),
+      );
+      await _flush();
+      expect(bought(), [StoreProduct.partyPass.id]);
+    });
+
+    test('not for another pack, a failed purchase or nothing tried', () async {
+      await withTried({'a30'});
+      service.results
+        ..add(animals)
+        ..add(failed)
+        ..add(const StoreOutcome(pack, StoreOutcomeKind.pending))
+        ..add(
+          const StoreOutcome(
+            StoreProduct.removeAds,
+            StoreOutcomeKind.purchased,
+          ),
+        );
+      await _flush();
+      expect(bought(), isEmpty);
+    });
+
+    test('nothing tried: no event; no trial service: no event', () async {
+      await withTried({});
+      service.results.add(purchased);
+      await _flush();
+      // The plain cubit of the other tests has no trial service at all.
+      expect(bought(), isEmpty);
+    });
+  });
 
   test(
     'tracks opening, forwards eligible buy and sequences identical outcomes',
