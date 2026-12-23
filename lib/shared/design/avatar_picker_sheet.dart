@@ -17,9 +17,11 @@ final class AvatarPicked extends AvatarPickerResult {
 }
 
 /// A locked avatar was tapped. The picker is already closed; the caller opens
-/// the store.
-final class AvatarPickerOpenStore extends AvatarPickerResult {
-  const AvatarPickerOpenStore();
+/// the locked-avatar sheet for [id].
+final class AvatarPickerLocked extends AvatarPickerResult {
+  const AvatarPickerLocked(this.id);
+
+  final String id;
 }
 
 /// Bottom sheet with every avatar in sections: Free, Disguises, Animals.
@@ -30,11 +32,15 @@ final class AvatarPickerOpenStore extends AvatarPickerResult {
 /// ago is usable. Locked avatars stay fully visible with a lock badge. A paid
 /// section is hidden when nothing in it is usable, the store is not
 /// [storeAvailable] and the selected avatar is not in it.
+///
+/// [trialId] is an avatar that is usable only because of a running 24-hour
+/// trial: it gets a "24h" badge (with a spoken label) instead of a lock.
 Future<AvatarPickerResult?> showAvatarPicker(
   BuildContext context, {
   required String? selectedId,
   bool Function(String id) canUse = AvatarCatalog.isFree,
   bool storeAvailable = false,
+  String? trialId,
 }) {
   return showModalBottomSheet<AvatarPickerResult>(
     context: context,
@@ -46,6 +52,7 @@ Future<AvatarPickerResult?> showAvatarPicker(
       selectedId: selectedId,
       canUse: canUse,
       storeAvailable: storeAvailable,
+      trialId: trialId,
     ),
   );
 }
@@ -56,11 +63,13 @@ class AvatarPickerSheet extends StatelessWidget {
     required this.selectedId,
     this.canUse = AvatarCatalog.isFree,
     this.storeAvailable = false,
+    this.trialId,
   });
 
   final String? selectedId;
   final bool Function(String id) canUse;
   final bool storeAvailable;
+  final String? trialId;
 
   static const _columns = 4;
 
@@ -148,20 +157,24 @@ class AvatarPickerSheet extends StatelessWidget {
                         itemBuilder: (context, index) {
                           final id = ids[index];
                           final usable = canUse(id);
+                          final onTrial = usable && id == trialId;
                           final number = AvatarCatalog.allIds.indexOf(id) + 1;
                           return _AvatarTile(
                             key: Key('avatar-option-$id'),
                             id: id,
-                            label: usable
-                                ? l10n.avatarOption(number)
-                                : l10n.avatarLocked(number),
+                            label: !usable
+                                ? l10n.avatarLocked(number)
+                                : onTrial
+                                ? l10n.avatarTrialOption(number)
+                                : l10n.avatarOption(number),
                             selected: id == selectedId,
                             locked: !usable,
+                            trial: onTrial,
                             onTap: () =>
                                 Navigator.of(context).pop<AvatarPickerResult>(
                                   usable
                                       ? AvatarPicked(id)
-                                      : const AvatarPickerOpenStore(),
+                                      : AvatarPickerLocked(id),
                                 ),
                           );
                         },
@@ -185,12 +198,14 @@ class _AvatarTile extends StatelessWidget {
     required this.selected,
     required this.locked,
     required this.onTap,
+    this.trial = false,
   });
 
   final String id;
   final String label;
   final bool selected;
   final bool locked;
+  final bool trial;
   final VoidCallback onTap;
 
   @override
@@ -252,6 +267,42 @@ class _AvatarTile extends StatelessWidget {
                         Icons.check,
                         size: badge * 0.65,
                         color: Colors.white,
+                      ),
+                    ),
+                  ),
+                if (trial)
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    child: Container(
+                      key: const Key('avatar-trial-badge'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryDark,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.schedule_rounded,
+                            size: badge * 0.4,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 2),
+                          Text(
+                            context.l10n.avatarTrialBadge,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: badge * 0.36,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

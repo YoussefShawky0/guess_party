@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:guess_party/core/di/injection_container.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
+import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/local_players_input.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 
+import '../../../../store/fake_avatar_trial_service.dart';
 import '../../../../store/fake_store_service.dart';
 
 class _Reports {
@@ -156,6 +159,10 @@ void main() {
     final before = List<String>.of(reports.avatars.last);
 
     await _pickFor(tester, 0, 'a25');
+    // The sheet comes first; "See the store" goes on.
+    expect(find.byKey(const Key('locked-avatar-large')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('locked-see-store')));
+    await tester.pumpAndSettle();
     expect(find.text('back from store'), findsOneWidget);
     expect(pushed, [StoreSource.avatarPicker]);
 
@@ -167,6 +174,75 @@ void main() {
     expect(find.text('Bob'), findsOneWidget);
     expect(reports.names.last, ['Ann', 'Bob']);
     expect(reports.avatars.last, before, reason: 'no avatar changed');
+  });
+
+  group('locked avatar sheet on a seat', () {
+    testWidgets('buying the pack gives that seat the avatar', (tester) async {
+      final store = FakeStoreService(availableSnapshot());
+      final reports = await _pump(tester, store);
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.at(0), 'Ann');
+      await tester.enterText(fields.at(1), 'Bob');
+      await tester.pump();
+
+      await _pickFor(tester, 1, 'a25');
+      await tester.tap(find.byKey(const Key('store-buy-avatar_pack_01')));
+      await tester.pump();
+      expect(store.bought, [StoreProduct.avatarPack01]);
+
+      store.emit(availableSnapshot(owned: {StoreProduct.avatarPack01}));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('locked-avatar-large')), findsNothing);
+      expect(reports.avatars.last[1], 'a25');
+      expect(reports.avatars.last[0], isNot('a25'));
+    });
+
+    testWidgets('never offers an ad or a trial, whatever the service says', (
+      tester,
+    ) async {
+      final trial = FakeAvatarTrialService(
+        initial: AvatarTrialSnapshot(
+          ready: true,
+          active: AvatarTrial(
+            avatarId: 'a25',
+            expiresAt: DateTime.now().toUtc().add(const Duration(hours: 5)),
+          ),
+          tried: const {'a25'},
+        ),
+        offerable: {'a26'},
+      );
+      sl.registerSingleton<AvatarTrialService>(trial);
+      addTearDown(() => sl.unregister<AvatarTrialService>());
+
+      await _pump(tester, FakeStoreService(availableSnapshot()));
+      await tester.tap(find.byKey(const Key('local-avatar-0')));
+      await tester.pumpAndSettle();
+      final active = find.byKey(const Key('avatar-option-a25'));
+      await tester.scrollUntilVisible(
+        active,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      // Locked, no "24h": a running trial is not usable at a table.
+      expect(find.byKey(const Key('avatar-trial-badge')), findsNothing);
+      expect(
+        find.descendant(
+          of: active,
+          matching: find.byKey(const Key('avatar-lock-badge')),
+        ),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(active);
+      await tester.pump();
+      await tester.tap(active);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('locked-avatar-large')), findsOneWidget);
+      expect(find.byKey(const Key('locked-watch-ad')), findsNothing);
+      expect(trial.asked, isEmpty);
+      expect(trial.watched, isEmpty);
+    });
   });
 
   for (final locale in ['en', 'ar']) {

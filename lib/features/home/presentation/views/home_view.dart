@@ -8,8 +8,8 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/router/app_routes.dart';
-import 'package:guess_party/core/services/analytics_service.dart'
-    show StoreSource;
+import 'package:guess_party/core/services/analytics_service.dart';
+import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/services/update_service.dart';
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
@@ -23,6 +23,8 @@ import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/stats/data/shared_prefs_badge_summary_store.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
+import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
+import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_sheet.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/animated_game_background.dart';
@@ -46,6 +48,8 @@ class HomeView extends StatefulWidget {
     required this.config,
     this.bannerStore = const SharedPrefsBadgeSummaryStore(),
     this.storeService = const DisabledStoreService(),
+    this.trialService,
+    this.analytics,
     super.key,
   });
 
@@ -53,6 +57,12 @@ class HomeView extends StatefulWidget {
 
   /// Decides the Store row, which avatars may be picked, and the refund repair.
   final StoreService storeService;
+
+  /// The 24-hour avatar trial of this account. Null: the app-wide one.
+  final AvatarTrialService? trialService;
+
+  /// Null: the app-wide one.
+  final AnalyticsService? analytics;
 
   /// Remembers a dismissed "secure your account" banner, per user.
   final GuestBannerStore bannerStore;
@@ -63,9 +73,22 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   StreamSubscription<StoreSnapshot>? _storeChanges;
+  StreamSubscription<AvatarTrialSnapshot>? _trialChanges;
 
-  /// The refund repair runs at most once per Home screen, whatever happens.
-  bool _avatarRepairTried = false;
+  late final AvatarTrialService _trial =
+      widget.trialService ?? resolveAvatarTrialService();
+  late final AnalyticsService _analytics =
+      widget.analytics ?? resolveAnalyticsService();
+
+  /// One avatar reset runs at a time.
+  bool _reconciling = false;
+
+  /// A failed reset is not retried until the app is resumed.
+  bool _reconcileFailed = false;
+
+  /// Home's route stops being covered: that is when a trial that ran out
+  /// meanwhile is noticed.
+  Animation<double>? _coveredBy;
 
   @override
   void initState() {
@@ -73,13 +96,54 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _checkForUpdates();
     _storeChanges = widget.storeService.changes.listen(
-      (_) => _repairPaidAvatar(),
+      (_) => _reconcileAvatar(),
     );
+    _trialChanges = _trial.changes.listen((_) => _reconcileAvatar());
+    // A Home that opens on an already loaded profile has no new load to wait
+    // for.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reconcileAvatar());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animation = ModalRoute.of(context)?.secondaryAnimation;
+    if (animation != _coveredBy) {
+      _coveredBy?.removeStatusListener(_onCoveredStatus);
+      _coveredBy = animation?..addStatusListener(_onCoveredStatus);
+    }
+  }
+
+  void _onCoveredStatus(AnimationStatus status) {
+    switch (status) {
+      case AnimationStatus.forward || AnimationStatus.completed:
+        // Another screen (a room, a game) opens over Home: the line stays
+        // behind, it is about Home's avatar.
+        _closeTrialLine?.call();
+        _closeTrialLine = null;
+      case AnimationStatus.dismissed:
+        _reconcileAvatar();
+      case AnimationStatus.reverse:
+        break;
+    }
   }
 
   @override
   void dispose() {
     _storeChanges?.cancel();
+    _trialChanges?.cancel();
+    _coveredBy?.removeStatusListener(_onCoveredStatus);
+    final closeLine = _closeTrialLine;
+    if (closeLine != null) {
+      // Not now: the tree is locked while Home is being removed.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          closeLine();
+        } catch (_) {
+          // The messenger is gone too: nothing left to close.
+        }
+      });
+    }
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -90,35 +154,109 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
         snapshot.owned.isNotEmpty;
   }
 
-  /// Refund: once the store has *confirmed* the pack is not owned (never from
-  /// the cache, never while still checking), a saved paid avatar goes back to
-  /// the free default. Quiet: a failed save shows nothing.
-  void _repairPaidAvatar() {
-    if (_avatarRepairTried || !mounted) return;
-    final snapshot = widget.storeService.current;
-    if (snapshot.ownership != OwnershipStatus.confirmed) return;
+  /// Keeps the saved avatar honest. Runs on Home load, store change, trial
+  /// change (which includes expiry), resume, and when Home is uncovered; only
+  /// while Home is the current route, so never in a room or a game.
+  ///
+  /// Waits until the store has *confirmed* ownership (never from the cache,
+  /// never while still checking) and the saved trials are loaded. Then: an
+  /// owned avatar stays, the running trial's avatar stays, and any other paid
+  /// avatar goes back to the free default, quietly. A reset that fails is
+  /// tried again at the next resume only.
+  void _reconcileAvatar() {
+    if (!mounted || _reconciling || _reconcileFailed) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final store = widget.storeService.current;
+    final trial = _trial.current;
+    if (store.ownership != OwnershipStatus.confirmed || !trial.ready) return;
     final homeCubit = _optional<HomeCubit>();
     final state = homeCubit?.state;
     if (homeCubit == null || state is! HomeLoaded) return;
+    // Never two saves at once: the player's own save is not overwritten.
+    if (homeCubit.isSavingAvatar) return;
     final user = state.userInfo;
     final saved = user.avatarId;
     if (saved == null ||
         !AvatarCatalog.isValid(saved) ||
-        snapshot.canUseAvatar(saved)) {
+        store.canUseAvatar(saved) ||
+        trial.isActive(saved)) {
       return;
     }
-    _avatarRepairTried = true;
-    _silently(
-      () => homeCubit.changeAvatar(
-        AvatarCatalog.defaultFor(user.id),
-        quiet: true,
+    _reconciling = true;
+    unawaited(
+      _resetAvatar(
+        homeCubit,
+        removed: saved,
+        wasTried: trial.tried.contains(saved),
+        defaultId: AvatarCatalog.defaultFor(user.id),
       ),
     );
   }
 
+  Future<void> _resetAvatar(
+    HomeCubit homeCubit, {
+    required String removed,
+    required bool wasTried,
+    required String defaultId,
+  }) async {
+    var saved = false;
+    try {
+      saved = await homeCubit.changeAvatar(defaultId, quiet: true);
+    } catch (_) {
+      // Quiet: Home looks the same, the next resume tries again.
+    }
+    _reconciling = false;
+    if (!mounted) return;
+    if (!saved) {
+      _reconcileFailed = true;
+      return;
+    }
+    if (wasTried) _announceTrialOver(removed);
+  }
+
+  /// One quiet line, once: the 24 hours of [avatarId] are over.
+  void _announceTrialOver(String avatarId) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    final l10n = context.l10n;
+    final product = StoreSnapshot.productForAvatar(avatarId);
+    if (product != null) {
+      _analytics.track(
+        AvatarSheetEvent(step: AvatarSheetStep.trialEnded, product: product),
+      );
+    }
+    messenger.hideCurrentSnackBar();
+    final line = messenger.showSnackBar(
+      SnackBar(
+        key: const Key('trial-over-line'),
+        content: Text(l10n.avatarTrialOver),
+        action: SnackBarAction(
+          label: l10n.avatarTrialOverAction,
+          onPressed: () {
+            // Never on top of another screen, least of all a game.
+            if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
+              unawaited(_openLockedSheet(avatarId));
+            }
+          },
+        ),
+      ),
+    );
+    // The messenger belongs to the whole app: the line must not outlive Home
+    // and follow the player into a room or a game.
+    var open = true;
+    unawaited(line.closed.then((_) => open = false));
+    _closeTrialLine = () {
+      if (open) line.close();
+    };
+  }
+
+  VoidCallback? _closeTrialLine;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      _reconcileFailed = false;
+      _reconcileAvatar();
       _reloadFriends(invites: true);
       _reloadChallenges();
     }
@@ -300,6 +438,13 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   }
 
   Future<void> _openProfile(UserInfo user, BadgeSummary? summary) async {
+    await _handleProfile(user, summary);
+    // Sheets do not tell Home it is uncovered: a trial that ran out while one
+    // was open is noticed now.
+    if (mounted) _reconcileAvatar();
+  }
+
+  Future<void> _handleProfile(UserInfo user, BadgeSummary? summary) async {
     // Capture everything we need from this context before the first await.
     final homeCubit = context.read<HomeCubit>();
     final router = GoRouter.of(context);
@@ -324,21 +469,68 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
       case ProfileAction.changeAvatar:
         // Read now, so a pack bought a minute ago is usable.
         final snapshot = widget.storeService.current;
+        final trial = _trial.current;
+        final trialId = trial.active?.avatarId;
         final picked = await showAvatarPicker(
           context,
           selectedId: AvatarCatalog.resolve(user.avatarId, seed: user.id),
-          canUse: snapshot.canUseAvatar,
+          // Owned avatars and the running trial are usable.
+          canUse: (id) => snapshot.canUseAvatar(id) || trial.isActive(id),
           storeAvailable:
               snapshot.availability != StoreAvailability.unavailable,
+          trialId: trialId != null && !snapshot.canUseAvatar(trialId)
+              ? trialId
+              : null,
         );
         if (!mounted || picked == null) return;
         switch (picked) {
-          case AvatarPickerOpenStore():
-            router.push(AppRoutes.store, extra: StoreSource.avatarPicker);
+          case AvatarPickerLocked(:final id):
+            await _openLockedSheet(id);
           case AvatarPicked(:final id):
             if (id == user.avatarId) return;
             await homeCubit.changeAvatar(id);
         }
+    }
+  }
+
+  /// The sheet for a locked avatar, after the picker (or the "trial over"
+  /// line) asked for it. Afterwards: the store, or the avatar if it became
+  /// usable and nothing changed meanwhile.
+  Future<void> _openLockedSheet(String avatarId) async {
+    final homeCubit = _optional<HomeCubit>();
+    final router = GoRouter.of(context);
+    final opened = homeCubit?.state;
+    if (homeCubit == null || opened is! HomeLoaded) return;
+    final accountId = opened.userInfo.id;
+    final avatarAtOpen = opened.userInfo.avatarId;
+
+    final outcome = await showLockedAvatarSheet(
+      context,
+      avatarId: avatarId,
+      storeService: widget.storeService,
+      analytics: _analytics,
+      trialService: _trial,
+    );
+    if (!mounted || outcome == null) return;
+
+    switch (outcome) {
+      case LockedAvatarOutcome.openStore:
+        unawaited(
+          router.push<void>(AppRoutes.store, extra: StoreSource.avatarPicker),
+        );
+      case LockedAvatarOutcome.usable:
+        final state = homeCubit.state;
+        // Same account, and the profile avatar is still what it was.
+        if (state is! HomeLoaded ||
+            state.userInfo.id != accountId ||
+            state.userInfo.avatarId != avatarAtOpen) {
+          return;
+        }
+        if (!widget.storeService.current.canUseAvatar(avatarId) &&
+            !_trial.current.isActive(avatarId)) {
+          return;
+        }
+        await homeCubit.changeAvatar(avatarId);
     }
   }
 
@@ -408,43 +600,47 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
 
     return Scaffold(
       backgroundColor: AppColors.of(context).background,
-      body: BlocListener<HomeCubit, HomeState>(
-        listener: (context, state) {
-          // Forget the cached trophy count of the user who just left.
-          if (state is HomeSignedOut) {
-            context.read<BadgeSummaryCubit>().clear();
-          }
-          if (state is HomeLoaded) _repairPaidAvatar();
-          if (state is HomeLoaded && state.avatarSaveFailed) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(content: Text(context.l10n.avatarSaveFailed)),
-              );
-          }
-        },
-        child: AnimatedGameBackground(
-          child: SafeArea(
-            child: BlocBuilder<BadgeSummaryCubit, BadgeSummary?>(
-              builder: (context, summary) => BlocBuilder<HomeCubit, HomeState>(
-                builder: (context, state) {
-                  final user = state is HomeLoaded ? state.userInfo : null;
-                  return Column(
-                    children: [
-                      _buildTopBar(user, summary),
-                      Expanded(
-                        child: _buildBody(
-                          context,
-                          state,
-                          summary,
-                          isTablet,
-                          size,
-                        ),
+      body: _buildScreen(size, isTablet),
+    );
+  }
+
+  Widget _buildScreen(Size size, bool isTablet) {
+    return BlocListener<HomeCubit, HomeState>(
+      listener: (context, state) {
+        // Forget the cached trophy count of the user who just left.
+        if (state is HomeSignedOut) {
+          context.read<BadgeSummaryCubit>().clear();
+        }
+        if (state is HomeLoaded) _reconcileAvatar();
+        if (state is HomeLoaded && state.avatarSaveFailed) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(content: Text(context.l10n.avatarSaveFailed)),
+            );
+        }
+      },
+      child: AnimatedGameBackground(
+        child: SafeArea(
+          child: BlocBuilder<BadgeSummaryCubit, BadgeSummary?>(
+            builder: (context, summary) => BlocBuilder<HomeCubit, HomeState>(
+              builder: (context, state) {
+                final user = state is HomeLoaded ? state.userInfo : null;
+                return Column(
+                  children: [
+                    _buildTopBar(user, summary),
+                    Expanded(
+                      child: _buildBody(
+                        context,
+                        state,
+                        summary,
+                        isTablet,
+                        size,
                       ),
-                    ],
-                  );
-                },
-              ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),

@@ -289,6 +289,37 @@ final class StoreCheckoutStartedEvent extends AnalyticsEvent {
   Map<String, Object> get params => {'product': product.id};
 }
 
+/// The steps of the locked-avatar sheet and of a 24-hour avatar trial.
+enum AvatarSheetStep {
+  opened('avatar_sheet_opened'),
+  checkoutStarted('avatar_sheet_checkout_started'),
+  trialStarted('avatar_trial_started'),
+  trialEarned('avatar_trial_earned'),
+  trialDismissed('avatar_trial_dismissed'),
+  trialUnavailable('avatar_trial_unavailable'),
+  trialEnded('avatar_trial_ended'),
+  packBoughtAfterTrial('avatar_pack_bought_after_trial');
+
+  const AvatarSheetStep(this.eventName);
+
+  final String eventName;
+}
+
+/// Carries the product id of the avatar's pack only: never the avatar, the
+/// account or a price.
+final class AvatarSheetEvent extends AnalyticsEvent {
+  const AvatarSheetEvent({required this.step, required this.product});
+
+  final AvatarSheetStep step;
+  final StoreProduct product;
+
+  @override
+  String get name => step.eventName;
+
+  @override
+  Map<String, Object> get params => {'product': product.id};
+}
+
 final class StoreCheckoutEndedEvent extends AnalyticsEvent {
   const StoreCheckoutEndedEvent({required this.outcome});
 

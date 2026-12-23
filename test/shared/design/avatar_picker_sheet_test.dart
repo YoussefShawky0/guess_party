@@ -16,6 +16,7 @@ Future<void> _open(
   Size size = const Size(400, 800),
   bool Function(String id) canUse = AvatarCatalog.isFree,
   bool storeAvailable = false,
+  String? trialId,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -42,6 +43,7 @@ Future<void> _open(
                   selectedId: selectedId,
                   canUse: canUse,
                   storeAvailable: storeAvailable,
+                  trialId: trialId,
                 ),
               ),
               child: const Text('open'),
@@ -188,12 +190,15 @@ void main() {
       );
       expect(
         tester.getSemantics(_option('a25')).label,
-        'Avatar 25, locked. Opens the store',
+        'Avatar 25, locked. Shows how to get it',
       );
 
       await tester.tap(_option('a25'));
       await tester.pumpAndSettle();
-      expect(result, isA<AvatarPickerOpenStore>());
+      expect(
+        result,
+        isA<AvatarPickerLocked>().having((r) => r.id, 'id', 'a25'),
+      );
       expect(find.text('Choose your avatar'), findsNothing);
     });
 
@@ -225,7 +230,7 @@ void main() {
       );
       expect(
         tester.getSemantics(_option('a37')).label,
-        'Avatar 37, locked. Opens the store',
+        'Avatar 37, locked. Shows how to get it',
       );
 
       await _reveal(tester, 'a30');
@@ -269,7 +274,10 @@ void main() {
       await _reveal(tester, 'a48');
       await tester.tap(_option('a48'));
       await tester.pumpAndSettle();
-      expect(result, isA<AvatarPickerOpenStore>());
+      expect(
+        result,
+        isA<AvatarPickerLocked>().having((r) => r.id, 'id', 'a48'),
+      );
 
       owned = true;
       await tester.tap(find.text('open'));
@@ -280,6 +288,91 @@ void main() {
       await tester.pumpAndSettle();
       expect(result, isA<AvatarPicked>().having((r) => r.id, 'id', 'a48'));
     });
+  });
+
+  group('24-hour trial avatar', () {
+    bool usesTrial(String id) => AvatarCatalog.isFree(id) || id == 'a25';
+
+    testWidgets('is usable, badged "24h" with a spoken label, not locked', (
+      tester,
+    ) async {
+      AvatarPickerResult? result;
+      await _open(
+        tester,
+        onResult: (r) => result = r,
+        storeAvailable: true,
+        canUse: usesTrial,
+        trialId: 'a25',
+      );
+      await _reveal(tester, 'a25');
+
+      expect(
+        find.descendant(
+          of: _option('a25'),
+          matching: find.byKey(const Key('avatar-trial-badge')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('24h'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: _option('a25'),
+          matching: find.byKey(const Key('avatar-lock-badge')),
+        ),
+        findsNothing,
+      );
+      expect(
+        tester.getSemantics(_option('a25')).label,
+        'Avatar 25, on a 24-hour trial',
+      );
+
+      await tester.tap(_option('a25'));
+      await tester.pumpAndSettle();
+      expect(result, isA<AvatarPicked>().having((r) => r.id, 'id', 'a25'));
+    });
+
+    testWidgets('no badge for a trial id that is not usable', (tester) async {
+      await _open(
+        tester,
+        onResult: (_) {},
+        storeAvailable: true,
+        trialId: 'a25',
+      );
+      await _reveal(tester, 'a25');
+      expect(find.byKey(const Key('avatar-trial-badge')), findsNothing);
+      expect(find.byKey(const Key('avatar-lock-badge')), findsWidgets);
+    });
+
+    testWidgets('no badge for a usable avatar that is not on trial', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        onResult: (_) {},
+        storeAvailable: true,
+        canUse: usesTrial,
+      );
+      await _reveal(tester, 'a25');
+      expect(find.byKey(const Key('avatar-trial-badge')), findsNothing);
+    });
+
+    for (final locale in ['en', 'ar']) {
+      testWidgets('badge fits at 320 px, text 1.3 ($locale)', (tester) async {
+        await _open(
+          tester,
+          onResult: (_) {},
+          locale: locale,
+          size: const Size(320, 640),
+          textScale: 1.3,
+          storeAvailable: true,
+          canUse: usesTrial,
+          trialId: 'a25',
+        );
+        await _reveal(tester, 'a25');
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('avatar-trial-badge')), findsOneWidget);
+      });
+    }
   });
 
   for (final locale in ['en', 'ar']) {
