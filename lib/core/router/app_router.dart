@@ -3,7 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/di/injection_container.dart';
+import 'package:guess_party/core/services/analytics_service.dart';
+import 'package:guess_party/core/services/ad_consent_service.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/core/services/resettable_store.dart';
+import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
@@ -61,6 +65,8 @@ import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
+import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
+import 'package:guess_party/features/store/presentation/views/store_view.dart';
 import 'package:guess_party/shared/presentation/views/splash_screen.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
@@ -157,6 +163,7 @@ class AppRouter {
             child: HomeView(
               config: sl<AppConfig>(),
               bannerStore: sl<GuestBannerStore>(),
+              storeService: sl<StoreService>(),
             ),
           );
         },
@@ -175,6 +182,25 @@ class AppRouter {
             ..trackViewed()
             ..load(),
           child: const ChallengesView(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.store,
+        builder: (context, state) => BlocProvider(
+          create: (_) {
+            final cubit = sl<StoreCubit>();
+            if (state.extra case final StoreSource source) {
+              cubit.trackOpened(source);
+            }
+            return cubit;
+          },
+          child: StoreView(
+            // Only a test store can forget its purchases.
+            onReset: switch (sl<StoreService>()) {
+              final ResettableStore store => store.reset,
+              _ => null,
+            },
+          ),
         ),
       ),
       GoRoute(
@@ -222,6 +248,8 @@ class AppRouter {
           localeCubit: sl<LocaleCubit>(),
           config: sl<AppConfig>(),
           homeRepository: sl<HomeRepository>(),
+          storeService: sl<StoreService>(),
+          adConsent: sl<AdConsentService>(),
         ),
       ),
       GoRoute(
@@ -251,6 +279,7 @@ class AppRouter {
               username: session.currentUsername,
               roomQueryService: sl<RoomQueryService>(),
               rematch: extra is RematchSeed ? extra : null,
+              storeService: sl<StoreService>(),
             ),
           );
         },
@@ -418,6 +447,7 @@ class AppRouter {
             players: players,
             playerScores: playerScores,
             adService: sl<InterstitialAdService>(),
+            storeService: sl<StoreService>(),
             roomId: roomId,
             gameMode: gameMode is String
                 ? gameMode

@@ -8,6 +8,7 @@ import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/services/room_query_service.dart';
+import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/shared/widgets/app_bar_title.dart';
@@ -30,11 +31,15 @@ class CreateRoomView extends StatefulWidget {
   /// Settings of the finished room when opened from "Play Again".
   final RematchSeed? rematch;
 
+  /// Avatar packs bought on this phone work for every Shared-Device seat.
+  final StoreService storeService;
+
   const CreateRoomView({
     super.key,
     required this.username,
     required this.roomQueryService,
     this.rematch,
+    this.storeService = const DisabledStoreService(),
   });
 
   @override
@@ -275,6 +280,7 @@ class _CreateRoomViewState extends State<CreateRoomView> {
 
                     if (_selectedGameMode == GameConstants.gameModeLocal)
                       LocalPlayersInput(
+                        storeService: widget.storeService,
                         maxPlayers: _selectedMaxPlayers,
                         initialNames: widget.rematch?.localNames ?? const [],
                         initialAvatarIds:

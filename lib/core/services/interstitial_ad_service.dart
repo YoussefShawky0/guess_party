@@ -12,6 +12,10 @@ abstract class InterstitialAdService {
   /// Shows a loaded ad if [AdFrequencyPolicy] allows it. Completes when the
   /// ad is dismissed, or immediately when nothing is shown. Never throws.
   Future<void> showAfterGameIfReady();
+
+  /// Whether an ad really appeared since the app started. The Game Over
+  /// screen offers "Remove ads" only then.
+  bool get hasShownAd;
 }
 
 /// Used when ads are off (no unit configured, unsupported platform, tests).
@@ -26,6 +30,9 @@ class DisabledInterstitialAdService implements InterstitialAdService {
 
   @override
   Future<void> showAfterGameIfReady() async {}
+
+  @override
+  bool get hasShownAd => false;
 }
 
 /// Decides whether a finished game should end with an ad.

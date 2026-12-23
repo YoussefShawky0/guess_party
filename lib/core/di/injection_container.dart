@@ -69,8 +69,16 @@ import 'package:guess_party/features/chat/data/repositories/supabase_chat_reposi
 import 'package:guess_party/features/chat/domain/repositories/chat_repository.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:guess_party/core/data/google_ad_consent_service.dart';
 import 'package:guess_party/core/data/google_interstitial_ad_service.dart';
+import 'package:guess_party/core/data/google_play_store_service.dart';
+import 'package:guess_party/core/data/store_selection.dart';
+import 'package:guess_party/core/data/test_store_service.dart';
+import 'package:guess_party/core/services/ad_consent_service.dart';
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
+import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -117,11 +125,41 @@ Future<void> init({required AppConfig config}) async {
   sl.registerSingleton<AnalyticsService>(await _createAnalytics(config));
   // Ads are Android-only for now: iOS has no AdMob app ID configured yet.
   final adUnitId = config.adMobInterstitialUnitId;
-  sl.registerSingleton<InterstitialAdService>(
-    adUnitId != null && defaultTargetPlatform == TargetPlatform.android
-        ? GoogleInterstitialAdService(adUnitId: adUnitId)
-        : const DisabledInterstitialAdService(),
+  final selection = selectStore(
+    platform: kIsWeb ? null : defaultTargetPlatform,
+    environment: config.environment,
+    appFlavor: appFlavor,
+    adsEnabled: adUnitId != null,
   );
+  final store = switch (selection.kind) {
+    StoreKind.play => GooglePlayStoreService(adsEnabled: selection.adsEnabled),
+    StoreKind.test => TestStoreService(adsEnabled: selection.adsEnabled),
+    StoreKind.disabled => const DisabledStoreService(),
+  };
+  sl.registerSingleton<StoreService>(
+    store,
+    dispose: (service) => service.dispose(),
+  );
+  final AdConsentService consent = selection.adsEnabled
+      ? GoogleAdConsentService()
+      : const NoAdConsentService();
+  sl.registerSingleton<AdConsentService>(consent);
+  if (selection.adsEnabled && adUnitId != null) {
+    final ads = GoogleInterstitialAdService(
+      adUnitId: adUnitId,
+      consent: consent,
+      store: store,
+    );
+    sl.registerSingleton<InterstitialAdService>(
+      ads,
+      dispose: (_) => ads.dispose(),
+    );
+  } else {
+    sl.registerSingleton<InterstitialAdService>(
+      const DisabledInterstitialAdService(),
+    );
+  }
+  sl.registerFactory(() => StoreCubit(service: sl(), analytics: sl()));
   sl.registerSingleton<GameFeedback>(await _createGameFeedback());
   // ============= Theme =============
   final themeCubit = ThemeCubit();

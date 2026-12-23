@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/core/services/analytics_service.dart'
+    show StoreSource;
+import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
@@ -21,6 +26,10 @@ class LocalPlayersInput extends StatefulWidget {
   /// Names to pre-fill, in field order (used by Play Again).
   final List<String> initialNames;
 
+  /// What this phone owns. Packs bought here work for every seat; defaults
+  /// stay free. Read when a picker opens, so a fresh purchase counts.
+  final StoreService storeService;
+
   const LocalPlayersInput({
     super.key,
     required this.maxPlayers,
@@ -28,6 +37,7 @@ class LocalPlayersInput extends StatefulWidget {
     this.onAvatarsChanged,
     this.initialAvatarIds = const [],
     this.initialNames = const [],
+    this.storeService = const DisabledStoreService(),
   });
 
   @override
@@ -42,7 +52,7 @@ class _LocalPlayersInputState extends State<LocalPlayersInput> {
   /// Distinct by default (7 is coprime with the 24 avatars) so a fresh table
   /// never starts with two identical faces.
   static String _defaultAvatarFor(int index) =>
-      AvatarCatalog.ids[(index * 7) % AvatarCatalog.ids.length];
+      AvatarCatalog.freeIds[(index * 7) % AvatarCatalog.freeIds.length];
 
   @override
   void initState() {
@@ -143,13 +153,26 @@ class _LocalPlayersInputState extends State<LocalPlayersInput> {
   }
 
   Future<void> _pickAvatar(int index) async {
+    final store = widget.storeService.current;
     final picked = await showAvatarPicker(
       context,
       selectedId: _avatarIds[index],
+      canUse: store.canUseAvatar,
+      storeAvailable: store.availability != StoreAvailability.unavailable,
     );
-    if (!mounted || picked == null || picked == _avatarIds[index]) return;
-    setState(() => _avatarIds[index] = picked);
-    _notifyPlayersChanged();
+    if (!mounted || picked == null) return;
+    switch (picked) {
+      case AvatarPickerOpenStore():
+        // push, not go: this form keeps every name typed so far.
+        await context.push<void>(
+          AppRoutes.store,
+          extra: StoreSource.avatarPicker,
+        );
+      case AvatarPicked(:final id):
+        if (id == _avatarIds[index]) return;
+        setState(() => _avatarIds[index] = id);
+        _notifyPlayersChanged();
+    }
   }
 
   @override

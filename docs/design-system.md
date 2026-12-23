@@ -54,6 +54,8 @@ never rename existing ones.
   the back never shows again. Give each new owner of the secret a new `key`
   (the role reveal keys it by player id). Reduce motion swaps faces with no
   turn.
+- **`showAvatarPicker`**: sections Free, Disguises, Animals; `canUse` (default free only) decides what is pickable, locked avatars stay visible with a lock badge and return `AvatarPickerOpenStore`.
+- **`StoreProductCard`** and **`GameOverRemoveAdsLine`**: a product with its avatars and price/Owned/Pending state (only the Party Pass is primary), and the small dismissible Game Over line.
 
 ## Do
 
