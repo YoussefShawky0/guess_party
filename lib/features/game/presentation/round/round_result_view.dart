@@ -127,12 +127,14 @@ class _Verdict extends StatelessWidget {
             textAlign: TextAlign.center,
             style: textTheme.titleLarge?.copyWith(color: Colors.white),
           ),
-        SizedBox(height: spacing.xs),
-        Text(
-          l10n.roundImposterVotes(imposterVotes, totalVotes),
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white70),
-        ),
+        if (totalVotes > 0) ...[
+          SizedBox(height: spacing.xs),
+          Text(
+            l10n.roundImposterVotes(imposterVotes, totalVotes),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white70),
+          ),
+        ],
         SizedBox(height: spacing.md),
         Container(
           padding: EdgeInsets.symmetric(
@@ -289,6 +291,8 @@ class _RankRow extends StatelessWidget {
               excludeSemantics: true,
               child: Text(
                 '+$gain',
+                // Arabic would move the sign to the other side.
+                textDirection: TextDirection.ltr,
                 key: Key('gain-${player.id}'),
                 style: textTheme.titleLarge?.copyWith(
                   fontSize: 16,

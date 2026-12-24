@@ -4,6 +4,7 @@ import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/round/online_voting_view.dart';
 import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
 import 'package:guess_party/features/game/presentation/round/suspect_grid.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../../helpers/online_round_helpers.dart';
@@ -152,7 +153,13 @@ void main() {
     expect(find.text('Vote submitted! Waiting for results...'), findsOneWidget);
     expect(find.text('2 of 4 voted'), findsOneWidget);
     expect(find.textContaining(RegExp(r'\d+ votes?\b')), findsNothing);
-    expect(find.text('Player 1'), findsNothing);
+    // Everyone's face shows once and alike, whether they got votes or not.
+    for (final player in onlinePlayers(4)) {
+      expect(find.text(player.username), findsOneWidget);
+    }
+    final faces = tester.widgetList<PlayerAvatar>(find.byType(PlayerAvatar));
+    expect(faces, hasLength(4));
+    expect(faces.map((face) => face.size).toSet(), hasLength(1));
     expect(find.byKey(const Key('online-confirm-vote')), findsNothing);
   });
 

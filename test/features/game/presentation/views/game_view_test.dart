@@ -95,6 +95,35 @@ void main() {
     expect(cubit.progressCalls, ['round-1']);
   });
 
+  for (final language in ['en', 'ar']) {
+    testWidgets('reconnecting with the keyboard open keeps the input usable, '
+        '$language', (tester) async {
+      useScreen(tester, const Size(320, 640));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      addTearDown(tester.view.resetViewInsets);
+      final loaded = onlineLoaded(round: onlineRound());
+      await tester.pumpWidget(
+        onlineRoundApp(
+          cubit: FakeGameCubit(
+            GameLoaded(loaded.gameState, isReconnecting: true),
+          ),
+          locale: Locale(language),
+          textScale: 1.3,
+          child: GameViewContent(roomId: 'room-1', roomRepository: _NoRooms()),
+        ),
+      );
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      final notice = tester.getRect(
+        find.byKey(const Key('game-reconnecting-feedback')),
+      );
+      final input = tester.getRect(find.byType(TextField));
+      expect(input.top, greaterThan(0));
+      expect(input.bottom, lessThanOrEqualTo(notice.top));
+      expect(notice.bottom, lessThanOrEqualTo(640 - 280));
+    });
+  }
+
   testWidgets('only the host\'s timer advances the phase', (tester) async {
     final cubit = FakeGameCubit(onlineLoaded(round: onlineRound(), me: 'p2'));
     await tester.pumpWidget(_screen(cubit));

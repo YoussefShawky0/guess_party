@@ -22,7 +22,7 @@ class GameConnectionFeedback extends StatelessWidget {
         if (isReconnecting)
           SafeArea(
             top: false,
-            minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            minimum: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Container(
               key: const Key('game-reconnecting-feedback'),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -44,6 +44,9 @@ class GameConnectionFeedback extends StatelessWidget {
                   Expanded(
                     child: Text(
                       context.l10n.reconnectingToGame,
+                      // One line: with the keyboard open every pixel counts.
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppColors.of(context).textPrimary,
                         fontWeight: FontWeight.w600,

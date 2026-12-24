@@ -403,7 +403,7 @@ class _MessageBubble extends StatelessWidget {
               Text(
                 message.username,
                 style: TextStyle(
-                  color: AppColors.primary,
+                  color: AppColors.of(context).textSecondary,
                   fontWeight: FontWeight.bold,
                   fontSize: isTablet ? 13 : 12,
                 ),

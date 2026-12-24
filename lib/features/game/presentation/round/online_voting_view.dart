@@ -7,6 +7,7 @@ import 'package:guess_party/features/game/presentation/feedback/game_feedback_li
 import 'package:guess_party/features/game/presentation/round/online_skip_confirm.dart';
 import 'package:guess_party/features/game/presentation/round/online_waiting_note.dart';
 import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
+import 'package:guess_party/features/game/presentation/round/round_faces.dart';
 import 'package:guess_party/features/game/presentation/round/round_stage.dart';
 import 'package:guess_party/features/game/presentation/round/suspect_grid.dart';
 import 'package:guess_party/l10n/l10n.dart';
@@ -150,7 +151,6 @@ class _OnlineVotingViewState extends State<OnlineVotingView> {
           SizedBox(height: spacing.lg),
           SuspectGrid(
             candidates: _candidates,
-
             selectedId: _selectedId,
             onSelect: _sending
                 ? null
@@ -198,6 +198,8 @@ class _OnlineVotingViewState extends State<OnlineVotingView> {
           SizedBox(height: spacing.lg),
           OnlineWaitingNote(text: l10n.allVotesWaitingHost),
         ],
+        SizedBox(height: spacing.lg),
+        RoundFaces(players: widget.players),
       ],
     );
   }

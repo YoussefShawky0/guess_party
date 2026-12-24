@@ -11,6 +11,7 @@ import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 
 import 'round_countdown.dart';
+import 'round_faces.dart';
 import 'round_rules.dart';
 import 'round_stage.dart';
 import 'suspect_grid.dart';
@@ -116,7 +117,7 @@ class _SharedVotingViewState extends State<SharedVotingView> {
               ),
       ),
       body: voter == null
-          ? _Voters(players: widget.players)
+          ? RoundFaces(players: widget.players)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -180,51 +181,6 @@ class _AllVoted extends StatelessWidget {
         SizedBox(height: GameTokens.of(context).spacing.xs),
         Text(l10n.roundAllVotedHelp, textAlign: TextAlign.center),
       ],
-    );
-  }
-}
-
-/// Everyone's face, all alike: nothing here hints at who got votes.
-class _Voters extends StatelessWidget {
-  const _Voters({required this.players});
-
-  final List<Player> players;
-
-  @override
-  Widget build(BuildContext context) {
-    final spacing = GameTokens.of(context).spacing;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: spacing.lg),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: spacing.lg,
-        runSpacing: spacing.lg,
-        children: [
-          for (final player in players)
-            SizedBox(
-              width: 88,
-              child: Column(
-                children: [
-                  PlayerAvatar(
-                    name: player.username,
-                    size: 72,
-                    avatarId: AvatarCatalog.resolve(
-                      player.avatarId,
-                      seed: player.userId,
-                    ),
-                  ),
-                  SizedBox(height: spacing.xs),
-                  Text(
-                    player.username,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

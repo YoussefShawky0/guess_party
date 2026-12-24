@@ -104,6 +104,12 @@ void main() {
     expect(find.byKey(const Key('votes-p3')), findsNothing);
   });
 
+  testWidgets('a round without votes shows no vote count line', (tester) async {
+    await tester.pumpWidget(_view(onlineRound(phase: GamePhase.results)));
+    expect(find.text('The imposter escaped!'), findsOneWidget);
+    expect(find.textContaining('out of'), findsNothing);
+  });
+
   testWidgets('equal totals share a rank', (tester) async {
     await tester.pumpWidget(
       _view(_escaped, scores: const {'p0': 10, 'p1': 10, 'p2': 5, 'p3': 0}),
