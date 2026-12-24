@@ -55,24 +55,33 @@ class _RoundCountdownState extends State<RoundCountdown> {
     _timer?.cancel();
     _remaining = null;
     _reportedTimeUp = false;
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     _tick();
   }
 
   void _tick() {
     if (!mounted) return;
-    final left = widget.phaseEndTime
-        .difference(context.read<GameCubit>().serverNow)
-        .inSeconds;
-    final seconds = left > 0 ? left : 0;
+    final left = widget.phaseEndTime.difference(
+      context.read<GameCubit>().serverNow,
+    );
+    // Rounded up, so zero means the time is really over.
+    final seconds = left > Duration.zero
+        ? (left.inMicroseconds / Duration.microsecondsPerSecond).ceil()
+        : 0;
     if (seconds != _remaining) {
       setState(() => _remaining = seconds);
       widget.onSecond?.call(seconds);
     }
-    if (seconds == 0 && !_reportedTimeUp) {
+    if (seconds > 0) {
+      _timer = Timer(left - Duration(seconds: seconds - 1), _tick);
+    } else if (!_reportedTimeUp) {
       _reportedTimeUp = true;
-      _timer?.cancel();
-      widget.onTimeUp();
+      // After the frame: this can run while the screen is still being built.
+      final endTime = widget.phaseEndTime;
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) {
+          if (mounted && widget.phaseEndTime == endTime) widget.onTimeUp();
+        })
+        ..ensureVisualUpdate();
     }
   }
 

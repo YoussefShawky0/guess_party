@@ -105,3 +105,13 @@ nothing more.
   `shared_device_phase_content.dart` still imports.
 - **Join** (lead): put `RoundResultView` in the shared screen, delete
   leftovers, update `docs/design-system/`.
+
+## After the design debate
+
+- `RoundCountdown` rounds up and reports time-up after the frame, so a phase
+  never ends early or during a build.
+- **Lane C** fixes `GameCubit`: online guests follow `rooms.current_round` to
+  the next round, `playerScores` follow the players stream, and an accepted vote
+  is confirmed even when its live update is lost.
+- Kept: `+10` in the result shows who guessed right. The round is over, and the
+  totals already show it.
