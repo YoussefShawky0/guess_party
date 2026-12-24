@@ -441,6 +441,19 @@ void main() {
                 hasLength(count - 1),
               );
               expect(tester.takeException(), isNull);
+              cubit.show(
+                _round(GamePhase.voting, count: count).copyWith(
+                  playerVotes: {
+                    for (final player in _players(count)) player.id: 'p1',
+                  },
+                  submittedVoteCount: count,
+                ),
+                count: count,
+              );
+              await tester.idle();
+              await tester.pump();
+              expect(find.text(l10n.roundAllVoted), findsOneWidget);
+              expect(tester.takeException(), isNull);
               cubit.show(_round(GamePhase.results, count: count), count: count);
               await tester.idle();
               await tester.pump();

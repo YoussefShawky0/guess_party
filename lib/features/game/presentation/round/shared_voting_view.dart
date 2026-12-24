@@ -107,7 +107,7 @@ class _SharedVotingViewState extends State<SharedVotingView> {
               RoundTimerPill(remainingSeconds: seconds),
         ),
         child: voter == null
-            ? null
+            ? const _AllVoted()
             : _VotingTurn(
                 voter: voter,
                 compact: widget.players.length > 5,
@@ -115,26 +115,25 @@ class _SharedVotingViewState extends State<SharedVotingView> {
                 total: widget.round.requiredVoteCount,
               ),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            voter == null ? l10n.roundAllVoted : l10n.roundWhoSuspect,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          SizedBox(height: spacing.md),
-          if (voter == null)
-            Text(l10n.roundAllVotedHelp)
-          else
-            SuspectGrid(
-              candidates: candidates.toList(),
-              selectedId: selected?.id,
-              onSelect: locked
-                  ? null
-                  : (id) => setState(() => _selectedId = id),
+      body: voter == null
+          ? _Voters(players: widget.players)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.roundWhoSuspect,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                SizedBox(height: spacing.md),
+                SuspectGrid(
+                  candidates: candidates.toList(),
+                  selectedId: selected?.id,
+                  onSelect: locked
+                      ? null
+                      : (id) => setState(() => _selectedId = id),
+                ),
+              ],
             ),
-        ],
-      ),
       action: voter == null
           ? GameButton(
               label: l10n.roundShowResult,
@@ -159,6 +158,73 @@ class _SharedVotingViewState extends State<SharedVotingView> {
                 ),
               ],
             ),
+    );
+  }
+}
+
+class _AllVoted extends StatelessWidget {
+  const _AllVoted();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        Text(
+          l10n.roundAllVoted,
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.headlineMedium?.copyWith(color: Colors.white),
+        ),
+        SizedBox(height: GameTokens.of(context).spacing.xs),
+        Text(l10n.roundAllVotedHelp, textAlign: TextAlign.center),
+      ],
+    );
+  }
+}
+
+/// Everyone's face, all alike: nothing here hints at who got votes.
+class _Voters extends StatelessWidget {
+  const _Voters({required this.players});
+
+  final List<Player> players;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = GameTokens.of(context).spacing;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: spacing.lg),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: spacing.lg,
+        runSpacing: spacing.lg,
+        children: [
+          for (final player in players)
+            SizedBox(
+              width: 88,
+              child: Column(
+                children: [
+                  PlayerAvatar(
+                    name: player.username,
+                    size: 72,
+                    avatarId: AvatarCatalog.resolve(
+                      player.avatarId,
+                      seed: player.userId,
+                    ),
+                  ),
+                  SizedBox(height: spacing.xs),
+                  Text(
+                    player.username,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
