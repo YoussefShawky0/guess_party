@@ -48,12 +48,13 @@ void main() {
   });
 
   test('vote command delegates once for a different player', () async {
-    await cubit.sendVote(
+    final accepted = await cubit.sendVote(
       roundId: 'round-1',
       voterId: 'host-player',
       votedPlayerId: 'guest-player',
     );
 
+    expect(accepted, isTrue);
     expect(repository.voteCalls, 1);
     expect(cubit.state, isA<GameLoaded>());
   });
@@ -134,12 +135,13 @@ void main() {
         code: AppErrorCode.wrongPhase,
       );
 
-      await cubit.sendVote(
+      final accepted = await cubit.sendVote(
         roundId: 'round-1',
         voterId: 'host-player',
         votedPlayerId: 'guest-player',
       );
 
+      expect(accepted, isFalse);
       expect(cubit.state, isA<GameLoaded>());
       expect(
         (cubit.state as GameLoaded).nonFatalError,
@@ -149,22 +151,25 @@ void main() {
   );
 
   test('self vote is reported by code, locally and from the server', () async {
-    await cubit.sendVote(
+    final blocked = await cubit.sendVote(
       roundId: 'round-1',
       voterId: 'host-player',
       votedPlayerId: 'host-player',
     );
+    expect(blocked, isFalse);
+    expect(repository.voteCalls, 0);
     expect((cubit.state as GameLoaded).nonFatalError, AppErrorCode.selfVote);
 
     repository.voteFailure = const ServerFailure(
       'votes_check',
       code: AppErrorCode.selfVote,
     );
-    await cubit.sendVote(
+    final rejected = await cubit.sendVote(
       roundId: 'round-1',
       voterId: 'host-player',
       votedPlayerId: 'guest-player',
     );
+    expect(rejected, isFalse);
     expect(cubit.state, isA<GameLoaded>());
     expect((cubit.state as GameLoaded).nonFatalError, AppErrorCode.selfVote);
   });

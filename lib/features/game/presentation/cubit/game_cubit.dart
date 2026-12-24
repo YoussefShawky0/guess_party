@@ -594,12 +594,12 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   }
 
   // Submit a vote for a player
-  Future<void> sendVote({
+  Future<bool> sendVote({
     required String roundId,
     required String voterId,
     required String votedPlayerId,
   }) async {
-    if (isClosed) return;
+    if (isClosed) return false;
     if (voterId == votedPlayerId) {
       _addBreadcrumb(
         'sendVote:blockedSelfVote',
@@ -609,7 +609,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       if (currentState is GameLoaded) {
         _emitInlineValidationMessage(currentState, AppErrorCode.selfVote);
       }
-      return;
+      return false;
     }
 
     _addBreadcrumb(
@@ -623,8 +623,8 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       votedPlayerId: votedPlayerId,
     );
 
-    if (isClosed) return;
-    result.fold(
+    if (isClosed) return result.isRight();
+    return result.fold(
       (failure) {
         if (failure.code == AppErrorCode.selfVote) {
           _addBreadcrumb(
@@ -635,7 +635,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
           if (latestState is GameLoaded) {
             _emitInlineValidationMessage(latestState, AppErrorCode.selfVote);
           }
-          return;
+          return false;
         }
 
         _addBreadcrumb(
@@ -647,12 +647,14 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
           },
         );
         _emitActionFailure(failure.code);
+        return false;
       },
       (_) {
         unawaited(_confirmVote(roundId, voterId));
         if (!_voteAcceptedController.isClosed) {
           _voteAcceptedController.add(null);
         }
+        return true;
       },
     );
   }
