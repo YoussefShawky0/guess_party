@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
+/// Shows the reconnecting notice under the game, never on top of it: the
+/// bottom of a round screen holds the main button or the chat input.
 class GameConnectionFeedback extends StatelessWidget {
   final bool isReconnecting;
   final Widget child;
@@ -14,14 +16,13 @@ class GameConnectionFeedback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    return Column(
       children: [
-        child,
+        Expanded(child: child),
         if (isReconnecting)
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 16,
+          SafeArea(
+            top: false,
+            minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Container(
               key: const Key('game-reconnecting-feedback'),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),

@@ -22,7 +22,7 @@ import 'package:guess_party/features/game/presentation/round/round_countdown.dar
 import 'package:guess_party/features/game/presentation/round/suspect_grid.dart';
 import 'package:guess_party/features/game/presentation/views/local_mode_game_screen.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/game_loading_indicator.dart';
-import 'package:guess_party/features/game/presentation/views/widgets/shared_device_phase_content.dart';
+import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
@@ -150,7 +150,7 @@ void main() {
     expect(find.byKey(const Key('suspect-p2')), findsNothing);
     expect(tester.widget<SuspectGrid>(_grid).selectedId, isNull);
     expect(find.text('1'), findsNothing);
-    expect(find.text(l10n.voteCountSingular), findsNothing);
+    expect(find.text(l10n.voteCountPlural(1)), findsNothing);
     expect(find.text(_secret.name), findsNothing);
     expect(action(tester).onPressed, isNull);
 
@@ -312,7 +312,9 @@ void main() {
     cubit.show(round);
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byType(SharedDeviceResultsContent), findsOneWidget);
+    expect(find.byType(RoundResultView), findsOneWidget);
+    expect(find.byKey(const Key('result-imposter-face')), findsOneWidget);
+    expect(action(tester).label, strings(tester).roundNext);
   });
 
   testWidgets('status screens retain the leave control and error retry', (
@@ -438,6 +440,11 @@ void main() {
                 tester.widget<SuspectGrid>(_grid).candidates,
                 hasLength(count - 1),
               );
+              expect(tester.takeException(), isNull);
+              cubit.show(_round(GamePhase.results, count: count), count: count);
+              await tester.idle();
+              await tester.pump();
+              expect(find.byType(RoundResultView), findsOneWidget);
               expect(tester.takeException(), isNull);
             },
           );

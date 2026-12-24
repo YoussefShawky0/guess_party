@@ -167,3 +167,26 @@ class _LeaveButton extends StatelessWidget {
     );
   }
 }
+
+/// A round screen with nothing to play yet (loading, an error, no players):
+/// the stage keeps the leave button in reach above a plain [child].
+class RoundStatusLayout extends StatelessWidget {
+  const RoundStatusLayout({
+    super.key,
+    required this.title,
+    required this.onLeave,
+    required this.child,
+  });
+
+  final String title;
+  final VoidCallback onLeave;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      RoundStage(color: AppColors.stageTalk, title: title, onLeave: onLeave),
+      Expanded(child: child),
+    ],
+  );
+}

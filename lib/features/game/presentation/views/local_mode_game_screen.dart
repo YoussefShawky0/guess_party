@@ -12,6 +12,7 @@ import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/feedback/game_feedback_listener.dart';
+import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
 import 'package:guess_party/features/game/presentation/round/round_rules.dart';
 import 'package:guess_party/features/game/presentation/round/round_stage.dart';
 import 'package:guess_party/features/game/presentation/round/shared_hints_view.dart';
@@ -19,8 +20,8 @@ import 'package:guess_party/features/game/presentation/round/shared_voting_view.
 import 'package:guess_party/features/game/presentation/views/widgets/game_loading_indicator.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/game_snackbars.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/leave_game_dialog.dart';
-import 'package:guess_party/features/game/presentation/views/widgets/shared_device_phase_content.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/game_button.dart';
 
 class LocalModeGameScreen extends StatefulWidget {
   final String roomId;
@@ -229,22 +230,41 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
     );
   }
 
-  Widget _buildStatus(Widget body) => Column(
-    children: [
-      RoundStage(
-        color: AppColors.stageTalk,
-        title: context.l10n.sharedDeviceGame,
-        onLeave: _confirmLeave,
-      ),
-      Expanded(child: body),
-    ],
+  Widget _buildStatus(Widget child) => RoundStatusLayout(
+    title: context.l10n.sharedDeviceGame,
+    onLeave: _confirmLeave,
+    child: child,
   );
+
+  Widget _resultAction(GameLoaded state) {
+    const key = Key('shared-device-results-action');
+    if (state.gameState.isLastRound) {
+      return GameButton(
+        key: key,
+        label: context.l10n.viewFinalLeaderboard,
+        variant: GameButtonVariant.reward,
+        onPressed: () => context.read<GameCubit>().finishGame(widget.roomId),
+      );
+    }
+    return GameButton(
+      key: key,
+      label: _isStartingNextRound
+          ? context.l10n.creatingRound
+          : context.l10n.roundNext,
+      onPressed: _isStartingNextRound
+          ? null
+          : () async {
+              setState(() => _isStartingNextRound = true);
+              await _startNextRound(state);
+              if (mounted) setState(() => _isStartingNextRound = false);
+            },
+    );
+  }
 
   Widget _buildGameContent(GameLoaded state) {
     final gameState = state.gameState;
     final round = gameState.currentRound;
     final players = gameState.players;
-    final isTablet = MediaQuery.of(context).size.width > 600;
 
     if (players.isEmpty) {
       return _buildStatus(
@@ -286,24 +306,13 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
             ? null
             : () => _finalizeVoting(round.id, reason: 'all_votes'),
       ),
-      GamePhase.results => RoundLayout(
-        stage: RoundStage(
-          color: AppColors.stageVote,
-          title: context.l10n.roundResultTitle(round.roundNumber),
-          onLeave: _confirmLeave,
-        ),
-        body: SharedDeviceResultsContent(
-          state: state,
-          isTablet: isTablet,
-          isStartingNextRound: _isStartingNextRound,
-          onFinishGame: () =>
-              context.read<GameCubit>().finishGame(widget.roomId),
-          onStartNextRound: () async {
-            setState(() => _isStartingNextRound = true);
-            await _startNextRound(state);
-            if (mounted) setState(() => _isStartingNextRound = false);
-          },
-        ),
+      GamePhase.results => RoundResultView(
+        round: round,
+        players: players,
+        playerScores: gameState.playerScores,
+        totalRounds: gameState.totalRounds,
+        onLeave: _confirmLeave,
+        action: _resultAction(state),
       ),
     };
   }

@@ -107,7 +107,7 @@ class _NoClock implements ServerClock {
 /// A [GameCubit] the test drives by hand: [push] emits a state, and the
 /// commands the screens call are recorded instead of reaching a server.
 class FakeGameCubit extends GameCubit {
-  FakeGameCubit(GameLoaded initial)
+  FakeGameCubit(GameState initial)
     : super(
         gameRepository: _NoRepository(),
         timeSyncService: TimeSyncService(_NoClock()),
@@ -139,12 +139,13 @@ class FakeGameCubit extends GameCubit {
   }
 
   @override
-  Future<void> sendVote({
+  Future<bool> sendVote({
     required String roundId,
     required String voterId,
     required String votedPlayerId,
   }) async {
     votes.add('$roundId:$voterId:$votedPlayerId');
+    return true;
   }
 }
 

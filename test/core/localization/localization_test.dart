@@ -33,7 +33,7 @@ void main() {
     expect(find.text('Guess Party'), findsOneWidget);
     expect(find.text('مرحبًا، زياد!'), findsOneWidget);
     expect(find.text('هل أنت مستعد لاكتشاف الإمبوستر؟'), findsOneWidget);
-    expect(find.text('تم اكتشاف الإمبوستر'), findsOneWidget);
+    expect(find.text('مسكتوا الإمبوستر!'), findsOneWidget);
     expect(find.text('نتائج التصويت'), findsOneWidget);
     expect(find.text('الأكثر تصويتًا: زياد (2 صوتًا)'), findsOneWidget);
     final direction = tester.widget<Directionality>(
@@ -87,9 +87,9 @@ class _LocalizedHarness extends StatelessWidget {
               Text(AppLocalizations.of(context).sharedDeviceMode),
               Text(AppLocalizations.of(context).welcomeUser('زياد')),
               Text(AppLocalizations.of(context).readyToFindImposter),
-              Text(AppLocalizations.of(context).imposterCaughtTitle),
-              Text(AppLocalizations.of(context).votingResults),
-              Text(AppLocalizations.of(context).mostVoted('زياد', 2)),
+              Text(AppLocalizations.of(context).roundImposterCaught),
+              Text(AppLocalizations.of(context).roundRanking),
+              Text(AppLocalizations.of(context).roundYourTurn('زياد')),
               Semantics(
                 button: true,
                 label: AppLocalizations.of(context).startGame,

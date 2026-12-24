@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
+import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
 import 'package:guess_party/features/game/presentation/views/game_view.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
@@ -37,6 +39,22 @@ void main() {
     await tester.tap(find.byKey(const Key('round-leave')));
     await settle(tester);
     expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  testWidgets('loading, errors and an empty room keep the leave button', (
+    tester,
+  ) async {
+    final cubit = FakeGameCubit(GameLoading());
+    await tester.pumpWidget(_screen(cubit));
+    final leave = find.byKey(const Key('round-leave'));
+    expect(leave, findsOneWidget);
+    cubit.push(const GameError(AppErrorCode.roundNotFound));
+    await tester.pump();
+    expect(leave, findsOneWidget);
+    final empty = onlineLoaded(round: onlineRound());
+    cubit.push(GameLoaded(empty.gameState.copyWith(players: [])));
+    await tester.pump();
+    expect(leave, findsOneWidget);
   });
 
   testWidgets('the timer cannot advance hints once the game is in voting', (

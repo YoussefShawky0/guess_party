@@ -98,7 +98,7 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.byKey(const Key('votes-p2'))).data,
-      '1 votes',
+      '1 vote',
     );
     expect(find.byKey(const Key('votes-p0')), findsNothing);
     expect(find.byKey(const Key('votes-p3')), findsNothing);

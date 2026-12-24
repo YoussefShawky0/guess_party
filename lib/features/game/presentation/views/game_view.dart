@@ -22,6 +22,7 @@ import 'widgets/game_view_rules.dart';
 import 'widgets/game_loading_indicator.dart';
 import 'widgets/game_snackbars.dart';
 import 'widgets/leave_game_dialog.dart';
+import 'package:guess_party/features/game/presentation/round/round_stage.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
 class GameView extends StatelessWidget {
@@ -246,19 +247,22 @@ class _GameViewContentState extends State<GameViewContent> {
 
   Widget _buildForState(BuildContext context, GameState state) {
     if (state is GameLoading) {
-      return const GameLoadingIndicator();
+      return _buildStatus(context, const GameLoadingIndicator());
     }
 
     if (state is GameError) {
-      return ErrorScreen(
-        message: localizedErrorMessage(context.l10n, state.code),
-        onRetry: () {
-          context.read<GameCubit>().loadGameState(
-            roomId: widget.roomId,
-            currentPlayerId: context.read<GameCubit>().currentPlayerId,
-          );
-        },
-        onGoBack: () => context.go(AppRoutes.home),
+      return _buildStatus(
+        context,
+        ErrorScreen(
+          message: localizedErrorMessage(context.l10n, state.code),
+          onRetry: () {
+            context.read<GameCubit>().loadGameState(
+              roomId: widget.roomId,
+              currentPlayerId: context.read<GameCubit>().currentPlayerId,
+            );
+          },
+          onGoBack: () => context.go(AppRoutes.home),
+        ),
       );
     }
 
@@ -269,8 +273,14 @@ class _GameViewContentState extends State<GameViewContent> {
       );
     }
 
-    return Center(child: Text(context.l10n.preparing));
+    return _buildStatus(context, Center(child: Text(context.l10n.preparing)));
   }
+
+  Widget _buildStatus(BuildContext context, Widget child) => RoundStatusLayout(
+    title: context.l10n.game,
+    onLeave: () => _handleLeaveGame(context),
+    child: child,
+  );
 
   Widget _buildGameContent(BuildContext context, GameLoaded state) {
     final currentPlayer = resolveCurrentRoomPlayer(state.gameState);

@@ -7,6 +7,7 @@ import 'package:guess_party/features/game/presentation/round/online_hints_view.d
 import 'package:guess_party/features/game/presentation/round/online_result_action.dart';
 import 'package:guess_party/features/game/presentation/round/online_voting_view.dart';
 import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
+import 'package:guess_party/features/game/presentation/round/round_stage.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/widgets/chat_widget.dart';
 
@@ -61,10 +62,14 @@ class _OnlineGameContentState extends State<OnlineGameContent> {
     final round = gameState.currentRound;
     final players = gameState.players;
     if (players.isEmpty) {
-      return Center(
-        child: Text(
-          context.l10n.waitingForPlayers,
-          style: TextStyle(color: AppColors.of(context).textSecondary),
+      return RoundStatusLayout(
+        title: context.l10n.game,
+        onLeave: widget.onLeave,
+        child: Center(
+          child: Text(
+            context.l10n.waitingForPlayers,
+            style: TextStyle(color: AppColors.of(context).textSecondary),
+          ),
         ),
       );
     }
