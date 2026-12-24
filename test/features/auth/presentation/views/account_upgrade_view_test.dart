@@ -158,15 +158,15 @@ Future<void> _emit(
 
 /// Flutter tests draw a font that is not loaded as 1 em wide blocks, about
 /// twice as wide as the real body font. This file measures in Roboto, which
-/// the Flutter SDK ships (the file name is lower case on disk).
+/// the Flutter SDK ships; the case of its file name differs between systems.
 Future<void> _loadBodyFont() async {
   final root = Platform.environment['FLUTTER_ROOT'];
-  final file = File(
-    '$root/bin/cache/artifacts/material_fonts/roboto-regular.ttf',
+  final fonts = Directory('$root/bin/cache/artifacts/material_fonts');
+  final names = fonts.existsSync() ? fonts.listSync() : <FileSystemEntity>[];
+  final file = names.whereType<File>().firstWhere(
+    (f) => f.path.toLowerCase().endsWith('roboto-regular.ttf'),
+    orElse: () => fail('Roboto not found in ${fonts.path}: $names'),
   );
-  if (root == null || !file.existsSync()) {
-    fail('Roboto not found under FLUTTER_ROOT ($root); cannot measure text.');
-  }
   final bytes = file.readAsBytesSync();
   await (FontLoader(
     'Roboto',
