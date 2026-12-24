@@ -11,6 +11,8 @@ import 'package:guess_party/features/room/domain/repositories/room_repository.da
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/features/room/presentation/views/create_room_view.dart';
 
+import '../../room/presentation/views/create_room_test_support.dart'
+    show fakeRosterCheck;
 import '../cups_view_harness.dart';
 
 class _Query implements RoomQueryService {
@@ -94,6 +96,7 @@ Future<List<Object?>> _playAgain(
           child: CreateRoomView(
             username: 'Sam',
             roomQueryService: _Query(),
+            checkRoster: fakeRosterCheck,
             rematch: RematchSeed(
               previousRoomId: 'old',
               gameMode: gameMode,
@@ -102,7 +105,7 @@ Future<List<Object?>> _playAgain(
               maxPlayers: 4,
               roundDuration: 60,
               localNames: gameMode == 'local'
-                  ? const ['A', 'B', 'C', 'D']
+                  ? const ['Amy', 'Bob', 'Cat', 'Dan']
                   : const [],
               localAvatarIds: gameMode == 'local'
                   ? const [null, null, null, null]
@@ -128,7 +131,12 @@ Future<List<Object?>> _playAgain(
   addTearDown(router.dispose);
   await tester.pumpWidget(routedApp(router));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Create Room').last);
+  if (gameMode == 'local') {
+    // Step 1 only leads on to the names; Start game creates the room.
+    await tester.tap(find.byKey(const Key('setup-primary-button')));
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.byKey(const Key('setup-primary-button')));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
   return extras;

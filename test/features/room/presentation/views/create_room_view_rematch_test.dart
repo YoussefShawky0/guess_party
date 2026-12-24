@@ -9,6 +9,8 @@ import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/features/room/presentation/views/create_room_view.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 
+import 'create_room_test_support.dart' show fakeRosterCheck;
+
 class _FakeQuery implements RoomQueryService {
   @override
   Future<String?> getRoomStatus(String roomId) async => 'finished';
@@ -72,6 +74,9 @@ Future<_RecordingCubit> _pump(WidgetTester tester, RematchSeed seed) async {
           username: 'Sam',
           roomQueryService: _FakeQuery(),
           rematch: seed,
+          checkRoster: fakeRosterCheck,
+          // The real pick belongs to the other worker: the first one here.
+          pickSurprise: (active, {except}) => active.first,
         ),
       ),
     ),
@@ -130,17 +135,21 @@ void main() {
       ),
     );
 
-    expect(find.text('Ann'), findsOneWidget);
-
-    // Tapping the Online card must not change the mode.
+    // Tapping the Online side must not change the mode.
     await tester.tap(find.text('Online'), warnIfMissed: false);
     await tester.pump();
-    expect(find.text('Ann'), findsOneWidget);
+    expect(find.text('Next: who is playing?'), findsWidgets);
 
-    await tester.tap(find.text('Create Room').last);
+    // Step 1 leads on to the names; Start game creates the room.
+    await tester.tap(find.byKey(const Key('setup-primary-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ann'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('setup-primary-button')));
     await tester.pump();
 
-    expect(cubit.calls.single['category'], 'animals'); // fallback to first
+    // A category that is gone is no longer replaced by the first one:
+    // "Surprise us" decides (the first one in this test).
+    expect(cubit.calls.single['category'], 'animals');
     expect(cubit.calls.single['names'], ['Sam', 'Ann', 'Bob', 'Cy']);
     // Row 0 and 2 keep their avatars from the previous game; others get
     // the distinct row defaults.

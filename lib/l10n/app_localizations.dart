@@ -434,6 +434,198 @@ abstract class AppLocalizations {
   /// **'Create Room'**
   String get createRoom;
 
+  /// No description provided for @modeOnlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get modeOnlineLabel;
+
+  /// No description provided for @modeSharedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared device'**
+  String get modeSharedLabel;
+
+  /// No description provided for @modeOnlineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on their own phone. 4 to 10 players.'**
+  String get modeOnlineHint;
+
+  /// No description provided for @modeSharedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One phone goes around. Needs internet.'**
+  String get modeSharedHint;
+
+  /// No description provided for @createCategoryQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What will you play?'**
+  String get createCategoryQuestion;
+
+  /// No description provided for @createAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories ({count})'**
+  String createAllCategories(int count);
+
+  /// No description provided for @createSurpriseUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise us'**
+  String get createSurpriseUs;
+
+  /// No description provided for @createCategoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories are available right now.'**
+  String get createCategoriesEmpty;
+
+  /// No description provided for @createBlockedCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories are not loaded yet'**
+  String get createBlockedCategories;
+
+  /// No description provided for @createBlockedSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your settings ready'**
+  String get createBlockedSetup;
+
+  /// No description provided for @stepperIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get stepperIncrease;
+
+  /// No description provided for @stepperDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get stepperDecrease;
+
+  /// No description provided for @hintTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint time per round'**
+  String get hintTimeTitle;
+
+  /// No description provided for @hintTimeChip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String hintTimeChip(int count);
+
+  /// No description provided for @hintTimeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String hintTimeFull(int count);
+
+  /// No description provided for @moreSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'More settings'**
+  String get moreSettings;
+
+  /// No description provided for @createNextWhoPlays.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: who is playing?'**
+  String get createNextWhoPlays;
+
+  /// No description provided for @whoPlaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is playing?'**
+  String get whoPlaysTitle;
+
+  /// No description provided for @rosterPlayersHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get rosterPlayersHeading;
+
+  /// No description provided for @rosterAddPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add player'**
+  String get rosterAddPlayer;
+
+  /// No description provided for @rosterRemovePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove player {number}'**
+  String rosterRemovePlayer(int number);
+
+  /// No description provided for @rosterClearPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the name of player {number}'**
+  String rosterClearPlayer(int number);
+
+  /// No description provided for @rosterNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Player {number} name'**
+  String rosterNameHint(int number);
+
+  /// No description provided for @rosterStartGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Start game'**
+  String get rosterStartGame;
+
+  /// No description provided for @rosterMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more player name needed} other{{count} more player names needed}}'**
+  String rosterMissing(int count);
+
+  /// No description provided for @rosterFixNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the marked names'**
+  String get rosterFixNames;
+
+  /// No description provided for @rosterNameTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is too short'**
+  String get rosterNameTooShort;
+
+  /// No description provided for @rosterNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is too long'**
+  String get rosterNameTooLong;
+
+  /// No description provided for @rosterNameDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Another player already has this name'**
+  String get rosterNameDuplicate;
+
+  /// No description provided for @sameGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Same group as last time?'**
+  String get sameGroupTitle;
+
+  /// No description provided for @sameGroupForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get sameGroupForget;
+
+  /// No description provided for @sameGroupForgetSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget the saved group'**
+  String get sameGroupForgetSemantics;
+
   /// No description provided for @joinRoom.
   ///
   /// In en, this message translates to:
@@ -539,50 +731,14 @@ abstract class AppLocalizations {
   /// No description provided for @maxPlayers.
   ///
   /// In en, this message translates to:
-  /// **'Maximum Players'**
+  /// **'Maximum players'**
   String get maxPlayers;
-
-  /// No description provided for @customPlayerCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom player count'**
-  String get customPlayerCount;
-
-  /// No description provided for @customPlayerCountHint.
-  ///
-  /// In en, this message translates to:
-  /// **'4-10'**
-  String get customPlayerCountHint;
-
-  /// No description provided for @playerCountRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a player count'**
-  String get playerCountRequired;
-
-  /// No description provided for @playerCountWholeNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a whole number'**
-  String get playerCountWholeNumber;
-
-  /// No description provided for @playerCountRangeError.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a number from 4 to 10'**
-  String get playerCountRangeError;
 
   /// No description provided for @rounds.
   ///
   /// In en, this message translates to:
   /// **'Rounds'**
   String get rounds;
-
-  /// No description provided for @roundDuration.
-  ///
-  /// In en, this message translates to:
-  /// **'Round Duration'**
-  String get roundDuration;
 
   /// No description provided for @seconds.
   ///
@@ -1238,36 +1394,6 @@ abstract class AppLocalizations {
   /// **'Game Mode'**
   String get gameMode;
 
-  /// No description provided for @onlineModeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Each player joins from their own device'**
-  String get onlineModeDescription;
-
-  /// No description provided for @sharedDeviceDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Pass & play on one connected device'**
-  String get sharedDeviceDescription;
-
-  /// No description provided for @sharedDeviceSetupNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared-Device Mode requires an internet connection and an active signed-in session. Players still pass this device between turns.'**
-  String get sharedDeviceSetupNotice;
-
-  /// No description provided for @createNewRoom.
-  ///
-  /// In en, this message translates to:
-  /// **'Create New Room'**
-  String get createNewRoom;
-
-  /// No description provided for @createRoomDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a category and rounds to start the game'**
-  String get createRoomDescription;
-
   /// No description provided for @noInternet.
   ///
   /// In en, this message translates to:
@@ -1328,12 +1454,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Need 1 more player to start} other{Need {count} more players to start}}'**
   String playersNeededToStart(int count);
 
-  /// No description provided for @selectCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Category'**
-  String get selectCategory;
-
   /// No description provided for @numberOfRounds.
   ///
   /// In en, this message translates to:
@@ -1369,36 +1489,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Room code must be 6 digits'**
   String get roomCodeLengthValidation;
-
-  /// No description provided for @enterPlayerNames.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter Player Names'**
-  String get enterPlayerNames;
-
-  /// No description provided for @enterPlayerNamesHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter names for players who will play on this device'**
-  String get enterPlayerNamesHelp;
-
-  /// No description provided for @playerNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Player {number}'**
-  String playerNumber(int number);
-
-  /// No description provided for @enterName.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter name...'**
-  String get enterName;
-
-  /// No description provided for @minimumPlayersHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'At least 4 players are required to start the game'**
-  String get minimumPlayersHelp;
 
   /// No description provided for @categoryPlaces.
   ///

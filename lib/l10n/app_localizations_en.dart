@@ -180,6 +180,128 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createRoom => 'Create Room';
 
   @override
+  String get modeOnlineLabel => 'Online';
+
+  @override
+  String get modeSharedLabel => 'Shared device';
+
+  @override
+  String get modeOnlineHint => 'Everyone on their own phone. 4 to 10 players.';
+
+  @override
+  String get modeSharedHint => 'One phone goes around. Needs internet.';
+
+  @override
+  String get createCategoryQuestion => 'What will you play?';
+
+  @override
+  String createAllCategories(int count) {
+    return 'All categories ($count)';
+  }
+
+  @override
+  String get createSurpriseUs => 'Surprise us';
+
+  @override
+  String get createCategoriesEmpty => 'No categories are available right now.';
+
+  @override
+  String get createBlockedCategories => 'Categories are not loaded yet';
+
+  @override
+  String get createBlockedSetup => 'Getting your settings ready';
+
+  @override
+  String get stepperIncrease => 'Increase';
+
+  @override
+  String get stepperDecrease => 'Decrease';
+
+  @override
+  String get hintTimeTitle => 'Hint time per round';
+
+  @override
+  String hintTimeChip(int count) {
+    return '$count min';
+  }
+
+  @override
+  String hintTimeFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreSettings => 'More settings';
+
+  @override
+  String get createNextWhoPlays => 'Next: who is playing?';
+
+  @override
+  String get whoPlaysTitle => 'Who is playing?';
+
+  @override
+  String get rosterPlayersHeading => 'Players';
+
+  @override
+  String get rosterAddPlayer => 'Add player';
+
+  @override
+  String rosterRemovePlayer(int number) {
+    return 'Remove player $number';
+  }
+
+  @override
+  String rosterClearPlayer(int number) {
+    return 'Clear the name of player $number';
+  }
+
+  @override
+  String rosterNameHint(int number) {
+    return 'Player $number name';
+  }
+
+  @override
+  String get rosterStartGame => 'Start game';
+
+  @override
+  String rosterMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more player names needed',
+      one: '1 more player name needed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rosterFixNames => 'Fix the marked names';
+
+  @override
+  String get rosterNameTooShort => 'This name is too short';
+
+  @override
+  String get rosterNameTooLong => 'This name is too long';
+
+  @override
+  String get rosterNameDuplicate => 'Another player already has this name';
+
+  @override
+  String get sameGroupTitle => 'Same group as last time?';
+
+  @override
+  String get sameGroupForget => 'Forget';
+
+  @override
+  String get sameGroupForgetSemantics => 'Forget the saved group';
+
+  @override
   String get joinRoom => 'Join Room';
 
   @override
@@ -233,28 +355,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseCategory => 'Choose Category';
 
   @override
-  String get maxPlayers => 'Maximum Players';
-
-  @override
-  String get customPlayerCount => 'Custom player count';
-
-  @override
-  String get customPlayerCountHint => '4-10';
-
-  @override
-  String get playerCountRequired => 'Enter a player count';
-
-  @override
-  String get playerCountWholeNumber => 'Enter a whole number';
-
-  @override
-  String get playerCountRangeError => 'Enter a number from 4 to 10';
+  String get maxPlayers => 'Maximum players';
 
   @override
   String get rounds => 'Rounds';
-
-  @override
-  String get roundDuration => 'Round Duration';
 
   @override
   String seconds(int count) {
@@ -617,23 +721,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameMode => 'Game Mode';
 
   @override
-  String get onlineModeDescription => 'Each player joins from their own device';
-
-  @override
-  String get sharedDeviceDescription => 'Pass & play on one connected device';
-
-  @override
-  String get sharedDeviceSetupNotice =>
-      'Shared-Device Mode requires an internet connection and an active signed-in session. Players still pass this device between turns.';
-
-  @override
-  String get createNewRoom => 'Create New Room';
-
-  @override
-  String get createRoomDescription =>
-      'Choose a category and rounds to start the game';
-
-  @override
   String get noInternet =>
       'No internet connection. Check your network and try again.';
 
@@ -677,9 +764,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get selectCategory => 'Select Category';
-
-  @override
   String get numberOfRounds => 'Number of Rounds';
 
   @override
@@ -702,25 +786,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomCodeLengthValidation => 'Room code must be 6 digits';
-
-  @override
-  String get enterPlayerNames => 'Enter Player Names';
-
-  @override
-  String get enterPlayerNamesHelp =>
-      'Enter names for players who will play on this device';
-
-  @override
-  String playerNumber(int number) {
-    return 'Player $number';
-  }
-
-  @override
-  String get enterName => 'Enter name...';
-
-  @override
-  String get minimumPlayersHelp =>
-      'At least 4 players are required to start the game';
 
   @override
   String get categoryPlaces => 'Places';
