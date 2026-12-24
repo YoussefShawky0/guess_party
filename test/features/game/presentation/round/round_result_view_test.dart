@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
 import 'package:guess_party/features/game/presentation/round/round_stage.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/wave_backdrop.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../../helpers/online_round_helpers.dart';
@@ -14,10 +17,15 @@ Widget _view(
   Widget? action,
   VoidCallback? onLeave,
   int playerCount = 4,
+  List<Player>? players,
+  Locale locale = const Locale('en'),
+  double textScale = 1,
 }) => onlineRoundApp(
+  locale: locale,
+  textScale: textScale,
   child: RoundResultView(
     round: round,
-    players: onlinePlayers(playerCount),
+    players: players ?? onlinePlayers(playerCount),
     playerScores: scores ?? const {'p0': 10, 'p1': 25, 'p2': 15, 'p3': 0},
     totalRounds: 3,
     onLeave: onLeave ?? () {},
@@ -25,15 +33,25 @@ Widget _view(
   ),
 );
 
-Color _stageColor(WidgetTester tester) {
-  final box = tester.widget<AnimatedContainer>(
-    find.descendant(
-      of: find.byType(RoundStage),
-      matching: find.byType(AnimatedContainer),
-    ),
-  );
-  return (box.decoration! as BoxDecoration).color!;
-}
+/// [onlinePlayers] where p1, the imposter, has [avatarId].
+List<Player> _imposterWith(String avatarId) => [
+  for (final p in onlinePlayers(4))
+    if (p.id == 'p1')
+      Player(
+        id: p.id,
+        roomId: p.roomId,
+        userId: p.userId,
+        username: p.username,
+        score: p.score,
+        isHost: p.isHost,
+        avatarId: avatarId,
+      )
+    else
+      p,
+];
+
+Color _waveColor(WidgetTester tester) =>
+    tester.widget<WaveBackdrop>(find.byType(WaveBackdrop)).color;
 
 // p1 is the imposter. Two of four votes: tied with p2, so they escape.
 final _escaped = onlineRound(
@@ -50,11 +68,15 @@ final _caught = onlineRound(
 void main() {
   setUpAll(loadGameFonts);
 
-  testWidgets('escaped imposter: red stage, face, name, votes, word', (
+  testWidgets('escaped imposter: moving stage, face, name, votes, word', (
     tester,
   ) async {
     await tester.pumpWidget(_view(_escaped));
-    expect(_stageColor(tester), AppColors.stageImposter);
+    // p1 never picked a face, so the default for their user id shows.
+    expect(
+      _waveColor(tester),
+      AvatarCatalog.backgroundOf(AvatarCatalog.defaultFor('u1')),
+    );
     expect(find.text('Round 1 result'), findsOneWidget);
     expect(find.text('The imposter escaped!'), findsOneWidget);
     expect(find.byKey(const Key('result-imposter-face')), findsOneWidget);
@@ -67,14 +89,59 @@ void main() {
     expect(find.text('After round 1 of 3'), findsOneWidget);
   });
 
-  testWidgets('caught imposter: green stage and the count out of all votes', (
+  testWidgets('caught imposter: same stage and the count out of all votes', (
     tester,
   ) async {
     await tester.pumpWidget(_view(_caught));
-    expect(_stageColor(tester), AppColors.stageInnocent);
+    final caught = _waveColor(tester);
+    await tester.pumpWidget(_view(_escaped));
+    expect(_waveColor(tester), caught);
+    await tester.pumpWidget(_view(_caught));
     expect(find.text('You caught the imposter!'), findsOneWidget);
     expect(find.text('3 votes out of 4'), findsOneWidget);
+    final stage = tester.widget<RoundStage>(find.byType(RoundStage));
+    expect(stage.waveColor, isNotNull);
   });
+
+  testWidgets('the stage takes the colour of the imposter avatar', (
+    tester,
+  ) async {
+    final seen = <Color>{};
+    for (final id in ['a34', 'a35', 'a30']) {
+      await tester.pumpWidget(_view(_escaped, players: _imposterWith(id)));
+      expect(_waveColor(tester), AvatarCatalog.backgroundOf(id));
+      seen.add(_waveColor(tester));
+    }
+    expect(seen, hasLength(3));
+  });
+
+  testWidgets('the face has a 4 px white ring and the votes line is white', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_view(_escaped));
+    final face = find.byKey(const Key('result-imposter-face'));
+    final ring = find.ancestor(of: face, matching: find.byType(Container));
+    final box = tester.widget<Container>(ring.first);
+    expect((box.decoration! as BoxDecoration).color, Colors.white);
+    expect(tester.getSize(ring.first), const Size.square(120));
+    expect(
+      tester.widget<Text>(find.text('2 votes out of 4')).style?.color,
+      Colors.white,
+    );
+  });
+
+  for (final locale in ['en', 'ar']) {
+    testWidgets('no overflow at 320x640, text 1.3, $locale', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _view(_escaped, locale: Locale(locale), textScale: 1.3),
+      );
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('each player shows the round gain, only when above zero', (
     tester,
@@ -133,6 +200,7 @@ void main() {
     await tester.pumpWidget(_view(round));
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('result-imposter-face')), findsNothing);
+    expect(_waveColor(tester), AppColors.primary);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('You caught the imposter!'), findsOneWidget);
     expect(find.text('3 votes out of 4'), findsOneWidget);

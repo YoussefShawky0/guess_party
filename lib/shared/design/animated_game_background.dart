@@ -1,19 +1,19 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
+import 'package:guess_party/shared/design/ambient_loop.dart';
 
 /// Faint question-mark / eye / mask glyphs drifting upward behind [child].
 ///
 /// Cost control:
-/// - one [AnimationController] (30 s loop) drives a [CustomPainter] through
-///   `repaint:`, so nothing rebuilds per frame;
+/// - an [AmbientLoop] (30 s) drives a [CustomPainter] through `repaint:`, so
+///   nothing rebuilds per frame;
 /// - the glyph [TextPainter]s are laid out once and cached;
-/// - it is a single frame when the platform asks to reduce animations, and it
-///   stops while the ticker mode is off, the app is not resumed, or no pointer
-///   input arrived for [idleTimeout].
+/// - the loop is a single frame when the platform asks to reduce animations,
+///   and it stops while the ticker mode is off, the app is not resumed, or no
+///   pointer input arrived for [idleTimeout].
 ///
 /// Do not put it behind gameplay rounds.
 class AnimatedGameBackground extends StatefulWidget {
@@ -78,28 +78,9 @@ class _Glyph {
   final TextPainter painter;
 }
 
-class _AnimatedGameBackgroundState extends State<AnimatedGameBackground>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 30),
-    value: 0.3,
-  );
-
+class _AnimatedGameBackgroundState extends State<AnimatedGameBackground> {
   List<_Glyph> _glyphs = const [];
   Color? _glyphColor;
-  Timer? _idleTimer;
-  bool _reduceMotion = false;
-  bool _resumed = true;
-  bool _idle = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    _resumed = lifecycle == null || lifecycle == AppLifecycleState.resumed;
-  }
 
   @override
   void didChangeDependencies() {
@@ -110,8 +91,6 @@ class _AnimatedGameBackgroundState extends State<AnimatedGameBackground>
       _disposeGlyphs();
       _glyphs = [for (final spec in _specs) _layout(spec, color)];
     }
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
-    _sync();
   }
 
   _Glyph _layout(_GlyphSpec spec, Color color) {
@@ -137,61 +116,24 @@ class _AnimatedGameBackgroundState extends State<AnimatedGameBackground>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    _resumed = state == AppLifecycleState.resumed;
-    _sync();
-  }
-
-  bool get _shouldRun => !_reduceMotion && !_idle && _resumed;
-
-  void _sync() {
-    if (_shouldRun) {
-      if (!_controller.isAnimating) _controller.repeat();
-      _idleTimer ??= Timer(widget.idleTimeout, _onIdle);
-    } else {
-      if (_controller.isAnimating) _controller.stop();
-      _idleTimer?.cancel();
-      _idleTimer = null;
-    }
-  }
-
-  void _onIdle() {
-    _idleTimer = null;
-    _idle = true;
-    _sync();
-  }
-
-  void _onPointer(PointerEvent event) {
-    _idleTimer?.cancel();
-    _idleTimer = null;
-    _idle = false;
-    _sync();
-  }
-
-  @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _idleTimer?.cancel();
-    _controller.dispose();
     _disposeGlyphs();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: _onPointer,
-      onPointerMove: _onPointer,
-      child: Stack(
+    return AmbientLoop(
+      duration: const Duration(seconds: 30),
+      initialValue: 0.3,
+      idleTimeout: widget.idleTimeout,
+      builder: (context, animation) => Stack(
         fit: StackFit.expand,
         children: [
           Positioned.fill(
             child: IgnorePointer(
               child: RepaintBoundary(
-                child: CustomPaint(
-                  painter: _GlyphPainter(_controller, _glyphs),
-                ),
+                child: CustomPaint(painter: _GlyphPainter(animation, _glyphs)),
               ),
             ),
           ),

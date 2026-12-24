@@ -35,6 +35,13 @@ class PlayerAvatar extends StatelessWidget {
   static Color colorFor(String name) =>
       AppColors.avatarColors[stableHash(name) % AppColors.avatarColors.length];
 
+  /// The colour behind the face: the PNG's own for a valid [avatarId], else
+  /// the letter colour.
+  static Color backgroundFor({required String name, String? avatarId}) =>
+      AvatarCatalog.isValid(avatarId)
+      ? AvatarCatalog.backgroundOf(avatarId!)
+      : colorFor(name);
+
   static String initialOf(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return '?';
