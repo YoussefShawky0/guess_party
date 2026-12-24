@@ -59,7 +59,8 @@ class RoundResultView extends StatelessWidget {
     return RoundLayout(
       stage: RoundStage(
         color: AppColors.primary,
-        // The words tell caught from escaped, so both look the same.
+        // The wave is the imposter's colour; the ring and the words tell
+        // caught from escaped.
         waveColor: imposter == null
             ? AppColors.primary
             : PlayerAvatar.backgroundFor(
@@ -117,10 +118,14 @@ class _Verdict extends StatelessWidget {
       children: [
         if (imposter != null) ...[
           Container(
-            padding: const EdgeInsets.all(4),
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            key: const Key('result-imposter-ring'),
+            padding: const EdgeInsets.all(6),
+            // Red: caught. Green: got away. The thin white line keeps the ring
+            // visible on a wave of its own colour. The words say it too.
+            decoration: BoxDecoration(
+              color: caught ? AppColors.error : AppColors.success,
               shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
             ),
             child: PlayerAvatar(
               key: const Key('result-imposter-face'),

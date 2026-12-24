@@ -115,15 +115,21 @@ void main() {
     expect(seen, hasLength(3));
   });
 
-  testWidgets('the face has a 4 px white ring and the votes line is white', (
+  testWidgets('the ring is red when caught, green when escaped', (
     tester,
   ) async {
+    final ring = find.byKey(const Key('result-imposter-ring'));
+    BoxDecoration look() =>
+        tester.widget<Container>(ring).decoration! as BoxDecoration;
+
+    await tester.pumpWidget(_view(_caught));
+    expect(look().color, AppColors.error);
+    // A thin white line, so a red ring still shows on a red wave.
+    expect((look().border! as Border).top.color, Colors.white);
+
     await tester.pumpWidget(_view(_escaped));
-    final face = find.byKey(const Key('result-imposter-face'));
-    final ring = find.ancestor(of: face, matching: find.byType(Container));
-    final box = tester.widget<Container>(ring.first);
-    expect((box.decoration! as BoxDecoration).color, Colors.white);
-    expect(tester.getSize(ring.first), const Size.square(120));
+    expect(look().color, AppColors.success);
+    expect((look().border! as Border).top.color, Colors.white);
     expect(
       tester.widget<Text>(find.text('2 votes out of 4')).style?.color,
       Colors.white,
