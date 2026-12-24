@@ -8,7 +8,6 @@ import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
-import 'package:guess_party/features/cups/presentation/views/widgets/cups_entry_row.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_person.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/features/friends/presentation/views/widgets/add_by_code_card.dart';
@@ -242,8 +241,6 @@ class _FriendsBodyState extends State<_FriendsBody> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CupsEntryRow(onOpen: () => context.push(AppRoutes.cups)),
-                  const SizedBox(height: 16),
                   FriendCodeCard(code: overview.myFriendCode),
                   const SizedBox(height: 16),
                   const AddByCodeCard(),

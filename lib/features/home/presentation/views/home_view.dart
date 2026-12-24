@@ -274,7 +274,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
 
   Future<void> _openChallenges() async {
     final router = GoRouter.of(context);
-    await router.push<void>(AppRoutes.challenges);
+    await router.push<void>(AppRoutes.arena);
     if (!mounted) return;
     _reloadChallenges();
   }

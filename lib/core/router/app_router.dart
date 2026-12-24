@@ -15,6 +15,7 @@ import 'package:guess_party/core/services/room_query_service.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/features/arena/presentation/views/arena_view.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:guess_party/features/auth/presentation/views/auth_view.dart';
@@ -22,13 +23,11 @@ import 'package:guess_party/features/auth/presentation/views/login_view.dart';
 import 'package:guess_party/features/auth/presentation/views/reset_password_view.dart';
 import 'package:guess_party/features/auth/presentation/views/account_upgrade_view.dart';
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
-import 'package:guess_party/features/challenges/presentation/views/challenges_view.dart';
 import 'package:guess_party/features/cups/presentation/cubit/cup_cubit.dart';
 import 'package:guess_party/features/cups/presentation/cubit/cups_cubit.dart';
 import 'package:guess_party/features/cups/presentation/cubit/game_over_cup_cubit.dart';
 import 'package:guess_party/features/cups/presentation/cubit/room_cup_cubit.dart';
 import 'package:guess_party/features/cups/presentation/views/cup_view.dart';
-import 'package:guess_party/features/cups/presentation/views/cups_view.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_history_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
@@ -184,12 +183,17 @@ class AppRouter {
         ),
       ),
       GoRoute(
-        path: AppRoutes.challenges,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<ChallengesCubit>()
-            ..trackViewed()
-            ..load(),
-          child: const ChallengesView(),
+        path: AppRoutes.arena,
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<ChallengesCubit>()
+                ..trackViewed()
+                ..load(),
+            ),
+            BlocProvider(create: (_) => sl<CupsCubit>()..load()),
+          ],
+          child: const ArenaView(),
         ),
       ),
       GoRoute(
@@ -209,13 +213,6 @@ class AppRouter {
               _ => null,
             },
           ),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.cups,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<CupsCubit>()..load(),
-          child: const CupsView(),
         ),
       ),
       GoRoute(
