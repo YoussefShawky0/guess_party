@@ -100,8 +100,8 @@ void main() {
   });
 
   group('routes', () {
-    test('the cup list and one cup', () {
-      expect(AppRoutes.cups, '/cups');
+    test('Arena and one cup', () {
+      expect(AppRoutes.arena, '/arena');
       expect(AppRoutes.cupTemplate, '/cups/:cupId');
       expect(AppRoutes.cup('abc-123'), '/cups/abc-123');
     });

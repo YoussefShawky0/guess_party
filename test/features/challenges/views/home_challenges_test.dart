@@ -77,7 +77,7 @@ Future<void> _pumpHome(
       ],
       child: HomeView(config: _config, bannerStore: store),
     ),
-    pages: [AppRoutes.challenges, AppRoutes.createRoom, AppRoutes.joinRoom],
+    pages: [AppRoutes.arena, AppRoutes.createRoom, AppRoutes.joinRoom],
   );
   addTearDown(router.dispose);
 
@@ -191,9 +191,9 @@ void main() {
 
     await tester.tap(find.byKey(_row));
     await _settle(tester);
-    expect(find.text('page:${AppRoutes.challenges}'), findsOneWidget);
+    expect(find.text('page:${AppRoutes.arena}'), findsOneWidget);
 
-    final context = tester.element(find.text('page:${AppRoutes.challenges}'));
+    final context = tester.element(find.text('page:${AppRoutes.arena}'));
     Navigator.of(context).pop();
     await _settle(tester);
 

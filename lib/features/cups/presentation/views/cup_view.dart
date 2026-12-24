@@ -53,7 +53,7 @@ class _CupViewState extends State<CupView> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go(AppRoutes.cups);
+      context.go(AppRoutes.arena);
     }
   }
 

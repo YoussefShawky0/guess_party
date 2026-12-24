@@ -64,7 +64,7 @@ Future<_Built> _pump(
     initialLocation: pushed ? '/' : '/cups/cup-1',
     routes: [
       GoRoute(path: '/', builder: (_, __) => marker('home')),
-      GoRoute(path: AppRoutes.cups, builder: (_, __) => marker('cups list')),
+      GoRoute(path: AppRoutes.arena, builder: (_, __) => marker('arena')),
       GoRoute(
         path: AppRoutes.cupTemplate,
         builder: (_, __) => BlocProvider<CupCubit>.value(
@@ -533,7 +533,7 @@ void main() {
       await tester.tap(find.byKey(const Key('cup-leave-confirm')));
       await settle(tester);
 
-      expect(find.text('cups list'), findsOneWidget);
+      expect(find.text('arena'), findsOneWidget);
     });
 
     testWidgets('a failure says why and stays', (tester) async {

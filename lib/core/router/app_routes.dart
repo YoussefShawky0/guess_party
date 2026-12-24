@@ -18,8 +18,6 @@ class AppRoutes {
   static const String joinRoom = '/join-room';
   static const String stats = '/stats';
   static const String friends = '/friends';
-  static const String challenges = '/challenges';
-  static const String cups = '/cups';
   static const String store = '/store';
 
   // ── Route templates (GoRouter path: definitions — keep :roomId syntax) ──
