@@ -2292,4 +2292,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeAdsLineHide => 'Hide';
+
+  @override
+  String get secureHeroTitle => 'Keep your account';
+
+  @override
+  String get secureHeroBody =>
+      'Link it to your email, so a new phone never means starting over.';
+
+  @override
+  String get secureKeepsStats => 'Your stats and badges';
+
+  @override
+  String get secureKeepsFriends => 'Your friends and cups';
+
+  @override
+  String get secureKeepsAccess => 'Log in from any phone';
+
+  @override
+  String get secureStepEmail => 'Email';
+
+  @override
+  String get secureStepPassword => 'Password';
+
+  @override
+  String secureStepProgress(int step) {
+    return 'Step $step of 2';
+  }
+
+  @override
+  String get secureNameLabel => 'Your name in the game';
+
+  @override
+  String get secureEmailLabel => 'Your email';
+
+  @override
+  String get secureSendLink => 'Send the link';
+
+  @override
+  String get secureCheckInboxTitle => 'Check your email';
+
+  @override
+  String get secureCheckInboxBody => 'We sent a confirmation link to:';
+
+  @override
+  String get secureCheckInboxNext =>
+      'Open the link on this phone, then come back here and choose a password.';
+
+  @override
+  String get secureChangeEmail => 'Change email or send again';
+
+  @override
+  String get securePasswordLabel => 'Password';
+
+  @override
+  String get securePasswordHint => 'At least 8 characters';
+
+  @override
+  String get secureShowPassword => 'Show password';
+
+  @override
+  String get secureHidePassword => 'Hide password';
+
+  @override
+  String get secureFinish => 'Secure account';
+
+  @override
+  String get secureDoneTitle => 'Your account is safe';
+
+  @override
+  String get secureDoneBody => 'You can log in from any phone with this email:';
+
+  @override
+  String get secureDoneButton => 'Done';
+
+  @override
+  String get secureErrorNameEmpty => 'Enter your name';
+
+  @override
+  String get secureErrorNameLength => 'Use 2 to 20 characters';
+
+  @override
+  String get secureErrorNameInvalid =>
+      'That name can\'t be used. Use letters, numbers and _ only.';
+
+  @override
+  String get secureErrorEmailEmpty => 'Enter your email';
+
+  @override
+  String get secureErrorEmailInvalid =>
+      'That email doesn\'t look right. Check it again.';
+
+  @override
+  String get secureErrorPasswordEmpty => 'Enter a password';
+
+  @override
+  String get secureErrorPasswordLength => 'Use 8 to 50 characters';
+
+  @override
+  String gameOverWinner(String name) {
+    return '$name wins!';
+  }
+
+  @override
+  String get gameOverTie => 'It\'s a tie for first!';
+
+  @override
+  String get gameOverNoWinner => 'Nobody scored this time';
+
+  @override
+  String get gameOverYou => 'You';
+
+  @override
+  String gameOverPlaceSemantics(String name, int place, String points) {
+    return '$name, place $place, $points';
+  }
 }

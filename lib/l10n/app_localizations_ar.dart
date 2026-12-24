@@ -2322,4 +2322,118 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get removeAdsLineHide => 'إخفاء';
+
+  @override
+  String get secureHeroTitle => 'احفظ حسابك';
+
+  @override
+  String get secureHeroBody =>
+      'اربطه بإيميلك، ولو غيّرت موبايلك ترجع تلاقي كل حاجة مكانها.';
+
+  @override
+  String get secureKeepsStats => 'إحصائياتك وشاراتك';
+
+  @override
+  String get secureKeepsFriends => 'أصحابك وكاساتك';
+
+  @override
+  String get secureKeepsAccess => 'تدخل من أي موبايل';
+
+  @override
+  String get secureStepEmail => 'الإيميل';
+
+  @override
+  String get secureStepPassword => 'كلمة السر';
+
+  @override
+  String secureStepProgress(int step) {
+    return 'خطوة $step من 2';
+  }
+
+  @override
+  String get secureNameLabel => 'اسمك في اللعبة';
+
+  @override
+  String get secureEmailLabel => 'إيميلك';
+
+  @override
+  String get secureSendLink => 'ابعت رابط التأكيد';
+
+  @override
+  String get secureCheckInboxTitle => 'بص على إيميلك';
+
+  @override
+  String get secureCheckInboxBody => 'بعتنالك رابط تأكيد على:';
+
+  @override
+  String get secureCheckInboxNext =>
+      'افتح الرابط من الموبايل ده، وبعدها ارجع هنا واختار كلمة سر.';
+
+  @override
+  String get secureChangeEmail => 'غيّر الإيميل أو ابعت تاني';
+
+  @override
+  String get securePasswordLabel => 'كلمة السر';
+
+  @override
+  String get securePasswordHint => '8 حروف على الأقل';
+
+  @override
+  String get secureShowPassword => 'ورّي كلمة السر';
+
+  @override
+  String get secureHidePassword => 'اخفي كلمة السر';
+
+  @override
+  String get secureFinish => 'أمّن الحساب';
+
+  @override
+  String get secureDoneTitle => 'حسابك في أمان';
+
+  @override
+  String get secureDoneBody => 'تقدر تدخل من أي موبايل بالإيميل ده:';
+
+  @override
+  String get secureDoneButton => 'تمام';
+
+  @override
+  String get secureErrorNameEmpty => 'اكتب اسمك';
+
+  @override
+  String get secureErrorNameLength => 'الاسم لازم يكون من 2 لـ 20 حرف';
+
+  @override
+  String get secureErrorNameInvalid =>
+      'الاسم ده مينفعش. استخدم حروف وأرقام و _ بس.';
+
+  @override
+  String get secureErrorEmailEmpty => 'اكتب إيميلك';
+
+  @override
+  String get secureErrorEmailInvalid => 'الإيميل ده مش مظبوط. راجعه تاني.';
+
+  @override
+  String get secureErrorPasswordEmpty => 'اكتب كلمة سر';
+
+  @override
+  String get secureErrorPasswordLength => 'كلمة السر لازم تكون من 8 لـ 50 حرف';
+
+  @override
+  String gameOverWinner(String name) {
+    return '$name كسب الجيم!';
+  }
+
+  @override
+  String get gameOverTie => 'تعادل على المركز الأول!';
+
+  @override
+  String get gameOverNoWinner => 'محدش جمع نقط المرة دي';
+
+  @override
+  String get gameOverYou => 'إنت';
+
+  @override
+  String gameOverPlaceSemantics(String name, int place, String points) {
+    return '$name، المركز $place، $points';
+  }
 }

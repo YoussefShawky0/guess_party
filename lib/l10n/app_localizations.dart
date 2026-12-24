@@ -3925,6 +3925,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide'**
   String get removeAdsLineHide;
+
+  /// No description provided for @secureHeroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your account'**
+  String get secureHeroTitle;
+
+  /// No description provided for @secureHeroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Link it to your email, so a new phone never means starting over.'**
+  String get secureHeroBody;
+
+  /// No description provided for @secureKeepsStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stats and badges'**
+  String get secureKeepsStats;
+
+  /// No description provided for @secureKeepsFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends and cups'**
+  String get secureKeepsFriends;
+
+  /// No description provided for @secureKeepsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in from any phone'**
+  String get secureKeepsAccess;
+
+  /// No description provided for @secureStepEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get secureStepEmail;
+
+  /// No description provided for @secureStepPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get secureStepPassword;
+
+  /// No description provided for @secureStepProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 2'**
+  String secureStepProgress(int step);
+
+  /// No description provided for @secureNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name in the game'**
+  String get secureNameLabel;
+
+  /// No description provided for @secureEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email'**
+  String get secureEmailLabel;
+
+  /// No description provided for @secureSendLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link'**
+  String get secureSendLink;
+
+  /// No description provided for @secureCheckInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get secureCheckInboxTitle;
+
+  /// No description provided for @secureCheckInboxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a confirmation link to:'**
+  String get secureCheckInboxBody;
+
+  /// No description provided for @secureCheckInboxNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link on this phone, then come back here and choose a password.'**
+  String get secureCheckInboxNext;
+
+  /// No description provided for @secureChangeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email or send again'**
+  String get secureChangeEmail;
+
+  /// No description provided for @securePasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get securePasswordLabel;
+
+  /// No description provided for @securePasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get securePasswordHint;
+
+  /// No description provided for @secureShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get secureShowPassword;
+
+  /// No description provided for @secureHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get secureHidePassword;
+
+  /// No description provided for @secureFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure account'**
+  String get secureFinish;
+
+  /// No description provided for @secureDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is safe'**
+  String get secureDoneTitle;
+
+  /// No description provided for @secureDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can log in from any phone with this email:'**
+  String get secureDoneBody;
+
+  /// No description provided for @secureDoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get secureDoneButton;
+
+  /// No description provided for @secureErrorNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get secureErrorNameEmpty;
+
+  /// No description provided for @secureErrorNameLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 2 to 20 characters'**
+  String get secureErrorNameLength;
+
+  /// No description provided for @secureErrorNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That name can\'t be used. Use letters, numbers and _ only.'**
+  String get secureErrorNameInvalid;
+
+  /// No description provided for @secureErrorEmailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get secureErrorEmailEmpty;
+
+  /// No description provided for @secureErrorEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That email doesn\'t look right. Check it again.'**
+  String get secureErrorEmailInvalid;
+
+  /// No description provided for @secureErrorPasswordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a password'**
+  String get secureErrorPasswordEmpty;
+
+  /// No description provided for @secureErrorPasswordLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 8 to 50 characters'**
+  String get secureErrorPasswordLength;
+
+  /// No description provided for @gameOverWinner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wins!'**
+  String gameOverWinner(String name);
+
+  /// No description provided for @gameOverTie.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s a tie for first!'**
+  String get gameOverTie;
+
+  /// No description provided for @gameOverNoWinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody scored this time'**
+  String get gameOverNoWinner;
+
+  /// No description provided for @gameOverYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get gameOverYou;
+
+  /// No description provided for @gameOverPlaceSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, place {place}, {points}'**
+  String gameOverPlaceSemantics(String name, int place, String points);
 }
 
 class _AppLocalizationsDelegate
