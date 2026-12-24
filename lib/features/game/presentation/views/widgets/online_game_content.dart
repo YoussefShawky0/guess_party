@@ -101,7 +101,6 @@ class OnlineGameContent extends StatelessWidget {
             VotingPhaseContent(
               round: round,
               players: players,
-              gameMode: GameConstants.gameModeOnline,
               currentUserId: gameState.currentPlayerId,
               isHost: isHost,
               isFinalizingVoting: isFinalizingVoting,

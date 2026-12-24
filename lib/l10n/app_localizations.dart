@@ -1205,7 +1205,7 @@ abstract class AppLocalizations {
   /// No description provided for @resultsAndScoringDescription.
   ///
   /// In en, this message translates to:
-  /// **'If the Imposter is caught, voters get 10 points. If the Imposter escapes, the Imposter gets 20 points.'**
+  /// **'Everyone who votes for the Imposter gets 10 points. If the Imposter escapes, the Imposter gets 20 points.'**
   String get resultsAndScoringDescription;
 
   /// No description provided for @logout.
@@ -1688,12 +1688,6 @@ abstract class AppLocalizations {
   /// **'of {total}'**
   String ofTotalRounds(int total);
 
-  /// No description provided for @viewFinalLeaderboard.
-  ///
-  /// In en, this message translates to:
-  /// **'View Final Leaderboard'**
-  String get viewFinalLeaderboard;
-
   /// No description provided for @waitingForHostLeaderboard.
   ///
   /// In en, this message translates to:
@@ -2143,6 +2137,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start Next Round'**
   String get startNextRound;
+
+  /// No description provided for @viewFinalLeaderboard.
+  ///
+  /// In en, this message translates to:
+  /// **'View Final Leaderboard'**
+  String get viewFinalLeaderboard;
 
   /// No description provided for @imposterCaughtTitle.
   ///
@@ -4201,6 +4201,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, place {place}, {points}'**
   String gameOverPlaceSemantics(String name, int place, String points);
+
+  /// No description provided for @roundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number} of {total}'**
+  String roundOf(int number, int total);
+
+  /// No description provided for @roundTalkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk and find them'**
+  String get roundTalkTitle;
+
+  /// No description provided for @roundTalkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone gives a hint without giving the word away'**
+  String get roundTalkHelp;
+
+  /// No description provided for @roundSpeakingOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking order'**
+  String get roundSpeakingOrder;
+
+  /// No description provided for @roundStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get roundStarts;
+
+  /// No description provided for @roundFinishTalking.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re done, let\'s vote'**
+  String get roundFinishTalking;
+
+  /// No description provided for @roundYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn, {name}'**
+  String roundYourTurn(String name);
+
+  /// No description provided for @roundVotePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else looks at the screen'**
+  String get roundVotePrivate;
+
+  /// No description provided for @roundVotedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} voted'**
+  String roundVotedCount(int count, int total);
+
+  /// No description provided for @roundWhoSuspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Who do you suspect?'**
+  String get roundWhoSuspect;
+
+  /// No description provided for @roundPickSuspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick someone first'**
+  String get roundPickSuspect;
+
+  /// No description provided for @roundConfirmVote.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm: {name}'**
+  String roundConfirmVote(String name);
+
+  /// No description provided for @roundAllVoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone voted!'**
+  String get roundAllVoted;
+
+  /// No description provided for @roundAllVotedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to find out who?'**
+  String get roundAllVotedHelp;
+
+  /// No description provided for @roundShowResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the result'**
+  String get roundShowResult;
+
+  /// No description provided for @roundSkipVoting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish with these votes'**
+  String get roundSkipVoting;
+
+  /// No description provided for @roundResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number} result'**
+  String roundResultTitle(int number);
+
+  /// No description provided for @roundImposterEscaped.
+  ///
+  /// In en, this message translates to:
+  /// **'The imposter escaped!'**
+  String get roundImposterEscaped;
+
+  /// No description provided for @roundImposterCaught.
+  ///
+  /// In en, this message translates to:
+  /// **'You caught the imposter!'**
+  String get roundImposterCaught;
+
+  /// No description provided for @roundImposterVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No votes out of {total}} =1{1 vote out of {total}} other{{count} votes out of {total}}}'**
+  String roundImposterVotes(int count, int total);
+
+  /// No description provided for @roundWordWas.
+  ///
+  /// In en, this message translates to:
+  /// **'The word was: {word}'**
+  String roundWordWas(String word);
+
+  /// No description provided for @roundRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking'**
+  String get roundRanking;
+
+  /// No description provided for @roundAfterRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'After round {number} of {total}'**
+  String roundAfterRounds(int number, int total);
+
+  /// No description provided for @roundGainSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Won {points} points this round'**
+  String roundGainSemantics(int points);
+
+  /// No description provided for @roundNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next round'**
+  String get roundNext;
+
+  /// No description provided for @roundYourWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Your word (tap to hide)'**
+  String get roundYourWord;
+
+  /// No description provided for @roundYourRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role (tap to hide)'**
+  String get roundYourRole;
+
+  /// No description provided for @roundCardHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get roundCardHidden;
+
+  /// No description provided for @roundTapToShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see your role'**
+  String get roundTapToShow;
+
+  /// No description provided for @roundTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get roundTime;
+
+  /// No description provided for @roundWriteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your hint'**
+  String get roundWriteHint;
+
+  /// No description provided for @roundVoteNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote now'**
+  String get roundVoteNow;
 }
 
 class _AppLocalizationsDelegate

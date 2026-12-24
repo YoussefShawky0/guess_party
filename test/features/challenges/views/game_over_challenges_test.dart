@@ -278,6 +278,6 @@ void main() {
     );
 
     expect(find.text('خلّصت تحدي!'), findsOneWidget);
-    expect(find.text('اكشف المحتال مرتين'), findsOneWidget);
+    expect(find.text('اكشف الإمبوستر مرتين'), findsOneWidget);
   });
 }

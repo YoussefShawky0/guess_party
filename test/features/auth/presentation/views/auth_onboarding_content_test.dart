@@ -44,7 +44,7 @@ void main() {
       await _pumpOnboarding(tester, locale: const Locale('ar'));
 
       expect(find.text('Guess Party', findRichText: true), findsOneWidget);
-      expect(find.text('اكتشف المحتال وسيطر على اللعبة.'), findsOneWidget);
+      expect(find.text('اكتشف الإمبوستر وسيطر على اللعبة.'), findsOneWidget);
       expect(find.text('العب كضيف'), findsOneWidget);
       expect(find.text('أدخل اسم المستخدم'), findsOneWidget);
       expect(find.text('ابدأ اللعب'), findsOneWidget);

@@ -128,6 +128,15 @@ class AppColors {
   static const Color rewardGold = Color(0xFFF5B83D); // Trophy chip face
   static const Color rewardGoldEdge = Color(0xFFB7811A); // Trophy chip edge
 
+  // Round stages: the coloured top of a round screen. Same in both themes,
+  // always with white text.
+  static const Color stageTalk = Color(0xFF1C4D8D);
+  static const Color stageVote = Color(0xFF5B3FA8);
+  static const Color stageImposter = Color(0xFF8F2020);
+  static const Color stageInnocent = Color(0xFF14532D);
+  static const Color stageHidden = Color(0xFF334155);
+  static const Color stageRing = Color(0xFFBDE8F5);
+
   // ============== Avatar Colors ==============
   static const List<Color> avatarColors = [
     Color(0xFF3F72AF), // Medium Blue

@@ -32,8 +32,8 @@ void main() {
     expect(find.text('بدء اللعبة'), findsOneWidget);
     expect(find.text('Guess Party'), findsOneWidget);
     expect(find.text('مرحبًا، زياد!'), findsOneWidget);
-    expect(find.text('هل أنت مستعد لاكتشاف المحتال؟'), findsOneWidget);
-    expect(find.text('تم اكتشاف المحتال'), findsOneWidget);
+    expect(find.text('هل أنت مستعد لاكتشاف الإمبوستر؟'), findsOneWidget);
+    expect(find.text('تم اكتشاف الإمبوستر'), findsOneWidget);
     expect(find.text('نتائج التصويت'), findsOneWidget);
     expect(find.text('الأكثر تصويتًا: زياد (2 صوتًا)'), findsOneWidget);
     final direction = tester.widget<Directionality>(

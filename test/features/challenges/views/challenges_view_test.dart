@@ -417,7 +417,7 @@ void main() {
     expect(_in('play_rounds', find.text('العب 5 جولات')), findsOneWidget);
     expect(_in('play_rounds', find.text('4 من 5')), findsOneWidget);
     expect(
-      _in('spot_impostor', find.text('اكشف المحتال مرتين')),
+      _in('spot_impostor', find.text('اكشف الإمبوستر مرتين')),
       findsOneWidget,
     );
     expect(_in('spot_impostor', find.text('تم')), findsOneWidget);
