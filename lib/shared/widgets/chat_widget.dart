@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/widgets/directional_fa_icon.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
@@ -10,16 +13,30 @@ import 'package:guess_party/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:guess_party/features/chat/presentation/cubit/chat_state.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
+/// The chat of a round. It fills the height it is given: messages on top, the
+/// input at the bottom. In the hints phase the input is also where hints are
+/// written, so [hintText] can replace the default placeholder.
 class ChatWidget extends StatelessWidget {
   final String roomId;
   final String roundId;
   final String currentPlayerId;
+
+  /// Room players, to show each sender's avatar. A sender who is not in the
+  /// list (for example someone who left) gets a letter avatar.
+  final List<Player> players;
+  final String? hintText;
+
+  /// Tighter padding, for when the keyboard leaves little room.
+  final bool compact;
 
   const ChatWidget({
     super.key,
     required this.roomId,
     required this.roundId,
     required this.currentPlayerId,
+    this.players = const [],
+    this.hintText,
+    this.compact = false,
   });
 
   @override
@@ -29,15 +46,28 @@ class ChatWidget extends StatelessWidget {
       create: (context) =>
           ChatCubit(context.read<ChatRepository>())
             ..start(roomId: roomId, roundId: roundId),
-      child: _ChatPanel(currentPlayerId: currentPlayerId),
+      child: _ChatPanel(
+        currentPlayerId: currentPlayerId,
+        players: players,
+        hintText: hintText,
+        compact: compact,
+      ),
     );
   }
 }
 
 class _ChatPanel extends StatefulWidget {
   final String currentPlayerId;
+  final List<Player> players;
+  final String? hintText;
+  final bool compact;
 
-  const _ChatPanel({required this.currentPlayerId});
+  const _ChatPanel({
+    required this.currentPlayerId,
+    required this.players,
+    required this.hintText,
+    required this.compact,
+  });
 
   @override
   State<_ChatPanel> createState() => _ChatPanelState();
@@ -54,11 +84,13 @@ class _ChatPanelState extends State<_ChatPanel> {
     super.dispose();
   }
 
+  // The list is reversed (newest at offset 0), so the latest messages stay in
+  // view on first load and when the keyboard shrinks the list.
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
+        0,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
@@ -176,26 +208,17 @@ class _ChatPanelState extends State<_ChatPanel> {
       },
       builder: (context, state) {
         final cubit = context.read<ChatCubit>();
-        return Container(
-          height: isTablet ? 400 : 300,
-          decoration: BoxDecoration(
-            color: AppColors.of(context).surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.of(context).surfaceLight.withValues(alpha: 0.2),
+        return Column(
+          children: [
+            Expanded(child: _buildMessages(context, state, cubit, isTablet)),
+            _ChatInput(
+              controller: _messageController,
+              hintText: widget.hintText ?? context.l10n.typeMessage,
+              compact: widget.compact,
+              isSending: state is ChatLoaded && state.isSending,
+              onSend: () => _sendMessage(cubit),
             ),
-          ),
-          child: Column(
-            children: [
-              _ChatHeader(isTablet: isTablet),
-              Expanded(child: _buildMessages(context, state, cubit, isTablet)),
-              _ChatInput(
-                controller: _messageController,
-                isSending: state is ChatLoaded && state.isSending,
-                onSend: () => _sendMessage(cubit),
-              ),
-            ],
-          ),
+          ],
         );
       },
     );
@@ -228,12 +251,16 @@ class _ChatPanelState extends State<_ChatPanel> {
       );
     }
 
+    // Newest first: the list is reversed so it sticks to the input. The
+    // "load older" row therefore comes last.
+    final hasOlder = loaded.nextCursor != null;
     return ListView.builder(
+      reverse: true,
       controller: _scrollController,
-      padding: const EdgeInsets.all(16),
-      itemCount: loaded.messages.length + (loaded.nextCursor == null ? 0 : 1),
+      padding: EdgeInsets.all(widget.compact ? 8 : 16),
+      itemCount: loaded.messages.length + (hasOlder ? 1 : 0),
       itemBuilder: (context, index) {
-        if (loaded.nextCursor != null && index == 0) {
+        if (index == loaded.messages.length) {
           return Center(
             child: TextButton(
               onPressed: loaded.isLoadingOlder ? null : cubit.loadOlder,
@@ -245,12 +272,14 @@ class _ChatPanelState extends State<_ChatPanel> {
             ),
           );
         }
-        final messageIndex = index - (loaded.nextCursor == null ? 0 : 1);
-        final message = loaded.messages[messageIndex];
+        final message = loaded.messages[loaded.messages.length - 1 - index];
         final isCurrentUser = message.playerId == widget.currentPlayerId;
 
         return _MessageBubble(
           message: message,
+          sender: widget.players
+              .where((player) => player.id == message.playerId)
+              .firstOrNull,
           isCurrentUser: isCurrentUser,
           isTablet: isTablet,
           onLongPress: () => _showMessageActions(cubit, message),
@@ -260,48 +289,17 @@ class _ChatPanelState extends State<_ChatPanel> {
   }
 }
 
-class _ChatHeader extends StatelessWidget {
-  final bool isTablet;
-
-  const _ChatHeader({required this.isTablet});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.3),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      child: Row(
-        children: [
-          FaIcon(
-            FontAwesomeIcons.comments,
-            color: AppColors.primary,
-            size: isTablet ? 20 : 16,
-          ),
-          const SizedBox(width: 12),
-          Text(
-            context.l10n.chat,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: isTablet ? 18 : 16,
-              color: AppColors.of(context).textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ChatInput extends StatelessWidget {
   final TextEditingController controller;
+  final String hintText;
+  final bool compact;
   final bool isSending;
   final VoidCallback onSend;
 
   const _ChatInput({
     required this.controller,
+    required this.hintText,
+    required this.compact,
     required this.isSending,
     required this.onSend,
   });
@@ -309,11 +307,8 @@ class _ChatInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.of(context).surfaceLight,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
-      ),
+      padding: EdgeInsets.all(compact ? 8 : 12),
+      decoration: BoxDecoration(color: AppColors.of(context).surfaceLight),
       child: Row(
         children: [
           Expanded(
@@ -321,7 +316,8 @@ class _ChatInput extends StatelessWidget {
               controller: controller,
               style: TextStyle(color: AppColors.of(context).textPrimary),
               decoration: InputDecoration(
-                hintText: context.l10n.typeMessage,
+                hintText: hintText,
+                hintMaxLines: 1,
                 hintStyle: TextStyle(color: AppColors.of(context).textMuted),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -367,13 +363,19 @@ class _ChatInput extends StatelessWidget {
 }
 
 class _MessageBubble extends StatelessWidget {
+  static const double _avatarSize = 28;
+
   final ChatMessage message;
+
+  /// The sender's room player, when still in the room.
+  final Player? sender;
   final bool isCurrentUser;
   final bool isTablet;
   final VoidCallback onLongPress;
 
   const _MessageBubble({
     required this.message,
+    required this.sender,
     required this.isCurrentUser,
     required this.isTablet,
     required this.onLongPress,
@@ -381,47 +383,71 @@ class _MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bubble = GestureDetector(
+      onLongPress: onLongPress,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.7,
+        ),
+        decoration: BoxDecoration(
+          color: isCurrentUser
+              ? AppColors.primary
+              : AppColors.of(context).surfaceLight,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!isCurrentUser)
+              Text(
+                message.username,
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: isTablet ? 13 : 12,
+                ),
+              ),
+            if (!isCurrentUser) const SizedBox(height: 4),
+            Text(
+              message.content,
+              style: TextStyle(
+                color: AppColors.of(context).textPrimary,
+                fontSize: isTablet ? 16 : 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
     return Align(
       alignment: isCurrentUser
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
-      child: GestureDetector(
-        onLongPress: onLongPress,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.7,
-          ),
-          decoration: BoxDecoration(
-            color: isCurrentUser
-                ? AppColors.primary
-                : AppColors.of(context).surfaceLight,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!isCurrentUser)
-                Text(
-                  message.username,
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: isTablet ? 13 : 12,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: isCurrentUser
+            ? bubble
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  PlayerAvatar(
+                    key: Key('chat-avatar-${message.id}'),
+                    name: message.username,
+                    size: _avatarSize,
+                    avatarId: sender == null
+                        ? null
+                        : AvatarCatalog.resolve(
+                            sender!.avatarId,
+                            seed: sender!.userId,
+                          ),
                   ),
-                ),
-              if (!isCurrentUser) const SizedBox(height: 4),
-              Text(
-                message.content,
-                style: TextStyle(
-                  color: AppColors.of(context).textPrimary,
-                  fontSize: isTablet ? 16 : 14,
-                ),
+                  const SizedBox(width: 8),
+                  Flexible(child: bubble),
+                ],
               ),
-            ],
-          ),
-        ),
       ),
     );
   }

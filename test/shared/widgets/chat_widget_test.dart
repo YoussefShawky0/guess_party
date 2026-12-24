@@ -57,9 +57,61 @@ void main() {
     expect(repository.muteCalls, ['other-player:true']);
     expect(find.text('hello'), findsNothing);
   });
+
+  testWidgets('older messages load from the end of the reversed list', (
+    tester,
+  ) async {
+    final repository = WidgetFakeChatRepository(
+      pages: [
+        ChatPage(
+          messages: [chatMessage('new', playerId: 'other-player')],
+          nextCursor: ChatCursor(createdAt: DateTime.utc(2026), id: 'new'),
+        ),
+        ChatPage(
+          messages: [
+            chatMessage(
+              'old',
+              playerId: 'other-player',
+              content: 'older one',
+              createdAt: DateTime.utc(2025),
+            ),
+          ],
+          nextCursor: null,
+        ),
+      ],
+    );
+    await tester.pumpWidget(chatHarness(repository));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Load older messages'), findsOneWidget);
+    await tester.tap(find.text('Load older messages'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('older one'), findsOneWidget);
+    expect(find.text('Load older messages'), findsNothing);
+    // Oldest on top, newest at the bottom, next to the input.
+    expect(
+      tester.getTopLeft(find.text('older one')).dy,
+      lessThan(tester.getTopLeft(find.text('hello')).dy),
+    );
+  });
+
+  testWidgets('the hint text replaces the placeholder and no header shows', (
+    tester,
+  ) async {
+    final repository = WidgetFakeChatRepository(
+      pages: const [ChatPage(messages: [], nextCursor: null)],
+    );
+    await tester.pumpWidget(chatHarness(repository, hintText: 'Write a hint'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Write a hint'), findsOneWidget);
+    expect(find.text('Type a message'), findsNothing);
+    expect(find.text('Chat'), findsNothing);
+  });
 }
 
-Widget chatHarness(ChatRepository repository) {
+Widget chatHarness(ChatRepository repository, {String? hintText}) {
   return MaterialApp(
     theme: ThemeData(
       extensions: const <ThemeExtension<dynamic>>[AppColorsTheme.dark],
@@ -67,10 +119,11 @@ Widget chatHarness(ChatRepository repository) {
     home: Scaffold(
       body: RepositoryProvider<ChatRepository>.value(
         value: repository,
-        child: const ChatWidget(
+        child: ChatWidget(
           roomId: 'room-1',
           roundId: 'round-1',
           currentPlayerId: 'current-player',
+          hintText: hintText,
         ),
       ),
     ),
@@ -81,6 +134,8 @@ ChatMessage chatMessage(
   String id, {
   String playerId = 'current-player',
   String username = 'Current',
+  String content = 'hello',
+  DateTime? createdAt,
 }) {
   return ChatMessage(
     id: id,
@@ -88,8 +143,8 @@ ChatMessage chatMessage(
     roundId: 'round-1',
     playerId: playerId,
     username: username,
-    content: 'hello',
-    createdAt: DateTime.utc(2026, 1, 1),
+    content: content,
+    createdAt: createdAt ?? DateTime.utc(2026, 1, 1),
   );
 }
 
