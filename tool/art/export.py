@@ -1,0 +1,63 @@
+"""Draws the game art from crew.js and icons.js into assets/.
+
+Usage: python tool/art/export.py <chrome-or-edge.exe>
+Needs Pillow. The drawings live in the .js files; never edit the PNGs by hand.
+"""
+
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+
+ART = Path(__file__).resolve().parent
+ASSETS = ART.parent.parent / "assets"
+POSES = [
+    *(f"{who}_{pose}" for who in ("tall", "box", "round", "pear") for pose in ("calm", "look", "shock")),
+    *(f"imposter_{pose}" for pose in ("calm", "watched", "panic", "hide")),
+]
+ICONS = "stats cup target friends store words medal shield clock mask settings door".split()
+
+
+def shoot(browser: str, name: str, width: int, height: int, scale: int) -> Image.Image:
+    with tempfile.TemporaryDirectory() as folder:
+        target = Path(folder) / "shot.png"
+        subprocess.run(
+            [
+                browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                "--allow-file-access-from-files", "--default-background-color=00000000",
+                f"--force-device-scale-factor={scale}", f"--window-size={max(width, 600)},{max(height, 500)}",
+                "--virtual-time-budget=3000", f"--screenshot={target}", (ART / "sheet.html").as_uri() + "?" + name,
+            ],
+            check=True, capture_output=True, timeout=60,
+        )
+        image = Image.open(target).convert("RGBA")
+        image.load()
+    return image.crop((0, 0, width * scale, height * scale))
+
+
+def save(image: Image.Image, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.quantize(128, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
+
+
+def cells(image: Image.Image, names, columns: int, width: int, height: int):
+    for index, name in enumerate(names):
+        x, y = index % columns * width, index // columns * height
+        yield name, image.crop((x, y, x + width, y + height))
+
+
+def main() -> None:
+    browser = sys.argv[1]
+    for name, cell in cells(shoot(browser, "crew", 600, 760, 3), POSES, 4, 450, 570):
+        save(cell, ASSETS / "images/crew" / f"{name}.png")
+    for name, cell in cells(shoot(browser, "cards", 300, 120, 3), ("card_word", "card_imposter"), 2, 360, 360):
+        save(cell, ASSETS / "images/crew" / f"{name}.png")
+    save(shoot(browser, "group", 625, 311, 2), ASSETS / "images/crew/group.png")
+    for name, cell in cells(shoot(browser, "icons", 1152, 384, 1), ICONS, 6, 192, 192):
+        save(cell, ASSETS / "icons/feature" / f"{name}.png")
+
+
+if __name__ == "__main__":
+    main()

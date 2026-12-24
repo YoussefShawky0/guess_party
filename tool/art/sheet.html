@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:B;src:url("../../assets/fonts/BalooBhaijaan2-Variable.ttf");font-weight:400 800}body{margin:0;background:transparent}svg{position:absolute;left:0;top:0}</style><body><script src="icons.js"></script><script src="crew.js"></script><script>
+/* One picture per page: sheet.html?name. export.py takes the pictures. */
+const W=150,H=190,name=location.search.slice(1);
+const out=(w,h,vb,body)=>document.body.innerHTML=`<svg width="${w}" height="${h}" viewBox="${vb}">${body}</svg>`;
+const cell=(k,o,i)=>`<g transform="translate(${i%4*W+75} ${(i/4|0)*H+185})">${CREW[k](o)}</g>`;
+const POSES=[
+['tall',{lx:4,m:'smile'}],['tall',{lx:6,m:'flat'}],['tall',{lx:6,m:'o'}],
+['box',{lx:-4}],['box',{lx:7}],['box',{lx:7,m:'worry'}],
+['round',{lx:-3,m:'smile'}],['round',{lx:-6,m:'smile'}],['round',{lx:-6,m:'o'}],
+['pear',{lx:-3,ly:3}],['pear',{lx:-5}],['pear',{lx:-5,ly:-2,m:'o'}],
+['imp',{lx:-7,ly:1,sweat:0}],['imp',{lx:5,m:'smile',raise:3}],['imp',{lx:0,m:'worry',raise:6}],['imp',{lx:0,ly:-3,m:'worry',raise:9,sweat:0}]];
+const group=(s=1)=>`${put('tall',62,196,.88,{lx:4,m:'smile'},-5)}${put('round',352,198,.9,{lx:-5,m:'o'},5)}${put('box',122,204,.86,{lx:6},-2)}${put('pear',290,202,.88,{lx:-5},3)}${put('imp',208,206,1.12,{lx:-6})}`;
+if(name=='crew')out(W*4,H*4,`0 0 ${W*4} ${H*4}`,POSES.map(([k,o],i)=>cell(k,o,i)).join(''));
+if(name=='cards')out(300,120,'0 0 300 120',`${card(60,60,0,'#fff',words)}${card(180,60,0,'#ef4444',q())}${hand(151,66,'#ef4444')}${hand(209,62,'#ef4444')}`);
+if(name=='group')out(625,311,'0 0 420 209',group());
+if(name=='icons')document.body.innerHTML=`<div style="width:1152px;display:flex;flex-wrap:wrap">${['stats','cup','target','friends','store','words','medal','shield','clock','mask','settings','door'].map(k=>`<svg style="position:static" width=192 height=192 viewBox="-7 -7 114 114">${IC[k]}</svg>`).join('')}</div>`;
+</script></body>
