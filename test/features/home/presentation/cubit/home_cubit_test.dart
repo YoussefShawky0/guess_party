@@ -217,6 +217,132 @@ void main() {
     });
   });
 
+  group('refreshUserInfo', () {
+    late _RefreshRepository repository;
+    late HomeCubit cubit;
+
+    setUp(() {
+      repository = _RefreshRepository();
+      cubit = _buildCubit(repository);
+      addTearDown(cubit.close);
+    });
+
+    UserInfo server({String? avatarId = 'a01', String id = 'u1'}) => UserInfo(
+      id: id,
+      username: 'Sam',
+      isAnonymous: false,
+      email: 's@example.com',
+      isLegacyAccount: false,
+      needsPassword: true,
+      avatarId: avatarId,
+    );
+
+    String? shown() => (cubit.state as HomeLoaded).userInfo.avatarId;
+
+    test('applies the fresh account without a loading state', () async {
+      await cubit.loadUserInfo();
+      final states = <HomeState>[];
+      final sub = cubit.stream.listen(states.add);
+      repository.next = server();
+
+      await cubit.refreshUserInfo();
+      await Future<void>.delayed(Duration.zero);
+      await sub.cancel();
+
+      expect(states, hasLength(1));
+      expect(states.single, isA<HomeLoaded>());
+      expect((cubit.state as HomeLoaded).userInfo.needsPassword, isTrue);
+    });
+
+    test('does not repeat an old avatar-save failure', () async {
+      await cubit.loadUserInfo();
+      final save = cubit.changeAvatar('a07');
+      await repository.waitForCall(0);
+      repository.finish(0, ok: false);
+      await save;
+      expect((cubit.state as HomeLoaded).avatarSaveFailed, isTrue);
+      repository.next = server();
+
+      await cubit.refreshUserInfo();
+
+      final state = cubit.state as HomeLoaded;
+      expect(state.avatarSaveFailed, isFalse);
+      expect(state.userInfo.needsPassword, isTrue);
+    });
+
+    test('does nothing unless Home is loaded', () async {
+      await cubit.refreshUserInfo();
+
+      expect(cubit.state, isA<HomeInitial>());
+      expect(repository.loads, 0);
+    });
+
+    test('ignores a failure and keeps what is shown', () async {
+      await cubit.loadUserInfo();
+      final before = cubit.state;
+      repository.fail = true;
+
+      await cubit.refreshUserInfo();
+
+      expect(cubit.state, before);
+    });
+
+    test('ignores an answer for another account', () async {
+      await cubit.loadUserInfo();
+      final before = cubit.state;
+      repository.next = server(id: 'other');
+
+      await cubit.refreshUserInfo();
+
+      expect(cubit.state, before);
+    });
+
+    test('keeps the picked avatar while its save runs', () async {
+      await cubit.loadUserInfo();
+      final save = cubit.changeAvatar('a07');
+      await repository.waitForCall(0);
+      repository.next = server();
+
+      await cubit.refreshUserInfo();
+
+      expect(shown(), 'a07');
+      expect((cubit.state as HomeLoaded).userInfo.needsPassword, isTrue);
+
+      repository.finish(0, ok: false);
+      await save;
+      // The failed save falls back to what the server had before it.
+      expect(shown(), 'a01');
+    });
+
+    test('keeps the avatar of a save started during the fetch', () async {
+      await cubit.loadUserInfo();
+      repository.fetchGate = Completer<void>();
+      repository.next = server();
+      final refresh = cubit.refreshUserInfo();
+
+      final save = cubit.changeAvatar('a07');
+      await repository.waitForCall(0);
+      repository.fetchGate!.complete();
+      await refresh;
+
+      expect(shown(), 'a07');
+      expect((cubit.state as HomeLoaded).userInfo.needsPassword, isTrue);
+      repository.finish(0, ok: true);
+      await save;
+    });
+
+    test('does not emit after the cubit closes', () async {
+      await cubit.loadUserInfo();
+      repository.fetchGate = Completer<void>();
+      repository.next = server();
+      final refresh = cubit.refreshUserInfo();
+      await cubit.close();
+      repository.fetchGate!.complete();
+
+      await expectLater(refresh, completes);
+    });
+  });
+
   test('does not emit when sign out finishes after the cubit closes', () async {
     final repository = _ControlledHomeRepository();
     final cubit = _buildCubit(repository);
@@ -293,6 +419,21 @@ class _GateRepository extends _AvatarRepository {
     while (_gates.length <= index) {
       await Future<void>.delayed(Duration.zero);
     }
+  }
+}
+
+/// Reads can fail or wait; saves wait like [_GateRepository].
+class _RefreshRepository extends _GateRepository {
+  bool fail = false;
+  int loads = 0;
+  Completer<void>? fetchGate;
+
+  @override
+  Future<Either<Failure, UserInfo>> getCurrentUser() async {
+    loads++;
+    await fetchGate?.future;
+    if (fail) return const Left<Failure, UserInfo>(ServerFailure('boom'));
+    return super.getCurrentUser();
   }
 }
 

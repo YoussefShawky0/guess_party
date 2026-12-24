@@ -1076,6 +1076,12 @@ abstract class AppLocalizations {
   /// **'Link a real recovery email'**
   String get linkRecoveryEmail;
 
+  /// No description provided for @secureFinishAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish securing your account'**
+  String get secureFinishAccount;
+
   /// No description provided for @createAccount.
   ///
   /// In en, this message translates to:
@@ -3973,6 +3979,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change email or send again'**
   String get secureChangeEmail;
+
+  /// No description provided for @secureChoosePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Just the password left'**
+  String get secureChoosePasswordTitle;
+
+  /// No description provided for @secureChoosePasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is confirmed. Choose a password to sign in on any phone:'**
+  String get secureChoosePasswordBody;
 
   /// No description provided for @securePasswordLabel.
   ///

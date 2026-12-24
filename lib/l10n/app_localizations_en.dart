@@ -531,6 +531,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkRecoveryEmail => 'Link a real recovery email';
 
   @override
+  String get secureFinishAccount => 'Finish securing your account';
+
+  @override
   String get createAccount => 'Create Account';
 
   @override
@@ -2318,6 +2321,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get secureChangeEmail => 'Change email or send again';
+
+  @override
+  String get secureChoosePasswordTitle => 'Just the password left';
+
+  @override
+  String get secureChoosePasswordBody =>
+      'Your email is confirmed. Choose a password to sign in on any phone:';
 
   @override
   String get securePasswordLabel => 'Password';

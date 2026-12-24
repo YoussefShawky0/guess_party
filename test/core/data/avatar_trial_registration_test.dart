@@ -110,6 +110,8 @@ class _SignedOutSession implements AuthSessionService {
   @override
   bool get isLegacyAccount => false;
   @override
+  bool get needsPassword => false;
+  @override
   bool get isEmailVerified => false;
   @override
   bool get hasPasswordRecoverySession => false;

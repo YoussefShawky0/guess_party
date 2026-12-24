@@ -70,7 +70,7 @@ class HomeTopBar extends StatelessWidget {
                       seed: user.id,
                     ),
                     size: 28,
-                    showDot: user.isAnonymous || user.isLegacyAccount,
+                    showDot: user.canSecure,
                   ),
                   label: user.username,
                 ),

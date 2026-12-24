@@ -35,6 +35,9 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
           'Guest';
       final email = user.email;
       final avatarId = user.userMetadata?['avatar_id'];
+      final isLegacy =
+          !user.isAnonymous &&
+          (email?.toLowerCase().endsWith('@guessparty.com') ?? false);
 
       return UserInfo(
         avatarId: avatarId is String && AvatarCatalog.isValid(avatarId)
@@ -44,9 +47,11 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
         username: username,
         isAnonymous: user.isAnonymous,
         email: email,
-        isLegacyAccount:
+        isLegacyAccount: isLegacy,
+        needsPassword:
             !user.isAnonymous &&
-            (email?.toLowerCase().endsWith('@guessparty.com') ?? false),
+            !isLegacy &&
+            user.userMetadata?[needsPasswordKey] == true,
       );
     } catch (e) {
       throw Exception('Failed to get current user: $e');

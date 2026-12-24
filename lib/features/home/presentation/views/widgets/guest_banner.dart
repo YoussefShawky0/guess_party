@@ -10,10 +10,18 @@ import 'package:guess_party/l10n/l10n.dart';
 /// One-line dismissible "Secure your account to keep your stats" banner.
 /// The dismissal is remembered per user in [store].
 class GuestBanner extends StatefulWidget {
-  const GuestBanner({super.key, required this.userId, required this.store});
+  const GuestBanner({
+    super.key,
+    required this.userId,
+    required this.store,
+    this.onReturned,
+  });
 
   final String userId;
   final GuestBannerStore store;
+
+  /// Called when the player comes back from the secure-account page.
+  final VoidCallback? onReturned;
 
   @override
   State<GuestBanner> createState() => _GuestBannerState();
@@ -38,6 +46,11 @@ class _GuestBannerState extends State<GuestBanner> {
     }
     if (!mounted) return;
     setState(() => _dismissed = dismissed);
+  }
+
+  Future<void> _open() async {
+    await context.push(AppRoutes.accountUpgrade);
+    if (mounted) widget.onReturned?.call();
   }
 
   Future<void> _dismiss() async {
@@ -77,7 +90,7 @@ class _GuestBannerState extends State<GuestBanner> {
           Expanded(
             child: InkWell(
               key: const Key('home-guest-banner-open'),
-              onTap: () => context.push(AppRoutes.accountUpgrade),
+              onTap: _open,
               child: Padding(
                 padding: EdgeInsetsDirectional.symmetric(
                   vertical: tokens.spacing.md,

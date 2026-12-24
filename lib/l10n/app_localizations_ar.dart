@@ -530,6 +530,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get linkRecoveryEmail => 'ربط بريد استرداد حقيقي';
 
   @override
+  String get secureFinishAccount => 'كمّل تأمين حسابك';
+
+  @override
   String get createAccount => 'إنشاء حساب';
 
   @override
@@ -2346,6 +2349,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get secureChangeEmail => 'غيّر الإيميل أو ابعت تاني';
+
+  @override
+  String get secureChoosePasswordTitle => 'فاضل كلمة السر';
+
+  @override
+  String get secureChoosePasswordBody =>
+      'إيميلك اتأكد. اختار كلمة سر عشان تدخل من أي موبايل:';
 
   @override
   String get securePasswordLabel => 'كلمة السر';
