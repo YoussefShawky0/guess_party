@@ -9,6 +9,7 @@ import 'package:guess_party/features/friends/domain/entities/friend_relation.dar
 import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
 import 'package:guess_party/features/game/presentation/views/game_over_view.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/friend_add_control.dart';
+import 'package:guess_party/features/game/presentation/views/widgets/game_over_ranking.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/leaderboard_list_widget.dart';
 
 import '../../../helpers/game_ui_helpers.dart';
@@ -281,8 +282,9 @@ void main() {
         home: Scaffold(
           body: SingleChildScrollView(
             child: LeaderboardListWidget(
-              players: players,
-              playerScores: _scores,
+              standings: rankGameOverPlayers(players, _scores),
+              currentUserId: null,
+              reserveFriendControl: true,
               friendControlBuilder: (p) => FriendAddControl(
                 name: p.username,
                 relation: FriendRelation.none,

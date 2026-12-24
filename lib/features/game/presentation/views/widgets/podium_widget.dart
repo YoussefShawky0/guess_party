@@ -1,223 +1,315 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
-import 'package:guess_party/features/game/presentation/views/widgets/friend_add_control.dart';
-import 'package:guess_party/shared/design/avatar_catalog.dart';
-import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/l10n/l10n.dart';
 
-class PodiumWidget extends StatelessWidget {
-  /// Top 3 players already sorted by score descending (index 0 = 1st place)
-  final List<Player> topPlayers;
-  final Map<String, int> playerScores;
+import 'friend_add_control.dart';
+import 'game_over_player.dart';
+import 'game_over_ranking.dart';
+import 'podium_effects.dart';
 
-  /// Optional friend control per player (Online Mode). It sits above the
-  /// score badge, so it never covers the avatar or the name.
-  final Widget Function(Player player)? friendControlBuilder;
-
+class PodiumWidget extends StatefulWidget {
   const PodiumWidget({
     super.key,
-    required this.topPlayers,
-    required this.playerScores,
+    required this.standings,
+    required this.currentUserId,
+    required this.reserveFriendControl,
     this.friendControlBuilder,
   });
 
+  /// At most three, already ranked. The first one has scored.
+  final List<RankedPlayer> standings;
+  final String? currentUserId;
+  final bool reserveFriendControl;
+  final Widget Function(Player player)? friendControlBuilder;
+
+  @override
+  State<PodiumWidget> createState() => _PodiumWidgetState();
+}
+
+/// Second, first, third.
+const _columns = [1, 0, 2];
+
+class _PodiumWidgetState extends State<PodiumWidget>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _entrance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _entrance.value = 1;
+    } else if (!_started) {
+      _entrance.forward();
+    }
+    _started = true;
+  }
+
+  @override
+  void dispose() {
+    _entrance.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final first = topPlayers.isNotEmpty ? topPlayers[0] : null;
-    final second = topPlayers.length > 1 ? topPlayers[1] : null;
-    final third = topPlayers.length > 2 ? topPlayers[2] : null;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    final standings = widget.standings;
+    if (standings.isEmpty) return const SizedBox.shrink();
+    final tokens = GameTokens.of(context);
+    return Stack(
       children: [
-        // 2nd place — left
-        Expanded(
-          child: second != null
-              ? _PodiumBar(
-                  player: second,
-                  rank: 2,
-                  score: playerScores[second.id] ?? 0,
-                  barHeight: 148,
-                  barColor: AppColors.of(context).surfaceLight,
-                  medalColor: AppColors.silverMedal,
-                  showCrown: true,
-                  crownColor: AppColors.silverMedal,
-                  avatarIndex: 1,
-                  friendControlBuilder: friendControlBuilder,
-                )
-              : const SizedBox(),
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: PodiumRaysPainter(tokens.reward.gold, [
+                for (final (column, index) in _columns.indexed)
+                  if (index < standings.length && standings[index].place == 1)
+                    Directionality.of(context) == TextDirection.ltr
+                        ? column
+                        : 2 - column,
+              ]),
+            ),
+          ),
         ),
-        // 1st place — center (tallest)
-        Expanded(
-          child: first != null
-              ? _PodiumBar(
-                  player: first,
-                  rank: 1,
-                  score: playerScores[first.id] ?? 0,
-                  barHeight: 190,
-                  barColor: AppColors.primary,
-                  medalColor: AppColors.goldMedal,
-                  avatarIndex: 0,
-                  showCrown: true,
-                  crownColor: AppColors.goldMedal,
-                  friendControlBuilder: friendControlBuilder,
-                )
-              : const SizedBox(),
-        ),
-        // 3rd place — right (shortest)
-        Expanded(
-          child: third != null
-              ? _PodiumBar(
-                  player: third,
-                  rank: 3,
-                  score: playerScores[third.id] ?? 0,
-                  barHeight: 112,
-                  barColor: AppColors.primaryDark,
-                  medalColor: AppColors.bronzeMedal,
-                  showCrown: true,
-                  avatarIndex: 2,
-                  crownColor: AppColors.bronzeMedal,
-                  friendControlBuilder: friendControlBuilder,
-                )
-              : const SizedBox(),
+        if (!MediaQuery.disableAnimationsOf(context))
+          Positioned.fill(
+            child: ClipRect(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: PodiumConfettiPainter(_entrance, [
+                    tokens.reward.gold,
+                    AppColors.primaryLight,
+                    AppColors.success,
+                    AppColors.error,
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final index in _columns) ...[
+              if (index != 1) SizedBox(width: tokens.spacing.sm),
+              Expanded(
+                child: index >= standings.length
+                    ? const SizedBox.shrink()
+                    : _PodiumPlace(
+                        entry: standings[index],
+                        index: index,
+                        entrance: _entrance,
+                        isMe: _isMe(standings[index].player),
+                        reserveFriendControl: widget.reserveFriendControl,
+                        friendControl: widget.friendControlBuilder?.call(
+                          standings[index].player,
+                        ),
+                      ),
+              ),
+            ],
+          ],
         ),
       ],
     );
   }
+
+  bool _isMe(Player player) =>
+      widget.currentUserId != null && player.userId == widget.currentUserId;
 }
 
-class _PodiumBar extends StatelessWidget {
-  final Player player;
-  final int rank;
-  final int score;
-  final double barHeight;
-  final Color barColor;
-  final Color medalColor;
-  final int avatarIndex;
-  final bool showCrown;
-  final Color crownColor;
-  final Widget Function(Player player)? friendControlBuilder;
-
-  const _PodiumBar({
-    required this.player,
-    required this.rank,
-    required this.score,
-    required this.barHeight,
-    required this.barColor,
-    required this.medalColor,
-    required this.avatarIndex,
-    this.showCrown = false,
-    this.crownColor = AppColors.goldMedal,
-    this.friendControlBuilder,
+class _PodiumPlace extends StatelessWidget {
+  const _PodiumPlace({
+    required this.entry,
+    required this.index,
+    required this.entrance,
+    required this.isMe,
+    required this.reserveFriendControl,
+    required this.friendControl,
   });
+
+  final RankedPlayer entry;
+  final int index;
+  final Animation<double> entrance;
+  final bool isMe;
+  final bool reserveFriendControl;
+  final Widget? friendControl;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        if (friendControlBuilder != null)
-          // Fixed height, so the podium does not jump when the control
-          // appears after the relations load.
-          SizedBox(
-            height: friendAddControlSize,
-            child: friendControlBuilder!(player),
-          ),
-        // Score badge
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            color: AppColors.scoreBadgeBg,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.circle,
-                color: rank == 1 ? AppColors.scoreBadgeText : medalColor,
-                size: 9,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                '$score',
-                style: TextStyle(
-                  color: AppColors.scoreBadgeText,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
+    final colors = AppColors.of(context);
+    final tokens = GameTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final winner = entry.place == 1;
+    final avatarSize = winner ? 88.0 : 64.0;
+    final (face, edge, ink) = switch (entry.place) {
+      1 when winner => (
+        tokens.reward.gold,
+        tokens.reward.edge,
+        AppColors.textDark,
+      ),
+      3 => (tokens.secondaryFace, tokens.secondaryEdge, tokens.secondaryOn),
+      _ => (tokens.primaryFace, tokens.primaryEdge, tokens.primaryOn),
+    };
+    final blockHeight = switch (entry.place) {
+      1 => 148.0,
+      2 => 114.0,
+      _ => 88.0,
+    };
+    final radius = BorderRadius.circular(tokens.radius.md);
+    final riseStart = (2 - index) * .12;
+    final rise = Interval(
+      riseStart,
+      riseStart + .25,
+      curve: Curves.easeOutCubic,
+    );
+    final crownDrop = Interval(.49, .73, curve: tokens.motion.bounce);
+    final nameStyle = TextStyle(
+      color: colors.textPrimary,
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      height: 1.2,
+    );
+
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      sortKey: OrdinalSortKey(index.toDouble()),
+      child: Column(
+        children: [
+          Semantics(
+            label: gameOverPlayerLabel(context, entry, isMe),
+            excludeSemantics: true,
+            child: Column(
+              children: [
+                Stack(
+                  alignment: Alignment.topCenter,
+                  clipBehavior: Clip.none,
+                  children: [
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(top: winner ? 16 : 0),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: GameOverAvatar(entry: entry, size: avatarSize),
+                      ),
+                    ),
+                    // On the avatar, so it moves no name and no block.
+                    if (isMe)
+                      const Positioned(bottom: -6, child: GameOverYouTag()),
+                    if (winner)
+                      AnimatedBuilder(
+                        animation: entrance,
+                        child: FaIcon(
+                          FontAwesomeIcons.crown,
+                          size: 28,
+                          color: face,
+                        ),
+                        builder: (context, child) => Opacity(
+                          opacity: const Interval(
+                            .49,
+                            .57,
+                          ).transform(entrance.value),
+                          child: Transform.translate(
+                            offset: Offset(
+                              0,
+                              -18 * (1 - crownDrop.transform(entrance.value)),
+                            ),
+                            child: child,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        // Crown for 1st place
-        if (showCrown)
-          Icon(Icons.workspace_premium, color: crownColor, size: 26)
-        else
-          const SizedBox(height: 26),
-        const SizedBox(height: 4),
-        // Avatar circle
-        Container(
-          width: 62,
-          height: 62,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: medalColor, width: 2.5),
-          ),
-          child: PlayerAvatar(
-            name: player.username,
-            size: 57,
-            avatarId: AvatarCatalog.resolve(
-              player.avatarId,
-              seed: player.userId,
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        // Podium bar
-        Container(
-          width: double.infinity,
-          height: barHeight,
-          decoration: BoxDecoration(
-            color: barColor,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(16),
-              topRight: Radius.circular(16),
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  '$rank',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 44,
-                    fontWeight: FontWeight.bold,
+                SizedBox(height: tokens.spacing.xs),
+                // Reserve two lines so ties stay level with long and short names.
+                SizedBox(
+                  height: MediaQuery.textScalerOf(context).scale(14) * 1.2 * 2,
+                  child: Center(
+                    child: Text(
+                      entry.player.username,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      strutStyle: StrutStyle.fromTextStyle(
+                        nameStyle,
+                        forceStrutHeight: true,
+                      ),
+                      style: nameStyle,
+                    ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12, left: 4, right: 4),
-                child: Text(
-                  player.username,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                SizedBox(height: tokens.spacing.xs),
+                ClipRect(
+                  child: AnimatedBuilder(
+                    animation: entrance,
+                    child: Container(
+                      width: double.infinity,
+                      height: blockHeight,
+                      padding: EdgeInsetsDirectional.only(
+                        bottom: tokens.button.depth,
+                      ),
+                      decoration: BoxDecoration(
+                        color: edge,
+                        borderRadius: radius,
+                      ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: face,
+                          borderRadius: radius,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(tokens.spacing.sm),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '${entry.place}',
+                                  style: textTheme.headlineMedium?.copyWith(
+                                    color: ink,
+                                    fontSize: winner ? 48 : 38,
+                                    height: 1,
+                                  ),
+                                ),
+                                Text(
+                                  context.l10n.scorePoints(entry.score),
+                                  style: TextStyle(
+                                    color: ink,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    builder: (context, child) => Transform.translate(
+                      offset: Offset(
+                        0,
+                        blockHeight * (1 - rise.transform(entrance.value)),
+                      ),
+                      child: child,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+          if (reserveFriendControl)
+            SizedBox.square(
+              dimension: friendAddControlSize,
+              child: friendControl,
+            ),
+        ],
+      ),
     );
   }
 }

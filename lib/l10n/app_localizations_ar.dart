@@ -2420,7 +2420,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String gameOverWinner(String name) {
-    return '$name كسب الجيم!';
+    return 'مبروك يا $name!';
   }
 
   @override

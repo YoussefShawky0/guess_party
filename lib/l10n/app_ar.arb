@@ -695,7 +695,7 @@
   "secureErrorEmailInvalid": "الإيميل ده مش مظبوط. راجعه تاني.",
   "secureErrorPasswordEmpty": "اكتب كلمة سر",
   "secureErrorPasswordLength": "كلمة السر لازم تكون من 8 لـ 50 حرف",
-  "gameOverWinner": "{name} كسب الجيم!",
+  "gameOverWinner": "مبروك يا {name}!",
   "gameOverTie": "تعادل على المركز الأول!",
   "gameOverNoWinner": "محدش جمع نقط المرة دي",
   "gameOverYou": "إنت",
