@@ -59,6 +59,8 @@ void main() {
 
       expect(result, 'legacy-uid');
       expect(api.currentUser?.id, 'legacy-uid');
+      // A legacy account already has a password.
+      expect(api.lastNeedsPassword, isFalse);
     });
 
     test('guest upgrade preserves the anonymous UID', () async {
@@ -74,6 +76,7 @@ void main() {
 
       expect(result, 'guest-uid');
       expect(api.currentUser?.id, 'guest-uid');
+      expect(api.lastNeedsPassword, isTrue);
     });
 
     test('identity-changing upgrade is rejected instead of merged', () async {
@@ -173,6 +176,7 @@ class FakeAuthApiClient implements AuthApiClient {
   final String? updateResultId;
   String? lastEmail;
   String? lastDisplayName;
+  bool? lastNeedsPassword;
   int passwordUpdates = 0;
   int _sequence = 0;
 
@@ -225,9 +229,11 @@ class FakeAuthApiClient implements AuthApiClient {
   Future<AuthUserSnapshot> updateEmail({
     required String email,
     required String displayName,
+    required bool needsPassword,
   }) async {
     lastEmail = email;
     lastDisplayName = displayName;
+    lastNeedsPassword = needsPassword;
     final existing = current!;
     current = user(
       id: updateResultId ?? existing.id,

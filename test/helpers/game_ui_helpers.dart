@@ -138,3 +138,12 @@ const fullUser = UserInfo(
   email: 'sam@example.com',
   isLegacyAccount: false,
 );
+
+const needsPasswordUser = UserInfo(
+  id: 'u1',
+  username: 'Sam',
+  isAnonymous: false,
+  email: 'sam@example.com',
+  isLegacyAccount: false,
+  needsPassword: true,
+);

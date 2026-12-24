@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/services/auth_session_service.dart';
+
 const authCallbackUrl = 'io.supabase.guessparty://login-callback';
 const legacyAccountDomain = 'guessparty.com';
 
@@ -43,6 +45,7 @@ abstract interface class AuthApiClient {
   Future<AuthUserSnapshot> updateEmail({
     required String email,
     required String displayName,
+    required bool needsPassword,
   });
   Future<AuthUserSnapshot> updatePassword(String password);
   Future<void> requestPasswordReset(String email);
@@ -98,11 +101,15 @@ class SupabaseAuthApiClient implements AuthApiClient {
   Future<AuthUserSnapshot> updateEmail({
     required String email,
     required String displayName,
+    required bool needsPassword,
   }) async {
     final response = await _client.auth.updateUser(
       UserAttributes(
         email: email,
-        data: _metadata(displayName, isGuest: false),
+        data: {
+          ..._metadata(displayName, isGuest: false),
+          if (needsPassword) needsPasswordKey: true,
+        },
       ),
       emailRedirectTo: authCallbackUrl,
     );
@@ -112,7 +119,7 @@ class SupabaseAuthApiClient implements AuthApiClient {
   @override
   Future<AuthUserSnapshot> updatePassword(String password) async {
     final response = await _client.auth.updateUser(
-      UserAttributes(password: password),
+      UserAttributes(password: password, data: {needsPasswordKey: false}),
     );
     return _requireUser(response.user);
   }

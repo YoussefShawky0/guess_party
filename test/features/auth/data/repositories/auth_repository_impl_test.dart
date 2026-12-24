@@ -55,6 +55,8 @@ class FakeAuthSessionService implements AuthSessionService {
   @override
   bool get isLegacyAccount => false;
   @override
+  bool get needsPassword => false;
+  @override
   String? get currentEmail => null;
   @override
   String? get currentUserId => null;

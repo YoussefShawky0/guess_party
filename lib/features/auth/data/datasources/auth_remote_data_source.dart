@@ -99,6 +99,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final updatedUser = await authApi.updateEmail(
       email: email.trim().toLowerCase(),
       displayName: displayName.trim(),
+      needsPassword: currentUser.isAnonymous,
     );
     if (updatedUser.id != originalUserId) {
       throw const AuthException(

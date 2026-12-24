@@ -46,8 +46,6 @@ class ProfileSheet extends StatelessWidget {
   /// The Store row. Hidden when the store is unavailable and nothing is owned.
   final bool showStore;
 
-  bool get _canSecure => userInfo.isAnonymous || userInfo.isLegacyAccount;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -91,7 +89,7 @@ class ProfileSheet extends StatelessWidget {
                             PlayerAvatar(
                               name: userInfo.username,
                               size: 56,
-                              showDot: _canSecure,
+                              showDot: userInfo.canSecure,
                               avatarId: AvatarCatalog.resolve(
                                 userInfo.avatarId,
                                 seed: userInfo.id,
@@ -165,12 +163,14 @@ class ProfileSheet extends StatelessWidget {
               ),
             ],
             SizedBox(height: tokens.spacing.lg),
-            if (_canSecure)
+            if (userInfo.canSecure)
               _Row(
                 key: const Key('profile-secure'),
                 icon: const FaIcon(FontAwesomeIcons.shieldHalved),
                 label: userInfo.isAnonymous
                     ? l10n.secureGuestAccount
+                    : userInfo.needsPassword
+                    ? l10n.secureFinishAccount
                     : l10n.linkRecoveryEmail,
                 onTap: () => pick(ProfileAction.secureAccount),
               ),

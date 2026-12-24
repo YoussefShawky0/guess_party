@@ -22,10 +22,18 @@ import 'package:guess_party/l10n/app_localizations_en.dart';
 import '../../../../helpers/game_ui_helpers.dart';
 
 class _FakeSession implements AuthSessionService {
-  _FakeSession({this.isAnonymous = true, this.currentEmail});
+  _FakeSession({
+    this.isAnonymous = true,
+    this.currentEmail,
+    this.needsPassword = false,
+  });
+
+  /// The email link was opened: only the password is missing.
+  @override
+  bool needsPassword;
 
   @override
-  final bool isAnonymous;
+  bool isAnonymous;
   @override
   bool get isLegacyAccount => false;
   @override
@@ -579,6 +587,107 @@ void main() {
     expect(find.text('sam@example.com'), findsOneWidget);
     expect(find.text(l10n.secureSendLink), findsNothing);
     expect(find.byKey(const Key('account-upgrade-badge-done')), findsOneWidget);
+  });
+
+  group('only the password is missing', () {
+    _FakeSession verified() => _FakeSession(
+      isAnonymous: false,
+      currentEmail: 'sam@example.com',
+      needsPassword: true,
+    );
+
+    for (final locale in [_en, _ar]) {
+      final t = _l10n(locale);
+      testWidgets('opens on the password step, [${locale.languageCode}]', (
+        tester,
+      ) async {
+        _size(tester, 360, 740);
+        final cubit = _FakeAuthCubit();
+        await _pump(tester, cubit: cubit, locale: locale, session: verified());
+
+        expect(find.text(t.secureChoosePasswordTitle), findsOneWidget);
+        expect(find.text(t.secureChoosePasswordBody), findsOneWidget);
+        expect(find.text('sam@example.com'), findsOneWidget);
+        expect(find.bySemanticsLabel(t.secureStepProgress(2)), findsOneWidget);
+        expect(find.text(t.secureCheckInboxTitle), findsNothing);
+        expect(find.text(t.secureCheckInboxBody), findsNothing);
+        expect(find.text(t.secureCheckInboxNext), findsNothing);
+        expect(
+          find.byKey(const Key('account-upgrade-change-email')),
+          findsNothing,
+        );
+        expect(find.text(t.secureDoneTitle), findsNothing);
+
+        await _type(tester, 'account-upgrade-password', 'password123');
+        await _tap(tester, 'account-upgrade-finish');
+        expect(cubit.passwords, ['password123']);
+        cubit.emit(const AuthMessage(AppErrorCode.accountUpgradeComplete));
+        await tester.pumpAndSettle();
+        expect(find.text(t.secureDoneTitle), findsOneWidget);
+        expect(find.text('sam@example.com'), findsOneWidget);
+      });
+
+      testWidgets('fits 320x568 at text scale 1.3, [${locale.languageCode}]', (
+        tester,
+      ) async {
+        _size(tester, 320, 568);
+        await _pump(
+          tester,
+          cubit: _FakeAuthCubit(),
+          locale: locale,
+          textScale: 1.3,
+          session: _FakeSession(
+            isAnonymous: false,
+            currentEmail:
+                'a.very.long.address.for.testing@some-long-domain.example.com',
+            needsPassword: true,
+          ),
+        );
+        await _tap(tester, 'account-upgrade-finish');
+        await _tap(tester, 'account-upgrade-toggle-password');
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a secured account without the flag opens on done', (
+      tester,
+    ) async {
+      _size(tester, 360, 740);
+      await _pump(
+        tester,
+        cubit: _FakeAuthCubit(),
+        session: _FakeSession(
+          isAnonymous: false,
+          currentEmail: 'sam@example.com',
+        ),
+      );
+      expect(find.text(AppLocalizationsEn().secureDoneTitle), findsOneWidget);
+      expect(
+        find.text(AppLocalizationsEn().secureChoosePasswordTitle),
+        findsNothing,
+      );
+    });
+
+    testWidgets('change email stays on the password step once the link was '
+        'opened', (tester) async {
+      _size(tester, 360, 740);
+      final session = _FakeSession(currentEmail: 'sam@example.com');
+      final cubit = _FakeAuthCubit();
+      await _pump(tester, cubit: cubit, session: session);
+      await _toPasswordStep(tester, cubit);
+      final l10n = AppLocalizationsEn();
+      expect(find.text(l10n.secureCheckInboxTitle), findsOneWidget);
+
+      // The link is opened in the meantime; the screen has not rebuilt yet.
+      session
+        ..needsPassword = true
+        ..isAnonymous = false;
+      await _tap(tester, 'account-upgrade-change-email');
+
+      expect(find.text(l10n.secureSendLink), findsNothing);
+      expect(find.text(l10n.secureChoosePasswordTitle), findsOneWidget);
+      expect(find.byKey(const Key('account-upgrade-password')), findsOneWidget);
+    });
   });
 
   testWidgets('done without any email shows no pill and no body line', (

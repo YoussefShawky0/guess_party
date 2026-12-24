@@ -459,7 +459,8 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
 
     switch (action) {
       case ProfileAction.secureAccount:
-        router.push(AppRoutes.accountUpgrade);
+        await router.push(AppRoutes.accountUpgrade);
+        if (mounted) unawaited(homeCubit.refreshUserInfo());
       case ProfileAction.stats:
         router.push(AppRoutes.stats);
       case ProfileAction.store:
@@ -534,6 +535,10 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     }
   }
 
+  void _refreshUserInfo() {
+    if (mounted) unawaited(_optional<HomeCubit>()?.refreshUserInfo());
+  }
+
   Future<void> _logout(
     UserInfo user,
     HomeCubit homeCubit,
@@ -585,7 +590,8 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
 
     switch (choice) {
       case _GuestLogoutChoice.secure:
-        router.push(AppRoutes.accountUpgrade);
+        await router.push(AppRoutes.accountUpgrade);
+        if (mounted) unawaited(homeCubit.refreshUserInfo());
       case _GuestLogoutChoice.logOut:
         await homeCubit.signOutUser();
       case null:
@@ -673,9 +679,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     if (state is HomeLoaded) {
       final user = state.userInfo;
       final showBanner =
-          (user.isAnonymous || user.isLegacyAccount) &&
-          summary != null &&
-          summary.gamesPlayed > 0;
+          user.canSecure && summary != null && summary.gamesPlayed > 0;
       final horizontal = isTablet ? size.width * 0.15 : 24.0;
       // Fill the screen: the banner sits under the top bar, the hero takes
       // the free space in the middle, and the buttons stay low within thumb
@@ -696,7 +700,11 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                     children: [
                       _buildInviteCard(),
                       if (showBanner)
-                        GuestBanner(userId: user.id, store: widget.bannerStore),
+                        GuestBanner(
+                          userId: user.id,
+                          store: widget.bannerStore,
+                          onReturned: _refreshUserInfo,
+                        ),
                       // 3:2 keeps the hero a little closer to the buttons
                       // than to the top bar on tall phones.
                       const Spacer(flex: 3),

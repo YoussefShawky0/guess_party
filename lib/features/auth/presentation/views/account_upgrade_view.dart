@@ -68,6 +68,8 @@ class _AccountUpgradeViewState extends State<AccountUpgradeView> {
     _nameController.text = session.currentUsername;
     _step = session.isAnonymous || session.isLegacyAccount
         ? _Step.form
+        : session.needsPassword
+        ? _Step.password
         : _Step.done;
     unawaited(_loadAvatar());
   }
@@ -117,7 +119,10 @@ class _AccountUpgradeViewState extends State<AccountUpgradeView> {
 
   void _changeEmail() {
     if (_busy) return;
-    setState(() => _step = _Step.form);
+    // The link was opened meanwhile: the server refuses another email change.
+    setState(
+      () => _step = widget.session.needsPassword ? _Step.password : _Step.form,
+    );
   }
 
   void _leave() {
@@ -309,6 +314,8 @@ class _AccountUpgradeViewState extends State<AccountUpgradeView> {
     final l10n = context.l10n;
     final tokens = GameTokens.of(context);
     final colors = AppColors.of(context);
+    // Email already confirmed: only the password is missing.
+    final verified = widget.session.needsPassword;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -318,13 +325,27 @@ class _AccountUpgradeViewState extends State<AccountUpgradeView> {
             children: [
               const AccountUpgradeStepIndicator(step: 2),
               SizedBox(height: tokens.spacing.lg),
-              _title(context, l10n.secureCheckInboxTitle),
+              _title(
+                context,
+                verified
+                    ? l10n.secureChoosePasswordTitle
+                    : l10n.secureCheckInboxTitle,
+              ),
               SizedBox(height: tokens.spacing.xs),
-              _body(context, l10n.secureCheckInboxBody),
+              _body(
+                context,
+                verified
+                    ? l10n.secureChoosePasswordBody
+                    : l10n.secureCheckInboxBody,
+              ),
               SizedBox(height: tokens.spacing.sm),
-              AccountUpgradeEmailPill(email: _usedEmail ?? ''),
-              SizedBox(height: tokens.spacing.sm),
-              _body(context, l10n.secureCheckInboxNext),
+              AccountUpgradeEmailPill(
+                email: _usedEmail ?? widget.session.currentEmail ?? '',
+              ),
+              if (!verified) ...[
+                SizedBox(height: tokens.spacing.sm),
+                _body(context, l10n.secureCheckInboxNext),
+              ],
               SizedBox(height: tokens.spacing.lg),
               AutofillGroup(
                 child: Form(
@@ -373,21 +394,23 @@ class _AccountUpgradeViewState extends State<AccountUpgradeView> {
           isLoading: loading,
           onPressed: _finish,
         ),
-        SizedBox(height: tokens.spacing.xs),
-        Center(
-          child: TextButton(
-            key: const Key('account-upgrade-change-email'),
-            style: TextButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              foregroundColor: colors.textSecondary,
-              textStyle: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(fontSize: 16),
+        if (!verified) ...[
+          SizedBox(height: tokens.spacing.xs),
+          Center(
+            child: TextButton(
+              key: const Key('account-upgrade-change-email'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: colors.textSecondary,
+                textStyle: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontSize: 16),
+              ),
+              onPressed: loading ? null : _changeEmail,
+              child: Text(l10n.secureChangeEmail, textAlign: TextAlign.center),
             ),
-            onPressed: loading ? null : _changeEmail,
-            child: Text(l10n.secureChangeEmail, textAlign: TextAlign.center),
           ),
-        ),
+        ],
       ],
     );
   }

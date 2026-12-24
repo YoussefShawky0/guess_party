@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 
@@ -35,6 +36,33 @@ class HomeCubit extends Cubit<HomeState> {
       _confirmedAvatarId = userInfo.avatarId;
       emit(HomeLoaded(userInfo: userInfo));
     });
+  }
+
+  /// Re-reads the account (e.g. after the secure-account page) without a
+  /// loading state. Failures are ignored: the screen keeps what it shows.
+  ///
+  /// An avatar save that is running, or started meanwhile, keeps the shown
+  /// avatar; every other field is still applied.
+  Future<void> refreshUserInfo() async {
+    final before = state;
+    if (isClosed || before is! HomeLoaded) return;
+    final seq = _saveSeq;
+
+    final result = await _repository.getCurrentUser();
+
+    final now = state;
+    if (isClosed || now is! HomeLoaded) return;
+    final fresh = result.fold<UserInfo?>((_) => null, (info) => info);
+    if (fresh == null || fresh.id != now.userInfo.id) return;
+
+    final saving = isSavingAvatar || seq != _saveSeq;
+    if (!saving) _confirmedAvatarId = fresh.avatarId;
+    // No failure flag: a refresh must not repeat an old snack bar.
+    emit(
+      HomeLoaded(
+        userInfo: saving ? fresh.withAvatar(now.userInfo.avatarId) : fresh,
+      ),
+    );
   }
 
   /// Shows [avatarId] right away and saves it; puts the saved avatar back

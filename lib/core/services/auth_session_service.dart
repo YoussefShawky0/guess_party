@@ -1,5 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// User-metadata flag set while an upgraded account still has no password.
+const needsPasswordKey = 'needs_password';
+
 enum AuthLifecycleEvent {
   signedIn,
   signedOut,
@@ -18,6 +21,7 @@ abstract interface class AuthSessionService implements CurrentUserSource {
   bool get isAnonymous;
   bool get isLegacyAccount;
   bool get isEmailVerified;
+  bool get needsPassword;
   bool get hasPasswordRecoverySession;
   Stream<AuthLifecycleEvent> get lifecycleEvents;
   Future<void> signOut();
@@ -54,6 +58,15 @@ class SupabaseAuthSessionService implements AuthSessionService {
   @override
   bool get isEmailVerified =>
       _client.auth.currentUser?.emailConfirmedAt != null;
+
+  @override
+  bool get needsPassword {
+    final user = _client.auth.currentUser;
+    return user != null &&
+        !isAnonymous &&
+        !isLegacyAccount &&
+        user.userMetadata?[needsPasswordKey] == true;
+  }
 
   @override
   bool get hasPasswordRecoverySession => _hasPasswordRecoverySession;

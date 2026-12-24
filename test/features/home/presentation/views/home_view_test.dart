@@ -258,6 +258,14 @@ void main() {
       expect(find.byKey(const Key('home-guest-banner')), findsNothing);
     });
 
+    testWidgets('shows while only the password is missing', (tester) async {
+      await _pump(
+        tester,
+        user: needsPasswordUser,
+        store: FakeBadgeSummaryStore(initial: {'u1': _cachedTwo}),
+      );
+      expect(find.byKey(const Key('home-guest-banner')), findsOneWidget);
+    });
     testWidgets('is hidden with no data or no games played', (tester) async {
       await _pump(tester, user: guestUser); // no cache, stats fail
       expect(find.byKey(const Key('home-guest-banner')), findsNothing);
@@ -300,6 +308,27 @@ void main() {
       expect(find.byKey(const Key('profile-mini-stats')), findsNothing);
       expect(find.byKey(const Key('profile-secure')), findsNothing);
       expect(find.byKey(const Key('profile-logout')), findsOneWidget);
+    });
+
+    testWidgets('offers to finish when only the password is missing', (
+      tester,
+    ) async {
+      await _pump(tester, user: needsPasswordUser);
+      expect(find.byKey(const Key('player-avatar-dot')), findsOneWidget);
+      await _openSheet(tester);
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('profile-secure')),
+          matching: find.text('Finish securing your account'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a fully secured account has no dot', (tester) async {
+      await _pump(tester, user: fullUser);
+      expect(find.byKey(const Key('player-avatar-dot')), findsNothing);
     });
 
     testWidgets('My stats opens the stats page', (tester) async {
