@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:guess_party/shared/design/player_avatar.dart';
 
 /// The fixed set of illustrated avatars shipped in `assets/avatars/`.
@@ -37,4 +39,56 @@ abstract final class AvatarCatalog {
   /// [id] when it is a catalog id, otherwise the default for [seed].
   static String resolve(String? id, {required String seed}) =>
       isValid(id) ? id! : defaultFor(seed);
+
+  /// The solid colour behind the character in the PNG of [id]. A test checks
+  /// it against the real pixels.
+  static Color backgroundOf(String id) {
+    final index = allIds.indexOf(id);
+    if (index < 0) throw ArgumentError.value(id, 'id', 'not a catalog id');
+    return Color(
+      index < 24
+          ? _freeBackgrounds[index % _freeBackgrounds.length]
+          : _packBackgrounds[index - 24],
+    );
+  }
+
+  /// a01..a24 repeat these 8.
+  static const _freeBackgrounds = <int>[
+    0xFF3F72AF,
+    0xFF4988C4,
+    0xFF1D546D,
+    0xFF22C55E,
+    0xFFF59E0B,
+    0xFF8B5CF6,
+    0xFF14B8A6,
+    0xFFF472B6,
+  ];
+
+  /// a25..a48.
+  static const _packBackgrounds = <int>[
+    0xFF1D556D,
+    0xFFF59E0B,
+    0xFF14B8A6,
+    0xFF8B5CF6,
+    0xFF334E8A,
+    0xFF1E293B,
+    0xFFF472B6,
+    0xFF22C55E,
+    0xFF7C3AED,
+    0xFFB91C1C,
+    0xFF38BDF8,
+    0xFF0E7490,
+    0xFF8B5CF6,
+    0xFF14B8A6,
+    0xFF22C55E,
+    0xFFF59E0B,
+    0xFFF472B6,
+    0xFF4A88C7,
+    0xFF1D556D,
+    0xFFFB7185,
+    0xFF38BDF8,
+    0xFF34D399,
+    0xFF3B5BDB,
+    0xFFFBBF24,
+  ];
 }

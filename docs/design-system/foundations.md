@@ -36,9 +36,16 @@ tells the players where they are before they read anything:
 |---|---|---|
 | Blue | `stageTalk` | Talking |
 | Purple | `stageVote` | Voting |
-| Green | `stageInnocent` | Innocent word card, imposter caught |
-| Red | `stageImposter` | Imposter card, imposter escaped |
-| Grey | `stageHidden` | Hidden word card, the same for both roles |
+| Green | `stageInnocent` | Innocent word card |
+| Red | `stageImposter` | Imposter word card |
+| Grey | `stageHidden` | Hidden word card, the same for both roles, and the result while it loads |
+| Avatar colour, moving | `WaveBackdrop` | Round result, caught or escaped |
+
+The result stage uses the colour behind the imposter's avatar
+(`AvatarCatalog.backgroundOf`) as a slow wavy gradient. It looks the same when
+the imposter is caught or escaped. The ring round the face tells them apart: red
+(`error`) when caught, green (`success`) when escaped, with a thin white line so
+it shows on any wave. Large red and green areas stay on the word card.
 
 Colour is never the only sign: the words always say the same thing.
 
@@ -48,4 +55,6 @@ Colour is never the only sign: the words always say the same thing.
   static (one frame, no ticker).
 - The background also stops when the ticker mode is off, when the app is not
   `resumed`, and after 60 s without pointer input (any pointer resumes it).
-- Any new endless animation must follow the same rules.
+- The background and `WaveBackdrop` (12 s loop) are built on `AmbientLoop`,
+  which holds these rules.
+- Any new endless animation must use `AmbientLoop`.

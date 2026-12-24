@@ -54,15 +54,27 @@ class RoundResultView extends StatelessWidget {
     }
 
     final caught = round.imposterCaught;
+    // A player who left is no longer in the list: no face then.
+    final imposter = players.where((p) => p.id == imposterId).firstOrNull;
     return RoundLayout(
       stage: RoundStage(
-        color: caught ? AppColors.stageInnocent : AppColors.stageImposter,
+        color: AppColors.primary,
+        // The wave is the imposter's colour; the ring and the words tell
+        // caught from escaped.
+        waveColor: imposter == null
+            ? AppColors.primary
+            : PlayerAvatar.backgroundFor(
+                name: imposter.username,
+                avatarId: AvatarCatalog.resolve(
+                  imposter.avatarId,
+                  seed: imposter.userId,
+                ),
+              ),
         title: title,
         onLeave: onLeave,
         child: _Verdict(
           caught: caught,
-          // A player who left is no longer in the list: no face then.
-          imposter: players.where((p) => p.id == imposterId).firstOrNull,
+          imposter: imposter,
           imposterVotes: round.voteCounts[imposterId] ?? 0,
           totalVotes: round.submittedVoteCount,
           word: character.displayName(
@@ -105,13 +117,24 @@ class _Verdict extends StatelessWidget {
     return Column(
       children: [
         if (imposter != null) ...[
-          PlayerAvatar(
-            key: const Key('result-imposter-face'),
-            name: imposter.username,
-            size: 112,
-            avatarId: AvatarCatalog.resolve(
-              imposter.avatarId,
-              seed: imposter.userId,
+          Container(
+            key: const Key('result-imposter-ring'),
+            padding: const EdgeInsets.all(6),
+            // Red: caught. Green: got away. The thin white line keeps the ring
+            // visible on a wave of its own colour. The words say it too.
+            decoration: BoxDecoration(
+              color: caught ? AppColors.error : AppColors.success,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+            child: PlayerAvatar(
+              key: const Key('result-imposter-face'),
+              name: imposter.username,
+              size: 112,
+              avatarId: AvatarCatalog.resolve(
+                imposter.avatarId,
+                seed: imposter.userId,
+              ),
             ),
           ),
           SizedBox(height: spacing.md),
@@ -132,7 +155,7 @@ class _Verdict extends StatelessWidget {
           Text(
             l10n.roundImposterVotes(imposterVotes, totalVotes),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70),
+            style: const TextStyle(color: Colors.white),
           ),
         ],
         SizedBox(height: spacing.md),

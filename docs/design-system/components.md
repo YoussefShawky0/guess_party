@@ -15,7 +15,9 @@
 - **`PlayerAvatar`**: initial in a circle, color picked from a fixed palette by
   a stable hash of the name. `showDot` adds the warning dot.
 - **`AnimatedGameBackground`**: faint drifting glyphs behind a screen. One
-  30 s controller drives a `CustomPainter`; glyphs are laid out once.
+  30 s `AmbientLoop` drives a `CustomPainter`; glyphs are laid out once.
+- **`AmbientLoop`**: one repeating controller for a decorative backdrop. It gives the builder the animation for a painter's `repaint:`. One still frame with reduce motion. It stops when the ticker mode is off, when the app is not resumed, and after 60 s without a pointer inside it. Any pointer resumes it.
+- **`WaveBackdrop`**: a slow wavy gradient in the colours of one avatar (`WavePalette.from`). The waves keep the avatar's hue and the dark side leans to navy, so pink never turns red. White text keeps contrast 4.5:1 on every pixel, and the avatar stays brighter than the backdrop. 12 s loop made of whole cycles, so it has no jump. Built on `AmbientLoop`.
 - **`FlipCard`**: turns a card over in 3D (Y axis, 650 ms) from `front` to
   `back` when `isFlipped` becomes true; tapping the face-down card calls
   `onTap`. Only front → back animates; going back is instant so a secret on
@@ -32,7 +34,8 @@ In `lib/features/game/presentation/round/`:
 
 - **`RoundLayout`**: stage on top, body that scrolls, action fixed at the bottom.
 - **`RoundStage`**: the coloured top. It replaces the app bar and always has the
-  leave button.
+  leave button. With `waveColor` it shows a `WaveBackdrop` instead of the flat
+  colour, also behind the status bar.
 - **`RoundStatusLayout`**: loading, errors and empty rooms. Same stage, so the
   leave button is always in reach.
 - **`RoundCountdown`**: the only clock on a round screen. It rounds up and calls

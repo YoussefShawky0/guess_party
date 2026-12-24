@@ -8,7 +8,7 @@ Rules and tests: `specs/012-game-rounds/plan.md`.
 | Voting, shared phone | Purple, whose turn it is, small timer | Suspect faces without the voter | "Vote for (name)", small skip link that asks first |
 | Talking, online | Blue, word card and timer | Chat fills the rest | Host only: "Vote now" |
 | Voting, online | Purple, word card and timer | Suspect faces, then a calm waiting state | "Vote for (name)" |
-| Result, both modes | Red if the imposter escaped, green if caught | Ranking with the points won in this round | Next round, or the gold final leaderboard |
+| Result, both modes | Moving wave in the imposter's avatar colour, the same if caught or escaped. The face has a red ring when caught, a green one when escaped | Ranking with the points won in this round | Next round, or the gold final leaderboard |
 
 - The starting speaker never depends on who the imposter is, because that would
   be a clue.
