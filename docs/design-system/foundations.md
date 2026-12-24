@@ -1,0 +1,51 @@
+# Foundations
+
+## Typography
+
+- Heading and button text use **Baloo Bhaijaan 2** (`BalooBhaijaan2`, variable
+  font, weights 700 and 800).
+- It is applied only through `textTheme` slots in `app_theme.dart`:
+  `displayLarge/Medium/Small`, `headlineLarge/Medium/Small`, `titleLarge`,
+  `labelLarge`. Body styles keep the default font.
+- Use `Theme.of(context).textTheme.headlineMedium` etc. Do not set
+  `fontFamily` by hand.
+
+## Tokens (`GameTokens`)
+
+Read with `GameTokens.of(context)`. A light and a dark instance are registered
+on both themes.
+
+| Group | Values |
+|---|---|
+| `spacing` | xs 4, sm 8, md 12, lg 16, xl 24, xxl 32 |
+| `radius` | sm 10, md 16, lg 24, pill 999 |
+| `button` | depth 5 px resting, 1 px pressed; min height lg 56, md 48 |
+| `motion` | fast 120 ms, base 220 ms, slow 400 ms, `bounce` = `Curves.easeOutBack` |
+| `reward` | gold `#F5B83D`, edge `#B7811A` (trophy chip) |
+| colors | primary/secondary/disabled face, edge and on-color; focus ring; background glyph |
+
+Button colors are derived from `AppColors`. Add new colors to `AppColors`;
+never rename existing ones.
+
+## Stage colours
+
+A round screen starts with a coloured stage (`AppColors.stage*`). The colour
+tells the players where they are before they read anything:
+
+| Colour | Name | Meaning |
+|---|---|---|
+| Blue | `stageTalk` | Talking |
+| Purple | `stageVote` | Voting |
+| Green | `stageInnocent` | Innocent word card, imposter caught |
+| Red | `stageImposter` | Imposter card, imposter escaped |
+| Grey | `stageHidden` | Hidden word card, the same for both roles |
+
+Colour is never the only sign: the words always say the same thing.
+
+## Reduce-motion and battery rules
+
+- `MediaQuery.disableAnimations` makes the background and the Home hero
+  static (one frame, no ticker).
+- The background also stops when the ticker mode is off, when the app is not
+  `resumed`, and after 60 s without pointer input (any pointer resumes it).
+- Any new endless animation must follow the same rules.

@@ -143,9 +143,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get confirm => 'تأكيد';
-
-  @override
   String get submit => 'إرسال';
 
   @override
@@ -366,11 +363,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rounds => 'الجولات';
 
   @override
-  String seconds(int count) {
-    return '$count ثانية';
-  }
-
-  @override
   String get login => 'تسجيل الدخول';
 
   @override
@@ -446,9 +438,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get hintsPhase => 'التلميحات';
-
-  @override
   String get votingPhase => 'التصويت';
 
   @override
@@ -475,12 +464,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skipVoting => 'تخطي التصويت؟';
 
   @override
-  String get skipToVoting => 'الانتقال إلى التصويت';
-
-  @override
-  String get skipToResults => 'الانتقال إلى النتائج';
-
-  @override
   String skipPhaseConfirmation(String phase) {
     return 'هل تريد بالتأكيد التخطي إلى $phase؟';
   }
@@ -489,15 +472,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String timeRemaining(int seconds) {
     return 'متبقٍ $seconds ثانية';
   }
-
-  @override
-  String get secondsShort => 'ث';
-
-  @override
-  String get timeRemainingLabel => 'الوقت المتبقي';
-
-  @override
-  String get secondsLabel => 'ثوانٍ';
 
   @override
   String get reconnecting => 'جارٍ إعادة الاتصال...';
@@ -527,13 +501,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get innocent => 'بريء';
 
   @override
-  String get imposter => 'المحتال';
+  String get imposter => 'الإمبوستر';
 
   @override
   String get leaderboard => 'لوحة الصدارة';
-
-  @override
-  String get currentScores => 'النتائج الحالية';
 
   @override
   String get gameOver => 'انتهت اللعبة';
@@ -609,21 +580,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get getYourRoleDescription =>
-      'سيتم تعيينك كلاعب بريء أو محتال. في نمط الجهاز المشترك، مرّر الجهاز بشكل خاص لكشف دور كل لاعب.';
+      'سيتم تعيينك كلاعب بريء أو إمبوستر. في نمط الجهاز المشترك، مرّر الجهاز بشكل خاص لكشف دور كل لاعب.';
 
   @override
   String get hintsAndVoting => 'التلميحات والتصويت';
 
   @override
   String get hintsAndVotingDescription =>
-      'قدّم تلميحات ثم صوّت لمن تعتقد أنه المحتال.';
+      'قدّم تلميحات ثم صوّت لمن تعتقد أنه الإمبوستر.';
 
   @override
   String get resultsAndScoring => 'النتائج والنقاط';
 
   @override
   String get resultsAndScoringDescription =>
-      'إذا تم اكتشاف المحتال يحصل المصوّتون عليه على 10 نقاط. وإذا نجا يحصل المحتال على 20 نقطة.';
+      'كل اللي يصوّت على الإمبوستر ياخد 10 نقط. ولو الإمبوستر هرب، ياخد هو 20 نقطة.';
 
   @override
   String get logout => 'تسجيل الخروج';
@@ -680,10 +651,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sessionEnded => 'انتهت جلستك. سجّل الدخول مرة أخرى.';
 
   @override
-  String get findTheImposter => 'اكتشف المحتال';
+  String get findTheImposter => 'اكتشف الإمبوستر';
 
   @override
-  String get findTheImposterOwnTheRoom => 'اكتشف المحتال وسيطر على اللعبة.';
+  String get findTheImposterOwnTheRoom => 'اكتشف الإمبوستر وسيطر على اللعبة.';
 
   @override
   String get playAsGuest => 'العب كضيف';
@@ -697,7 +668,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get readyToFindImposter => 'هل أنت مستعد لاكتشاف المحتال؟';
+  String get readyToFindImposter => 'هل أنت مستعد لاكتشاف الإمبوستر؟';
 
   @override
   String get startPlaying => 'ابدأ اللعب';
@@ -770,11 +741,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String playerCount(int count) {
     return '$count لاعبين';
-  }
-
-  @override
-  String minuteCount(int count) {
-    return '$count دقائق';
   }
 
   @override
@@ -851,46 +817,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skipVotingConfirmation => 'هل تريد بالتأكيد الانتقال إلى النتائج؟';
 
   @override
-  String get sharedGameScreen => 'شاشة اللعبة المشتركة';
-
-  @override
-  String get sharedGameScreenHelp => 'تابع الجولة على الجهاز المشترك.';
-
-  @override
   String get character => 'الشخصية';
 
   @override
-  String get privateRoundLoading => 'لا تزال معلومات جولتك الخاصة قيد التحميل.';
-
-  @override
-  String get rolesArePrivate => 'الأدوار خاصة';
-
-  @override
-  String get useRevealMemory =>
-      'اعتمد على ما رأيته أثناء كشف الدور عند تمرير الجهاز.';
-
-  @override
-  String get youAreImposter => 'أنت المحتال';
-
-  @override
-  String get imposterHelp =>
-      'أنت لا تعرف الشخصية. اقرأ الدردشة واندمج مع الآخرين واستنتج الإجابة.';
-
-  @override
-  String get stayConvincing => 'حافظ على إقناعك';
-
-  @override
-  String roundTitle(int number) {
-    return 'الجولة $number';
-  }
-
-  @override
-  String ofTotalRounds(int total) {
-    return 'من $total';
-  }
-
-  @override
-  String get viewFinalLeaderboard => 'عرض لوحة المتصدرين النهائية';
+  String get youAreImposter => 'أنت الإمبوستر';
 
   @override
   String get waitingForHostLeaderboard =>
@@ -934,7 +864,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get youAreThe => 'أنت';
 
   @override
-  String get imposterUpper => 'المحتال!';
+  String get imposterUpper => 'الإمبوستر!';
 
   @override
   String get innocentUpper => 'البريء!';
@@ -952,77 +882,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get revealMyRole => 'اكشف دوري';
 
   @override
-  String get revealRoleAction => 'كشف الدور';
-
-  @override
-  String get passDeviceTo => 'مرّر الجهاز إلى';
-
-  @override
-  String get tapToSeeRole => 'اضغط لرؤية دورك';
-
-  @override
-  String get doNotLetOthersSee => 'لا تدع الآخرين يرون!';
-
-  @override
-  String get continueAction => 'متابعة';
-
-  @override
-  String get imposterRevealHelp => 'تظاهر بأنك تعرف الشخصية واندمج مع الآخرين!';
-
-  @override
-  String get innocentRevealHelp => 'قدّم تلميحات عن شخصيتك دون كشف الكثير!';
-
-  @override
   String get unableToLoadPlayerInfo => 'تعذر تحميل معلومات اللاعبين';
-
-  @override
-  String get discussHints => 'ناقشوا وقدّموا التلميحات شفهيًا!';
-
-  @override
-  String get discussHintsHelp =>
-      'تحدثوا عن الشخصية دون كشف أنفسكم. سينتقل المؤقت إلى التصويت تلقائيًا.';
-
-  @override
-  String get onlineHintHelp => 'قدّم تلميحًا عن الشخصية دون كشف نفسك!';
-
-  @override
-  String get writeHint => 'اكتب تلميحك هنا';
-
-  @override
-  String get sendHint => 'إرسال التلميح';
-
-  @override
-  String get hintExample => 'مثال: يُستخدم في المطبخ';
-
-  @override
-  String get hintRequired => 'يرجى كتابة تلميح أولًا';
-
-  @override
-  String get hintTooShort => 'يجب ألا يقل التلميح عن 3 أحرف';
-
-  @override
-  String get hintTooLong => 'التلميح طويل جدًا (الحد الأقصى 100 حرف)';
-
-  @override
-  String get localVotingHelp =>
-      'اكتشف المحتال! يضغط كل لاعب على اسمه ثم يختار من يشتبه به.';
-
-  @override
-  String get onlineVotingHelp => 'صوّت لمن تعتقد أنه المحتال!';
-
-  @override
-  String get tapOwnNameToVote => 'اضغط على اسمك للتصويت ↓';
-
-  @override
-  String get chooseSuspect => 'اختر المشتبه به:';
-
-  @override
-  String whoDoYouSuspect(String name) {
-    return '$name، من تشتبه به؟';
-  }
-
-  @override
-  String get tapPlayerToSuspect => 'اضغط على اللاعب الذي تظنه المحتال';
 
   @override
   String get cannotVoteForSelf => 'لا يمكنك التصويت لنفسك';
@@ -1031,32 +891,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cannotVoteSelf => 'لا يمكنك التصويت لنفسك';
 
   @override
-  String get changeVote => 'تغيير التصويت؟';
-
-  @override
-  String changeVoteTo(String name) {
-    return 'هل تريد تغيير تصويتك إلى $name؟';
-  }
-
-  @override
-  String get showResultsNow => 'عرض النتائج الآن ←';
-
-  @override
   String get finalizingResults => 'جارٍ إنهاء النتائج...';
-
-  @override
-  String votesProgress(int submitted, int required) {
-    return 'الأصوات ($submitted/$required)';
-  }
-
-  @override
-  String get hintsPhaseTitle => 'مرحلة التلميحات';
-
-  @override
-  String get votingPhaseTitle => 'مرحلة التصويت';
-
-  @override
-  String get resultsTitle => 'النتائج';
 
   @override
   String get reportReasonHint => 'أخبرنا بما حدث';
@@ -1095,17 +930,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reconnectingToGame => 'جارٍ إعادة الاتصال باللعبة...';
 
   @override
-  String get noHintsYet => 'لا توجد تلميحات بعد...';
-
-  @override
-  String hintsSubmitted(int submitted, int required) {
-    return 'التلميحات المرسلة ($submitted/$required)';
-  }
-
-  @override
-  String get hiddenHint => 'تلميح مخفي';
-
-  @override
   String get voteSubmittedWaiting => 'تم إرسال التصويت! في انتظار النتائج...';
 
   @override
@@ -1116,47 +940,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allVotesWaitingHost => 'اكتملت الأصوات! في انتظار المضيف...';
 
   @override
-  String get voteForPlayerPrompt => 'اضغط على اللاعب الذي تظنه المحتال';
-
-  @override
-  String get voteCountSingular => 'صوت واحد';
-
-  @override
   String voteCountPlural(int count) {
-    return '$count أصوات';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صوت',
+      few: '$count أصوات',
+      two: 'صوتين',
+      one: 'صوت واحد',
+      zero: 'ولا صوت',
+    );
+    return '$_temp0';
   }
-
-  @override
-  String get vote => 'تصويت';
 
   @override
   String get creatingRound => 'جارٍ إنشاء الجولة...';
 
   @override
-  String get startNextRound => 'ابدأ الجولة التالية';
-
-  @override
-  String get imposterCaughtTitle => 'تم اكتشاف المحتال';
-
-  @override
-  String get imposterEscapedTitle => 'نجا المحتال';
-
-  @override
-  String get groupFoundHiddenPlayer => 'تمكن الفريق من اكتشاف اللاعب المختبئ.';
-
-  @override
-  String get imposterAvoidedVote => 'تمكن المحتال من تجنب التصويت.';
-
-  @override
-  String get imposterWas => 'المحتال هو:';
-
-  @override
-  String get votingResults => 'نتائج التصويت';
-
-  @override
-  String mostVoted(String name, int count) {
-    return 'الأكثر تصويتًا: $name ($count صوتًا)';
-  }
+  String get viewFinalLeaderboard => 'عرض لوحة المتصدرين النهائية';
 
   @override
   String get errUnknown => 'حدث خطأ ما. حاول مرة أخرى.';
@@ -1387,10 +1188,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statsRounds => 'الجولات اللي لعبتها';
 
   @override
-  String get statsAsImposter => 'مرات كنت المحتال';
+  String get statsAsImposter => 'مرات كنت الإمبوستر';
 
   @override
-  String get statsEscapes => 'مرات نجاة المحتال';
+  String get statsEscapes => 'مرات نجاة الإمبوستر';
 
   @override
   String get statsCorrectVotes => 'تصويتات صح';
@@ -1432,13 +1233,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get badgeMasterOfDisguiseName => 'أستاذ التخفي';
 
   @override
-  String get badgeMasterOfDisguiseDescription => 'اهرب 5 مرات وإنت المحتال';
+  String get badgeMasterOfDisguiseDescription => 'اهرب 5 مرات وإنت الإمبوستر';
 
   @override
   String get badgeDetectiveName => 'المحقق';
 
   @override
-  String get badgeDetectiveDescription => 'اكشف المحتال صح 20 مرة';
+  String get badgeDetectiveDescription => 'اكشف الإمبوستر صح 20 مرة';
 
   @override
   String get homeTitle => 'مين الإمبوستر؟';
@@ -1684,11 +1485,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'كشفت $name إنه المحتال $count من $total مرة',
-      many: 'كشفت $name إنه المحتال $count من $total مرة',
-      few: 'كشفت $name إنه المحتال $count من $total مرات',
-      two: 'كشفت $name إنه المحتال $count من مرتين',
-      one: 'كشفت $name إنه المحتال $count من مرة واحدة',
+      other: 'كشفت $name إنه الإمبوستر $count من $total مرة',
+      many: 'كشفت $name إنه الإمبوستر $count من $total مرة',
+      few: 'كشفت $name إنه الإمبوستر $count من $total مرات',
+      two: 'كشفت $name إنه الإمبوستر $count من مرتين',
+      one: 'كشفت $name إنه الإمبوستر $count من مرة واحدة',
     );
     return '$_temp0';
   }
@@ -1822,11 +1623,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'اكشف المحتال $count مرة',
-      many: 'اكشف المحتال $count مرة',
-      few: 'اكشف المحتال $count مرات',
-      two: 'اكشف المحتال مرتين',
-      one: 'اكشف المحتال مرة واحدة',
+      other: 'اكشف الإمبوستر $count مرة',
+      many: 'اكشف الإمبوستر $count مرة',
+      few: 'اكشف الإمبوستر $count مرات',
+      two: 'اكشف الإمبوستر مرتين',
+      one: 'اكشف الإمبوستر مرة واحدة',
     );
     return '$_temp0';
   }
@@ -2493,4 +2294,127 @@ class AppLocalizationsAr extends AppLocalizations {
   String gameOverPlaceSemantics(String name, int place, String points) {
     return '$name، المركز $place، $points';
   }
+
+  @override
+  String roundOf(int number, int total) {
+    return 'الجولة $number من $total';
+  }
+
+  @override
+  String get roundTalkTitle => 'اتكلموا واكشفوه';
+
+  @override
+  String get roundTalkHelp => 'كل واحد يقول تلميح من غير ما يفضح الكلمة';
+
+  @override
+  String get roundSpeakingOrder => 'دور الكلام';
+
+  @override
+  String get roundStarts => 'يبدأ';
+
+  @override
+  String get roundFinishTalking => 'خلّصنا، نصوّت';
+
+  @override
+  String roundYourTurn(String name) {
+    return 'دورك يا $name';
+  }
+
+  @override
+  String get roundVotePrivate => 'محدش غيرك يبص على الشاشة';
+
+  @override
+  String roundVotedCount(int count, int total) {
+    return 'صوّت $count من $total';
+  }
+
+  @override
+  String get roundWhoSuspect => 'شاكك في مين؟';
+
+  @override
+  String get roundPickSuspect => 'اختار واحد الأول';
+
+  @override
+  String roundConfirmVote(String name) {
+    return 'أأكد: $name';
+  }
+
+  @override
+  String get roundAllVoted => 'كله صوّت!';
+
+  @override
+  String get roundAllVotedHelp => 'جاهزين تعرفوا مين؟';
+
+  @override
+  String get roundShowResult => 'اعرفوا النتيجة';
+
+  @override
+  String get roundSkipVoting => 'نكتفي بالأصوات دي';
+
+  @override
+  String roundResultTitle(int number) {
+    return 'نتيجة الجولة $number';
+  }
+
+  @override
+  String get roundImposterEscaped => 'الإمبوستر هرب!';
+
+  @override
+  String get roundImposterCaught => 'مسكتوا الإمبوستر!';
+
+  @override
+  String roundImposterVotes(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صوت من $total',
+      few: '$count أصوات من $total',
+      two: 'صوتين من $total',
+      one: 'صوت واحد من $total',
+      zero: 'ولا صوت من $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roundWordWas(String word) {
+    return 'الكلمة كانت: $word';
+  }
+
+  @override
+  String get roundRanking => 'الترتيب';
+
+  @override
+  String roundAfterRounds(int number, int total) {
+    return 'بعد جولة $number من $total';
+  }
+
+  @override
+  String roundGainSemantics(int points) {
+    return 'كسب $points نقطة في الجولة دي';
+  }
+
+  @override
+  String get roundNext => 'الجولة التالية';
+
+  @override
+  String get roundYourWord => 'كلمتك (دوس عشان تخبّيها)';
+
+  @override
+  String get roundYourRole => 'دورك (دوس عشان تخبّيه)';
+
+  @override
+  String get roundCardHidden => 'مخفي';
+
+  @override
+  String get roundTapToShow => 'دوس عشان تشوف دورك';
+
+  @override
+  String get roundTime => 'الوقت';
+
+  @override
+  String get roundWriteHint => 'اكتب تلميحك';
+
+  @override
+  String get roundVoteNow => 'نصوّت دلوقتي';
 }

@@ -1,277 +1,140 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/core/constants/game_constants.dart';
-import 'package:guess_party/features/game/domain/entities/character.dart';
+import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
+/// The player's secret on the round stage: the word, or "You are the
+/// Imposter". Tapping hides it, so it can stay closed while the table talks.
+///
+/// The hidden face is built from nothing but the two hidden strings: it
+/// cannot differ between the imposter and the others. The card always has the
+/// same height, whatever the state or the length of the word.
 class CharacterCard extends StatelessWidget {
-  final Character? character;
-  final bool isImposter;
-  final String gameMode;
-
   const CharacterCard({
     super.key,
-    required this.character,
     required this.isImposter,
-    required this.gameMode,
+    required this.word,
+    required this.hidden,
+    required this.onToggle,
+    this.compact = false,
   });
 
-  String _formatCategoryLabel(String key) {
-    return key
-        .split('_')
-        .where((part) => part.isNotEmpty)
-        .map(
-          (part) =>
-              '${part[0].toUpperCase()}${part.substring(1).toLowerCase()}',
-        )
-        .join(' ');
-  }
+  /// Base height before text scaling, and the smaller one used while the
+  /// keyboard is open and every pixel counts.
+  static const double _height = 84;
+  static const double _compactHeight = 60;
+
+  final bool isImposter;
+
+  /// The word of the round; ignored for the imposter.
+  final String word;
+  final bool hidden;
+  final VoidCallback onToggle;
+
+  /// A shorter card, for when the keyboard leaves little room.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = MediaQuery.of(context).size.width > 600;
-
-    // Imposters should always see "You are the Imposter" card during gameplay,
-    // in both local and online modes. They only learn from this card, not the character.
-    if (gameMode == GameConstants.gameModeLocal && character == null) {
-      return _buildLocalSharedCard(context, isTablet);
-    } else if (isImposter) {
-      return _buildImposterCard(context, isTablet);
-    } else if (character != null) {
-      return _buildCharacterCard(context, isTablet, character!);
+    final l10n = context.l10n;
+    if (hidden) {
+      return _CardFace(
+        color: AppColors.stageHidden,
+        caption: l10n.roundTapToShow,
+        title: l10n.roundCardHidden,
+        compact: compact,
+        onTap: onToggle,
+      );
     }
-    return _buildSyncingCard(context, isTablet);
+    return _CardFace(
+      color: isImposter ? AppColors.stageImposter : AppColors.stageInnocent,
+      caption: isImposter ? l10n.roundYourRole : l10n.roundYourWord,
+      title: isImposter ? l10n.youAreImposter : word,
+      compact: compact,
+      onTap: onToggle,
+    );
   }
+}
 
-  Widget _buildCharacterCard(
-    BuildContext context,
-    bool isTablet,
-    Character visibleCharacter,
-  ) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.of(context).characterCardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.of(context).characterCardBorder,
-          width: 2,
+class _CardFace extends StatelessWidget {
+  const _CardFace({
+    required this.color,
+    required this.caption,
+    required this.title,
+    required this.compact,
+    required this.onTap,
+  });
+
+  final Color color;
+  final String caption;
+  final String title;
+  final bool compact;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = GameTokens.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final height = MediaQuery.textScalerOf(
+      context,
+    ).scale(compact ? CharacterCard._compactHeight : CharacterCard._height);
+    return Semantics(
+      button: true,
+      label: '$caption. $title',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: color,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.radius.md),
+          side: const BorderSide(color: Colors.white38),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.of(
-              context,
-            ).characterCardBorder.withValues(alpha: 0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(isTablet ? 24 : 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.person,
-              size: isTablet ? 64 : 48,
-              color: AppColors.of(context).characterCardIcon,
-            ),
-            SizedBox(height: isTablet ? 16 : 12),
-            Text(
-              context.l10n.character,
-              style: TextStyle(
-                color: AppColors.of(context).characterCardSubtext,
-                fontSize: isTablet ? 20 : 18,
-              ),
-            ),
-            SizedBox(height: isTablet ? 12 : 8),
-            Text(
-              visibleCharacter.displayName(
-                Localizations.localeOf(context).languageCode,
-              ),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: AppColors.of(context).characterCardText,
-                fontSize: isTablet ? 32 : 26,
-              ),
-            ),
-            SizedBox(height: isTablet ? 16 : 12),
-            Container(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: height,
+            child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: isTablet ? 20 : 16,
-                vertical: isTablet ? 10 : 8,
+                horizontal: tokens.spacing.md,
+                vertical: tokens.spacing.sm,
               ),
-              decoration: BoxDecoration(
-                color: AppColors.of(
-                  context,
-                ).characterCardBorder.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+              child: Column(
                 children: [
-                  Icon(
-                    Icons.category_rounded,
-                    size: isTablet ? 20 : 16,
-                    color: AppColors.of(context).characterCardSubtext,
-                  ),
-                  SizedBox(width: isTablet ? 10 : 8),
                   Text(
-                    context.l10n.categoryName(
-                      visibleCharacter.category,
-                      _formatCategoryLabel(visibleCharacter.category),
-                    ),
-                    style: TextStyle(
-                      color: AppColors.of(context).characterCardSubtext,
-                      fontSize: isTablet ? 16 : 14,
+                    caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodySmall?.copyWith(color: Colors.white70),
+                  ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, box) => Center(
+                        // A long word wraps to two lines, then shrinks to
+                        // fit, so the card never grows.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: box.maxWidth),
+                            child: Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: textTheme.headlineSmall?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSyncingCard(BuildContext context, bool isTablet) {
-    return _buildStatusCard(
-      context,
-      isTablet,
-      icon: Icons.sync_rounded,
-      title: context.l10n.syncingRole,
-      subtitle: context.l10n.privateRoundLoading,
-    );
-  }
-
-  Widget _buildLocalSharedCard(BuildContext context, bool isTablet) {
-    return _buildStatusCard(
-      context,
-      isTablet,
-      icon: Icons.lock_outline_rounded,
-      title: context.l10n.rolesArePrivate,
-      subtitle: context.l10n.useRevealMemory,
-    );
-  }
-
-  Widget _buildStatusCard(
-    BuildContext context,
-    bool isTablet, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-  }) {
-    return Container(
-      padding: EdgeInsets.all(isTablet ? 24 : 20),
-      decoration: BoxDecoration(
-        color: AppColors.of(context).cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.of(context).cardBorder),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: AppColors.primary, size: isTablet ? 42 : 34),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: TextStyle(
-              color: AppColors.of(context).textPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: isTablet ? 20 : 17,
-            ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.of(context).textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildImposterCard(BuildContext context, bool isTablet) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.of(context).cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.error.withValues(alpha: 0.65),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.error.withValues(alpha: 0.16),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(isTablet ? 24 : 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: isTablet ? 72 : 58,
-              height: isTablet ? 72 : 58,
-              decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.error.withValues(alpha: 0.45),
-                  width: 1.5,
-                ),
-              ),
-              child: Icon(
-                Icons.visibility_off_rounded,
-                size: isTablet ? 34 : 28,
-                color: AppColors.errorLight,
-              ),
-            ),
-            SizedBox(height: isTablet ? 16 : 12),
-            Text(
-              context.l10n.youAreImposter,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.of(context).textPrimary,
-                fontWeight: FontWeight.bold,
-                fontSize: isTablet ? 26 : 21,
-              ),
-            ),
-            SizedBox(height: isTablet ? 12 : 8),
-            Text(
-              context.l10n.imposterHelp,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.of(context).textSecondary,
-                fontSize: isTablet ? 16 : 14,
-                height: 1.45,
-              ),
-            ),
-            SizedBox(height: isTablet ? 18 : 14),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: isTablet ? 18 : 14,
-                vertical: isTablet ? 10 : 8,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                context.l10n.stayConvincing,
-                style: TextStyle(
-                  color: AppColors.errorLight,
-                  fontWeight: FontWeight.w600,
-                  fontSize: isTablet ? 14 : 13,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

@@ -22,6 +22,7 @@ import 'widgets/game_view_rules.dart';
 import 'widgets/game_loading_indicator.dart';
 import 'widgets/game_snackbars.dart';
 import 'widgets/leave_game_dialog.dart';
+import 'package:guess_party/features/game/presentation/round/round_stage.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
 class GameView extends StatelessWidget {
@@ -176,15 +177,6 @@ class _GameViewContentState extends State<GameViewContent> {
           },
           child: Scaffold(
             backgroundColor: AppColors.of(context).background,
-            appBar: AppBar(
-              title: Text(context.l10n.game),
-              backgroundColor: AppColors.of(context).surface,
-              foregroundColor: AppColors.of(context).textPrimary,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => _handleLeaveGame(context),
-              ),
-            ),
             body: BlocConsumer<GameCubit, GameState>(
               listenWhen: _shouldListen,
               listener: _onStateChanged,
@@ -255,19 +247,22 @@ class _GameViewContentState extends State<GameViewContent> {
 
   Widget _buildForState(BuildContext context, GameState state) {
     if (state is GameLoading) {
-      return const GameLoadingIndicator();
+      return _buildStatus(context, const GameLoadingIndicator());
     }
 
     if (state is GameError) {
-      return ErrorScreen(
-        message: localizedErrorMessage(context.l10n, state.code),
-        onRetry: () {
-          context.read<GameCubit>().loadGameState(
-            roomId: widget.roomId,
-            currentPlayerId: context.read<GameCubit>().currentPlayerId,
-          );
-        },
-        onGoBack: () => context.go(AppRoutes.home),
+      return _buildStatus(
+        context,
+        ErrorScreen(
+          message: localizedErrorMessage(context.l10n, state.code),
+          onRetry: () {
+            context.read<GameCubit>().loadGameState(
+              roomId: widget.roomId,
+              currentPlayerId: context.read<GameCubit>().currentPlayerId,
+            );
+          },
+          onGoBack: () => context.go(AppRoutes.home),
+        ),
       );
     }
 
@@ -278,8 +273,14 @@ class _GameViewContentState extends State<GameViewContent> {
       );
     }
 
-    return Center(child: Text(context.l10n.preparing));
+    return _buildStatus(context, Center(child: Text(context.l10n.preparing)));
   }
+
+  Widget _buildStatus(BuildContext context, Widget child) => RoundStatusLayout(
+    title: context.l10n.game,
+    onLeave: () => _handleLeaveGame(context),
+    child: child,
+  );
 
   Widget _buildGameContent(BuildContext context, GameLoaded state) {
     final currentPlayer = resolveCurrentRoomPlayer(state.gameState);
@@ -290,18 +291,21 @@ class _GameViewContentState extends State<GameViewContent> {
       currentPlayer: currentPlayer,
       isFinalizingVoting: _isFinalizingVotingRoundId == round.id,
       onPhaseTimeUp: () => _handlePhaseTimeUp(context, state),
-      onSkipHints: () {
-        if (_isAdvancingHintsRoundId == round.id) return;
-        _isAdvancingHintsRoundId = round.id;
-        context.read<GameCubit>().progressPhase(round.id).whenComplete(() {
-          if (mounted) _isAdvancingHintsRoundId = null;
-        });
-      },
+      onSkipHints: () => _advanceToVoting(context, round.id),
       onSkipVoting: () =>
           _finalizeVotingAndProgress(context, round.id, reason: 'host_skip'),
       onShowResults: () => _finalizeVotingAndProgress(context, round.id),
       onNextRound: () => _startNextRound(context, state),
       onGameEnd: () => context.read<GameCubit>().finishGame(widget.roomId),
+      onVote: (votedPlayerId) {
+        if (currentPlayer == null) return;
+        context.read<GameCubit>().sendVote(
+          roundId: round.id,
+          voterId: currentPlayer.id,
+          votedPlayerId: votedPlayerId,
+        );
+      },
+      onLeave: () => _handleLeaveGame(context),
     );
   }
 
@@ -313,6 +317,28 @@ class _GameViewContentState extends State<GameViewContent> {
       roomId: widget.roomId,
       roundNumber: nextRoundNumber,
     );
+  }
+
+  /// Hints -> voting, for the host's button and the timer alike. One call per
+  /// round at a time, and only while the game is still in hints: the cubit
+  /// finalizes voting when it is asked to advance from voting, so a late tap
+  /// or timer must never reach it.
+  void _advanceToVoting(BuildContext context, String roundId) {
+    if (_isAdvancingHintsRoundId == roundId) return;
+    final cubit = context.read<GameCubit>();
+    final current = cubit.state;
+    if (current is! GameLoaded) return;
+    final round = current.gameState.currentRound;
+    if (round.id != roundId || round.phase != GamePhase.hints) return;
+
+    _isAdvancingHintsRoundId = roundId;
+    void release() {
+      if (mounted) _isAdvancingHintsRoundId = null;
+    }
+
+    cubit
+        .progressPhase(roundId)
+        .then((_) => release(), onError: (_) => release());
   }
 
   void _handlePhaseTimeUp(BuildContext context, GameLoaded state) {
@@ -327,20 +353,7 @@ class _GameViewContentState extends State<GameViewContent> {
     final phase = round.phase;
 
     if (phase == GamePhase.hints) {
-      // Step 8: Guard duplicate hints→voting transition (mirrors voting guard)
-      if (_isAdvancingHintsRoundId == round.id) {
-        return;
-      }
-      _isAdvancingHintsRoundId = round.id;
-      context
-          .read<GameCubit>()
-          .progressPhase(round.id)
-          .then((_) {
-            if (mounted) _isAdvancingHintsRoundId = null;
-          })
-          .catchError((_) {
-            if (mounted) _isAdvancingHintsRoundId = null;
-          });
+      _advanceToVoting(context, round.id);
     } else if (phase == GamePhase.voting) {
       // Guard: do not fire timer if voting is already being finalized
       // (by auto-transition or manual button)

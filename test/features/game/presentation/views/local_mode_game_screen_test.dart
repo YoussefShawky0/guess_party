@@ -1,0 +1,558 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:guess_party/core/error/app_error_code.dart';
+import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/core/services/server_clock.dart';
+import 'package:guess_party/core/theme/app_theme.dart';
+import 'package:guess_party/core/utils/time_sync_service.dart';
+import 'package:guess_party/core/widgets/error_screen.dart';
+import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/game/domain/entities/character.dart';
+import 'package:guess_party/features/game/domain/entities/game_state.dart'
+    as entity;
+import 'package:guess_party/features/game/domain/entities/round_info.dart';
+import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
+import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
+import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
+import 'package:guess_party/features/game/presentation/round/suspect_grid.dart';
+import 'package:guess_party/features/game/presentation/views/local_mode_game_screen.dart';
+import 'package:guess_party/features/game/presentation/views/widgets/game_loading_indicator.dart';
+import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
+import 'package:guess_party/l10n/app_localizations.dart';
+import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/game_button.dart';
+
+import '../../../../helpers/game_test_fixtures.dart';
+import '../../../../helpers/game_ui_helpers.dart';
+
+const _secret = Character(
+  id: 'character',
+  name: 'Secret character name',
+  emoji: '',
+  category: 'fictional',
+  difficulty: 'easy',
+  isActive: true,
+);
+
+final _leave = find.byKey(const Key('round-leave'));
+final _primary = find.byType(GameButton);
+final _grid = find.byType(SuspectGrid);
+
+void main() {
+  setUpAll(loadGameFonts);
+  late _RoundCubit cubit;
+
+  setUp(() => cubit = _RoundCubit());
+  tearDown(() => cubit.close());
+
+  final screen = LocalModeGameScreen(roomId: 'room-1', session: _Session());
+
+  Future<void> mount(
+    WidgetTester tester, {
+    String language = 'en',
+    double scale = 1,
+    bool dark = true,
+  }) => tester.pumpWidget(
+    MaterialApp(
+      theme: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
+      locale: Locale(language),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(scale)),
+        child: child!,
+      ),
+      home: BlocProvider<GameCubit>.value(value: cubit, child: screen),
+    ),
+  );
+
+  AppLocalizations strings(WidgetTester tester) => tester.element(_leave).l10n;
+  GameButton action(WidgetTester tester) => tester.widget<GameButton>(_primary);
+
+  testWidgets('hints rotate the speaker order and keep secrets off screen', (
+    tester,
+  ) async {
+    cubit.show(_round(GamePhase.hints).copyWith(roundNumber: 2));
+    await mount(tester);
+    final l10n = strings(tester);
+    expect(find.text(l10n.roundOf(2, 3)), findsOneWidget);
+    expect(find.text(l10n.roundTalkTitle), findsOneWidget);
+    expect(find.text(l10n.roundStarts), findsOneWidget);
+    expect(
+      tester.getCenter(find.text('Player 2')).dx,
+      lessThan(tester.getCenter(find.text('Player 3')).dx),
+    );
+    expect(find.text(_secret.name), findsNothing);
+    expect(_grid, findsNothing);
+    expect(find.byType(RoundCountdown), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+  });
+
+  testWidgets('slow hints advance coalesces the button, double tap and timer', (
+    tester,
+  ) async {
+    final hints = _round(
+      GamePhase.hints,
+    ).copyWith(phaseEndTime: cubit.now.add(const Duration(seconds: 2)));
+    cubit.show(hints);
+    cubit.advance = Completer<void>();
+    await mount(tester);
+    final finish = action(tester).onPressed!;
+    finish();
+    finish();
+    cubit.now = hints.phaseEndTime;
+    await tester.pump(const Duration(seconds: 2));
+    expect(cubit.progressCalls, ['round-1']);
+    expect(action(tester).onPressed, isNull);
+    cubit.show(_round(GamePhase.voting));
+    cubit.advance!.complete();
+    await tester.pump();
+    finish();
+    expect(cubit.progressCalls, ['round-1']);
+    expect(find.byType(RoundCountdown), findsOneWidget);
+    expect(cubit.finalizeCalls, isEmpty);
+  });
+
+  testWidgets('expired hints advances once on mount and permits retry', (
+    tester,
+  ) async {
+    cubit.show(_round(GamePhase.hints).copyWith(phaseEndTime: cubit.now));
+    cubit.advance = Completer<void>();
+    await mount(tester);
+    expect(cubit.progressCalls, ['round-1']);
+    cubit.advance!.complete();
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(_primary);
+    expect(cubit.progressCalls, ['round-1', 'round-1']);
+    await tester.pump();
+  });
+
+  testWidgets('voting uses the first missing voter and hides earlier votes', (
+    tester,
+  ) async {
+    cubit.show(
+      _round(
+        GamePhase.voting,
+      ).copyWith(playerVotes: const {'p1': 'p4'}, submittedVoteCount: 1),
+    );
+    await mount(tester);
+    final l10n = strings(tester);
+    expect(find.text(l10n.roundYourTurn('Player 2')), findsOneWidget);
+    expect(find.text(l10n.roundVotedCount(1, 4)), findsOneWidget);
+    expect(find.byKey(const Key('suspect-p2')), findsNothing);
+    expect(tester.widget<SuspectGrid>(_grid).selectedId, isNull);
+    expect(find.text('1'), findsNothing);
+    expect(find.text(l10n.voteCountPlural(1)), findsNothing);
+    expect(find.text(_secret.name), findsNothing);
+    expect(action(tester).onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('suspect-p3')));
+    await tester.pump();
+    expect(action(tester).label, l10n.roundConfirmVote('Player 3'));
+    await tester.tap(_primary);
+    expect(cubit.votes, [('round-1', 'p2', 'p3')]);
+    await tester.pump();
+    expect(action(tester).onPressed, isNull);
+    cubit.show(
+      _round(GamePhase.voting).copyWith(
+        playerVotes: const {'p1': 'p4', 'p2': 'p3'},
+        submittedVoteCount: 2,
+      ),
+    );
+    await tester.pump();
+    expect(find.text(l10n.roundYourTurn('Player 3')), findsOneWidget);
+    expect(action(tester).label, l10n.roundPickSuspect);
+    expect(tester.widget<SuspectGrid>(_grid).selectedId, isNull);
+    expect(find.text(l10n.roundConfirmVote('Player 3')), findsNothing);
+  });
+
+  testWidgets('vote unlocks on rejection or ten seconds after acceptance', (
+    tester,
+  ) async {
+    cubit.show(_round(GamePhase.voting));
+    await mount(tester);
+    await tester.tap(find.byKey(const Key('suspect-p2')));
+    await tester.pump();
+    final confirm = action(tester).onPressed!;
+    cubit.vote = Completer<bool>();
+    confirm();
+    confirm();
+    await tester.pump(const Duration(seconds: 11));
+    expect(cubit.votes, hasLength(1));
+    expect(action(tester).onPressed, isNull);
+    expect(tester.widget<SuspectGrid>(_grid).onSelect, isNull);
+    cubit.vote!.complete(false);
+    await tester.pump();
+    expect(action(tester).onPressed, isNotNull);
+    cubit.vote = Completer<bool>();
+    await tester.tap(_primary);
+    cubit.vote!.complete(true);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 9, milliseconds: 999));
+    expect(action(tester).onPressed, isNull);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(action(tester).onPressed, isNotNull);
+    await tester.tap(_primary);
+    expect(cubit.votes, List.filled(3, ('round-1', 'p1', 'p2')));
+    await tester.pump();
+    cubit.show(_round(GamePhase.voting).copyWith(id: 'round-2'));
+    await tester.pump();
+    expect(tester.widget<SuspectGrid>(_grid).selectedId, isNull);
+    expect(action(tester).onPressed, isNull);
+  });
+
+  testWidgets('all-voted action waits for the authoritative required count', (
+    tester,
+  ) async {
+    final voting = _round(GamePhase.voting).copyWith(
+      playerVotes: const {'p1': 'p2', 'p2': 'p1', 'p3': 'p1', 'p4': 'p1'},
+      submittedVoteCount: 4,
+      requiredVoteCount: 5,
+    );
+    cubit.show(voting);
+    await mount(tester);
+    final l10n = strings(tester);
+    expect(find.text(l10n.roundAllVoted), findsOneWidget);
+    expect(find.text(l10n.roundAllVotedHelp), findsOneWidget);
+    expect(_grid, findsNothing);
+    expect(action(tester).onPressed, isNull);
+    cubit.show(voting.copyWith(requiredVoteCount: 0));
+    await tester.pump();
+    expect(action(tester).onPressed, isNull);
+    cubit.show(voting.copyWith(requiredVoteCount: 4, playerVotes: const {}));
+    await tester.pumpAndSettle();
+    expect(_grid, findsNothing);
+    expect(action(tester).label, l10n.roundShowResult);
+    expect(action(tester).onPressed, isNotNull);
+    await tester.tap(find.text(l10n.roundShowResult));
+    await tester.pump();
+    expect(cubit.finalizeCalls, [('round-1', 'all_votes')]);
+  });
+
+  testWidgets('voting expiry still auto-finalizes once', (tester) async {
+    cubit.show(_round(GamePhase.voting).copyWith(phaseEndTime: cubit.now));
+    await mount(tester);
+    await tester.pump(const Duration(seconds: 5));
+    expect(cubit.finalizeCalls, [('round-1', 'timer')]);
+  });
+
+  testWidgets(
+    'voting skip keeps cancel and sends host_skip after confirmation',
+    (tester) async {
+      cubit.show(_round(GamePhase.voting));
+      await mount(tester);
+      final l10n = strings(tester);
+      final skip = find.text(l10n.roundSkipVoting);
+      await tester.tap(skip);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l10n.skipPhaseConfirmation(l10n.resultsPhase)),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pumpAndSettle();
+      expect(cubit.finalizeCalls, isEmpty);
+      await tester.tap(skip);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, l10n.skip));
+      await tester.pumpAndSettle();
+      expect(cubit.finalizeCalls, [('round-1', 'host_skip')]);
+    },
+  );
+
+  testWidgets('warnings appear once per nonfatal message ID', (tester) async {
+    final round = _round(GamePhase.hints);
+    final game = _game(round);
+    cubit.show(round);
+    await mount(tester);
+    void warn(int id, {bool reconnecting = false}) => cubit.emit(
+      GameLoaded(
+        game,
+        nonFatalError: AppErrorCode.wrongPhase,
+        nonFatalMessageId: id,
+        isReconnecting: reconnecting,
+      ),
+    );
+
+    warn(1);
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsOneWidget);
+    final messenger = ScaffoldMessenger.of(tester.element(_leave));
+    messenger.removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+    warn(1, reconnecting: true);
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+    warn(2);
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsOneWidget);
+    messenger.removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('results require both pieces of reveal data', (tester) async {
+    final round = _round(GamePhase.results);
+    cubit.show(round.copyWith(character: null));
+    await mount(tester);
+    expect(find.text(strings(tester).roundResultTitle(1)), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(RoundCountdown), findsNothing);
+    expect(find.byType(AppBar), findsNothing);
+    cubit.show(round.copyWith(imposterPlayerId: null));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    cubit.show(round);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(RoundResultView), findsOneWidget);
+    expect(find.byKey(const Key('result-imposter-face')), findsOneWidget);
+    expect(action(tester).label, strings(tester).roundNext);
+  });
+
+  testWidgets('status screens retain the leave control and error retry', (
+    tester,
+  ) async {
+    cubit.emit(GameLoading());
+    await mount(tester);
+    expect(find.byType(GameLoadingIndicator), findsOneWidget);
+    expect(_leave, findsOneWidget);
+    cubit.emit(const GameError(AppErrorCode.roundNotFound));
+    await tester.pumpAndSettle();
+    expect(find.byType(ErrorScreen), findsOneWidget);
+    expect(_leave, findsOneWidget);
+    await tester.tap(find.text(strings(tester).retry));
+    expect(cubit.loads, [('room-1', 'local-user')]);
+    cubit.emit(
+      GameLoaded(_game(_round(GamePhase.hints)).copyWith(players: [])),
+    );
+    await tester.pump();
+    expect(find.text(strings(tester).waitingForPlayers), findsOneWidget);
+    expect(_leave, findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    ScaffoldMessenger.of(tester.element(_leave)).removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('stage and system back both ask before leaving', (tester) async {
+    cubit.show(_round(GamePhase.hints));
+    final router = GoRouter(
+      initialLocation: '/shared',
+      routes: [
+        GoRoute(path: '/shared', builder: (_, _) => screen),
+        GoRoute(
+          path: AppRoutes.home,
+          builder: (_, _) => const Scaffold(body: Text('Home route')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.darkTheme,
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) =>
+            BlocProvider<GameCubit>.value(value: cubit, child: child!),
+      ),
+    );
+    final l10n = strings(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text(l10n.stay));
+    await tester.pumpAndSettle();
+    expect(cubit.leftEarly, 0);
+    await tester.tap(_leave);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(l10n.leave),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(cubit.leftEarly, 1);
+    expect(find.text('Home route'), findsOneWidget);
+  });
+
+  for (final count in [4, 10]) {
+    for (final (size, scale) in [
+      (const Size(320, 640), 1.3),
+      (const Size(360, 800), 1.0),
+      (const Size(320, 640), 2.0),
+    ]) {
+      for (final language in ['ar', 'en']) {
+        for (final dark in [false, true]) {
+          testWidgets(
+            'rounds fit $count seats, $size at $scale, $language, dark=$dark',
+            (tester) async {
+              await tester.binding.setSurfaceSize(size);
+              addTearDown(() => tester.binding.setSurfaceSize(null));
+              cubit.show(_round(GamePhase.hints, count: count), count: count);
+              await mount(tester, language: language, scale: scale, dark: dark);
+              final l10n = strings(tester);
+              expect(find.byType(RoundCountdown), findsOneWidget);
+              expect(
+                tester.widget<RoundTimerRing>(find.byType(RoundTimerRing)).size,
+                count > 5 ? 160 : 190,
+              );
+              expect(tester.takeException(), isNull);
+              final first = tester.getCenter(find.text('Player 1'));
+              final second = tester.getCenter(find.text('Player 2'));
+              expect(
+                language == 'ar' ? first.dx > second.dx : first.dx < second.dx,
+                isTrue,
+              );
+              if (count == 10) {
+                expect(tester.getCenter(find.text('Player 5')).dy, first.dy);
+                expect(
+                  tester.getCenter(find.text('Player 6')).dy,
+                  greaterThan(first.dy),
+                );
+              }
+              final actionY = tester
+                  .getCenter(find.text(l10n.roundFinishTalking))
+                  .dy;
+              await tester.drag(
+                find.byType(SingleChildScrollView),
+                const Offset(0, -300),
+              );
+              await tester.pump();
+              expect(
+                tester.getCenter(find.text(l10n.roundFinishTalking)).dy,
+                actionY,
+              );
+              expect(tester.takeException(), isNull);
+              cubit.show(_round(GamePhase.voting, count: count), count: count);
+              await tester.idle();
+              await tester.pump();
+              expect(find.byType(RoundCountdown), findsOneWidget);
+              expect(
+                tester.widget<SuspectGrid>(_grid).candidates,
+                hasLength(count - 1),
+              );
+              expect(tester.takeException(), isNull);
+              cubit.show(
+                _round(GamePhase.voting, count: count).copyWith(
+                  playerVotes: {
+                    for (final player in _players(count)) player.id: 'p1',
+                  },
+                  submittedVoteCount: count,
+                ),
+                count: count,
+              );
+              await tester.idle();
+              await tester.pump();
+              expect(find.text(l10n.roundAllVoted), findsOneWidget);
+              expect(tester.takeException(), isNull);
+              cubit.show(_round(GamePhase.results, count: count), count: count);
+              await tester.idle();
+              await tester.pump();
+              expect(find.byType(RoundResultView), findsOneWidget);
+              expect(tester.takeException(), isNull);
+            },
+          );
+        }
+      }
+    }
+  }
+}
+
+List<Player> _players(int count) => [
+  for (var i = 1; i <= count; i++)
+    Player(
+      id: 'p$i',
+      roomId: 'room-1',
+      userId: 'user$i',
+      username: 'Player $i',
+      score: 0,
+      isHost: i == 1,
+      isOnline: true,
+    ),
+];
+
+RoundInfo _round(GamePhase phase, {int count = 4}) =>
+    phase2Round(phase: phase).copyWith(
+      playerIds: _players(count).map((player) => player.id).toList(),
+      requiredVoteCount: count,
+      imposterPlayerId: 'p4',
+      character: _secret,
+    );
+
+entity.GameState _game(RoundInfo round, {int count = 4}) => phase2GameState(
+  round: round,
+).copyWith(players: _players(count), currentPlayerId: 'p1', gameMode: 'local');
+
+class _Session extends Fake implements AuthSessionService {
+  @override
+  String get currentUserId => 'local-user';
+}
+
+class _Repository extends Fake implements GameRepository {}
+
+class _Clock extends Fake implements ServerClock {}
+
+class _RoundCubit extends GameCubit {
+  _RoundCubit()
+    : super(
+        gameRepository: _Repository(),
+        timeSyncService: TimeSyncService(_Clock()),
+      );
+
+  DateTime now = phase2Clock.now;
+  final progressCalls = <String>[];
+  final finalizeCalls = <(String, String)>[];
+  final votes = <(String, String, String)>[];
+  final loads = <(String, String)>[];
+  Completer<void>? advance;
+  Completer<bool>? vote;
+  int leftEarly = 0;
+
+  @override
+  DateTime get serverNow => now;
+
+  void show(RoundInfo round, {int count = 4}) =>
+      emit(GameLoaded(_game(round, count: count)));
+
+  @override
+  Future<void> progressPhase(String roundId) async {
+    progressCalls.add(roundId);
+    await advance?.future;
+  }
+
+  @override
+  Future<void> finalizeVoting(String roundId, String reason) async {
+    finalizeCalls.add((roundId, reason));
+  }
+
+  @override
+  Future<bool> sendVote({
+    required String roundId,
+    required String voterId,
+    required String votedPlayerId,
+  }) async {
+    votes.add((roundId, voterId, votedPlayerId));
+    return await vote?.future ?? true;
+  }
+
+  @override
+  Future<void> loadGameState({
+    required String roomId,
+    required String currentPlayerId,
+    Map<String, int>? preservedScores,
+  }) async {
+    loads.add((roomId, currentPlayerId));
+  }
+
+  @override
+  void trackLeftEarly() => leftEarly++;
+}

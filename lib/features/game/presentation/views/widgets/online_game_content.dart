@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
-import 'package:guess_party/features/game/presentation/feedback/game_feedback_listener.dart';
-import 'package:guess_party/shared/widgets/chat_widget.dart';
+import 'package:guess_party/features/game/presentation/round/online_hints_view.dart';
+import 'package:guess_party/features/game/presentation/round/online_result_action.dart';
+import 'package:guess_party/features/game/presentation/round/online_voting_view.dart';
+import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
+import 'package:guess_party/features/game/presentation/round/round_stage.dart';
 import 'package:guess_party/l10n/l10n.dart';
-import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/widgets/chat_widget.dart';
 
 import 'character_card.dart';
-import 'results_phase_content.dart';
-import 'round_header_widget.dart';
-import 'voting_phase_content.dart';
 
-class OnlineGameContent extends StatelessWidget {
+/// The online round screen. Picks the view of the current phase and keeps the
+/// word card's open/closed state, so it survives new messages and the switch
+/// from hints to voting.
+class OnlineGameContent extends StatefulWidget {
   final GameLoaded state;
   final Player? currentPlayer;
   final bool isFinalizingVoting;
@@ -24,6 +26,8 @@ class OnlineGameContent extends StatelessWidget {
   final VoidCallback onShowResults;
   final VoidCallback onNextRound;
   final VoidCallback onGameEnd;
+  final ValueChanged<String> onVote;
+  final VoidCallback onLeave;
 
   const OnlineGameContent({
     super.key,
@@ -36,90 +40,135 @@ class OnlineGameContent extends StatelessWidget {
     required this.onShowResults,
     required this.onNextRound,
     required this.onGameEnd,
+    required this.onVote,
+    required this.onLeave,
   });
 
   @override
+  State<OnlineGameContent> createState() => _OnlineGameContentState();
+}
+
+class _OnlineGameContentState extends State<OnlineGameContent> {
+  /// Below this height (in logical pixels) the hints screen is in its tight
+  /// layout. A 640 px phone without the keyboard has about 600.
+  static const double _compactBelowHeight = 500;
+
+  /// The round whose card the player closed. A new round id shows it again.
+  String? _hiddenRoundId;
+
+  @override
   Widget build(BuildContext context) {
-    final gameState = state.gameState;
+    final gameState = widget.state.gameState;
     final round = gameState.currentRound;
     final players = gameState.players;
     if (players.isEmpty) {
-      return Center(
-        child: Text(
-          context.l10n.waitingForPlayers,
-          style: TextStyle(color: AppColors.of(context).textSecondary),
+      return RoundStatusLayout(
+        title: context.l10n.game,
+        onLeave: widget.onLeave,
+        child: Center(
+          child: Text(
+            context.l10n.waitingForPlayers,
+            style: TextStyle(color: AppColors.of(context).textSecondary),
+          ),
         ),
       );
     }
 
-    final currentPlayerId = currentPlayer?.id;
+    final currentPlayerId = widget.currentPlayer?.id;
     final identityUnresolved =
         currentPlayerId == null || currentPlayerId.isEmpty;
-    final isImposter = !identityUnresolved && round.isImposter(currentPlayerId);
-    final isHost = currentPlayer?.isHost == true;
-    final isTablet = MediaQuery.of(context).size.width > 600;
+    final isHost = widget.currentPlayer?.isHost == true;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(isTablet ? 24 : 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          RoundHeaderWidget(
-            round: round,
-            totalRounds: gameState.totalRounds,
-            roundDuration: gameState.roundDuration,
-            onTimeUp: onPhaseTimeUp,
-            onSecond: (seconds) => playTickIfDue(context, seconds),
-          ),
-          const SizedBox(height: 16),
-          if (identityUnresolved)
-            const OnlineRoleSyncCard()
-          else
-            CharacterCard(
-              character: round.character,
-              isImposter: isImposter,
-              gameMode: GameConstants.gameModeOnline,
-            ),
-          const SizedBox(height: 16),
-          OnlineHostControls(
-            phase: round.phase,
-            isHost: isHost,
-            onSkipHints: onSkipHints,
-            onSkipVoting: onSkipVoting,
-          ),
-          if (isHost &&
-              (round.phase == GamePhase.hints ||
-                  round.phase == GamePhase.voting))
-            const SizedBox(height: 16),
-          if (round.phase == GamePhase.hints)
-            ChatWidget(
-              roomId: gameState.roomId,
-              roundId: round.id,
-              currentPlayerId: currentPlayerId ?? gameState.currentPlayerId,
-            ),
-          if (round.phase == GamePhase.voting)
-            VotingPhaseContent(
-              round: round,
-              players: players,
-              gameMode: GameConstants.gameModeOnline,
-              currentUserId: gameState.currentPlayerId,
-              isHost: isHost,
-              isFinalizingVoting: isFinalizingVoting,
-              onShowResults: onShowResults,
-            ),
-          if (round.phase == GamePhase.results)
-            ResultsPhaseContent(
-              roundInfo: round,
-              players: players,
-              playerScores: gameState.playerScores,
-              voteCounts: round.voteCounts,
-              onNextRound: onNextRound,
-              onGameEnd: onGameEnd,
-              isHost: isHost,
-              isLastRound: gameState.isLastRound,
+    switch (round.phase) {
+      case GamePhase.hints:
+        // The screen's Scaffold takes the keyboard's height away from this
+        // box, so a short box means the keyboard is open.
+        return LayoutBuilder(
+          builder: (context, box) {
+            final compact = box.maxHeight < _compactBelowHeight;
+            return OnlineHintsView(
+              roundNumber: round.roundNumber,
               totalRounds: gameState.totalRounds,
-            ),
-        ],
+              phaseEndTime: round.phaseEndTime,
+              onTimeUp: widget.onPhaseTimeUp,
+              onLeave: widget.onLeave,
+              wordCard: _wordCard(
+                context,
+                round,
+                identityUnresolved,
+                compact: compact,
+              ),
+              chat: ChatWidget(
+                roomId: gameState.roomId,
+                roundId: round.id,
+                currentPlayerId: currentPlayerId ?? gameState.currentPlayerId,
+                players: players,
+                hintText: context.l10n.roundWriteHint,
+                compact: compact,
+              ),
+              onVoteNow: isHost ? widget.onSkipHints : null,
+              compact: compact,
+            );
+          },
+        );
+      case GamePhase.voting:
+        return OnlineVotingView(
+          key: ValueKey('voting-${round.id}'),
+          round: round,
+          players: players,
+          currentPlayer: widget.currentPlayer,
+          nonFatalMessageId: widget.state.nonFatalMessageId,
+          isHost: isHost,
+          isFinalizingVoting: widget.isFinalizingVoting,
+          wordCard: _wordCard(context, round, identityUnresolved),
+          onVote: widget.onVote,
+          onSkipVoting: widget.onSkipVoting,
+          onShowResults: widget.onShowResults,
+          onTimeUp: widget.onPhaseTimeUp,
+          onLeave: widget.onLeave,
+        );
+      case GamePhase.results:
+        return RoundResultView(
+          round: round,
+          players: players,
+          playerScores: gameState.playerScores,
+          totalRounds: gameState.totalRounds,
+          onLeave: widget.onLeave,
+          action: OnlineResultAction(
+            isHost: isHost,
+            isLastRound: gameState.isLastRound,
+            onNextRound: widget.onNextRound,
+            onGameEnd: widget.onGameEnd,
+          ),
+        );
+    }
+  }
+
+  Widget _wordCard(
+    BuildContext context,
+    RoundInfo round,
+    bool identityUnresolved, {
+    bool compact = false,
+  }) {
+    final isImposter =
+        !identityUnresolved && round.isImposter(widget.currentPlayer!.id);
+    final character = round.character;
+    // Never guess a role: without an identity, or without the word for
+    // someone who is not the imposter, keep syncing.
+    if (identityUnresolved || (!isImposter && character == null)) {
+      return const OnlineRoleSyncCard();
+    }
+    return CharacterCard(
+      isImposter: isImposter,
+      word:
+          character?.displayName(
+            Localizations.localeOf(context).languageCode,
+          ) ??
+          '',
+      compact: compact,
+      hidden: _hiddenRoundId == round.id,
+      onToggle: () => setState(
+        () => _hiddenRoundId = _hiddenRoundId == round.id ? null : round.id,
       ),
     );
   }
@@ -136,90 +185,29 @@ class OnlineRoleSyncCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.of(context).cardBorder, width: 1.5),
       ),
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
         children: [
           SizedBox(
-            width: 32,
-            height: 32,
+            width: 24,
+            height: 24,
             child: CircularProgressIndicator(
               strokeWidth: 3,
               color: AppColors.primary,
             ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            context.l10n.syncingRole,
-            style: TextStyle(
-              color: AppColors.of(context).textSecondary,
-              fontSize: 16,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              context.l10n.syncingRole,
+              style: TextStyle(
+                color: AppColors.of(context).textSecondary,
+                fontSize: 14,
+              ),
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class OnlineHostControls extends StatelessWidget {
-  final GamePhase phase;
-  final bool isHost;
-  final VoidCallback onSkipHints;
-  final VoidCallback onSkipVoting;
-
-  const OnlineHostControls({
-    super.key,
-    required this.phase,
-    required this.isHost,
-    required this.onSkipHints,
-    required this.onSkipVoting,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (!isHost || (phase != GamePhase.hints && phase != GamePhase.voting)) {
-      return const SizedBox.shrink();
-    }
-
-    final isHints = phase == GamePhase.hints;
-    return GameButton(
-      key: const Key('online-host-skip-control'),
-      variant: GameButtonVariant.secondary,
-      size: GameButtonSize.md,
-      icon: const Icon(Icons.skip_next),
-      label: isHints ? context.l10n.skipToVoting : context.l10n.skipToResults,
-      onPressed: () async {
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text(
-              isHints ? context.l10n.skipHints : context.l10n.skipVoting,
-            ),
-            content: Text(
-              isHints
-                  ? context.l10n.skipHintsConfirmation
-                  : context.l10n.skipVotingConfirmation,
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(context.l10n.cancel),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(context.l10n.skip),
-              ),
-            ],
-          ),
-        );
-        if (!context.mounted || confirmed != true) return;
-        if (isHints) {
-          onSkipHints();
-        } else {
-          onSkipVoting();
-        }
-      },
     );
   }
 }

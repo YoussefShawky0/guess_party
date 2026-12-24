@@ -144,9 +144,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get confirm => 'Confirm';
-
-  @override
   String get submit => 'Submit';
 
   @override
@@ -361,11 +358,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rounds => 'Rounds';
 
   @override
-  String seconds(int count) {
-    return '$count seconds';
-  }
-
-  @override
   String get login => 'Log In';
 
   @override
@@ -441,9 +433,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hintsPhase => 'Hints';
-
-  @override
   String get votingPhase => 'Voting';
 
   @override
@@ -470,12 +459,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skipVoting => 'Skip voting?';
 
   @override
-  String get skipToVoting => 'Skip to Voting';
-
-  @override
-  String get skipToResults => 'Skip to Results';
-
-  @override
   String skipPhaseConfirmation(String phase) {
     return 'Are you sure you want to skip to $phase?';
   }
@@ -484,15 +467,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String timeRemaining(int seconds) {
     return '$seconds seconds remaining';
   }
-
-  @override
-  String get secondsShort => 's';
-
-  @override
-  String get timeRemainingLabel => 'Time Remaining';
-
-  @override
-  String get secondsLabel => 'seconds';
 
   @override
   String get reconnecting => 'Reconnecting...';
@@ -526,9 +500,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaderboard => 'Leaderboard';
-
-  @override
-  String get currentScores => 'Current Scores';
 
   @override
   String get gameOver => 'Game Over';
@@ -618,7 +589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resultsAndScoringDescription =>
-      'If the Imposter is caught, voters get 10 points. If the Imposter escapes, the Imposter gets 20 points.';
+      'Everyone who votes for the Imposter gets 10 points. If the Imposter escapes, the Imposter gets 20 points.';
 
   @override
   String get logout => 'Log out';
@@ -777,11 +748,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String minuteCount(int count) {
-    return '$count min';
-  }
-
-  @override
   String get enterRoomCodeValidation => 'Please enter a room code';
 
   @override
@@ -857,47 +823,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Are you sure you want to skip to results?';
 
   @override
-  String get sharedGameScreen => 'Shared game screen';
-
-  @override
-  String get sharedGameScreenHelp => 'Continue the round on the shared device.';
-
-  @override
   String get character => 'Character';
 
   @override
-  String get privateRoundLoading =>
-      'Your private round information is still loading.';
-
-  @override
-  String get rolesArePrivate => 'Roles are private';
-
-  @override
-  String get useRevealMemory =>
-      'Use what you saw during the pass-device reveal.';
-
-  @override
   String get youAreImposter => 'You are the Imposter';
-
-  @override
-  String get imposterHelp =>
-      'You do not know the character. Read the chat, blend in, and infer the answer.';
-
-  @override
-  String get stayConvincing => 'Stay convincing';
-
-  @override
-  String roundTitle(int number) {
-    return 'Round $number';
-  }
-
-  @override
-  String ofTotalRounds(int total) {
-    return 'of $total';
-  }
-
-  @override
-  String get viewFinalLeaderboard => 'View Final Leaderboard';
 
   @override
   String get waitingForHostLeaderboard =>
@@ -959,80 +888,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revealMyRole => 'Reveal My Role';
 
   @override
-  String get revealRoleAction => 'Reveal Role';
-
-  @override
-  String get passDeviceTo => 'Pass device to';
-
-  @override
-  String get tapToSeeRole => 'Tap to see your role';
-
-  @override
-  String get doNotLetOthersSee => 'Do not let others see!';
-
-  @override
-  String get continueAction => 'Continue';
-
-  @override
-  String get imposterRevealHelp =>
-      'Pretend to know the character and blend in with the others!';
-
-  @override
-  String get innocentRevealHelp =>
-      'Give hints about your character without revealing too much!';
-
-  @override
   String get unableToLoadPlayerInfo => 'Unable to load player information';
-
-  @override
-  String get discussHints => 'Discuss and give hints verbally!';
-
-  @override
-  String get discussHintsHelp =>
-      'Talk about the character without revealing yourself. The timer will move to voting automatically.';
-
-  @override
-  String get onlineHintHelp =>
-      'Give a hint about the character without revealing yourself!';
-
-  @override
-  String get writeHint => 'Write your hint here';
-
-  @override
-  String get sendHint => 'Send Hint';
-
-  @override
-  String get hintExample => 'Example: It is used in a kitchen';
-
-  @override
-  String get hintRequired => 'Please write a hint first';
-
-  @override
-  String get hintTooShort => 'Hint must be at least 3 characters';
-
-  @override
-  String get hintTooLong => 'Hint is too long (maximum 100 characters)';
-
-  @override
-  String get localVotingHelp =>
-      'Find the Imposter! Each player taps their own name, then picks who they suspect.';
-
-  @override
-  String get onlineVotingHelp => 'Vote for who you think is the Imposter!';
-
-  @override
-  String get tapOwnNameToVote => 'Tap your name to vote ↓';
-
-  @override
-  String get chooseSuspect => 'Choose a suspect:';
-
-  @override
-  String whoDoYouSuspect(String name) {
-    return '$name, who do you suspect?';
-  }
-
-  @override
-  String get tapPlayerToSuspect => 'Tap the player you think is the Imposter';
 
   @override
   String get cannotVoteForSelf => 'Cannot vote for self';
@@ -1041,32 +897,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cannotVoteSelf => 'You cannot vote for yourself';
 
   @override
-  String get changeVote => 'Change Vote?';
-
-  @override
-  String changeVoteTo(String name) {
-    return 'Change your vote to $name?';
-  }
-
-  @override
-  String get showResultsNow => 'Show Results Now →';
-
-  @override
   String get finalizingResults => 'Finalizing Results...';
-
-  @override
-  String votesProgress(int submitted, int required) {
-    return 'Votes ($submitted/$required)';
-  }
-
-  @override
-  String get hintsPhaseTitle => 'Hints Phase';
-
-  @override
-  String get votingPhaseTitle => 'Voting Phase';
-
-  @override
-  String get resultsTitle => 'Results';
 
   @override
   String get reportReasonHint => 'Tell us what happened';
@@ -1105,17 +936,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reconnectingToGame => 'Reconnecting to game...';
 
   @override
-  String get noHintsYet => 'No hints yet...';
-
-  @override
-  String hintsSubmitted(int submitted, int required) {
-    return 'Hints Submitted ($submitted/$required)';
-  }
-
-  @override
-  String get hiddenHint => 'Hidden hint';
-
-  @override
   String get voteSubmittedWaiting => 'Vote submitted! Waiting for results...';
 
   @override
@@ -1125,47 +945,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allVotesWaitingHost => 'All votes in! Waiting for host...';
 
   @override
-  String get voteForPlayerPrompt => 'Tap the player you think is the Imposter';
-
-  @override
-  String get voteCountSingular => '1 vote';
-
-  @override
   String voteCountPlural(int count) {
-    return '$count votes';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votes',
+      one: '1 vote',
+    );
+    return '$_temp0';
   }
-
-  @override
-  String get vote => 'Vote';
 
   @override
   String get creatingRound => 'Creating Round...';
 
   @override
-  String get startNextRound => 'Start Next Round';
-
-  @override
-  String get imposterCaughtTitle => 'Imposter Caught';
-
-  @override
-  String get imposterEscapedTitle => 'Imposter Escaped';
-
-  @override
-  String get groupFoundHiddenPlayer => 'The group found the hidden player.';
-
-  @override
-  String get imposterAvoidedVote => 'The imposter avoided the vote.';
-
-  @override
-  String get imposterWas => 'The Imposter was:';
-
-  @override
-  String get votingResults => 'Voting Results';
-
-  @override
-  String mostVoted(String name, int count) {
-    return 'Most voted: $name ($count votes)';
-  }
+  String get viewFinalLeaderboard => 'View Final Leaderboard';
 
   @override
   String get errUnknown => 'Something went wrong. Please try again.';
@@ -2459,4 +2253,126 @@ class AppLocalizationsEn extends AppLocalizations {
   String gameOverPlaceSemantics(String name, int place, String points) {
     return '$name, place $place, $points';
   }
+
+  @override
+  String roundOf(int number, int total) {
+    return 'Round $number of $total';
+  }
+
+  @override
+  String get roundTalkTitle => 'Talk and find them';
+
+  @override
+  String get roundTalkHelp =>
+      'Everyone gives a hint without giving the word away';
+
+  @override
+  String get roundSpeakingOrder => 'Speaking order';
+
+  @override
+  String get roundStarts => 'Starts';
+
+  @override
+  String get roundFinishTalking => 'We\'re done, let\'s vote';
+
+  @override
+  String roundYourTurn(String name) {
+    return 'Your turn, $name';
+  }
+
+  @override
+  String get roundVotePrivate => 'Nobody else looks at the screen';
+
+  @override
+  String roundVotedCount(int count, int total) {
+    return '$count of $total voted';
+  }
+
+  @override
+  String get roundWhoSuspect => 'Who do you suspect?';
+
+  @override
+  String get roundPickSuspect => 'Pick someone first';
+
+  @override
+  String roundConfirmVote(String name) {
+    return 'Confirm: $name';
+  }
+
+  @override
+  String get roundAllVoted => 'Everyone voted!';
+
+  @override
+  String get roundAllVotedHelp => 'Ready to find out who?';
+
+  @override
+  String get roundShowResult => 'Show the result';
+
+  @override
+  String get roundSkipVoting => 'Finish with these votes';
+
+  @override
+  String roundResultTitle(int number) {
+    return 'Round $number result';
+  }
+
+  @override
+  String get roundImposterEscaped => 'The imposter escaped!';
+
+  @override
+  String get roundImposterCaught => 'You caught the imposter!';
+
+  @override
+  String roundImposterVotes(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count votes out of $total',
+      one: '1 vote out of $total',
+      zero: 'No votes out of $total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String roundWordWas(String word) {
+    return 'The word was: $word';
+  }
+
+  @override
+  String get roundRanking => 'Ranking';
+
+  @override
+  String roundAfterRounds(int number, int total) {
+    return 'After round $number of $total';
+  }
+
+  @override
+  String roundGainSemantics(int points) {
+    return 'Won $points points this round';
+  }
+
+  @override
+  String get roundNext => 'Next round';
+
+  @override
+  String get roundYourWord => 'Your word (tap to hide)';
+
+  @override
+  String get roundYourRole => 'Your role (tap to hide)';
+
+  @override
+  String get roundCardHidden => 'Hidden';
+
+  @override
+  String get roundTapToShow => 'Tap to see your role';
+
+  @override
+  String get roundTime => 'Time';
+
+  @override
+  String get roundWriteHint => 'Write your hint';
+
+  @override
+  String get roundVoteNow => 'Vote now';
 }

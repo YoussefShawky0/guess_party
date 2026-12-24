@@ -362,12 +362,6 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// No description provided for @confirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
-  String get confirm;
-
   /// No description provided for @submit.
   ///
   /// In en, this message translates to:
@@ -740,12 +734,6 @@ abstract class AppLocalizations {
   /// **'Rounds'**
   String get rounds;
 
-  /// No description provided for @seconds.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} seconds'**
-  String seconds(int count);
-
   /// No description provided for @login.
   ///
   /// In en, this message translates to:
@@ -890,12 +878,6 @@ abstract class AppLocalizations {
   /// **'Round {current} of {total}'**
   String roundNumber(int current, int total);
 
-  /// No description provided for @hintsPhase.
-  ///
-  /// In en, this message translates to:
-  /// **'Hints'**
-  String get hintsPhase;
-
   /// No description provided for @votingPhase.
   ///
   /// In en, this message translates to:
@@ -944,18 +926,6 @@ abstract class AppLocalizations {
   /// **'Skip voting?'**
   String get skipVoting;
 
-  /// No description provided for @skipToVoting.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip to Voting'**
-  String get skipToVoting;
-
-  /// No description provided for @skipToResults.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip to Results'**
-  String get skipToResults;
-
   /// No description provided for @skipPhaseConfirmation.
   ///
   /// In en, this message translates to:
@@ -967,24 +937,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{seconds} seconds remaining'**
   String timeRemaining(int seconds);
-
-  /// No description provided for @secondsShort.
-  ///
-  /// In en, this message translates to:
-  /// **'s'**
-  String get secondsShort;
-
-  /// No description provided for @timeRemainingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Time Remaining'**
-  String get timeRemainingLabel;
-
-  /// No description provided for @secondsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'seconds'**
-  String get secondsLabel;
 
   /// No description provided for @reconnecting.
   ///
@@ -1051,12 +1003,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leaderboard'**
   String get leaderboard;
-
-  /// No description provided for @currentScores.
-  ///
-  /// In en, this message translates to:
-  /// **'Current Scores'**
-  String get currentScores;
 
   /// No description provided for @gameOver.
   ///
@@ -1205,7 +1151,7 @@ abstract class AppLocalizations {
   /// No description provided for @resultsAndScoringDescription.
   ///
   /// In en, this message translates to:
-  /// **'If the Imposter is caught, voters get 10 points. If the Imposter escapes, the Imposter gets 20 points.'**
+  /// **'Everyone who votes for the Imposter gets 10 points. If the Imposter escapes, the Imposter gets 20 points.'**
   String get resultsAndScoringDescription;
 
   /// No description provided for @logout.
@@ -1472,12 +1418,6 @@ abstract class AppLocalizations {
   /// **'{count} players'**
   String playerCount(int count);
 
-  /// No description provided for @minuteCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} min'**
-  String minuteCount(int count);
-
   /// No description provided for @enterRoomCodeValidation.
   ///
   /// In en, this message translates to:
@@ -1622,77 +1562,17 @@ abstract class AppLocalizations {
   /// **'Are you sure you want to skip to results?'**
   String get skipVotingConfirmation;
 
-  /// No description provided for @sharedGameScreen.
-  ///
-  /// In en, this message translates to:
-  /// **'Shared game screen'**
-  String get sharedGameScreen;
-
-  /// No description provided for @sharedGameScreenHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue the round on the shared device.'**
-  String get sharedGameScreenHelp;
-
   /// No description provided for @character.
   ///
   /// In en, this message translates to:
   /// **'Character'**
   String get character;
 
-  /// No description provided for @privateRoundLoading.
-  ///
-  /// In en, this message translates to:
-  /// **'Your private round information is still loading.'**
-  String get privateRoundLoading;
-
-  /// No description provided for @rolesArePrivate.
-  ///
-  /// In en, this message translates to:
-  /// **'Roles are private'**
-  String get rolesArePrivate;
-
-  /// No description provided for @useRevealMemory.
-  ///
-  /// In en, this message translates to:
-  /// **'Use what you saw during the pass-device reveal.'**
-  String get useRevealMemory;
-
   /// No description provided for @youAreImposter.
   ///
   /// In en, this message translates to:
   /// **'You are the Imposter'**
   String get youAreImposter;
-
-  /// No description provided for @imposterHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'You do not know the character. Read the chat, blend in, and infer the answer.'**
-  String get imposterHelp;
-
-  /// No description provided for @stayConvincing.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay convincing'**
-  String get stayConvincing;
-
-  /// No description provided for @roundTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Round {number}'**
-  String roundTitle(int number);
-
-  /// No description provided for @ofTotalRounds.
-  ///
-  /// In en, this message translates to:
-  /// **'of {total}'**
-  String ofTotalRounds(int total);
-
-  /// No description provided for @viewFinalLeaderboard.
-  ///
-  /// In en, this message translates to:
-  /// **'View Final Leaderboard'**
-  String get viewFinalLeaderboard;
 
   /// No description provided for @waitingForHostLeaderboard.
   ///
@@ -1802,143 +1682,11 @@ abstract class AppLocalizations {
   /// **'Reveal My Role'**
   String get revealMyRole;
 
-  /// No description provided for @revealRoleAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Reveal Role'**
-  String get revealRoleAction;
-
-  /// No description provided for @passDeviceTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Pass device to'**
-  String get passDeviceTo;
-
-  /// No description provided for @tapToSeeRole.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to see your role'**
-  String get tapToSeeRole;
-
-  /// No description provided for @doNotLetOthersSee.
-  ///
-  /// In en, this message translates to:
-  /// **'Do not let others see!'**
-  String get doNotLetOthersSee;
-
-  /// No description provided for @continueAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get continueAction;
-
-  /// No description provided for @imposterRevealHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Pretend to know the character and blend in with the others!'**
-  String get imposterRevealHelp;
-
-  /// No description provided for @innocentRevealHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Give hints about your character without revealing too much!'**
-  String get innocentRevealHelp;
-
   /// No description provided for @unableToLoadPlayerInfo.
   ///
   /// In en, this message translates to:
   /// **'Unable to load player information'**
   String get unableToLoadPlayerInfo;
-
-  /// No description provided for @discussHints.
-  ///
-  /// In en, this message translates to:
-  /// **'Discuss and give hints verbally!'**
-  String get discussHints;
-
-  /// No description provided for @discussHintsHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Talk about the character without revealing yourself. The timer will move to voting automatically.'**
-  String get discussHintsHelp;
-
-  /// No description provided for @onlineHintHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Give a hint about the character without revealing yourself!'**
-  String get onlineHintHelp;
-
-  /// No description provided for @writeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Write your hint here'**
-  String get writeHint;
-
-  /// No description provided for @sendHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Send Hint'**
-  String get sendHint;
-
-  /// No description provided for @hintExample.
-  ///
-  /// In en, this message translates to:
-  /// **'Example: It is used in a kitchen'**
-  String get hintExample;
-
-  /// No description provided for @hintRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Please write a hint first'**
-  String get hintRequired;
-
-  /// No description provided for @hintTooShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Hint must be at least 3 characters'**
-  String get hintTooShort;
-
-  /// No description provided for @hintTooLong.
-  ///
-  /// In en, this message translates to:
-  /// **'Hint is too long (maximum 100 characters)'**
-  String get hintTooLong;
-
-  /// No description provided for @localVotingHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Find the Imposter! Each player taps their own name, then picks who they suspect.'**
-  String get localVotingHelp;
-
-  /// No description provided for @onlineVotingHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Vote for who you think is the Imposter!'**
-  String get onlineVotingHelp;
-
-  /// No description provided for @tapOwnNameToVote.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap your name to vote ↓'**
-  String get tapOwnNameToVote;
-
-  /// No description provided for @chooseSuspect.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a suspect:'**
-  String get chooseSuspect;
-
-  /// No description provided for @whoDoYouSuspect.
-  ///
-  /// In en, this message translates to:
-  /// **'{name}, who do you suspect?'**
-  String whoDoYouSuspect(String name);
-
-  /// No description provided for @tapPlayerToSuspect.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the player you think is the Imposter'**
-  String get tapPlayerToSuspect;
 
   /// No description provided for @cannotVoteForSelf.
   ///
@@ -1952,53 +1700,11 @@ abstract class AppLocalizations {
   /// **'You cannot vote for yourself'**
   String get cannotVoteSelf;
 
-  /// No description provided for @changeVote.
-  ///
-  /// In en, this message translates to:
-  /// **'Change Vote?'**
-  String get changeVote;
-
-  /// No description provided for @changeVoteTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Change your vote to {name}?'**
-  String changeVoteTo(String name);
-
-  /// No description provided for @showResultsNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Show Results Now →'**
-  String get showResultsNow;
-
   /// No description provided for @finalizingResults.
   ///
   /// In en, this message translates to:
   /// **'Finalizing Results...'**
   String get finalizingResults;
-
-  /// No description provided for @votesProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Votes ({submitted}/{required})'**
-  String votesProgress(int submitted, int required);
-
-  /// No description provided for @hintsPhaseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Hints Phase'**
-  String get hintsPhaseTitle;
-
-  /// No description provided for @votingPhaseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Voting Phase'**
-  String get votingPhaseTitle;
-
-  /// No description provided for @resultsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Results'**
-  String get resultsTitle;
 
   /// No description provided for @reportReasonHint.
   ///
@@ -2072,24 +1778,6 @@ abstract class AppLocalizations {
   /// **'Reconnecting to game...'**
   String get reconnectingToGame;
 
-  /// No description provided for @noHintsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No hints yet...'**
-  String get noHintsYet;
-
-  /// No description provided for @hintsSubmitted.
-  ///
-  /// In en, this message translates to:
-  /// **'Hints Submitted ({submitted}/{required})'**
-  String hintsSubmitted(int submitted, int required);
-
-  /// No description provided for @hiddenHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Hidden hint'**
-  String get hiddenHint;
-
   /// No description provided for @voteSubmittedWaiting.
   ///
   /// In en, this message translates to:
@@ -2108,29 +1796,11 @@ abstract class AppLocalizations {
   /// **'All votes in! Waiting for host...'**
   String get allVotesWaitingHost;
 
-  /// No description provided for @voteForPlayerPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the player you think is the Imposter'**
-  String get voteForPlayerPrompt;
-
-  /// No description provided for @voteCountSingular.
-  ///
-  /// In en, this message translates to:
-  /// **'1 vote'**
-  String get voteCountSingular;
-
   /// No description provided for @voteCountPlural.
   ///
   /// In en, this message translates to:
-  /// **'{count} votes'**
+  /// **'{count, plural, =1{1 vote} other{{count} votes}}'**
   String voteCountPlural(int count);
-
-  /// No description provided for @vote.
-  ///
-  /// In en, this message translates to:
-  /// **'Vote'**
-  String get vote;
 
   /// No description provided for @creatingRound.
   ///
@@ -2138,53 +1808,11 @@ abstract class AppLocalizations {
   /// **'Creating Round...'**
   String get creatingRound;
 
-  /// No description provided for @startNextRound.
+  /// No description provided for @viewFinalLeaderboard.
   ///
   /// In en, this message translates to:
-  /// **'Start Next Round'**
-  String get startNextRound;
-
-  /// No description provided for @imposterCaughtTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Imposter Caught'**
-  String get imposterCaughtTitle;
-
-  /// No description provided for @imposterEscapedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Imposter Escaped'**
-  String get imposterEscapedTitle;
-
-  /// No description provided for @groupFoundHiddenPlayer.
-  ///
-  /// In en, this message translates to:
-  /// **'The group found the hidden player.'**
-  String get groupFoundHiddenPlayer;
-
-  /// No description provided for @imposterAvoidedVote.
-  ///
-  /// In en, this message translates to:
-  /// **'The imposter avoided the vote.'**
-  String get imposterAvoidedVote;
-
-  /// No description provided for @imposterWas.
-  ///
-  /// In en, this message translates to:
-  /// **'The Imposter was:'**
-  String get imposterWas;
-
-  /// No description provided for @votingResults.
-  ///
-  /// In en, this message translates to:
-  /// **'Voting Results'**
-  String get votingResults;
-
-  /// No description provided for @mostVoted.
-  ///
-  /// In en, this message translates to:
-  /// **'Most voted: {name} ({count} votes)'**
-  String mostVoted(String name, int count);
+  /// **'View Final Leaderboard'**
+  String get viewFinalLeaderboard;
 
   /// No description provided for @errUnknown.
   ///
@@ -4201,6 +3829,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, place {place}, {points}'**
   String gameOverPlaceSemantics(String name, int place, String points);
+
+  /// No description provided for @roundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number} of {total}'**
+  String roundOf(int number, int total);
+
+  /// No description provided for @roundTalkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk and find them'**
+  String get roundTalkTitle;
+
+  /// No description provided for @roundTalkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone gives a hint without giving the word away'**
+  String get roundTalkHelp;
+
+  /// No description provided for @roundSpeakingOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking order'**
+  String get roundSpeakingOrder;
+
+  /// No description provided for @roundStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get roundStarts;
+
+  /// No description provided for @roundFinishTalking.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re done, let\'s vote'**
+  String get roundFinishTalking;
+
+  /// No description provided for @roundYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn, {name}'**
+  String roundYourTurn(String name);
+
+  /// No description provided for @roundVotePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else looks at the screen'**
+  String get roundVotePrivate;
+
+  /// No description provided for @roundVotedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} voted'**
+  String roundVotedCount(int count, int total);
+
+  /// No description provided for @roundWhoSuspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Who do you suspect?'**
+  String get roundWhoSuspect;
+
+  /// No description provided for @roundPickSuspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick someone first'**
+  String get roundPickSuspect;
+
+  /// No description provided for @roundConfirmVote.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm: {name}'**
+  String roundConfirmVote(String name);
+
+  /// No description provided for @roundAllVoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone voted!'**
+  String get roundAllVoted;
+
+  /// No description provided for @roundAllVotedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to find out who?'**
+  String get roundAllVotedHelp;
+
+  /// No description provided for @roundShowResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the result'**
+  String get roundShowResult;
+
+  /// No description provided for @roundSkipVoting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish with these votes'**
+  String get roundSkipVoting;
+
+  /// No description provided for @roundResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {number} result'**
+  String roundResultTitle(int number);
+
+  /// No description provided for @roundImposterEscaped.
+  ///
+  /// In en, this message translates to:
+  /// **'The imposter escaped!'**
+  String get roundImposterEscaped;
+
+  /// No description provided for @roundImposterCaught.
+  ///
+  /// In en, this message translates to:
+  /// **'You caught the imposter!'**
+  String get roundImposterCaught;
+
+  /// No description provided for @roundImposterVotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No votes out of {total}} =1{1 vote out of {total}} other{{count} votes out of {total}}}'**
+  String roundImposterVotes(int count, int total);
+
+  /// No description provided for @roundWordWas.
+  ///
+  /// In en, this message translates to:
+  /// **'The word was: {word}'**
+  String roundWordWas(String word);
+
+  /// No description provided for @roundRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking'**
+  String get roundRanking;
+
+  /// No description provided for @roundAfterRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'After round {number} of {total}'**
+  String roundAfterRounds(int number, int total);
+
+  /// No description provided for @roundGainSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Won {points} points this round'**
+  String roundGainSemantics(int points);
+
+  /// No description provided for @roundNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next round'**
+  String get roundNext;
+
+  /// No description provided for @roundYourWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Your word (tap to hide)'**
+  String get roundYourWord;
+
+  /// No description provided for @roundYourRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role (tap to hide)'**
+  String get roundYourRole;
+
+  /// No description provided for @roundCardHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get roundCardHidden;
+
+  /// No description provided for @roundTapToShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see your role'**
+  String get roundTapToShow;
+
+  /// No description provided for @roundTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get roundTime;
+
+  /// No description provided for @roundWriteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your hint'**
+  String get roundWriteHint;
+
+  /// No description provided for @roundVoteNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote now'**
+  String get roundVoteNow;
 }
 
 class _AppLocalizationsDelegate
