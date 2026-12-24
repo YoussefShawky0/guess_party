@@ -50,19 +50,11 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
   }
 
   void _handlePhaseTimeUp(RoundInfo round) {
-    // The countdown can expire during build, before screen updates are safe.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final current = _currentPhase(round.id, round.phase);
-      if (current?.gameState.currentRound.phaseEndTime != round.phaseEndTime) {
-        return;
-      }
-      if (round.phase == GamePhase.hints) {
-        unawaited(_finishTalking(round.id));
-      } else {
-        unawaited(_finalizeVoting(round.id, reason: 'timer'));
-      }
-    });
+    if (round.phase == GamePhase.hints) {
+      unawaited(_finishTalking(round.id));
+    } else {
+      unawaited(_finalizeVoting(round.id, reason: 'timer'));
+    }
   }
 
   Future<void> _finishTalking(String roundId) async {
