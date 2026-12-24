@@ -54,6 +54,7 @@ import 'package:guess_party/features/game/domain/repositories/game_repository.da
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 import 'package:guess_party/features/room/presentation/cubit/countdown_cubit.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
+import 'package:guess_party/features/room/domain/room_setup.dart';
 import 'package:guess_party/features/room/presentation/cubit/rematch_invite_cubit.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_invites_cubit.dart';
@@ -287,6 +288,8 @@ class AppRouter {
               roomQueryService: sl<RoomQueryService>(),
               rematch: extra is RematchSeed ? extra : null,
               storeService: sl<StoreService>(),
+              userId: session.currentUserId,
+              setupStore: sl<RoomSetupStore>(),
             ),
           );
         },

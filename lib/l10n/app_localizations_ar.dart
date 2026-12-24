@@ -179,6 +179,134 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createRoom => 'إنشاء غرفة';
 
   @override
+  String get modeOnlineLabel => 'أونلاين';
+
+  @override
+  String get modeSharedLabel => 'جهاز مشترك';
+
+  @override
+  String get modeOnlineHint => 'كل واحد من موبايله. من 4 لـ 10 لاعيبة.';
+
+  @override
+  String get modeSharedHint => 'موبايل واحد بيلف عليكم. لازم نت.';
+
+  @override
+  String get createCategoryQuestion => 'هتلعبوا على إيه؟';
+
+  @override
+  String createAllCategories(int count) {
+    return 'كل الفئات ($count)';
+  }
+
+  @override
+  String get createSurpriseUs => 'فاجئنا';
+
+  @override
+  String get createCategoriesEmpty => 'مفيش فئات متاحة دلوقتي.';
+
+  @override
+  String get createBlockedCategories => 'الفئات لسه ما اتحمّلتش';
+
+  @override
+  String get createBlockedSetup => 'بنجهّز إعداداتك';
+
+  @override
+  String get stepperIncrease => 'زوّد';
+
+  @override
+  String get stepperDecrease => 'قلّل';
+
+  @override
+  String get hintTimeTitle => 'وقت التلميحات في الجولة';
+
+  @override
+  String hintTimeChip(int count) {
+    return '$count د';
+  }
+
+  @override
+  String hintTimeFull(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get moreSettings => 'إعدادات أكتر';
+
+  @override
+  String get createNextWhoPlays => 'التالي: مين هيلعب؟';
+
+  @override
+  String get whoPlaysTitle => 'مين هيلعب؟';
+
+  @override
+  String get rosterPlayersHeading => 'اللاعيبة';
+
+  @override
+  String get rosterAddPlayer => 'ضيف لاعب';
+
+  @override
+  String rosterRemovePlayer(int number) {
+    return 'شيل اللاعب $number';
+  }
+
+  @override
+  String rosterClearPlayer(int number) {
+    return 'امسح اسم اللاعب $number';
+  }
+
+  @override
+  String rosterNameHint(int number) {
+    return 'اسم اللاعب $number';
+  }
+
+  @override
+  String get rosterStartGame => 'ابدأ اللعبة';
+
+  @override
+  String rosterMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count اسم',
+      many: 'فاضل $count اسم',
+      few: 'فاضل $count أسامي',
+      two: 'فاضل اسمين',
+      one: 'فاضل اسم لاعب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rosterFixNames => 'صلّح الأسامي المعلّمة';
+
+  @override
+  String get rosterNameTooShort => 'الاسم قصير أوي';
+
+  @override
+  String get rosterNameTooLong => 'الاسم طويل أوي';
+
+  @override
+  String get rosterNameDuplicate => 'في لاعب تاني بنفس الاسم';
+
+  @override
+  String get sameGroupTitle => 'نفس الشلة اللي فاتت؟';
+
+  @override
+  String get sameGroupForget => 'امسحها';
+
+  @override
+  String get sameGroupForgetSemantics => 'امسح الشلة المحفوظة';
+
+  @override
   String get joinRoom => 'الانضمام إلى غرفة';
 
   @override
@@ -232,28 +360,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chooseCategory => 'اختر الفئة';
 
   @override
-  String get maxPlayers => 'الحد الأقصى للاعبين';
-
-  @override
-  String get customPlayerCount => 'عدد مخصص للاعبين';
-
-  @override
-  String get customPlayerCountHint => '4-10';
-
-  @override
-  String get playerCountRequired => 'أدخل عدد اللاعبين';
-
-  @override
-  String get playerCountWholeNumber => 'أدخل عددًا صحيحًا';
-
-  @override
-  String get playerCountRangeError => 'أدخل عددًا من 4 إلى 10';
+  String get maxPlayers => 'الحد الأقصى للاعيبة';
 
   @override
   String get rounds => 'الجولات';
-
-  @override
-  String get roundDuration => 'مدة الجولة';
 
   @override
   String seconds(int count) {
@@ -614,23 +724,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gameMode => 'نمط اللعب';
 
   @override
-  String get onlineModeDescription => 'ينضم كل لاعب من جهازه';
-
-  @override
-  String get sharedDeviceDescription =>
-      'مرّر جهازًا واحدًا متصلًا بين اللاعبين';
-
-  @override
-  String get sharedDeviceSetupNotice =>
-      'يتطلب نمط الجهاز المشترك اتصالًا بالإنترنت وجلسة مسجّلة نشطة. يستمر اللاعبون في تمرير هذا الجهاز بين الأدوار.';
-
-  @override
-  String get createNewRoom => 'إنشاء غرفة جديدة';
-
-  @override
-  String get createRoomDescription => 'اختر الفئة وعدد الجولات لبدء اللعبة';
-
-  @override
   String get noInternet =>
       'لا يوجد اتصال بالإنترنت. تحقق من الشبكة وحاول مجددًا.';
 
@@ -667,9 +760,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get selectCategory => 'اختر الفئة';
-
-  @override
   String get numberOfRounds => 'عدد الجولات';
 
   @override
@@ -692,24 +782,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roomCodeLengthValidation => 'يجب أن يتكون رمز الغرفة من 6 أرقام';
-
-  @override
-  String get enterPlayerNames => 'أدخل أسماء اللاعبين';
-
-  @override
-  String get enterPlayerNamesHelp =>
-      'أدخل أسماء اللاعبين الذين سيلعبون على هذا الجهاز';
-
-  @override
-  String playerNumber(int number) {
-    return 'اللاعب $number';
-  }
-
-  @override
-  String get enterName => 'أدخل الاسم...';
-
-  @override
-  String get minimumPlayersHelp => 'يلزم 4 لاعبين على الأقل لبدء اللعبة';
 
   @override
   String get categoryPlaces => 'أماكن';

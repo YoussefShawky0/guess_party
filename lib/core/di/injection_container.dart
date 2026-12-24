@@ -45,7 +45,9 @@ import 'package:guess_party/features/home/domain/repositories/home_repository.da
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/room/data/datasources/room_remote_data_source.dart';
 import 'package:guess_party/features/room/data/repositories/room_repository_impl.dart';
+import 'package:guess_party/features/room/data/shared_prefs_room_setup_store.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
+import 'package:guess_party/features/room/domain/room_setup.dart';
 import 'package:guess_party/features/room/presentation/cubit/rematch_invite_cubit.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_invites_cubit.dart';
@@ -257,6 +259,8 @@ Future<void> init({required AppConfig config}) async {
   );
 
   // ============= Room Feature =============
+
+  sl.registerLazySingleton<RoomSetupStore>(SharedPrefsRoomSetupStore.new);
 
   sl.registerLazySingleton<RoomRemoteDataSource>(
     () => RoomRemoteDataSourceImpl(client: sl()),

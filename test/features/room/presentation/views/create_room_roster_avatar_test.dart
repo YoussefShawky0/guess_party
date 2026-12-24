@@ -3,84 +3,57 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/di/injection_container.dart';
 import 'package:guess_party/core/router/app_routes.dart';
-import 'package:guess_party/core/services/analytics_service.dart';
+import 'package:guess_party/core/services/analytics_service.dart'
+    show StoreSource;
 import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
-import 'package:guess_party/core/theme/app_theme.dart';
-import 'package:guess_party/features/room/presentation/views/widgets/local_players_input.dart';
-import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 
-import '../../../../store/fake_avatar_trial_service.dart';
-import '../../../../store/fake_store_service.dart';
+import '../../../store/fake_avatar_trial_service.dart';
+import '../../../store/fake_store_service.dart';
+import 'create_room_test_support.dart';
 
-class _Reports {
-  final names = <List<String>>[];
-  final avatars = <List<String>>[];
-}
+/// The Shared-Device seat avatars: what `LocalPlayersInput` used to cover,
+/// now on the roster of step 2.
 
-Future<_Reports> _pump(
+List<Object?> _pushed = [];
+
+GoRoute _storeRoute() => GoRoute(
+  path: AppRoutes.store,
+  builder: (context, state) {
+    _pushed.add(state.extra);
+    return Scaffold(
+      body: TextButton(
+        onPressed: context.pop,
+        child: const Text('back from store'),
+      ),
+    );
+  },
+);
+
+Future<CreateRoomRig> _pump(
   WidgetTester tester,
   StoreService store, {
-  List<Object?>? pushed,
   Locale locale = const Locale('en'),
   double textScale = 1,
   Size size = const Size(800, 3000),
 }) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  final reports = _Reports();
-  final router = GoRouter(
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (_, __) => Scaffold(
-          body: SingleChildScrollView(
-            child: LocalPlayersInput(
-              maxPlayers: 4,
-              storeService: store,
-              onPlayersChanged: reports.names.add,
-              onAvatarsChanged: reports.avatars.add,
-            ),
-          ),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.store,
-        builder: (context, state) {
-          pushed?.add(state.extra);
-          return Scaffold(
-            body: TextButton(
-              onPressed: context.pop,
-              child: const Text('back from store'),
-            ),
-          );
-        },
-      ),
-    ],
+  _pushed = [];
+  final rig = await pumpCreateRoom(
+    tester,
+    storeService: store,
+    locale: locale,
+    textScale: textScale,
+    size: size,
+    extraRoutes: [_storeRoute()],
   );
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    MaterialApp.router(
-      routerConfig: router,
-      theme: AppTheme.darkTheme,
-      locale: locale,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
-      ),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-    ),
-  );
-  await tester.pumpAndSettle();
-  return reports;
+  await goToRoster(tester);
+  return rig;
 }
 
 Future<void> _pickFor(WidgetTester tester, int seat, String id) async {
+  await tester.ensureVisible(find.byKey(Key('local-avatar-$seat')));
+  await tester.pump();
   await tester.tap(find.byKey(Key('local-avatar-$seat')));
   await tester.pumpAndSettle();
   final option = find.byKey(Key('avatar-option-$id'));
@@ -95,19 +68,19 @@ Future<void> _pickFor(WidgetTester tester, int seat, String id) async {
   await tester.pumpAndSettle();
 }
 
+List<String> _sentAvatars(CreateRoomRig rig) =>
+    List<String>.from(rig.cubit.created.last['avatars']! as List);
+
 void main() {
   testWidgets('defaults stay free, whatever the phone owns', (tester) async {
-    final reports = await _pump(
+    final rig = await _pump(
       tester,
       FakeStoreService(availableSnapshot(owned: {StoreProduct.partyPass})),
     );
-    final fields = find.byType(TextField);
-    for (var i = 0; i < 4; i++) {
-      await tester.enterText(fields.at(i), 'P$i');
-    }
-    await tester.pump();
+    await typeNames(tester, ['P0', 'P1', 'P2', 'P3']);
+    await tapPrimary(tester);
 
-    final ids = reports.avatars.last;
+    final ids = _sentAvatars(rig);
     expect(ids, hasLength(4));
     expect(ids.every(AvatarCatalog.isFree), isTrue);
     expect(ids.toSet(), hasLength(4));
@@ -116,18 +89,16 @@ void main() {
   testWidgets('a pack bought on the phone works for every seat', (
     tester,
   ) async {
-    final reports = await _pump(
+    final rig = await _pump(
       tester,
       FakeStoreService(availableSnapshot(owned: {StoreProduct.avatarPack02})),
     );
-    final fields = find.byType(TextField);
-    for (var i = 0; i < 4; i++) {
-      await tester.enterText(fields.at(i), 'P$i');
-    }
+    await typeNames(tester, ['P0', 'P1', 'P2', 'P3']);
     await _pickFor(tester, 1, 'a40');
     await _pickFor(tester, 3, 'a41');
+    await tapPrimary(tester);
 
-    final ids = reports.avatars.last;
+    final ids = _sentAvatars(rig);
     expect(ids[1], 'a40');
     expect(ids[3], 'a41');
     expect(AvatarCatalog.isFree(ids[0]), isTrue);
@@ -146,17 +117,8 @@ void main() {
   testWidgets('a locked avatar opens the store and the names are still here', (
     tester,
   ) async {
-    final pushed = <Object?>[];
-    final reports = await _pump(
-      tester,
-      FakeStoreService(availableSnapshot()),
-      pushed: pushed,
-    );
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.at(0), 'Ann');
-    await tester.enterText(fields.at(1), 'Bob');
-    await tester.pump();
-    final before = List<String>.of(reports.avatars.last);
+    final rig = await _pump(tester, FakeStoreService(availableSnapshot()));
+    await typeNames(tester, ['Ann', 'Bob', 'Cy', 'Dee']);
 
     await _pickFor(tester, 0, 'a25');
     // The sheet comes first; "See the store" goes on.
@@ -164,7 +126,7 @@ void main() {
     await tester.tap(find.byKey(const Key('locked-see-store')));
     await tester.pumpAndSettle();
     expect(find.text('back from store'), findsOneWidget);
-    expect(pushed, [StoreSource.avatarPicker]);
+    expect(_pushed, [StoreSource.avatarPicker]);
 
     await tester.tap(find.text('back from store'));
     await tester.pumpAndSettle();
@@ -172,18 +134,20 @@ void main() {
     // push, not go: the very same form comes back with what was typed.
     expect(find.text('Ann'), findsOneWidget);
     expect(find.text('Bob'), findsOneWidget);
-    expect(reports.names.last, ['Ann', 'Bob']);
-    expect(reports.avatars.last, before, reason: 'no avatar changed');
+    await tapPrimary(tester);
+    expect(_sentAvatars(rig), [
+      'a01',
+      'a08',
+      'a15',
+      'a22',
+    ], reason: 'no avatar changed');
   });
 
   group('locked avatar sheet on a seat', () {
     testWidgets('buying the pack gives that seat the avatar', (tester) async {
       final store = FakeStoreService(availableSnapshot());
-      final reports = await _pump(tester, store);
-      final fields = find.byType(TextField);
-      await tester.enterText(fields.at(0), 'Ann');
-      await tester.enterText(fields.at(1), 'Bob');
-      await tester.pump();
+      final rig = await _pump(tester, store);
+      await typeNames(tester, ['Ann', 'Bob', 'Cy', 'Dee']);
 
       await _pickFor(tester, 1, 'a25');
       await tester.tap(find.byKey(const Key('store-buy-avatar_pack_01')));
@@ -194,8 +158,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('locked-avatar-large')), findsNothing);
-      expect(reports.avatars.last[1], 'a25');
-      expect(reports.avatars.last[0], isNot('a25'));
+      await tapPrimary(tester);
+      final ids = _sentAvatars(rig);
+      expect(ids[1], 'a25');
+      expect(ids[0], isNot('a25'));
     });
 
     testWidgets('never offers an ad or a trial, whatever the service says', (
