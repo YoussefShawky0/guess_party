@@ -739,5 +739,16 @@
   "roundTapToShow": "Tap to see your role",
   "roundTime": "Time",
   "roundWriteHint": "Write your hint",
-  "roundVoteNow": "Vote now"
+  "roundVoteNow": "Vote now",
+  "profileTabTitle": "Me",
+  "profileChange": "Change",
+  "profileFriendCode": "Friend code",
+  "profileGames": "Games",
+  "profileWins": "Wins",
+  "profileSecureTitle": "Save your progress",
+  "profileSecureBody": "Your points and friends on any phone",
+  "arenaTitle": "Arena",
+  "cupsHookTitle": "Who will grab the cup?",
+  "cupsHookBody": "Play for two weeks. Your best 5 games count.",
+  "cupYourPlace": "Your place"
 }

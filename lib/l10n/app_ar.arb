@@ -670,5 +670,16 @@
   "roundTapToShow": "دوس عشان تشوف دورك",
   "roundTime": "الوقت",
   "roundWriteHint": "اكتب تلميحك",
-  "roundVoteNow": "نصوّت دلوقتي"
+  "roundVoteNow": "نصوّت دلوقتي",
+  "profileTabTitle": "أنا",
+  "profileChange": "غيّر",
+  "profileFriendCode": "كود الأصحاب",
+  "profileGames": "لعبة",
+  "profileWins": "فوز",
+  "profileSecureTitle": "احفظ تقدمك",
+  "profileSecureBody": "نقطك وأصحابك معاك على أي موبايل",
+  "arenaTitle": "الساحة",
+  "cupsHookTitle": "مين هيخطف الكاس؟",
+  "cupsHookBody": "العبوا أسبوعين، وأحسن 5 لعبات ليك بتتحسب.",
+  "cupYourPlace": "ترتيبك"
 }

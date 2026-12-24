@@ -11,6 +11,8 @@ class AppRoutes {
   static const String resetPassword = '/reset-password';
   static const String accountUpgrade = '/account-upgrade';
   static const String home = '/home';
+  static const String profile = '/profile';
+  static const String arena = '/arena';
   static const String settings = '/settings';
   static const String createRoom = '/create-room';
   static const String joinRoom = '/join-room';

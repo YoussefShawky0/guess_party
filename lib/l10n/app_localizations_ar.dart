@@ -2417,4 +2417,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roundVoteNow => 'نصوّت دلوقتي';
+
+  @override
+  String get profileTabTitle => 'أنا';
+
+  @override
+  String get profileChange => 'غيّر';
+
+  @override
+  String get profileFriendCode => 'كود الأصحاب';
+
+  @override
+  String get profileGames => 'لعبة';
+
+  @override
+  String get profileWins => 'فوز';
+
+  @override
+  String get profileSecureTitle => 'احفظ تقدمك';
+
+  @override
+  String get profileSecureBody => 'نقطك وأصحابك معاك على أي موبايل';
+
+  @override
+  String get arenaTitle => 'الساحة';
+
+  @override
+  String get cupsHookTitle => 'مين هيخطف الكاس؟';
+
+  @override
+  String get cupsHookBody => 'العبوا أسبوعين، وأحسن 5 لعبات ليك بتتحسب.';
+
+  @override
+  String get cupYourPlace => 'ترتيبك';
 }

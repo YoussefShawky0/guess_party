@@ -2375,4 +2375,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roundVoteNow => 'Vote now';
+
+  @override
+  String get profileTabTitle => 'Me';
+
+  @override
+  String get profileChange => 'Change';
+
+  @override
+  String get profileFriendCode => 'Friend code';
+
+  @override
+  String get profileGames => 'Games';
+
+  @override
+  String get profileWins => 'Wins';
+
+  @override
+  String get profileSecureTitle => 'Save your progress';
+
+  @override
+  String get profileSecureBody => 'Your points and friends on any phone';
+
+  @override
+  String get arenaTitle => 'Arena';
+
+  @override
+  String get cupsHookTitle => 'Who will grab the cup?';
+
+  @override
+  String get cupsHookBody => 'Play for two weeks. Your best 5 games count.';
+
+  @override
+  String get cupYourPlace => 'Your place';
 }

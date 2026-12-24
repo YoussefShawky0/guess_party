@@ -4021,6 +4021,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vote now'**
   String get roundVoteNow;
+
+  /// No description provided for @profileTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get profileTabTitle;
+
+  /// No description provided for @profileChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get profileChange;
+
+  /// No description provided for @profileFriendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend code'**
+  String get profileFriendCode;
+
+  /// No description provided for @profileGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get profileGames;
+
+  /// No description provided for @profileWins.
+  ///
+  /// In en, this message translates to:
+  /// **'Wins'**
+  String get profileWins;
+
+  /// No description provided for @profileSecureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your progress'**
+  String get profileSecureTitle;
+
+  /// No description provided for @profileSecureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your points and friends on any phone'**
+  String get profileSecureBody;
+
+  /// No description provided for @arenaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arena'**
+  String get arenaTitle;
+
+  /// No description provided for @cupsHookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who will grab the cup?'**
+  String get cupsHookTitle;
+
+  /// No description provided for @cupsHookBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Play for two weeks. Your best 5 games count.'**
+  String get cupsHookBody;
+
+  /// No description provided for @cupYourPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place'**
+  String get cupYourPlace;
 }
 
 class _AppLocalizationsDelegate
