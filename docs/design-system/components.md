@@ -1,0 +1,41 @@
+# Components
+
+- **`GameButton`**: chunky button with a darker bottom edge. `variant`
+  primary, secondary or reward (gold, for the one celebratory action such as
+  "View final leaderboard"; it takes the place of primary), `size` lg or md,
+  optional `icon`, `isLoading`.
+  `onPressed: null` is the disabled look. Fills the available width; the
+  height is a minimum, so the label wraps and the button grows with the text
+  scale. Calls `GameFeedback.tapHaptic()` on tap. Has a focus ring and a
+  button semantics role.
+- **`GameChip`**: pill with icon and label (profile, trophy count). Give it a
+  `semanticLabel` when the label is missing or unclear.
+- **`GameIconButton`**: round 44 px icon button. `tooltip` is required and is
+  also the semantic label.
+- **`PlayerAvatar`**: initial in a circle, color picked from a fixed palette by
+  a stable hash of the name. `showDot` adds the warning dot.
+- **`AnimatedGameBackground`**: faint drifting glyphs behind a screen. One
+  30 s controller drives a `CustomPainter`; glyphs are laid out once.
+- **`FlipCard`**: turns a card over in 3D (Y axis, 650 ms) from `front` to
+  `back` when `isFlipped` becomes true; tapping the face-down card calls
+  `onTap`. Only front → back animates; going back is instant so a secret on
+  the back never shows again. Give each new owner of the secret a new `key`
+  (the role reveal keys it by player id). Reduce motion swaps faces with no
+  turn.
+- **`showAvatarPicker`**: sections Free, Disguises, Animals; `canUse` (default free only) decides what is pickable, locked avatars stay visible with a lock badge and return `AvatarPickerLocked(id)` (the tapped avatar). `trialId` marks the one avatar that is usable only through a running trial: a small "24h" badge (clock icon + text, spoken label), no lock.
+- **`StoreProductCard`**, **`StoreProductAction`** and **`GameOverRemoveAdsLine`**: a product with its avatars and price/Owned/Pending state (only the Party Pass is primary), the price/Owned/Pending part on its own (shared with the locked-avatar sheet), and the small dismissible Game Over line.
+- **`showLockedAvatarSheet`** / **`LockedAvatarSheet`**: opened by the caller after the picker closed. The avatar large, its pack, the 12 avatars, Buy with the store's own price (primary), then, for the profile only and only when `AvatarTrialService.canOffer`, "Watch one ad to use this avatar for 24 hours" (secondary, with a video icon, so it is plainly an ad), then "See the store" as a text button. Messages (failed purchase, no ad) sit inside the sheet with an icon, never a snack bar. Pops `LockedAvatarOutcome.usable` after a purchase or an earned trial, `openStore`, or null. No countdown, no pre-selection; a seat on the Shared-Device screen passes no trial service.
+
+## Round widgets
+
+In `lib/features/game/presentation/round/`:
+
+- **`RoundLayout`**: stage on top, body that scrolls, action fixed at the bottom.
+- **`RoundStage`**: the coloured top. It replaces the app bar and always has the
+  leave button.
+- **`RoundCountdown`**: the only clock on a round screen. It rounds up and calls
+  `onTimeUp` after the frame, so callers must not wait for another frame. Show it
+  with `RoundTimerRing` (talking) or `RoundTimerPill` (voting).
+- **`SuspectGrid`**: faces to choose from. It never shows vote counts.
+- **`RoundResultView`**: the result of a round, for both modes. It only appears
+  after the server has revealed the word and the imposter.
