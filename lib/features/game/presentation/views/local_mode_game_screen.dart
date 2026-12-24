@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,12 +12,13 @@ import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/feedback/game_feedback_listener.dart';
+import 'package:guess_party/features/game/presentation/round/round_rules.dart';
+import 'package:guess_party/features/game/presentation/round/round_stage.dart';
+import 'package:guess_party/features/game/presentation/round/shared_hints_view.dart';
+import 'package:guess_party/features/game/presentation/round/shared_voting_view.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/game_loading_indicator.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/game_snackbars.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/leave_game_dialog.dart';
-import 'package:guess_party/features/game/presentation/views/widgets/round_header_widget.dart';
-import 'package:guess_party/features/game/presentation/views/widgets/shared_device_skip_phase_button.dart';
-import 'package:guess_party/features/game/presentation/views/widgets/shared_device_vote_target_dialog.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/shared_device_phase_content.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
@@ -34,35 +37,110 @@ class LocalModeGameScreen extends StatefulWidget {
 }
 
 class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
+  final _progressingHints = <String>{};
   String? _isFinalizingVotingRoundId;
   bool _isStartingNextRound = false;
+  int? _lastWarningId;
 
-  void _handlePhaseTimeUp(GameLoaded state) {
+  GameLoaded? _currentPhase(String roundId, GamePhase phase) {
+    final state = context.read<GameCubit>().state;
+    if (state is! GameLoaded) return null;
     final round = state.gameState.currentRound;
-    final phase = round.phase;
+    return round.id == roundId && round.phase == phase ? state : null;
+  }
 
-    if (phase == GamePhase.hints) {
-      context.read<GameCubit>().progressPhase(round.id);
-    } else if (phase == GamePhase.voting) {
-      if (_isFinalizingVotingRoundId == round.id) return;
-      _isFinalizingVotingRoundId = round.id;
-      context.read<GameCubit>().finalizeVoting(round.id, 'timer').whenComplete(
-        () {
-          if (mounted) _isFinalizingVotingRoundId = null;
-        },
-      );
+  void _handlePhaseTimeUp(RoundInfo round) {
+    // The countdown can expire during build, before screen updates are safe.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final current = _currentPhase(round.id, round.phase);
+      if (current?.gameState.currentRound.phaseEndTime != round.phaseEndTime) {
+        return;
+      }
+      if (round.phase == GamePhase.hints) {
+        unawaited(_finishTalking(round.id));
+      } else {
+        unawaited(_finalizeVoting(round.id, reason: 'timer'));
+      }
+    });
+  }
+
+  Future<void> _finishTalking(String roundId) async {
+    if (_progressingHints.contains(roundId) ||
+        _currentPhase(roundId, GamePhase.hints) == null) {
+      return;
+    }
+    final cubit = context.read<GameCubit>();
+    setState(() => _progressingHints.add(roundId));
+    try {
+      await cubit.progressPhase(roundId);
+    } finally {
+      if (mounted) setState(() => _progressingHints.remove(roundId));
     }
   }
 
-  /// [reason] must match what the server checks: 'all_votes' is rejected
-  /// with VOTES_INCOMPLETE until every participant voted; a host skipping
-  /// early must send 'host_skip' (same as Online Mode).
-  void _finalizeVotingAndProgress(String roundId, {required String reason}) {
+  Future<void> _finalizeVoting(String roundId, {required String reason}) async {
     if (_isFinalizingVotingRoundId == roundId) return;
-    _isFinalizingVotingRoundId = roundId;
-    context.read<GameCubit>().finalizeVoting(roundId, reason).whenComplete(() {
-      if (mounted) _isFinalizingVotingRoundId = null;
-    });
+    final state = _currentPhase(roundId, GamePhase.voting);
+    if (state == null ||
+        (reason == 'all_votes' &&
+            !state.gameState.currentRound.allRequiredVotesSubmitted)) {
+      return;
+    }
+    final cubit = context.read<GameCubit>();
+    setState(() => _isFinalizingVotingRoundId = roundId);
+    try {
+      await cubit.finalizeVoting(roundId, reason);
+    } finally {
+      if (mounted && _isFinalizingVotingRoundId == roundId) {
+        setState(() => _isFinalizingVotingRoundId = null);
+      }
+    }
+  }
+
+  Future<bool> _sendVote(
+    String roundId,
+    String voterId,
+    String suspectId,
+  ) async {
+    final game = _currentPhase(roundId, GamePhase.voting)?.gameState;
+    if (game == null ||
+        _isFinalizingVotingRoundId == roundId ||
+        game.currentRound.allRequiredVotesSubmitted ||
+        currentVoter(game.players, game.currentRound)?.id != voterId ||
+        voterId == suspectId ||
+        !game.players.any((player) => player.id == suspectId)) {
+      return false;
+    }
+    return context.read<GameCubit>().sendVote(
+      roundId: roundId,
+      voterId: voterId,
+      votedPlayerId: suspectId,
+    );
+  }
+
+  Future<void> _confirmSkipVoting(String roundId) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.skipVoting),
+        content: Text(l10n.skipPhaseConfirmation(l10n.resultsPhase)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.skip),
+          ),
+        ],
+      ),
+    );
+    if (mounted && confirmed == true) {
+      await _finalizeVoting(roundId, reason: 'host_skip');
+    }
   }
 
   Future<void> _startNextRound(GameLoaded state) async {
@@ -99,19 +177,18 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
         },
         child: Scaffold(
           backgroundColor: AppColors.of(context).background,
-          appBar: AppBar(
-            title: Text(context.l10n.sharedDeviceGame),
-            backgroundColor: AppColors.of(context).surface,
-            foregroundColor: AppColors.of(context).textPrimary,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: _confirmLeave,
-            ),
-          ),
           body: BlocConsumer<GameCubit, GameState>(
             listenWhen: (previous, current) =>
-                current is GameError || current is GameEnded,
+                current is GameError ||
+                current is GameEnded ||
+                (current is GameLoaded && current.nonFatalError != null),
             listener: (context, state) {
+              if (state is GameLoaded &&
+                  state.nonFatalError != null &&
+                  state.nonFatalMessageId != _lastWarningId) {
+                _lastWarningId = state.nonFatalMessageId;
+                showGameWarningSnackBar(context, state.nonFatalError!);
+              }
               if (state is GameError) {
                 if (!context.mounted) return;
                 showGameErrorSnackBar(context, state.code);
@@ -130,19 +207,21 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
             },
             builder: (context, state) {
               if (state is GameLoading) {
-                return const GameLoadingIndicator();
+                return _buildStatus(const GameLoadingIndicator());
               }
 
               if (state is GameError) {
-                return ErrorScreen(
-                  message: localizedErrorMessage(context.l10n, state.code),
-                  onRetry: () {
-                    context.read<GameCubit>().loadGameState(
-                      roomId: widget.roomId,
-                      currentPlayerId: widget.session.currentUserId ?? '',
-                    );
-                  },
-                  onGoBack: () => context.go(AppRoutes.home),
+                return _buildStatus(
+                  ErrorScreen(
+                    message: localizedErrorMessage(context.l10n, state.code),
+                    onRetry: () {
+                      context.read<GameCubit>().loadGameState(
+                        roomId: widget.roomId,
+                        currentPlayerId: widget.session.currentUserId ?? '',
+                      );
+                    },
+                    onGoBack: () => context.go(AppRoutes.home),
+                  ),
                 );
               }
 
@@ -150,13 +229,24 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
                 return _buildGameContent(state);
               }
 
-              return Center(child: Text(context.l10n.preparing));
+              return _buildStatus(Center(child: Text(context.l10n.preparing)));
             },
           ),
         ),
       ),
     );
   }
+
+  Widget _buildStatus(Widget body) => Column(
+    children: [
+      RoundStage(
+        color: AppColors.stageTalk,
+        title: context.l10n.sharedDeviceGame,
+        onLeave: _confirmLeave,
+      ),
+      Expanded(child: body),
+    ],
+  );
 
   Widget _buildGameContent(GameLoaded state) {
     final gameState = state.gameState;
@@ -165,66 +255,64 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
     final isTablet = MediaQuery.of(context).size.width > 600;
 
     if (players.isEmpty) {
-      return Center(
-        child: Text(
-          context.l10n.waitingForPlayers,
-          style: TextStyle(color: AppColors.of(context).textSecondary),
+      return _buildStatus(
+        Center(
+          child: Text(
+            context.l10n.waitingForPlayers,
+            style: TextStyle(color: AppColors.of(context).textSecondary),
+          ),
         ),
       );
     }
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(isTablet ? 24 : 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          RoundHeaderWidget(
-            round: round,
-            totalRounds: gameState.totalRounds,
-            roundDuration: gameState.roundDuration,
-            onTimeUp: () => _handlePhaseTimeUp(state),
-            onSecond: (seconds) => playTickIfDue(context, seconds),
-          ),
-          const SizedBox(height: 16),
-          SharedDeviceIntroCard(isTablet: isTablet),
-          const SizedBox(height: 16),
-          if (round.phase == GamePhase.hints ||
-              round.phase == GamePhase.voting) ...[
-            SharedDeviceSkipPhaseButton(
-              phase: round.phase,
-              onFinalizeVoting: (roundId) =>
-                  _finalizeVotingAndProgress(roundId, reason: 'host_skip'),
-            ),
-            const SizedBox(height: 16),
-          ],
-          if (round.phase == GamePhase.hints)
-            SharedDeviceHintsContent(isTablet: isTablet),
-          if (round.phase == GamePhase.voting)
-            SharedDeviceVotingContent(
-              round: round,
-              players: players,
-              isTablet: isTablet,
-              isFinalizing: _isFinalizingVotingRoundId == round.id,
-              onSelectVoter: (playerId) =>
-                  showSharedDeviceVoteTargetDialog(context, voterId: playerId),
-              onShowResults: () =>
-                  _finalizeVotingAndProgress(round.id, reason: 'all_votes'),
-            ),
-          if (round.phase == GamePhase.results)
-            SharedDeviceResultsContent(
-              state: state,
-              isTablet: isTablet,
-              isStartingNextRound: _isStartingNextRound,
-              onFinishGame: () =>
-                  context.read<GameCubit>().finishGame(widget.roomId),
-              onStartNextRound: () async {
-                setState(() => _isStartingNextRound = true);
-                await _startNextRound(state);
-                if (mounted) setState(() => _isStartingNextRound = false);
-              },
-            ),
-        ],
+    void onSecond(int seconds) => playTickIfDue(context, seconds);
+    final finalizing = _isFinalizingVotingRoundId == round.id;
+    return switch (round.phase) {
+      GamePhase.hints => SharedHintsView(
+        key: ValueKey(round.id),
+        round: round,
+        players: players,
+        totalRounds: gameState.totalRounds,
+        roundDuration: gameState.roundDuration,
+        onLeave: _confirmLeave,
+        onFinishTalking: _progressingHints.contains(round.id)
+            ? null
+            : () => _finishTalking(round.id),
+        onTimeUp: () => _handlePhaseTimeUp(round),
+        onSecond: onSecond,
       ),
-    );
+      GamePhase.voting => SharedVotingView(
+        key: ValueKey(round.id),
+        round: round,
+        players: players,
+        onLeave: _confirmLeave,
+        onTimeUp: () => _handlePhaseTimeUp(round),
+        onSecond: onSecond,
+        onVote: (voterId, suspectId) => _sendVote(round.id, voterId, suspectId),
+        onSkipVoting: finalizing ? null : () => _confirmSkipVoting(round.id),
+        onShowResult: finalizing
+            ? null
+            : () => _finalizeVoting(round.id, reason: 'all_votes'),
+      ),
+      GamePhase.results => RoundLayout(
+        stage: RoundStage(
+          color: AppColors.stageVote,
+          title: context.l10n.roundResultTitle(round.roundNumber),
+          onLeave: _confirmLeave,
+        ),
+        body: SharedDeviceResultsContent(
+          state: state,
+          isTablet: isTablet,
+          isStartingNextRound: _isStartingNextRound,
+          onFinishGame: () =>
+              context.read<GameCubit>().finishGame(widget.roomId),
+          onStartNextRound: () async {
+            setState(() => _isStartingNextRound = true);
+            await _startNextRound(state);
+            if (mounted) setState(() => _isStartingNextRound = false);
+          },
+        ),
+      ),
+    };
   }
 }
