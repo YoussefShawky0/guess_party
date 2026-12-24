@@ -13,5 +13,34 @@ class LocalRosterCheck {
   bool get isReady => missingPlayers == 0 && issues.every((i) => i == null);
 }
 
-LocalRosterCheck checkLocalRoster(List<String> names) =>
-    throw UnimplementedError();
+LocalRosterCheck checkLocalRoster(List<String> names) {
+  final seen = <String>{};
+  final issues = <LocalNameIssue?>[];
+  var playerCount = 0;
+
+  for (final row in names) {
+    final name = row.trim();
+    if (name.isEmpty) {
+      issues.add(null);
+      continue;
+    }
+
+    playerCount++;
+    if (!seen.add(name.toLowerCase())) {
+      issues.add(LocalNameIssue.duplicate);
+      continue;
+    }
+
+    final length = name.runes.length;
+    issues.add(switch (length) {
+      < 2 => LocalNameIssue.tooShort,
+      > 20 => LocalNameIssue.tooLong,
+      _ => null,
+    });
+  }
+
+  return LocalRosterCheck(
+    issues: issues,
+    missingPlayers: (4 - playerCount).clamp(0, 4),
+  );
+}

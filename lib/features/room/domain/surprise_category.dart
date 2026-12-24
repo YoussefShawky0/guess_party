@@ -6,4 +6,8 @@ String pickSurpriseCategory(
   Iterable<String> active, {
   String? except,
   Random? random,
-}) => throw UnimplementedError();
+}) {
+  final candidates = active.toSet().toList();
+  if (candidates.length > 1) candidates.remove(except);
+  return candidates[(random ?? Random()).nextInt(candidates.length)];
+}
