@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -58,6 +59,12 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
 
   /// Prevents double-tap from calling createNextRound twice (duplicate-key guard)
   bool _isCreatingRound = false;
+
+  /// Single-flight state of the online round follow-up (see
+  /// [_requestRoundFollow]).
+  bool _followRunning = false;
+  bool _followAgain = false;
+  bool _followSkippedWhileCreating = false;
 
   final Set<String> _finalizingRoundIds = <String>{};
   int _nonFatalMessageIdCounter = 0;
@@ -334,8 +341,12 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
         .listen((players) {
           if (!isClosed && state is GameLoaded) {
             final loadedState = state as GameLoaded;
-            final updatedGameState = loadedState.gameState.copyWith(
+            final game = loadedState.gameState;
+            final updatedGameState = game.copyWith(
               players: players,
+              playerScores: _higherScores(game.playerScores, {
+                for (final player in players) player.id: player.score,
+              }),
             );
             emit(
               GameLoaded(
@@ -349,7 +360,9 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     _roomStatusSubscription = gameRepository
         .watchRoomStatus(roomId: roomId)
         .listen((status) {
-          if (!isClosed && status == 'finished' && state is GameLoaded) {
+          if (status != 'finished') {
+            _requestRoundFollow();
+          } else if (!isClosed && state is GameLoaded) {
             final loaded = state as GameLoaded;
             _trackGameFinished(loaded);
             emit(
@@ -360,6 +373,174 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
             );
           }
         });
+  }
+
+  /// `rooms` also changes when the host starts a new round, so every
+  /// non-final status event makes an online guest check whether the server
+  /// has moved past its round. One check runs at a time; events arriving
+  /// meanwhile cause exactly one more.
+  void _requestRoundFollow() {
+    if (_followableState() == null) return;
+    if (_followRunning) {
+      _followAgain = true;
+      return;
+    }
+    _followRunning = true;
+    unawaited(_runRoundFollow());
+  }
+
+  Future<void> _runRoundFollow() async {
+    try {
+      do {
+        _followAgain = false;
+        await _followCurrentRound();
+      } while (_followAgain && !isClosed);
+    } finally {
+      _followRunning = false;
+    }
+  }
+
+  /// The loaded online state a follow-up may act on, or null. While the host
+  /// creates the round itself the check is deferred until creation ends.
+  GameLoaded? _followableState() {
+    final current = state;
+    if (isClosed ||
+        current is! GameLoaded ||
+        current.gameState.gameMode != 'online') {
+      return null;
+    }
+    if (_isCreatingRound) {
+      _followSkippedWhileCreating = true;
+      return null;
+    }
+    return current;
+  }
+
+  Future<void> _followCurrentRound() async {
+    for (var attempt = 0; ; attempt++) {
+      if (await _tryFollowCurrentRound()) return;
+      if (attempt >= _loadRetryDelays.length) {
+        _addBreadcrumb('followRound:gaveUp', data: {'attempts': attempt + 1});
+        return;
+      }
+      await Future<void>.delayed(_loadRetryDelays[attempt]);
+    }
+  }
+
+  /// False only when a request failed and the check should be retried.
+  Future<bool> _tryFollowCurrentRound() async {
+    final before = _followableState();
+    if (before == null) return true;
+    final roomId = before.gameState.roomId;
+
+    final latest = await gameRepository.getCurrentRound(roomId: roomId);
+    final round = latest.fold((_) => null, (round) => round);
+    if (round == null) return false;
+    final afterRound = _followableState();
+    if (afterRound == null || !_isAhead(round, afterRound)) return true;
+
+    final snapshot = await gameRepository.getGameState(
+      roomId: roomId,
+      currentPlayerId: _currentPlayerId,
+    );
+    final fresh = snapshot.fold((_) => null, (game) => game);
+    if (fresh == null) return false;
+    // Compare with the state as it is now: a resume refresh may have won.
+    final current = _followableState();
+    if (current == null || !_isAhead(fresh.currentRound, current)) return true;
+
+    _addBreadcrumb(
+      'followRound:loaded',
+      data: {'roundId': fresh.currentRound.id},
+    );
+    emit(
+      GameLoaded(
+        fresh.copyWith(
+          playerScores: _higherScores(
+            current.gameState.playerScores,
+            fresh.playerScores,
+          ),
+        ),
+        isReconnecting: current.isReconnecting,
+      ),
+    );
+    await _replaceGameSubscriptions(fresh.currentRound.id, roomId: roomId);
+    return true;
+  }
+
+  static bool _isAhead(RoundInfo round, GameLoaded loaded) {
+    final shown = loaded.gameState.currentRound;
+    return round.id != shown.id && round.roundNumber > shown.roundNumber;
+  }
+
+  /// Scores only grow inside a game (`finalize_voting` adds 0/10/20), so the
+  /// higher value is the newer one; this keeps a players event sent before
+  /// finalizing from undoing the host's scores. Missing players keep theirs.
+  static Map<String, int> _higherScores(
+    Map<String, int> current,
+    Map<String, int> incoming,
+  ) => {
+    ...current,
+    for (final entry in incoming.entries)
+      entry.key: max(current[entry.key] ?? 0, entry.value),
+  };
+
+  /// Realtime may drop the event showing an accepted vote, which would leave
+  /// the voter waiting; read the round once (twice on failure) to confirm it.
+  Future<void> _confirmVote(String roundId, String voterId) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      if (attempt > 0) {
+        await Future<void>.delayed(
+          _loadRetryDelays.isEmpty ? Duration.zero : _loadRetryDelays.first,
+        );
+      }
+      final before = _awaitingVote(roundId, voterId);
+      if (before == null) return;
+
+      final result = await gameRepository.getCurrentRound(
+        roomId: before.gameState.roomId,
+      );
+      final fetched = result.fold((_) => null, (round) => round);
+      if (fetched == null) continue;
+
+      final current = _awaitingVote(roundId, voterId);
+      // Votes are masked server-side; online a player only sees their own.
+      final vote = fetched.id == roundId
+          ? fetched.getPlayerVote(voterId)
+          : null;
+      if (current == null || vote == null) return;
+      // Merge only this vote. A state lacking the voter's own vote is older
+      // than this snapshot, and both counts depend on presence, so they are
+      // taken together from the snapshot.
+      final round = current.gameState.currentRound;
+      emit(
+        GameLoaded(
+          current.gameState.copyWith(
+            currentRound: round.copyWith(
+              playerVotes: {...round.playerVotes, voterId: vote},
+              submittedVoteCount: fetched.submittedVoteCount,
+              requiredVoteCount: fetched.requiredVoteCount,
+            ),
+          ),
+          isReconnecting: current.isReconnecting,
+        ),
+      );
+      return;
+    }
+    _addBreadcrumb('confirmVote:gaveUp', data: {'roundId': roundId});
+  }
+
+  /// The loaded state while it still waits for [voterId]'s vote in [roundId].
+  GameLoaded? _awaitingVote(String roundId, String voterId) {
+    final current = state;
+    if (isClosed || current is! GameLoaded) return null;
+    final round = current.gameState.currentRound;
+    if (round.id != roundId ||
+        round.phase != GamePhase.voting ||
+        round.getPlayerVote(voterId) != null) {
+      return null;
+    }
+    return current;
   }
 
   @override
@@ -468,6 +649,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
         _emitActionFailure(failure.code);
       },
       (_) {
+        unawaited(_confirmVote(roundId, voterId));
         if (!_voteAcceptedController.isClosed) {
           _voteAcceptedController.add(null);
         }
@@ -626,6 +808,12 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       return succeeded;
     } finally {
       _isCreatingRound = false;
+      // A room event skipped during creation is checked now; after a success
+      // it finds the same round and stops without loading.
+      if (_followSkippedWhileCreating) {
+        _followSkippedWhileCreating = false;
+        _requestRoundFollow();
+      }
     }
   }
 
