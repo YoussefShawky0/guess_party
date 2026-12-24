@@ -134,7 +134,14 @@ class AppRouter {
         path: AppRoutes.accountUpgrade,
         builder: (context, state) => BlocProvider(
           create: (_) => sl<AuthCubit>(),
-          child: AccountUpgradeView(session: sl<AuthSessionService>()),
+          child: AccountUpgradeView(
+            session: sl<AuthSessionService>(),
+            // Only for the hero avatar: a failure keeps the default one.
+            loadAvatarId: () async {
+              final result = await sl<HomeRepository>().getCurrentUser();
+              return result.fold((_) => null, (user) => user.avatarId);
+            },
+          ),
         ),
       ),
       GoRoute(

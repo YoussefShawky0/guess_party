@@ -15,6 +15,7 @@ import 'package:guess_party/features/challenges/domain/entities/weekly_challenge
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
 import 'package:guess_party/features/challenges/presentation/views/widgets/new_challenges_card.dart';
 import 'package:guess_party/features/cups/presentation/cubit/game_over_cup_cubit.dart';
+import 'package:guess_party/features/cups/presentation/cup_text.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/game_over_cup_card.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
@@ -27,6 +28,7 @@ import 'package:guess_party/shared/design/animated_game_background.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 import 'widgets/friend_add_control.dart';
+import 'widgets/game_over_ranking.dart';
 import 'widgets/game_over_remove_ads_line.dart';
 import 'widgets/leaderboard_list_widget.dart';
 import 'widgets/rematch_invite_card.dart';
@@ -382,80 +384,97 @@ class _GameOverViewState extends State<GameOverView> {
     context.go(AppRoutes.home);
   }
 
-  List<Player> get _sortedPlayers {
-    final sorted = List<Player>.from(players);
-    sorted.sort(
-      (a, b) => (playerScores[b.id] ?? 0).compareTo(playerScores[a.id] ?? 0),
-    );
-    return sorted;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final sorted = _sortedPlayers;
-    final top3 = sorted.take(3).toList();
-    final rest = sorted.length > 3 ? sorted.sublist(3) : <Player>[];
+    final standings = rankGameOverPlayers(players, playerScores);
+    // Nobody scored: no podium, just the players.
+    final hasWinner = standings.isNotEmpty && standings.first.score > 0;
+    final top3 = hasWinner ? standings.take(3).toList() : <RankedPlayer>[];
+    final rest = standings.skip(top3.length).toList();
+    final online = widget.gameMode == GameConstants.gameModeOnline;
+    final currentUserId = online ? widget.currentUserId : null;
+    final l10n = context.l10n;
+    final colors = AppColors.of(context);
+    final headline = switch (standings) {
+      _ when !hasWinner => l10n.gameOverNoWinner,
+      [_, final second, ...] when second.place == 1 => l10n.gameOverTie,
+      [final first, ...] => l10n.gameOverWinner(isolate(first.player.username)),
+      [] => l10n.gameOverNoWinner,
+    };
 
     final content = PopScope(
       canPop: false,
       onPopInvokedWithResult: (_, __) => _goHome(),
       child: Scaffold(
-        backgroundColor: AppColors.of(context).background,
+        backgroundColor: colors.background,
         // The game is over, so the background is allowed here (never during
         // rounds).
         body: AnimatedGameBackground(
           child: SafeArea(
             child: CustomScrollView(
               slivers: [
-                // ─── Header ───────────────────────────────────────────────
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      24,
+                      24,
+                      24,
+                      8,
+                    ),
                     child: Column(
                       children: [
-                        Text('🏆', style: const TextStyle(fontSize: 48)),
-                        const SizedBox(height: 8),
                         Text(
-                          context.l10n.gameOver,
-                          style: Theme.of(context).textTheme.headlineMedium
-                              ?.copyWith(
-                                color: AppColors.of(context).textPrimary,
-                              ),
+                          l10n.gameOver,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.textMuted),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          context.l10n.finalLeaderboard,
-                          style: TextStyle(
-                            color: AppColors.of(context).textMuted,
-                            fontSize: 16,
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            headline,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.headlineMedium
+                                ?.copyWith(color: colors.textPrimary),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-
-                // ─── Podium (top 3) ───────────────────────────────────────
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-                    child: PodiumWidget(
-                      topPlayers: top3,
-                      playerScores: playerScores,
-                      friendControlBuilder: _friendControlBuilder,
+                if (top3.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        12,
+                        16,
+                        0,
+                      ),
+                      child: PodiumWidget(
+                        standings: top3,
+                        currentUserId: currentUserId,
+                        reserveFriendControl: online,
+                        friendControlBuilder: _friendControlBuilder,
+                      ),
                     ),
                   ),
-                ),
-
-                // ─── Rest of the players list ─────────────────────────────
                 if (rest.isNotEmpty)
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        16,
+                        12,
+                        16,
+                        0,
+                      ),
                       child: LeaderboardListWidget(
-                        players: rest,
-                        playerScores: playerScores,
-                        startRank: 4,
+                        standings: rest,
+                        showPlaces: hasWinner,
+                        currentUserId: currentUserId,
+                        reserveFriendControl: online,
                         friendControlBuilder: _friendControlBuilder,
                       ),
                     ),
