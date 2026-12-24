@@ -33,9 +33,15 @@ In `lib/features/game/presentation/round/`:
 - **`RoundLayout`**: stage on top, body that scrolls, action fixed at the bottom.
 - **`RoundStage`**: the coloured top. It replaces the app bar and always has the
   leave button.
+- **`RoundStatusLayout`**: loading, errors and empty rooms. Same stage, so the
+  leave button is always in reach.
 - **`RoundCountdown`**: the only clock on a round screen. It rounds up and calls
   `onTimeUp` after the frame, so callers must not wait for another frame. Show it
   with `RoundTimerRing` (talking) or `RoundTimerPill` (voting).
 - **`SuspectGrid`**: faces to choose from. It never shows vote counts.
 - **`RoundResultView`**: the result of a round, for both modes. It only appears
   after the server has revealed the word and the imposter.
+- **`CharacterCard`**: the online word card. Tap to hide. Its height never changes,
+  and the hidden face is built without knowing the role.
+- **`GameConnectionFeedback`**: the reconnecting notice. It takes its own space
+  under the screen and never covers a button.
