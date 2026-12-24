@@ -1,7 +1,9 @@
 """Draws the game art from crew.js and icons.js into assets/.
 
 Usage: python tool/art/export.py <chrome-or-edge.exe>
-Needs Pillow. The drawings live in the .js files; never edit the PNGs by hand.
+Needs Pillow. After a change to the app icon or the splash also run
+`dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`.
+ The drawings live in the .js files; never edit the PNGs by hand.
 """
 
 import subprocess
@@ -57,6 +59,15 @@ def main() -> None:
     save(shoot(browser, "group", 625, 311, 2), ASSETS / "images/crew/group.png")
     for name, cell in cells(shoot(browser, "icons", 1152, 384, 1), ICONS, 6, 192, 192):
         save(cell, ASSETS / "icons/feature" / f"{name}.png")
+    for name, target in {
+        "icon": "icons/app_icon.png",
+        "icon_back": "icons/app_icon_background.png",
+        "icon_front": "icons/app_icon_foreground.png",
+        "start": "icons/splash_logo.png",
+    }.items():
+        # Full colour: the icon generator cannot read indexed PNGs.
+        shoot(browser, name, 1024, 1024, 1).save(ASSETS / target, optimize=True)
+    save(shoot(browser, "splash", 1080, 2340, 1), ASSETS / "images/splash_fullscreen_v1.png")
 
 
 if __name__ == "__main__":

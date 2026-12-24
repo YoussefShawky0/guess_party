@@ -14,4 +14,13 @@ if(name=='crew')out(W*4,H*4,`0 0 ${W*4} ${H*4}`,POSES.map(([k,o],i)=>cell(k,o,i)
 if(name=='cards')out(300,120,'0 0 300 120',`${card(60,60,0,'#fff',words)}${card(180,60,0,'#ef4444',q())}${hand(151,66,'#ef4444')}${hand(209,62,'#ef4444')}`);
 if(name=='group')out(625,311,'0 0 420 209',group());
 if(name=='icons')document.body.innerHTML=`<div style="width:1152px;display:flex;flex-wrap:wrap">${['stats','cup','target','friends','store','words','medal','shield','clock','mask','settings','door'].map(k=>`<svg style="position:static" width=192 height=192 viewBox="-7 -7 114 114">${IC[k]}</svg>`).join('')}</div>`;
+const rays=(cx,cy,r,c)=>Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,b=a+Math.PI/12;return `<path d="M${cx} ${cy}L${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}L${cx+r*Math.cos(b)} ${cy+r*Math.sin(b)}Z" fill="${c}"/>`}).join('');
+const sky=`<rect width="300" height="300" fill="#3F72AF"/>${rays(150,165,400,'#4581BA')}`,face=(s,x,y)=>put('imp',x,y,s,{lx:6,m:'smirk',sweat:0});
+/* Android shows the middle 200 of the 300 units, cut to any shape. */
+if(name=='icon_back')out(1024,1024,'0 0 300 300',sky);
+if(name=='icon_front')out(1024,1024,'0 0 300 300',face(1.2,147,274)+'<path d="M86 270h122v40H86z" fill="#ef4444"/>');
+if(name=='icon')out(1024,1024,'0 0 200 200',`<g transform="translate(-50 -45)">${sky}</g>${face(1.4,97,236)}`);
+/* Android 12 cuts its start picture to a circle two thirds as wide. */
+if(name=='start')out(1024,1024,'0 0 300 300',put('imp',148,226,.98,{lx:-6}));
+if(name=='splash')out(1080,2340,'0 0 360 780',`<rect width="360" height="780" fill="#1C4D8D"/>${rays(180,395,900,'#25589A')}<g transform="translate(18 262) scale(.78)"><ellipse cx="208" cy="208" rx="170" ry="9" fill="#0004"/>${group()}</g><text x="180" y="510" text-anchor="middle" direction="ltr" font-family="B" font-weight="800" font-size="50" fill="#fff" stroke="${INK}" stroke-width="11" paint-order="stroke" stroke-linejoin="round">Guess Party</text>`);
 </script></body>
