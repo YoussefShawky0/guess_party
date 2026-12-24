@@ -120,6 +120,7 @@ class CategoryPicker extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
       backgroundColor: AppColors.of(context).background,
       builder: (sheetContext) => SafeArea(
         child: SingleChildScrollView(

@@ -494,11 +494,14 @@ class _CreateRoomViewState extends State<CreateRoomView> {
               ),
               centerTitle: true,
             ),
-            body: Column(
-              children: [
-                Expanded(child: _scrollArea(context, loading, inStepTwo)),
-                _bottomBar(context, loading, inStepTwo),
-              ],
+            body: _scrollArea(context, loading, inStepTwo),
+            // In this slot, not in the body: messages then show above the
+            // pinned button instead of on top of it.
+            bottomNavigationBar: Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: _bottomBar(context, loading, inStepTwo),
             ),
           ),
         );
