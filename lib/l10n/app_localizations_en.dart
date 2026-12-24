@@ -308,12 +308,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get secureYourAccount => 'Secure your account';
 
   @override
-  String get sendVerificationEmail => 'Send verification email';
-
-  @override
-  String get completeVerifiedUpgrade => 'Complete verified upgrade';
-
-  @override
   String get mutePlayer => 'Mute this player';
 
   @override
@@ -615,23 +609,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recoveryLinkExpired =>
       'This password recovery link is no longer valid.';
-
-  @override
-  String get accountAlreadySecured => 'This account already uses a real email.';
-
-  @override
-  String get accountUpgradeExplanation =>
-      'Link a real email to preserve this account and its user ID. Accounts are never merged automatically.';
-
-  @override
-  String get realEmail => 'Real email';
-
-  @override
-  String get verificationEmailSentHelp =>
-      'Check your inbox and open the verification link. Return here afterward to set a password if needed.';
-
-  @override
-  String get accountPassword => 'Account password';
 
   @override
   String get gameMode => 'Game Mode';
@@ -2298,7 +2275,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get secureHeroBody =>
-      'Link it to your email, so a new phone never means starting over.';
+      'Link your email so you never lose it with your phone.';
 
   @override
   String get secureKeepsStats => 'Your stats and badges';

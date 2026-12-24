@@ -307,12 +307,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get secureYourAccount => 'تأمين حسابك';
 
   @override
-  String get sendVerificationEmail => 'إرسال رسالة التحقق';
-
-  @override
-  String get completeVerifiedUpgrade => 'إكمال ترقية الحساب الموثّق';
-
-  @override
   String get mutePlayer => 'كتم هذا اللاعب';
 
   @override
@@ -612,24 +606,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recoveryLinkExpired => 'رابط استرداد كلمة المرور لم يعد صالحًا.';
-
-  @override
-  String get accountAlreadySecured =>
-      'هذا الحساب يستخدم بريدًا إلكترونيًا حقيقيًا بالفعل.';
-
-  @override
-  String get accountUpgradeExplanation =>
-      'اربط بريدًا حقيقيًا للحفاظ على هذا الحساب ومعرّف المستخدم الخاص به. لا يتم دمج الحسابات تلقائيًا.';
-
-  @override
-  String get realEmail => 'البريد الإلكتروني الحقيقي';
-
-  @override
-  String get verificationEmailSentHelp =>
-      'تحقق من بريدك وافتح رابط التحقق، ثم عد إلى هنا لتعيين كلمة مرور إذا لزم الأمر.';
-
-  @override
-  String get accountPassword => 'كلمة مرور الحساب';
 
   @override
   String get gameMode => 'نمط اللعب';
@@ -2327,8 +2303,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get secureHeroTitle => 'احفظ حسابك';
 
   @override
-  String get secureHeroBody =>
-      'اربطه بإيميلك، ولو غيّرت موبايلك ترجع تلاقي كل حاجة مكانها.';
+  String get secureHeroBody => 'اربطه بإيميلك عشان ميضيعش مع الموبايل.';
 
   @override
   String get secureKeepsStats => 'إحصائياتك وشاراتك';
