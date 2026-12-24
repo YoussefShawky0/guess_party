@@ -680,18 +680,6 @@ abstract class AppLocalizations {
   /// **'Secure your account'**
   String get secureYourAccount;
 
-  /// No description provided for @sendVerificationEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Send verification email'**
-  String get sendVerificationEmail;
-
-  /// No description provided for @completeVerifiedUpgrade.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete verified upgrade'**
-  String get completeVerifiedUpgrade;
-
   /// No description provided for @mutePlayer.
   ///
   /// In en, this message translates to:
@@ -1237,36 +1225,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This password recovery link is no longer valid.'**
   String get recoveryLinkExpired;
-
-  /// No description provided for @accountAlreadySecured.
-  ///
-  /// In en, this message translates to:
-  /// **'This account already uses a real email.'**
-  String get accountAlreadySecured;
-
-  /// No description provided for @accountUpgradeExplanation.
-  ///
-  /// In en, this message translates to:
-  /// **'Link a real email to preserve this account and its user ID. Accounts are never merged automatically.'**
-  String get accountUpgradeExplanation;
-
-  /// No description provided for @realEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Real email'**
-  String get realEmail;
-
-  /// No description provided for @verificationEmailSentHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Check your inbox and open the verification link. Return here afterward to set a password if needed.'**
-  String get verificationEmailSentHelp;
-
-  /// No description provided for @accountPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Account password'**
-  String get accountPassword;
 
   /// No description provided for @gameMode.
   ///
@@ -3935,7 +3893,7 @@ abstract class AppLocalizations {
   /// No description provided for @secureHeroBody.
   ///
   /// In en, this message translates to:
-  /// **'Link it to your email, so a new phone never means starting over.'**
+  /// **'Link your email so you never lose it with your phone.'**
   String get secureHeroBody;
 
   /// No description provided for @secureKeepsStats.
