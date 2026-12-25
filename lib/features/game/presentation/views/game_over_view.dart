@@ -24,13 +24,12 @@ import 'package:guess_party/shared/design/animated_game_background.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 import 'widgets/game_over_badges_card.dart';
 import 'widgets/game_over_challenges_card.dart';
+import 'widgets/game_over_extras.dart';
 import 'widgets/game_over_footer.dart';
 import 'widgets/game_over_friend_control.dart';
-import 'widgets/game_over_header.dart';
 import 'widgets/game_over_invite_card.dart';
 import 'widgets/game_over_ranking.dart';
-import 'widgets/leaderboard_list_widget.dart';
-import 'widgets/podium_widget.dart';
+import 'widgets/game_over_results.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
 class GameOverView extends StatefulWidget {
@@ -97,11 +96,7 @@ class _GameOverViewState extends State<GameOverView> {
   /// Single-flight guard shared by Back to Home, Play Again and Join.
   bool _leaving = false;
   bool _preparingRematch = false;
-  RematchInviteCubit? _inviteCubit;
-  PlayerStatsCubit? _statsCubit;
-  RoomFriendsCubit? _friendsCubit;
-  ChallengesCubit? _challengesCubit;
-  GameOverCupCubit? _cupCubit;
+  late final GameOverExtras _extras;
 
   /// Read when the screen opens: the ad this very game ends with is not a
   /// reason to offer "Remove ads".
@@ -115,71 +110,20 @@ class _GameOverViewState extends State<GameOverView> {
     super.initState();
     _adWasShown = widget.adService.hasShownAd;
     widget.adService.preload();
-    if (_canInvite) {
-      _inviteCubit = widget.createRematchInviteCubit!()..start();
-    }
-    // Both modes: Shared-Device games count toward games and rounds played,
-    // so they can unlock badges too. Fire and forget: the buttons never wait
-    // for the stats.
-    _statsCubit = widget.createPlayerStatsCubit?.call()?..load();
-    _startFriends();
-    _startChallenges();
-    _startCup();
-  }
-
-  /// The cup is an extra: every failure ends in "no card".
-  void _startCup() {
-    if (widget.createGameOverCupCubit == null ||
-        widget.gameMode != GameConstants.gameModeOnline) {
-      return;
-    }
-    try {
-      final cubit = widget.createGameOverCupCubit!();
-      _cupCubit = cubit;
-      cubit.load().catchError((_) {});
-    } catch (_) {
-      // Keeps the cubit (if it was built) with no data.
-    }
-  }
-
-  /// Challenges are an extra: every failure ends in "no card".
-  void _startChallenges() {
-    if (widget.createChallengesCubit == null ||
-        widget.gameMode != GameConstants.gameModeOnline) {
-      return;
-    }
-    try {
-      final cubit = widget.createChallengesCubit!();
-      _challengesCubit = cubit;
-      cubit.load().catchError((_) {});
-    } catch (_) {
-      // Keeps the cubit (if it was built) with no data.
-    }
-  }
-
-  /// Friends are an extra: nothing here may break the results, so every
-  /// failure ends in "no friend controls".
-  void _startFriends() {
-    if (widget.createRoomFriendsCubit == null ||
-        widget.gameMode != GameConstants.gameModeOnline) {
-      return;
-    }
-    try {
-      final cubit = widget.createRoomFriendsCubit!();
-      _friendsCubit = cubit;
-      cubit.load().catchError((_) {});
-    } catch (_) {
-      // Keeps the cubit (if it was built) with empty relations.
-    }
+    _extras = GameOverExtras(
+      gameMode: widget.gameMode,
+      canInvite: _canInvite,
+      createRematchInviteCubit: widget.createRematchInviteCubit,
+      createPlayerStatsCubit: widget.createPlayerStatsCubit,
+      createRoomFriendsCubit: widget.createRoomFriendsCubit,
+      createChallengesCubit: widget.createChallengesCubit,
+      createGameOverCupCubit: widget.createGameOverCupCubit,
+    );
   }
 
   @override
   void dispose() {
-    _inviteCubit?.close();
-    _statsCubit?.close();
-    _friendsCubit?.close();
-    _challengesCubit?.close();
-    _cupCubit?.close();
+    _extras.close();
     super.dispose();
   }
 
@@ -242,7 +186,7 @@ class _GameOverViewState extends State<GameOverView> {
     final seed = RematchSeed.fromFinishedRoom(
       room,
       seedPlayers,
-      cupId: _cupCubit?.state.roomCup?.cup?.id,
+      cupId: _extras.cup?.state.roomCup?.cup?.id,
     );
     await widget.adService.showAfterGameIfReady();
     if (!mounted) return;
@@ -272,7 +216,7 @@ class _GameOverViewState extends State<GameOverView> {
   /// keyed by the players row id, not the account id. Nothing is shown for
   /// me: my own id is never in the map.
   Widget Function(Player)? get _friendControlBuilder {
-    final cubit = _friendsCubit;
+    final cubit = _extras.friends;
     if (cubit == null) return null;
     return (player) => GameOverFriendControl(
       cubit: cubit,
@@ -306,7 +250,7 @@ class _GameOverViewState extends State<GameOverView> {
 
   void _openStore() {
     // Not while leaving or joining a rematch: those flows own the screen.
-    if (_leaving || _inviteCubit?.state is RematchJoining) return;
+    if (_leaving || _extras.invite?.state is RematchJoining) return;
     context.push<void>(AppRoutes.store, extra: StoreSource.gameOver);
   }
 
@@ -322,117 +266,62 @@ class _GameOverViewState extends State<GameOverView> {
   @override
   Widget build(BuildContext context) {
     final standings = rankGameOverPlayers(players, playerScores);
-    // Nobody scored: no podium, just the players.
-    final hasWinner = standings.isNotEmpty && standings.first.score > 0;
-    final top3 = hasWinner ? standings.take(3).toList() : <RankedPlayer>[];
-    final rest = standings.skip(top3.length).toList();
     final online = widget.gameMode == GameConstants.gameModeOnline;
-    final currentUserId = online ? widget.currentUserId : null;
-    final colors = AppColors.of(context);
-    final headline = gameOverHeadline(
-      context.l10n,
-      standings,
-      hasWinner: hasWinner,
-    );
     final content = PopScope(
       canPop: false,
       onPopInvokedWithResult: (_, __) => _goHome(),
       child: Scaffold(
-        backgroundColor: colors.background,
+        backgroundColor: AppColors.of(context).background,
         // The game is over, so the background is allowed here (never during
         // rounds).
         body: AnimatedGameBackground(
           child: SafeArea(
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(child: GameOverHeader(headline: headline)),
-                if (top3.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        16,
-                        12,
-                        16,
-                        0,
-                      ),
-                      child: PodiumWidget(
-                        standings: top3,
-                        currentUserId: currentUserId,
-                        reserveFriendControl: online,
-                        friendControlBuilder: _friendControlBuilder,
-                      ),
-                    ),
-                  ),
-                if (rest.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        16,
-                        12,
-                        16,
-                        0,
-                      ),
-                      child: LeaderboardListWidget(
-                        standings: rest,
-                        showPlaces: hasWinner,
-                        currentUserId: currentUserId,
-                        reserveFriendControl: online,
-                        friendControlBuilder: _friendControlBuilder,
-                      ),
-                    ),
-                  ),
-
-                // ─── Back to Home button ──────────────────────────────────
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-                      child: GameOverFooter(
-                        cards: [
-                          if (_statsCubit != null)
-                            GameOverBadgesCard(cubit: _statsCubit!),
-                          if (_challengesCubit != null)
-                            GameOverChallengesCard(cubit: _challengesCubit!),
-                          if (_cupCubit != null)
-                            GameOverCupCard(
-                              cubit: _cupCubit!,
-                              onOpen: (cupId) =>
-                                  context.push(AppRoutes.cup(cupId)),
-                            ),
-                          if (_inviteCubit != null)
-                            GameOverInviteCard(
-                              cubit: _inviteCubit!,
-                              hostName: _hostPlayer?.username ?? '',
-                            ),
-                        ],
-                        canPlayAgain: _canPlayAgain,
-                        preparingRematch: _preparingRematch,
-                        leaving: _leaving,
-                        onPlayAgain: _playAgain,
-                        onHome: _goHome,
-                        removeAdsStore: _adWasShown
-                            ? widget.storeService
-                            : null,
-                        onOpenStore: _openStore,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            child: GameOverResults(
+              standings: standings,
+              online: online,
+              currentUserId: online ? widget.currentUserId : null,
+              friendControlBuilder: _friendControlBuilder,
+              footer: _footer(context),
             ),
           ),
         ),
       ),
     );
 
-    final cubit = _inviteCubit;
+    final cubit = _extras.invite;
     if (cubit == null) return content;
     return BlocListener<RematchInviteCubit, RematchInviteState>(
       bloc: cubit,
       listener: _onInviteState,
       child: content,
+    );
+  }
+
+  Widget _footer(BuildContext context) {
+    final extras = _extras;
+    return GameOverFooter(
+      cards: [
+        if (extras.stats != null) GameOverBadgesCard(cubit: extras.stats!),
+        if (extras.challenges != null)
+          GameOverChallengesCard(cubit: extras.challenges!),
+        if (extras.cup != null)
+          GameOverCupCard(
+            cubit: extras.cup!,
+            onOpen: (cupId) => context.push(AppRoutes.cup(cupId)),
+          ),
+        if (extras.invite != null)
+          GameOverInviteCard(
+            cubit: extras.invite!,
+            hostName: _hostPlayer?.username ?? '',
+          ),
+      ],
+      canPlayAgain: _canPlayAgain,
+      preparingRematch: _preparingRematch,
+      leaving: _leaving,
+      onPlayAgain: _playAgain,
+      onHome: _goHome,
+      removeAdsStore: _adWasShown ? widget.storeService : null,
+      onOpenStore: _openStore,
     );
   }
 }
