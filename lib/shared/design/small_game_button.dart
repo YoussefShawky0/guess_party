@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 
 /// A small chunky button for the end of a row. With a [width] the label scales
@@ -11,6 +12,7 @@ class SmallGameButton extends StatelessWidget {
     this.semanticLabel,
     this.width,
     this.isLoading = false,
+    this.gold = false,
   });
 
   final String label;
@@ -20,15 +22,41 @@ class SmallGameButton extends StatelessWidget {
   final String? semanticLabel;
   final double? width;
   final bool isLoading;
+  final bool gold;
+
+  static const double goldHorizontalPadding = 18;
+
+  static TextStyle labelStyle(BuildContext context, {bool gold = false}) {
+    final textTheme = Theme.of(context).textTheme;
+    return (gold ? textTheme.headlineSmall! : textTheme.labelLarge!).copyWith(
+      fontSize: 16,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final tokens = GameTokens.of(context);
     final disabled = onPressed == null && !isLoading;
-    final face = disabled ? tokens.disabledFace : tokens.secondaryFace;
-    final edge = disabled ? tokens.disabledEdge : tokens.secondaryEdge;
-    final on = disabled ? tokens.disabledOn : tokens.secondaryOn;
+    final (face, edge, on) = switch ((disabled, gold)) {
+      (true, _) => (
+        tokens.disabledFace,
+        tokens.disabledEdge,
+        tokens.disabledOn,
+      ),
+      (false, true) => (
+        tokens.reward.gold,
+        tokens.reward.edge,
+        AppColors.textDark,
+      ),
+      _ => (tokens.secondaryFace, tokens.secondaryEdge, tokens.secondaryOn),
+    };
     final onTap = isLoading ? null : onPressed;
+    final tapSize = gold ? 48.0 : 44.0;
+    final horizontalPadding = width != null
+        ? 8.0
+        : gold
+        ? goldHorizontalPadding
+        : 14.0;
 
     return Semantics(
       button: true,
@@ -40,14 +68,14 @@ class SmallGameButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          constraints: BoxConstraints(minHeight: tapSize, minWidth: tapSize),
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
             child: Container(
               width: width,
               constraints: const BoxConstraints(minHeight: 40),
-              padding: EdgeInsets.symmetric(horizontal: width == null ? 14 : 8),
+              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
               decoration: BoxDecoration(
                 color: face,
                 borderRadius: BorderRadius.circular(14),
@@ -69,8 +97,10 @@ class SmallGameButton extends StatelessWidget {
                         child: Text(
                           label,
                           maxLines: 1,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(fontSize: 16, color: on),
+                          style: labelStyle(
+                            context,
+                            gold: gold,
+                          ).copyWith(color: on),
                         ),
                       ),
               ),

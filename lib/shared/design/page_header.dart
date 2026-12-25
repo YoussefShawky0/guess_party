@@ -7,19 +7,26 @@ class PageHeader extends StatelessWidget {
     required this.title,
     this.trailing,
     this.buttonColor,
+    this.foregroundColor,
+    this.backTargetSize = 44,
+    this.padding = const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 6),
     this.onBack,
   });
 
   final String title;
   final Widget? trailing;
   final Color? buttonColor;
+  final Color? foregroundColor;
+  final double backTargetSize;
+  final EdgeInsetsDirectional padding;
   final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final foreground = foregroundColor ?? colors.textPrimary;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 6),
+      padding: padding,
       child: Stack(
         alignment: AlignmentDirectional.center,
         children: [
@@ -31,7 +38,7 @@ class PageHeader extends StatelessWidget {
                 title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall!.copyWith(
-                  color: colors.textPrimary,
+                  color: foreground,
                   fontSize: 19,
                 ),
               ),
@@ -40,7 +47,7 @@ class PageHeader extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: SizedBox.square(
-              dimension: 44,
+              dimension: backTargetSize,
               child: IconButton(
                 key: const Key('page-header-back'),
                 padding: EdgeInsets.zero,
@@ -55,7 +62,7 @@ class PageHeader extends StatelessWidget {
                   ),
                   child: Icon(
                     Icons.arrow_back_rounded,
-                    color: colors.textPrimary,
+                    color: foreground,
                     size: 20,
                   ),
                 ),

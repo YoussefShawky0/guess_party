@@ -146,53 +146,47 @@ abstract class AppLocalizations {
   /// **'Vibration'**
   String get vibration;
 
+  /// No description provided for @settingsSoundOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsSoundOn;
+
+  /// No description provided for @settingsSoundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsSoundOff;
+
+  /// No description provided for @settingsVibrationOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsVibrationOn;
+
+  /// No description provided for @settingsVibrationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsVibrationOff;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
 
-  /// No description provided for @chooseLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Language'**
-  String get chooseLanguage;
-
   /// No description provided for @systemDefaultLanguage.
   ///
   /// In en, this message translates to:
-  /// **'System Default'**
+  /// **'Like phone'**
   String get systemDefaultLanguage;
-
-  /// No description provided for @english.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get english;
-
-  /// No description provided for @arabic.
-  ///
-  /// In en, this message translates to:
-  /// **'Arabic'**
-  String get arabic;
 
   /// No description provided for @theme.
   ///
   /// In en, this message translates to:
   /// **'Theme'**
   String get theme;
-
-  /// No description provided for @chooseTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Theme'**
-  String get chooseTheme;
-
-  /// No description provided for @demo.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo'**
-  String get demo;
 
   /// No description provided for @dark.
   ///
@@ -209,7 +203,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemDefault.
   ///
   /// In en, this message translates to:
-  /// **'System Default'**
+  /// **'Like phone'**
   String get systemDefault;
 
   /// No description provided for @deleteAccount.
@@ -239,7 +233,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersion.
   ///
   /// In en, this message translates to:
-  /// **'App Version'**
+  /// **'Version'**
   String get appVersion;
 
   /// No description provided for @developer.

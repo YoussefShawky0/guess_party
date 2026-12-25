@@ -1,9 +1,7 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/config/app_config.dart';
-import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/localization/locale_cubit.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/ad_consent_service.dart';
@@ -11,17 +9,16 @@ import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/core/theme/theme_cubit.dart';
-import 'package:guess_party/features/home/domain/entities/user_info.dart';
-import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
 import 'package:guess_party/features/home/presentation/views/settings_view.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_group.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_row.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/app_localizations_ar.dart';
 import 'package:guess_party/l10n/app_localizations_en.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../store/fake_store_service.dart';
+import 'settings_test_fixtures.dart';
 
 final _en = AppLocalizationsEn();
 final _ar = AppLocalizationsAr();
@@ -42,34 +39,6 @@ class _Consent implements AdConsentService {
   Future<void> showPrivacyOptions() async => shown++;
 }
 
-class _Repo implements HomeRepository {
-  @override
-  Future<Either<Failure, void>> deleteAccount() async =>
-      const Right<Failure, void>(null);
-
-  @override
-  Future<Either<Failure, UserInfo>> getCurrentUser() =>
-      throw UnimplementedError();
-
-  @override
-  Future<Either<Failure, void>> updateAvatar(String avatarId) async =>
-      const Right<Failure, void>(null);
-
-  @override
-  Future<Either<Failure, void>> signOut() => throw UnimplementedError();
-}
-
-const _config = AppConfig(
-  environment: AppEnvironment.development,
-  distribution: AppDistribution.internal,
-  supabaseUrl: 'https://example.supabase.co',
-  supabasePublishableKey: 'sb_publishable_test',
-  sentryDsn: null,
-  sentryTracesSampleRate: 0,
-  sentryRelease: null,
-  sentryDist: null,
-);
-
 Future<void> _pump(
   WidgetTester tester,
   FakeStoreService store,
@@ -78,6 +47,7 @@ Future<void> _pump(
   double textScale = 1,
   Size size = const Size(400, 1400),
   List<Object?>? pushed,
+  AppConfig config = settingsInternalConfig,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -94,8 +64,8 @@ Future<void> _pump(
         builder: (_, __) => SettingsView(
           themeCubit: themeCubit,
           localeCubit: localeCubit,
-          config: _config,
-          homeRepository: _Repo(),
+          config: config,
+          homeRepository: FakeHomeRepository(fullUser),
           storeService: store,
           adConsent: consent,
         ),
@@ -131,17 +101,7 @@ Future<void> _pump(
 void main() {
   setUpAll(loadGameFonts);
 
-  setUp(() {
-    SharedPreferences.setMockInitialValues({});
-    PackageInfo.setMockInitialValues(
-      appName: 'Guess Party',
-      packageName: 'com.youssefshawky.guessparty',
-      version: '1.0.0',
-      buildNumber: '1',
-      buildSignature: '',
-      installerStore: null,
-    );
-  });
+  setUp(mockSettingsPlatform);
 
   testWidgets('the Store tile opens the store from settings', (tester) async {
     final pushed = <Object?>[];
@@ -233,7 +193,31 @@ void main() {
     expect(consent.shown, 0);
   });
 
-  testWidgets('the privacy tile stands alone when the store is hidden', (
+  testWidgets(
+    'actions share an untitled card in the approved order',
+    (tester) async {
+      await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        _Consent(required: true),
+        config: settingsPlayConfig,
+      );
+      final actions = tester
+          .widgetList<SettingsGroup>(find.byType(SettingsGroup))
+          .single;
+      expect(actions.rows.cast<SettingsRow>().map((row) => row.title), [
+        _en.howToPlay,
+        _en.storeTitle,
+        _en.checkForUpdates,
+        _en.adPrivacyChoices,
+        _en.privacyPolicy,
+      ]);
+      expect(find.text(_en.settingsMoreGroup), findsNothing);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android}),
+  );
+
+  testWidgets('ad privacy stays in the actions card when the store is hidden', (
     tester,
   ) async {
     await _pump(
@@ -247,7 +231,6 @@ void main() {
       _Consent(required: true),
     );
     expect(find.byKey(const Key('settings-store')), findsNothing);
-    // No Store section for it: it lives under About.
     expect(find.text(_en.storeTitle), findsNothing);
     await tester.scrollUntilVisible(
       find.byKey(const Key('settings-ad-privacy')),

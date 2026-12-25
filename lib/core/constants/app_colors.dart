@@ -131,11 +131,17 @@ class AppColors {
   // Round stages: the coloured top of a round screen. Same in both themes,
   // always with white text.
   static const Color stageTalk = Color(0xFF1C4D8D);
+  static const Color stageBlueDeep = Color(0xFF133A6B);
   static const Color stageVote = Color(0xFF5B3FA8);
   static const Color stageImposter = Color(0xFF8F2020);
   static const Color stageInnocent = Color(0xFF14532D);
   static const Color stageHidden = Color(0xFF334155);
   static const Color stageRing = Color(0xFFBDE8F5);
+
+  static const Color settingsBackgroundLight = Color(0xFFF4F7FC);
+  static const Color settingsTileOffLight = Color(0xFFE3EAF4);
+  static const Color settingsDividerLight = Color(0xFFD5DEEB);
+  static const Color settingsDangerLight = Color(0xFFB91C1C);
 
   // ============== Avatar Colors ==============
   static const List<Color> avatarColors = [

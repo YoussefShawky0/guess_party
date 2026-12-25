@@ -33,28 +33,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vibration => 'الاهتزاز';
 
   @override
+  String get settingsSoundOn => 'شغّالة';
+
+  @override
+  String get settingsSoundOff => 'مقفولة';
+
+  @override
+  String get settingsVibrationOn => 'شغّال';
+
+  @override
+  String get settingsVibrationOff => 'مقفول';
+
+  @override
   String get language => 'اللغة';
 
   @override
-  String get chooseLanguage => 'اختار اللغة';
-
-  @override
-  String get systemDefaultLanguage => 'لغة الموبايل';
-
-  @override
-  String get english => 'الإنجليزية';
-
-  @override
-  String get arabic => 'العربية';
+  String get systemDefaultLanguage => 'زي الموبايل';
 
   @override
   String get theme => 'الشكل';
-
-  @override
-  String get chooseTheme => 'اختار الشكل';
-
-  @override
-  String get demo => 'تجريبي';
 
   @override
   String get dark => 'غامق';
@@ -79,7 +76,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteAccountFailed => 'معرفناش نمسح الحساب';
 
   @override
-  String get appVersion => 'إصدار التطبيق';
+  String get appVersion => 'نسخة';
 
   @override
   String get developer => 'المطوّر';

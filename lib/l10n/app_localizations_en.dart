@@ -33,28 +33,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vibration => 'Vibration';
 
   @override
+  String get settingsSoundOn => 'On';
+
+  @override
+  String get settingsSoundOff => 'Off';
+
+  @override
+  String get settingsVibrationOn => 'On';
+
+  @override
+  String get settingsVibrationOff => 'Off';
+
+  @override
   String get language => 'Language';
 
   @override
-  String get chooseLanguage => 'Choose Language';
-
-  @override
-  String get systemDefaultLanguage => 'System Default';
-
-  @override
-  String get english => 'English';
-
-  @override
-  String get arabic => 'Arabic';
+  String get systemDefaultLanguage => 'Like phone';
 
   @override
   String get theme => 'Theme';
-
-  @override
-  String get chooseTheme => 'Choose Theme';
-
-  @override
-  String get demo => 'Demo';
 
   @override
   String get dark => 'Dark';
@@ -63,7 +60,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get light => 'Light';
 
   @override
-  String get systemDefault => 'System Default';
+  String get systemDefault => 'Like phone';
 
   @override
   String get deleteAccount => 'Delete Account';
@@ -79,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountFailed => 'Account deletion failed';
 
   @override
-  String get appVersion => 'App Version';
+  String get appVersion => 'Version';
 
   @override
   String get developer => 'Developer';
