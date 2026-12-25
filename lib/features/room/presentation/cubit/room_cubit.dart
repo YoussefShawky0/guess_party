@@ -20,6 +20,14 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
   StreamSubscription<Room>? _roomDetailsSubscription;
   StreamSubscription<List<Player>>? _roomPlayersSubscription;
   Timer? _roomDetailsPollTimer;
+  int _watchGeneration = 0;
+  int _pollRequest = 0;
+  int _appliedPoll = 0;
+  int _roomEvents = 0;
+  int _rosterEvents = 0;
+  String? _watchedRoomId;
+  int _roomRead = 0;
+  bool _startingGame = false;
   final Duration _pollFallbackInterval;
   bool _roomStreamHealthy = true;
   bool _playersStreamHealthy = true;
@@ -67,7 +75,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     List<String>? localPlayerNames,
     List<String?>? localPlayerAvatarIds,
   }) async {
-    if (isClosed) return;
+    if (isClosed || state is RoomLoading) return;
     emit(RoomLoading());
 
     final localNames = gameMode == GameConstants.gameModeLocal
@@ -134,7 +142,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     List<String>? localPlayerNames,
     List<String?>? localPlayerAvatarIds,
   }) async {
-    if (isClosed) return;
+    if (isClosed || state is RoomLoading) return;
     emit(RoomLoading());
 
     final localNames = seed.gameMode == GameConstants.gameModeLocal
@@ -187,26 +195,40 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
 
   Future<void> loadRoomDetails({required String roomId}) async {
     if (isClosed) return;
-    emit(RoomLoading());
+    final request = ++_roomRead;
+    final roomEvents = _roomEvents;
+    final shown = state;
+    if (shown is! RoomDetailsLoaded || shown.room.id != roomId) {
+      emit(RoomLoading());
+    }
 
     final result = await _repository.getRoomDetails(roomId: roomId);
 
-    if (isClosed) return;
+    if (isClosed || request != _roomRead || roomEvents != _roomEvents) return;
 
-    result.fold(
-      (failure) => emit(RoomError(failure.code)),
-      (room) => emit(RoomDetailsLoaded(room, players: _latestPlayers)),
-    );
+    result.fold((failure) {
+      if (state is! RoomDetailsLoaded) emit(RoomError(failure.code));
+    }, _emitWatchedRoom);
   }
 
   @override
   Future<void> watchRoomStatus({required String roomId}) async {
-    await _roomDetailsSubscription?.cancel();
-    await _roomPlayersSubscription?.cancel();
+    if (isClosed) return;
+    final generation = ++_watchGeneration;
+    if (_watchedRoomId != null && _watchedRoomId != roomId) {
+      _latestPlayers = null;
+    }
+    _watchedRoomId = roomId;
+    final details = _roomDetailsSubscription;
+    final players = _roomPlayersSubscription;
     _roomDetailsSubscription = null;
     _roomPlayersSubscription = null;
     _stopPollFallback();
-    if (isClosed) return;
+    await Future.wait<void>([
+      if (details != null) details.cancel(),
+      if (players != null) players.cancel(),
+    ]);
+    if (isClosed || generation != _watchGeneration) return;
 
     _roomStreamHealthy = true;
     _playersStreamHealthy = true;
@@ -215,6 +237,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
         .watchRoomDetails(roomId: roomId)
         .listen(
           (room) {
+            _roomEvents++;
             _roomStreamHealthy = true;
             _stopPollFallbackIfHealthy();
             _emitWatchedRoom(room);
@@ -232,6 +255,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
         .watchRoomPlayers(roomId: roomId)
         .listen(
           (players) {
+            _rosterEvents++;
             _playersStreamHealthy = true;
             _stopPollFallbackIfHealthy();
             _emitWatchedPlayers(players);
@@ -248,21 +272,35 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
   void _startPollFallback(String roomId) {
     if (isClosed || _roomDetailsPollTimer?.isActive == true) return;
 
-    _roomDetailsPollTimer = Timer.periodic(_pollFallbackInterval, (_) async {
+    _roomDetailsPollTimer = Timer.periodic(_pollFallbackInterval, (
+      timer,
+    ) async {
       if (isClosed) return;
 
+      final request = ++_pollRequest;
+      final roomEvents = _roomEvents;
+      final rosterEvents = _rosterEvents;
       final results = await Future.wait([
         _repository.getRoomDetails(roomId: roomId),
         _repository.getRoomPlayers(roomId: roomId),
       ]);
 
-      if (isClosed) return;
+      if (isClosed ||
+          !identical(timer, _roomDetailsPollTimer) ||
+          request < _appliedPoll) {
+        return;
+      }
+      _appliedPoll = request;
 
-      results[0].fold((_) {}, (room) => _emitWatchedRoom(room as Room));
-      results[1].fold(
-        (_) {},
-        (players) => _emitWatchedPlayers(players as List<Player>),
-      );
+      if (roomEvents == _roomEvents) {
+        results[0].fold((_) {}, (room) => _emitWatchedRoom(room as Room));
+      }
+      if (rosterEvents == _rosterEvents) {
+        results[1].fold(
+          (_) {},
+          (players) => _emitWatchedPlayers(players as List<Player>),
+        );
+      }
     });
   }
 
@@ -279,6 +317,13 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     if (isClosed) return;
 
     final currentState = state;
+    if (currentState is RoomDetailsLoaded && currentState.room.id == room.id) {
+      final status = currentState.room.status;
+      if ((status == 'active' && room.status == 'waiting') ||
+          (status == 'finished' && room.status != 'finished')) {
+        return;
+      }
+    }
     emit(
       RoomDetailsLoaded(
         room,
@@ -299,22 +344,23 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
   }
 
   Future<void> startGameSession(String roomId) async {
-    if (isClosed) return;
-
-    final result = await _repository.startGame(roomId);
-
-    if (isClosed) return;
-
-    result.fold(
-      (failure) {
-        if (!isClosed) {
-          emit(RoomError(failure.code));
-        }
-      },
-      (_) {
-        // Game started successfully, state will update via Realtime
-      },
-    );
+    if (isClosed || _startingGame) return;
+    _startingGame = true;
+    try {
+      final result = await _repository.startGame(roomId);
+      if (isClosed) return;
+      final current = state;
+      if (current is RoomDetailsLoaded &&
+          (current.room.id != roomId || current.room.status != 'waiting')) {
+        return;
+      }
+      result.fold(
+        (failure) => emit(RoomError(failure.code)),
+        (_) {}, // Realtime publishes the authoritative room status.
+      );
+    } finally {
+      _startingGame = false;
+    }
   }
 
   Future<void> setPlayerStatus({
@@ -362,7 +408,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     required String roomCode,
     required String username,
   }) async {
-    if (isClosed) return;
+    if (isClosed || state is RoomLoading) return;
     emit(RoomLoading());
 
     final roomResult = await _repository.joinRoom(
@@ -385,11 +431,16 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
 
   @override
   Future<void> close() async {
-    await _roomDetailsSubscription?.cancel();
-    await _roomPlayersSubscription?.cancel();
+    _watchGeneration++;
+    _stopPollFallback();
+    final details = _roomDetailsSubscription;
+    final players = _roomPlayersSubscription;
     _roomDetailsSubscription = null;
     _roomPlayersSubscription = null;
-    _stopPollFallback();
+    await Future.wait<void>([
+      if (details != null) details.cancel(),
+      if (players != null) players.cancel(),
+    ]);
     return super.close();
   }
 }

@@ -13,6 +13,8 @@ import 'package:guess_party/features/room/domain/entities/room_session.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 
+import '../../../../helpers/manual_periodic_clock.dart';
+
 void main() {
   late FakeRoomRepository repository;
   late RoomCubit cubit;
@@ -124,6 +126,86 @@ void main() {
     await cubit.close();
 
     await expectLater(pending, completes);
+  });
+
+  test('late fallback poll cannot restore waiting after active', () async {
+    final clock = ManualPeriodicClock();
+    await clock.run(() async {
+      final waiting = Completer<Room>();
+      final active = Completer<Room>();
+      repository.detailsAnswers.addAll([waiting.future, active.future]);
+      await cubit.watchRoomStatus(roomId: 'room-1');
+      repository.emitRoomError();
+      await Future<void>.delayed(Duration.zero);
+      clock.tick();
+      clock.tick();
+      expect(repository.detailsCalls, 2);
+
+      active.complete(roomWithStatus('active'));
+      await Future<void>.delayed(Duration.zero);
+      expect((cubit.state as RoomDetailsLoaded).room.status, 'active');
+
+      waiting.complete(roomWithStatus('waiting'));
+      await Future<void>.delayed(Duration.zero);
+      expect((cubit.state as RoomDetailsLoaded).room.status, 'active');
+    });
+  });
+
+  test('initial room read cannot undo a realtime active transition', () async {
+    final waiting = Completer<Room>();
+    repository.detailsAnswers.add(waiting.future);
+    final loading = cubit.loadRoomDetails(roomId: 'room-1');
+    await cubit.watchRoomStatus(roomId: 'room-1');
+    repository.emitRoom(roomWithStatus('active'));
+    await Future<void>.delayed(Duration.zero);
+    waiting.complete(roomWithStatus('waiting'));
+    await loading;
+    expect((cubit.state as RoomDetailsLoaded).room.status, 'active');
+  });
+
+  test('double create tap sends one room creation', () async {
+    Future<void> create() => cubit.createNewRoom(
+      category: 'animals',
+      maxRounds: 3,
+      username: 'Host',
+      maxPlayers: 4,
+      roundDuration: 60,
+      gameMode: 'online',
+    );
+    await Future.wait([create(), create()]);
+    expect(repository.createCalls, 1);
+  });
+
+  test('double rematch tap sends one room creation', () async {
+    Future<void> rematch() => cubit.createRematch(
+      seed: const RematchSeed(
+        previousRoomId: 'old',
+        gameMode: 'online',
+        category: 'animals',
+        maxRounds: 3,
+        maxPlayers: 4,
+        roundDuration: 60,
+      ),
+      category: 'animals',
+      maxRounds: 3,
+      maxPlayers: 4,
+      roundDuration: 60,
+      username: 'Host',
+    );
+    await Future.wait([rematch(), rematch()]);
+    expect(repository.rematchCalls, 1);
+  });
+
+  test('double join tap sends one join', () async {
+    Future<void> join() => cubit.joinRoom(roomCode: '123456', username: 'Host');
+    await Future.wait([join(), join()]);
+    expect(repository.joinCalls, 1);
+  });
+
+  test('double start tap sends one start', () async {
+    Future<void> start() => cubit.startGameSession('room-1');
+    await Future.wait([start(), start()]);
+    expect(repository.startCalls, 1);
   });
 
   test('room poll does not run while streams are healthy', () async {
@@ -365,8 +447,10 @@ class FakeRoomRepository implements RoomRepository {
   final StreamController<List<Player>> _playersController =
       StreamController<List<Player>>.broadcast();
   Room currentRoom = roomWithStatus('waiting');
+  final detailsAnswers = <Future<Room>>[];
   List<Player> currentPlayers = const <Player>[];
   int createCalls = 0;
+  int joinCalls = 0;
   int startCalls = 0;
   String? lastCreateCategory;
   String? lastCreateGameMode;
@@ -479,6 +563,7 @@ class FakeRoomRepository implements RoomRepository {
     required String roomCode,
     required String username,
   }) async {
+    joinCalls++;
     final currentPlayer = player();
     return Right(
       RoomSession(
@@ -492,7 +577,9 @@ class FakeRoomRepository implements RoomRepository {
   @override
   ResultFuture<Room> getRoomDetails({required String roomId}) async {
     detailsCalls++;
-    return Right(currentRoom);
+    return Right(
+      detailsAnswers.isEmpty ? currentRoom : await detailsAnswers.removeAt(0),
+    );
   }
 
   @override

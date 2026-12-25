@@ -28,7 +28,9 @@ class RoundCountdown extends StatefulWidget {
   State<RoundCountdown> createState() => _RoundCountdownState();
 }
 
-class _RoundCountdownState extends State<RoundCountdown> {
+class _RoundCountdownState extends State<RoundCountdown>
+    with WidgetsBindingObserver {
+  bool _suspended = false;
   Timer? _timer;
   int? _remaining;
   bool _reportedTimeUp = false;
@@ -36,6 +38,7 @@ class _RoundCountdownState extends State<RoundCountdown> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _restart();
   }
 
@@ -46,7 +49,15 @@ class _RoundCountdownState extends State<RoundCountdown> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _timer?.cancel();
+    _suspended = state != AppLifecycleState.resumed;
+    if (!_suspended) _tick();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     super.dispose();
   }
@@ -59,7 +70,7 @@ class _RoundCountdownState extends State<RoundCountdown> {
   }
 
   void _tick() {
-    if (!mounted) return;
+    if (!mounted || _suspended) return;
     final left = widget.phaseEndTime.difference(
       context.read<GameCubit>().serverNow,
     );
@@ -74,12 +85,18 @@ class _RoundCountdownState extends State<RoundCountdown> {
     if (seconds > 0) {
       _timer = Timer(left - Duration(seconds: seconds - 1), _tick);
     } else if (!_reportedTimeUp) {
-      _reportedTimeUp = true;
       // After the frame: this can run while the screen is still being built.
       final endTime = widget.phaseEndTime;
       WidgetsBinding.instance
         ..addPostFrameCallback((_) {
-          if (mounted && widget.phaseEndTime == endTime) widget.onTimeUp();
+          if (!mounted ||
+              _suspended ||
+              _reportedTimeUp ||
+              widget.phaseEndTime != endTime) {
+            return;
+          }
+          _reportedTimeUp = true;
+          widget.onTimeUp();
         })
         ..ensureVisualUpdate();
     }

@@ -7,6 +7,16 @@ import 'package:guess_party/features/game/domain/entities/round_info.dart';
 bool isRoundAhead(RoundInfo round, RoundInfo shown) =>
     round.id != shown.id && round.roundNumber > shown.roundNumber;
 
+/// Compare snapshots of the same round. Some RPC responses have no revision.
+bool canApplyRoundUpdate(RoundInfo incoming, RoundInfo current) =>
+    incoming.id == current.id &&
+    incoming.roomId == current.roomId &&
+    incoming.roundNumber == current.roundNumber &&
+    incoming.phase.index >= current.phase.index &&
+    (incoming.revision == null ||
+        current.revision == null ||
+        incoming.revision! >= current.revision!);
+
 /// Scores only grow inside a game (`finalize_voting` adds 0/10/20), so the
 /// higher value is the newer one; this keeps a players event sent before
 /// finalizing from undoing the host's scores. Missing players keep theirs.

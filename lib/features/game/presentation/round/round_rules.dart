@@ -5,14 +5,6 @@ import 'package:guess_party/features/game/domain/entities/round_info.dart';
 const int correctVotePoints = 10;
 const int imposterEscapePoints = 20;
 
-/// Players in speaking order. The starter moves by one seat every round, and
-/// never depends on who the imposter is: that would be a clue.
-List<Player> speakingOrder(List<Player> players, int roundNumber) {
-  if (players.isEmpty) return const [];
-  final start = (roundNumber - 1) % players.length;
-  return [...players.skip(start), ...players.take(start)];
-}
-
 /// Shared-Device: whose turn it is to vote, or null when everyone voted.
 /// Read from the recorded votes, so it survives a restart.
 Player? currentVoter(List<Player> players, RoundInfo round) => players

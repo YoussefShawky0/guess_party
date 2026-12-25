@@ -3671,26 +3671,14 @@ abstract class AppLocalizations {
   /// No description provided for @roundTalkTitle.
   ///
   /// In en, this message translates to:
-  /// **'Talk and find them'**
+  /// **'Talk it out'**
   String get roundTalkTitle;
 
   /// No description provided for @roundTalkHelp.
   ///
   /// In en, this message translates to:
-  /// **'Everyone gives a hint without giving the word away'**
+  /// **'The Imposter is sitting with you. Listen closely.'**
   String get roundTalkHelp;
-
-  /// No description provided for @roundSpeakingOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'Speaking order'**
-  String get roundSpeakingOrder;
-
-  /// No description provided for @roundStarts.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts'**
-  String get roundStarts;
 
   /// No description provided for @roundFinishTalking.
   ///

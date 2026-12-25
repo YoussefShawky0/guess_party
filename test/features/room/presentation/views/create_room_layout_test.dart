@@ -13,6 +13,7 @@ import 'package:guess_party/features/room/presentation/views/widgets/category_ta
 import 'package:guess_party/features/room/presentation/views/widgets/mode_switch.dart';
 import 'package:guess_party/shared/design/shimmer.dart';
 
+import '../../../../helpers/critical_layout.dart';
 import 'create_room_test_support.dart';
 
 class _Setup {
@@ -41,6 +42,40 @@ Rect _bar(WidgetTester tester) =>
     tester.getRect(find.byKey(const Key('setup-bottom-bar')));
 
 void main() {
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets(
+      'create room and ten-player roster at $size scale $scale ${locale.languageCode}',
+      (tester) async {
+        await pumpCreateRoom(
+          tester,
+          locale: locale,
+          textScale: scale,
+          size: size,
+        );
+        await expectReachableAction(tester, primaryButton(), size);
+        await expectReachableAction(
+          tester,
+          find.byKey(const Key('page-header-back')),
+          size,
+        );
+        await goToRoster(tester);
+        for (var i = 0; i < 6; i++) {
+          await _tap(tester, find.byKey(const Key('roster-add-player')));
+        }
+        for (var i = 0; i < 10; i++) {
+          final field = find.byKey(Key('roster-field-$i'));
+          await tester.ensureVisible(field);
+          await tester.enterText(
+            field,
+            '${wideName.substring(1)}${String.fromCharCode(65 + i)}',
+          );
+          await tester.pump();
+        }
+        await expectReachableAction(tester, primaryButton(), size);
+      },
+    );
+  }
+
   for (final width in [320.0, 390.0]) {
     for (final locale in ['ar', 'en']) {
       testWidgets('the loading layout matches the real one at $width in '

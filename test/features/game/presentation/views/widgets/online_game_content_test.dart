@@ -82,6 +82,32 @@ void main() {
     expect(find.byKey(const Key('round-leave')), findsOneWidget);
   });
 
+  for (final phase in [GamePhase.hints, GamePhase.voting]) {
+    testWidgets('online ${phase.name} covers the word on inactive', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _content(onlineLoaded(round: onlineRound(phase: phase)), _Calls()),
+      );
+      await _load(tester);
+      expect(find.text('Cat'), findsOneWidget);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Cat'), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text('Cat'), findsNothing);
+      await tester.tap(find.byType(CharacterCard));
+      await tester.pump();
+      expect(find.text('Cat'), findsOneWidget);
+    });
+  }
+
   testWidgets('only the host can vote now, after confirming', (tester) async {
     final calls = _Calls();
     await tester.pumpWidget(

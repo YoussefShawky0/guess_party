@@ -295,7 +295,6 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
         round: round,
         players: players,
         totalRounds: gameState.totalRounds,
-        roundDuration: gameState.roundDuration,
         onLeave: _confirmLeave,
         onFinishTalking: _progressingHints.contains(round.id)
             ? null
