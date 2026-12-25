@@ -66,30 +66,22 @@ class _FriendsBodyState extends State<_FriendsBody> {
   }) async {
     final result = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.of(dialogContext).surface,
-        title: Text(
-          title,
-          style: Theme.of(context).textTheme.titleLarge!.copyWith(
-            color: AppColors.of(dialogContext).textPrimary,
-          ),
-        ),
-        content: Text(
-          body,
-          style: Theme.of(context).textTheme.titleLarge!.copyWith(
-            color: AppColors.of(dialogContext).textSecondary,
-          ),
-        ),
+      builder: (dialogContext) => GameDialog(
+        title: title,
+        message: body,
         actions: [
           TextButton(
             key: const Key('friends-confirm-cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.of(dialogContext).textMuted,
+            ),
             child: Text(dialogContext.l10n.cancel),
           ),
-          TextButton(
+          ElevatedButton(
             key: const Key('friends-confirm-ok'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             child: Text(confirmLabel),
           ),
         ],
