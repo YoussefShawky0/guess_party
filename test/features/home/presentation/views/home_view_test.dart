@@ -247,7 +247,7 @@ void main() {
     expect(find.bySemanticsLabel('3 of 6 badges'), findsOneWidget);
     semantics.dispose();
     expect(find.byType(BackButton), findsNothing);
-    await tester.tap(_key('home-trophy-chip'));
+    await tester.tap(_key('profile-stats'));
     await _settle(tester);
     expect(find.text(AppRoutes.stats), findsOneWidget);
   });

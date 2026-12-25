@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
@@ -22,7 +21,6 @@ class NowFrame extends StatelessWidget {
     this.progress,
     this.trailing,
     this.onTap,
-    this.semanticActions,
   });
 
   static const double radius = 20;
@@ -39,9 +37,6 @@ class NowFrame extends StatelessWidget {
   final Widget? progress;
   final Widget? trailing;
   final VoidCallback? onTap;
-
-  /// Extra screen reader actions, for a card that has no button of its own.
-  final Map<CustomSemanticsAction, VoidCallback>? semanticActions;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +82,6 @@ class NowFrame extends StatelessWidget {
             child: Semantics(
               container: true,
               label: semanticLabel,
-              customSemanticsActions: semanticActions,
               excludeSemantics: true,
               child: Row(
                 children: [
@@ -122,7 +116,6 @@ class NowFrame extends StatelessWidget {
     return Semantics(
       button: true,
       label: semanticLabel,
-      customSemanticsActions: semanticActions,
       excludeSemantics: true,
       onTap: onTap,
       child: card,

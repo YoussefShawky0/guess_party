@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:guess_party/features/stats/domain/badges.dart';
 import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 
-/// The few numbers Home shows (trophy chip, guest banner, Me page).
+/// The few numbers Home shows (the Me page).
 ///
 /// Read-only: computing it never marks badges as seen, so the Game Over
 /// "new badge" moment stays intact.

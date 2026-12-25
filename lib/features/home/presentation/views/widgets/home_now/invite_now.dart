@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_room_invite.dart';
@@ -9,8 +8,8 @@ import 'package:guess_party/l10n/l10n.dart';
 
 /// A friend's invite in one row: avatar, text and a gold "Enter" pill.
 ///
-/// There is no visible "Not now": the card is swiped away in either direction,
-/// and a screen reader gets the same thing as a custom action.
+/// "Not now" is the small X. The card can also be swiped away in either
+/// direction.
 class InviteNow extends StatelessWidget {
   const InviteNow({
     super.key,
@@ -30,7 +29,7 @@ class InviteNow extends StatelessWidget {
   /// the invite off the screen before the answer arrives.
   final VoidCallback onJoin;
 
-  /// Called once the card was swiped away or declined by a screen reader. The
+  /// Called once the card was swiped away or declined with the X. The
   /// owner must take the card out of the tree.
   final VoidCallback onDecline;
 
@@ -55,13 +54,21 @@ class InviteNow extends StatelessWidget {
         title: title,
         body: body,
         semanticLabel: '$title. $body',
-        semanticActions: isJoining
-            ? null
-            : {
-                CustomSemanticsAction(label: l10n.friendInviteNotNow):
-                    onDecline,
-              },
-        trailing: _EnterPill(isJoining: isJoining, onJoin: onJoin),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _EnterPill(isJoining: isJoining, onJoin: onJoin),
+            IconButton(
+              key: const Key('friend-invite-decline'),
+              onPressed: isJoining ? null : onDecline,
+              tooltip: l10n.friendInviteNotNow,
+              icon: const Icon(Icons.close_rounded, size: 20),
+              color: AppColors.of(context).textSecondary,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              padding: EdgeInsets.zero,
+            ),
+          ],
+        ),
       ),
     );
   }

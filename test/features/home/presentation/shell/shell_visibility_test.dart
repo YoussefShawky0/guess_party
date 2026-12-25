@@ -216,12 +216,12 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await resume();
-      expect(h.loads, [3, 2, 4, 3, 3]);
-      expect(h.invites.refreshes, 1);
-      await tester.pump(const Duration(seconds: 16));
+      // Coming back to the app reloads, even right after the last load.
       await resume();
       expect(h.loads, [4, 2, 5, 4, 4]);
+      expect(h.invites.refreshes, 1);
+      await resume();
+      expect(h.loads, [5, 2, 6, 5, 5]);
       expect(h.invites.refreshes, 2);
       expect(h.invites.starts, 1);
     },

@@ -90,18 +90,34 @@ class _ProfileViewState extends State<ProfileView> {
     }
   }
 
+  bool _busy = false;
+
+  /// One action at a time: signing out waits for the network, and a second tap
+  /// must not start it again.
+  Future<void> _once(Future<void> Function() action) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await action();
+    } finally {
+      _busy = false;
+    }
+  }
+
   Future<void> _secureAccount() => context.push<void>(AppRoutes.accountUpgrade);
 
   /// Signing out takes the player to the sign-in screen by itself (the app's
   /// auth coordinator reacts to the session), from any page.
   Future<void> _logout(UserInfo user, HomeCubit homeCubit) async {
+    // Already signed out, but this page has not been rebuilt yet.
+    if (homeCubit.state is! HomeLoaded) return;
     final badges = context.read<BadgeSummaryCubit>();
     if (user.isAnonymous) {
       final choice = await showGuestLogoutDialog(context);
       if (!mounted) return;
       switch (choice) {
         case GuestLogoutChoice.secure:
-          await _secureAccount();
+          unawaited(_secureAccount());
           return;
         case null:
           return;
@@ -148,7 +164,8 @@ class _ProfileViewState extends State<ProfileView> {
     Widget stage(String? code) => ProfileStage(
       userInfo: user,
       friendCode: code,
-      onEditAvatar: () => unawaited(_avatarFlow.pick(context, homeCubit, user)),
+      onEditAvatar: () =>
+          unawaited(_once(() => _avatarFlow.pick(context, homeCubit, user))),
     );
 
     return SingleChildScrollView(
@@ -202,14 +219,11 @@ class _ProfileViewState extends State<ProfileView> {
                         onTap: () =>
                             router.push<void>('${AppRoutes.stats}?show=badges'),
                       ),
-                      KeyedSubtree(
-                        key: const Key('home-trophy-chip'),
-                        child: ProfileRow(
-                          key: const Key('profile-stats'),
-                          feature: GameFeature.stats,
-                          label: l10n.statsTitle,
-                          onTap: () => router.push<void>(AppRoutes.stats),
-                        ),
+                      ProfileRow(
+                        key: const Key('profile-stats'),
+                        feature: GameFeature.stats,
+                        label: l10n.statsTitle,
+                        onTap: () => router.push<void>(AppRoutes.stats),
                       ),
                       if (_storeVisible) ...[
                         ProfileRow(
@@ -233,7 +247,8 @@ class _ProfileViewState extends State<ProfileView> {
                         feature: GameFeature.door,
                         label: l10n.logout,
                         danger: true,
-                        onTap: () => unawaited(_logout(user, homeCubit)),
+                        onTap: () =>
+                            unawaited(_once(() => _logout(user, homeCubit))),
                       ),
                     ],
                   ),

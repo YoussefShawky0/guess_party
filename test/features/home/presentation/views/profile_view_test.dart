@@ -644,6 +644,18 @@ void main() {
       expect(h.store.cleared, ['u1']);
     });
 
+    testWidgets('a double tap logs out once', (tester) async {
+      final h = await _pump(tester);
+      final row = find.byKey(const Key('profile-logout'));
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await tester.tap(row);
+      await _pumpShort(tester);
+
+      expect(h.repo.signOutCalls, 1);
+    });
+
     testWidgets('a guest sees the warning; a barrier tap cancels', (
       tester,
     ) async {

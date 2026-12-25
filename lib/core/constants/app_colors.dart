@@ -232,7 +232,8 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme> {
     surfaceLight: Color(0xFF3F72AF),
     inputFill: Color(0xFFFFFFFF),
     textPrimary: Color(0xFF112D4E),
-    textSecondary: Color(0xFF3F72AF),
+    // Dark enough to read on the light cards (5:1 on surface).
+    textSecondary: Color(0xFF335F97),
     textMuted: Color(0xFF3F72AF),
     cardBg: Color(0xFFDBE2EF),
     cardBorder: Color(0xFF3F72AF),

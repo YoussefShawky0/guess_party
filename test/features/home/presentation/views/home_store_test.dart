@@ -61,6 +61,7 @@ class _Repo extends FakeHomeRepository {
   Future<Either<Failure, void>> updateAvatar(String avatarId) async {
     saved.add(avatarId);
     await hold?.future;
+    if (!failUpdate) next = (next ?? user).withAvatar(avatarId);
     return failUpdate
         ? const Left<Failure, void>(ServerFailure('nope'))
         : const Right<Failure, void>(null);
@@ -362,7 +363,7 @@ void main() {
       expect(find.text(_en.avatarTrialOver), findsNothing);
     });
 
-    testWidgets('an expiry while the profile page is open is noticed after', (
+    testWidgets('an expiry on the Me page resets the avatar there, quietly', (
       tester,
     ) async {
       final trial = FakeAvatarTrialService(initial: _trialOf('a30'));
@@ -375,17 +376,16 @@ void main() {
       await _tapLocked(tester, 'a25');
       trial.emit(_trialOf('a30', active: false));
       await _settle(tester);
-      expect(repo.saved, isEmpty, reason: 'the page and a sheet cover Home');
+      expect(repo.saved, [expected]);
+      expect(find.text(_en.avatarTrialOver), findsNothing);
 
       await tester.tap(find.byKey(const Key('locked-close')));
       await _advance(tester);
-      await _settle(tester);
-      expect(repo.saved, isEmpty, reason: 'the page still covers Home');
-
       _router.go(AppRoutes.home);
       await _advance(tester);
       await _settle(tester);
-      expect(repo.saved, [expected], reason: 'noticed when Home is back');
+      expect(repo.saved, [expected]);
+      expect(find.text(_en.avatarTrialOver), findsOneWidget);
     });
 
     testWidgets('a save made on the page is not undone when Home is back', (

@@ -32,7 +32,8 @@ mixin HomeAvatarHonesty<T extends StatefulWidget>
   StreamSubscription<AvatarTrialSnapshot>? _trialChanges;
   bool _reconciling = false;
   bool _reconcileFailed = false;
-  bool _visible = false;
+  bool _playVisible = false;
+  bool _shellVisible = false;
   String? _pendingTrialLine;
 
   @override
@@ -46,15 +47,20 @@ mixin HomeAvatarHonesty<T extends StatefulWidget>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final visible = ShellTab.of(context, HomeTab.play);
-    if (visible == _visible) return;
-    _visible = visible;
-    if (visible) {
+    final play = ShellTab.of(context, HomeTab.play);
+    final shell = _isShellVisible;
+    if (play == _playVisible && shell == _shellVisible) return;
+    if (_playVisible && !play) _dismissTrialLine();
+    _playVisible = play;
+    _shellVisible = shell;
+    if (shell) {
       WidgetsBinding.instance.addPostFrameCallback((_) => reconcileAvatar());
-    } else {
-      _dismissTrialLine();
     }
   }
+
+  /// The avatar shows on the Me tab and in the tab bar, so any tab counts.
+  bool get _isShellVisible =>
+      HomeTab.values.any((tab) => ShellTab.of(context, tab));
 
   @override
   void dispose() {
@@ -81,8 +87,8 @@ mixin HomeAvatarHonesty<T extends StatefulWidget>
   }
 
   /// Keeps the saved avatar honest. Runs on Home load, store change, trial
-  /// change (which includes expiry), resume, and when Home is uncovered; only
-  /// while Play is visible.
+  /// change (which includes expiry), resume, and when the tabs are uncovered;
+  /// never while another page (a game, for example) is on top.
   ///
   /// Waits until the store has *confirmed* ownership (never from the cache,
   /// never while still checking) and the saved trials are loaded. Then: an
@@ -91,9 +97,11 @@ mixin HomeAvatarHonesty<T extends StatefulWidget>
   /// tried again at the next resume only.
   void reconcileAvatar() {
     if (!mounted || _reconciling || _reconcileFailed) return;
-    if (!ShellTab.of(context, HomeTab.play)) return;
+    if (!_isShellVisible) return;
     final pending = _pendingTrialLine;
-    if (pending != null) _announceTrialOver(pending);
+    if (pending != null && ShellTab.of(context, HomeTab.play)) {
+      _announceTrialOver(pending);
+    }
     final store = avatarStore.current;
     final trial = _trial.current;
     if (store.ownership != OwnershipStatus.confirmed || !trial.ready) return;

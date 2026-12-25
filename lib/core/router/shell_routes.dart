@@ -13,6 +13,7 @@ import 'package:guess_party/features/friends/presentation/cubit/friend_invites_c
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/features/friends/presentation/views/friends_view.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
+import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/home/presentation/shell/home_shell.dart';
 import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
@@ -64,8 +65,15 @@ List<RouteBase> shellRoutes(ShellPageObserver pages) => [
         routes: [
           GoRoute(
             path: AppRoutes.friends,
+            // The tab stays alive, so it must follow the user: a guest may
+            // secure the account from another tab.
             builder: (context, state) =>
-                FriendsView(isGuest: sl<AuthSessionService>().isAnonymous),
+                BlocSelector<HomeCubit, HomeState, bool>(
+                  selector: (state) => state is HomeLoaded
+                      ? state.userInfo.isAnonymous
+                      : sl<AuthSessionService>().isAnonymous,
+                  builder: (context, isGuest) => FriendsView(isGuest: isGuest),
+                ),
           ),
         ],
       ),

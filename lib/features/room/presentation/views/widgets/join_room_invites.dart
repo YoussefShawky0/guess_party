@@ -6,8 +6,8 @@ import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_room_invite.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
+import 'package:guess_party/features/friends/presentation/views/widgets/friend_person_avatar.dart';
 import 'package:guess_party/l10n/l10n.dart';
-import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 
@@ -70,11 +70,7 @@ class JoinRoomInvites extends StatelessWidget {
                   child: Row(
                     spacing: 12,
                     children: [
-                      PlayerAvatar(
-                        name: invite.inviter.displayName,
-                        avatarId: invite.inviter.avatarId,
-                        size: 44,
-                      ),
+                      FriendPersonAvatar(person: invite.inviter),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

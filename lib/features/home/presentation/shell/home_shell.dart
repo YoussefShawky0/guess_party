@@ -115,7 +115,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
     final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
     final last = _lastRefresh[tab];
-    if (!force && last != null && now - last < const Duration(seconds: 15)) {
+    // Coming back to the app always reloads: anything may have changed.
+    if (!force &&
+        !resumed &&
+        last != null &&
+        now - last < const Duration(seconds: 15)) {
       return;
     }
     _lastRefresh[tab] = now;
