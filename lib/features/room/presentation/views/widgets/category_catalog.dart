@@ -1,4 +1,5 @@
 import 'package:guess_party/core/services/room_query_service.dart';
+import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
 /// Where the category list is.
