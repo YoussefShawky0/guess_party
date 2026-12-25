@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
@@ -154,8 +153,8 @@ class _HomeViewState extends State<HomeView>
   }
 
   Widget _play(BuildContext context) {
-    final tokens = GameTokens.of(context);
     final l10n = context.l10n;
+    final height = MediaQuery.sizeOf(context).height;
     return SingleChildScrollView(
       controller: ShellTab.scrollOf(context, HomeTab.play),
       child: Column(
@@ -164,7 +163,8 @@ class _HomeViewState extends State<HomeView>
           AnnotatedRegion<SystemUiOverlayStyle>(
             value: SystemUiOverlayStyle.light,
             child: CrewScene(
-              maxHeight: MediaQuery.sizeOf(context).height * .45,
+              // Edge to edge, except on short screens: both buttons must show.
+              maxHeight: height * (height < 700 ? .45 : .54),
               topInset: MediaQuery.viewPaddingOf(context).top,
               trailing: IconButton(
                 key: const Key('home-settings-button'),
@@ -176,10 +176,10 @@ class _HomeViewState extends State<HomeView>
                 style: IconButton.styleFrom(
                   fixedSize: const Size.square(44),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  backgroundColor: Colors.black.withValues(alpha: .32),
+                  backgroundColor: Colors.black.withValues(alpha: .27),
                 ),
                 onPressed: () => context.push(AppRoutes.settings),
-                icon: const FeatureIcon(GameFeature.settings, size: 24),
+                icon: const FeatureIcon(GameFeature.settings, size: 28),
               ),
             ),
           ),
@@ -190,7 +190,7 @@ class _HomeViewState extends State<HomeView>
                 top: false,
                 bottom: false,
                 child: Padding(
-                  padding: EdgeInsets.all(tokens.spacing.lg),
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
                   child: HomeActionButtons(
                     card: HomeNowCard(
                       onOpenArena: () => context.go(AppRoutes.arena),

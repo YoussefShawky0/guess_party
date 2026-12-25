@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
@@ -11,6 +10,7 @@ import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 import 'shell_tab.dart';
 
@@ -50,13 +50,13 @@ class HomeTabBar extends StatelessWidget {
               context,
               HomeTab.play,
               l10n.tabPlay,
-              const FeatureIcon(GameFeature.mask, size: 28),
+              const FeatureIcon(GameFeature.mask, size: 29),
             ),
             _item(
               context,
               HomeTab.arena,
               l10n.arenaTitle,
-              const FeatureIcon(GameFeature.cup, size: 28),
+              const FeatureIcon(GameFeature.cup, size: 29),
             ),
             _item(
               context,
@@ -70,7 +70,7 @@ class HomeTabBar extends StatelessWidget {
                   '$pending',
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
-                child: const FeatureIcon(GameFeature.friends, size: 28),
+                child: const FeatureIcon(GameFeature.friends, size: 29),
               ),
               key: const Key('home-friends-button'),
               detail: pending > 0
@@ -87,7 +87,7 @@ class HomeTabBar extends StatelessWidget {
                     ? AvatarCatalog.defaultFor('')
                     : AvatarCatalog.resolve(user.avatarId, seed: user.id),
                 showDot: dot,
-                size: 28,
+                size: 29,
               ),
               key: const Key('home-profile-chip'),
               detail: dot ? l10n.profileSecureTitle : null,
@@ -107,7 +107,6 @@ class HomeTabBar extends StatelessWidget {
     String? detail,
   }) {
     final colors = AppColors.of(context);
-    final tokens = GameTokens.of(context);
     final active = selected == tab;
     final position = MaterialLocalizations.of(
       context,
@@ -125,28 +124,32 @@ class HomeTabBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: tokens.spacing.xs),
+              padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 56,
-                    height: 36,
+                    width: 62,
+                    height: 38,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: active ? AppColors.primary : null,
-                      borderRadius: BorderRadius.circular(tokens.radius.pill),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: icon,
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      fontSize: 13,
-                      fontWeight: active ? FontWeight.w800 : FontWeight.w700,
-                      color: active ? colors.textPrimary : colors.textSecondary,
-                    ),
+                    // The variable font follows fontVariations, not fontWeight.
+                    style: active
+                        ? Theme.of(context).textTheme.headlineSmall!.copyWith(
+                            fontSize: 13,
+                            height: 1.4,
+                            color: colors.textPrimary,
+                          )
+                        : softText(context),
                   ),
                 ],
               ),

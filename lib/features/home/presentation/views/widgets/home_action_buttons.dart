@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
@@ -41,7 +41,9 @@ class HomeActionButtons extends StatelessWidget {
           ),
           child: Text(
             l10n.howToPlay,
-            style: Theme.of(context).textTheme.labelLarge,
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge!.copyWith(fontSize: 15),
           ),
         ),
       ],

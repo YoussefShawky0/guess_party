@@ -58,3 +58,23 @@ Anything risky or rare is a small text button that asks first.
 - Do not add a second primary button, or a danger-styled button for a
   confirmation (use a plain `TextButton`).
 - Do not hard-code user-visible strings; use l10n (`en` and `ar`).
+
+## One card on Home
+
+Under its buttons Home shows at most one card (`HomeNowCard`, picked by the pure
+`pickHomeNow`). The order is the order of weight:
+
+1. A friend's invite. Someone is waiting for the player right now, and it
+   runs out. It always wins.
+2. The running cup that ends first, when it ends within 48 hours and the
+   player already has games and a place in it.
+3. The weekly challenge that is closest to done, from half way on and not yet
+   earned. Ties keep the list order.
+4. Nothing. A new player with no progress sees an empty spot, never filler.
+
+Why one: a list of cards makes the player choose; one card says what matters
+now. Why this order: the invite is the only one that can vanish while the
+player looks, a cup deadline cannot be won back, a challenge lasts a week.
+Every number on the card is the real one from when the data arrived and does
+not tick. Failed loads hide the cup and the challenge; they never show old
+numbers as if they were fresh.

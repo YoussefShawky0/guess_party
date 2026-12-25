@@ -9,6 +9,7 @@ import 'package:guess_party/features/challenges/presentation/cubit/challenges_cu
 import 'package:guess_party/features/cups/presentation/cubit/cups_cubit.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/cup_entry_sheets.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/tab_title.dart';
 import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
 
 import 'widgets/arena_cups.dart';
@@ -74,30 +75,18 @@ class _ArenaViewState extends State<ArenaView> {
     final tokens = GameTokens.of(context);
     final titleStyle = Theme.of(
       context,
-    ).textTheme.headlineSmall!.copyWith(color: colors.textPrimary);
+    ).textTheme.titleLarge!.copyWith(color: colors.textPrimary, fontSize: 17);
     final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Text(l10n.arenaTitle, style: titleStyle),
-        backgroundColor: colors.background,
-        foregroundColor: colors.textPrimary,
-      ),
       body: SafeArea(
-        top: false,
         child: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
             controller: ShellTab.scrollOf(context, HomeTab.arena),
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsetsDirectional.fromSTEB(
-              tokens.spacing.lg,
-              tokens.spacing.sm,
-              tokens.spacing.lg,
-              tokens.spacing.xxl,
-            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 18, 24),
             children: [
               Center(
                 child: ConstrainedBox(
@@ -105,6 +94,7 @@ class _ArenaViewState extends State<ArenaView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      TabTitle(l10n.arenaTitle),
                       BlocBuilder<ChallengesCubit, ChallengesState>(
                         builder: (context, state) {
                           final data = state.data;
@@ -121,7 +111,7 @@ class _ArenaViewState extends State<ArenaView> {
                                 );
                         },
                       ),
-                      SizedBox(height: tokens.spacing.xl),
+                      const SizedBox(height: 18),
                       Semantics(
                         header: true,
                         child: Text(l10n.cupsTitle, style: titleStyle),

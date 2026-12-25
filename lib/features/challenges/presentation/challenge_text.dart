@@ -14,6 +14,20 @@ String challengeTitle(AppLocalizations l10n, ChallengeKey key, int target) =>
       ChallengeKey.differentFriends => l10n.challengeDifferentFriends(target),
     };
 
+/// What is left of a goal, for example "2 rounds to go!". [count] is what is
+/// left, not the target.
+String challengeLeftText(AppLocalizations l10n, ChallengeKey key, int count) =>
+    switch (key) {
+      ChallengeKey.playRounds => l10n.challengeLeftRounds(count),
+      ChallengeKey.playGames ||
+      ChallengeKey.gamesWithFriend => l10n.challengeLeftGames(count),
+      ChallengeKey.playCategories => l10n.challengeLeftCategories(count),
+      ChallengeKey.spotImpostor => l10n.challengeLeftImpostors(count),
+      ChallengeKey.scorePoints => l10n.challengeLeftPoints(count),
+      ChallengeKey.differentPlayers => l10n.challengeLeftPlayers(count),
+      ChallengeKey.differentFriends => l10n.challengeLeftFriends(count),
+    };
+
 /// "2 days left", "5 hours left" or "Less than an hour left".
 String timeLeftText(AppLocalizations l10n, TimeLeft left) =>
     switch (left.unit) {

@@ -4151,14 +4151,14 @@ abstract class AppLocalizations {
   /// No description provided for @homeCupPlace.
   ///
   /// In en, this message translates to:
-  /// **'You are in place {place}'**
+  /// **'{place, plural, =2{You are in 2nd place} other{You are in place {place}}}'**
   String homeCupPlace(int place);
 
   /// No description provided for @homeChallengeGoal.
   ///
   /// In en, this message translates to:
-  /// **'{goal}, {timeLeft}'**
-  String homeChallengeGoal(String goal, String timeLeft);
+  /// **'Finish the challenge, {timeLeft}'**
+  String homeChallengeGoal(String timeLeft);
 
   /// No description provided for @challengeLeftRounds.
   ///
@@ -4201,6 +4201,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{One friend to go!} other{{count} friends to go!}}'**
   String challengeLeftFriends(int count);
+
+  /// No description provided for @homeChallengeSpotOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot them to finish, {timeLeft}'**
+  String homeChallengeSpotOne(String timeLeft);
+
+  /// No description provided for @profileBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get profileBadges;
 }
 
 class _AppLocalizationsDelegate
