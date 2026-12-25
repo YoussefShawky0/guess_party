@@ -64,7 +64,7 @@ void main() {
     feedback.calls.clear();
     await pump(tester);
 
-    expect(find.text('Sound effects'), findsOneWidget);
+    expect(find.text('Sounds'), findsOneWidget);
     expect(find.text('Vibration'), findsOneWidget);
     expect(
       tester
@@ -85,7 +85,7 @@ void main() {
   ) async {
     await pump(tester);
 
-    expect(find.text('Theme'), findsOneWidget);
+    expect(find.text('Look'), findsOneWidget);
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('System Default'), findsWidgets);
   });

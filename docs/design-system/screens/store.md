@@ -6,8 +6,9 @@ Route `/store`, `StoreView` in
 
 | Part | What it shows |
 |---|---|
-| Bundle card | The Party Pass on purple (`stageVote`, both themes): five real avatars (the middle one bigger), name, what it holds, "one payment", a gold price button with the store's own price string, and the saving line |
-| Rows | Remove ads and the two packs as flat rows with thin lines: pack face, name, what it holds and a compact price button. Remove ads has no picture (no drawn icon fits), its space stays empty |
+| Bundle card | The Party pack on purple (`stageVote`, both themes): five real avatars (the middle one bigger), name, ONE line ("No ads after a game + 24 avatars. Pay once"), a gold price button with the store's own price string, and the saving line |
+| Rows | Remove ads and the two packs as flat rows with thin lines: face or icon, name, one short line ("12 avatars"; "No ad after a game" with the `noads` icon) and a compact price button (`SmallGameButton`, 92 px wide, the price scales down and never wraps) |
+| Optional ads | One quiet line above Restore, while Remove ads is not owned: "Ads you choose to watch stay optional" |
 | Restore | "Restore purchases" as a text button under the list, always in reach |
 
 - The saving line shows only when `partyPassSavingPercent` can work it out
@@ -19,6 +20,6 @@ Route `/store`, `StoreView` in
 - Messages for a finished checkout and for restore are snack bars, one per
   new `outcomeSeq` / `restoreSeq`.
 - `StoreProductAction` (price, Owned, Pending, spinner) is shared with the
-  locked-avatar sheet. `compact` fits it at the end of a row.
+  locked-avatar sheet. `compact` uses `SmallGameButton` at the end of a row.
 - There are no trial hints on this page. The trial lives in the avatar sheet.
 - The "movies pack" idea of the drawing is not an offer and is not shown.

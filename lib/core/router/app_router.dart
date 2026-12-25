@@ -66,6 +66,7 @@ import 'package:guess_party/features/room/presentation/views/join_room_view.dart
 import 'package:guess_party/features/room/presentation/views/waiting_room_view.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
+import 'package:guess_party/features/stats/presentation/views/stats_player.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
 import 'package:guess_party/features/store/presentation/views/store_view.dart';
@@ -277,6 +278,7 @@ class AppRouter {
           homeRepository: sl<HomeRepository>(),
           storeService: sl<StoreService>(),
           adConsent: sl<AdConsentService>(),
+          avatarId: _savedAvatarId(),
         ),
       ),
       GoRoute(
@@ -287,6 +289,7 @@ class AppRouter {
             ..load(),
           child: StatsView(
             isGuest: sl<AuthSessionService>().isAnonymous,
+            player: _statsPlayer(),
             startAtBadges: state.uri.queryParameters['show'] == 'badges',
           ),
         ),
@@ -509,5 +512,20 @@ class AppRouter {
         },
       ),
     ],
+  );
+}
+
+/// The avatar saved on the account, or null when missing or unknown.
+String? _savedAvatarId() {
+  final id = sl<SupabaseClient>().auth.currentUser?.userMetadata?['avatar_id'];
+  return id is String && AvatarCatalog.isValid(id) ? id : null;
+}
+
+StatsPlayer _statsPlayer() {
+  final session = sl<AuthSessionService>();
+  return StatsPlayer(
+    name: session.currentUsername,
+    id: session.currentUserId,
+    avatarId: _savedAvatarId(),
   );
 }

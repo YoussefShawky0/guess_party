@@ -88,8 +88,6 @@ void main() {
     expect(find.text('15'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('Impostor spotted'), findsOneWidget);
-    // Nothing is lost: the rounds as impostor stay on the page.
-    expect(find.text('You were the impostor in 9 rounds'), findsOneWidget);
 
     expect(find.text('Badges'), findsOneWidget);
     expect(find.text('2 of 6'), findsOneWidget);
@@ -151,10 +149,7 @@ void main() {
       isGuest: true,
     );
 
-    expect(
-      find.text('Create an account to keep your stats forever'),
-      findsOneWidget,
-    );
+    expect(find.text('So you never lose these numbers'), findsOneWidget);
     await tester.tap(find.byKey(const Key('stats-guest-upgrade')));
     await tester.pumpAndSettle();
     expect(find.text('Upgrade page'), findsOneWidget);

@@ -8,6 +8,8 @@ import 'package:guess_party/features/store/presentation/views/widgets/store_prod
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// The scrolling part of the store: the Party Pass card, then flat rows.
 class StoreContent extends StatelessWidget {
@@ -40,10 +42,14 @@ class StoreContent extends StatelessWidget {
 
   static String _body(AppLocalizations l10n, StoreProduct product) =>
       switch (product) {
-        StoreProduct.partyPass => l10n.storePassBody,
+        StoreProduct.partyPass => '',
         StoreProduct.removeAds => l10n.storeRemoveAdsBody,
-        StoreProduct.avatarPack01 => l10n.storeDisguisesBody,
-        StoreProduct.avatarPack02 => l10n.storeAnimalsBody,
+        StoreProduct.avatarPack01 => l10n.storePackLine(
+          AvatarCatalog.disguiseIds.length,
+        ),
+        StoreProduct.avatarPack02 => l10n.storePackLine(
+          AvatarCatalog.animalIds.length,
+        ),
       };
 
   static String? _face(StoreProduct product) => switch (product) {
@@ -115,8 +121,6 @@ class StoreContent extends StatelessWidget {
             savingPercent: savingPercent,
             onBuy: () => onBuy(StoreProduct.partyPass),
           ),
-        if (shown.contains(StoreProduct.partyPass) && rows.isNotEmpty)
-          const SizedBox(height: 8),
         for (var i = 0; i < rows.length; i++)
           StoreProductRow(
             key: Key('store-card-${rows[i].id}'),
@@ -124,9 +128,21 @@ class StoreContent extends StatelessWidget {
             title: _title(l10n, rows[i]),
             body: _body(l10n, rows[i]),
             avatarId: _face(rows[i]),
+            icon: rows[i] == StoreProduct.removeAds ? GameFeature.noads : null,
             snapshot: snapshot,
             first: i == 0,
             onBuy: () => onBuy(rows[i]),
+          ),
+        if (shown.contains(StoreProduct.removeAds) &&
+            !snapshot.has(StoreProduct.removeAds))
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              l10n.storeAdsOptional,
+              key: const Key('store-ads-optional'),
+              textAlign: TextAlign.center,
+              style: softText(context),
+            ),
           ),
         if (snapshot.isTestStore && onReset != null)
           Center(

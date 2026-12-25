@@ -20,7 +20,7 @@ class StatsSecureCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '${l10n.secureYourAccount}. ${l10n.statsGuestCardTitle}',
+      label: '${l10n.statsSecureTitle}. ${l10n.statsGuestCardTitle}',
       excludeSemantics: true,
       onTap: () => _open(context),
       child: Material(
@@ -44,7 +44,7 @@ class StatsSecureCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.secureYourAccount,
+                          l10n.statsSecureTitle,
                           style: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(
                                 fontSize: 16,

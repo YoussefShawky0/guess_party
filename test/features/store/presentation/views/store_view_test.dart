@@ -5,6 +5,7 @@ import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
 import 'package:guess_party/features/store/presentation/views/store_view.dart';
+import 'package:guess_party/shared/design/small_game_button.dart';
 import 'package:guess_party/l10n/app_localizations_ar.dart';
 import 'package:guess_party/l10n/app_localizations_en.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
@@ -199,9 +200,8 @@ void main() {
       for (final raw in ['EGP 99.99', 'EGP 29.99', 'EGP 49.99']) {
         expect(find.text(raw), findsWidgets);
       }
-      expect(find.text(_en.storePassOnePayment), findsOneWidget);
+      expect(find.text(_en.storePassLine(24)), findsOneWidget);
       expect(find.text(_en.storeSaving(23)), findsOneWidget);
-      expect(find.text(_en.storePassFaces(24)), findsOneWidget);
     });
 
     testWidgets('the pass shows five real avatars, a pack shows its face', (
@@ -239,11 +239,13 @@ void main() {
       tester,
     ) async {
       await _pump(tester, FakeStoreService(availableSnapshot()));
-      GameButtonVariant variant(StoreProduct p) =>
-          tester.widget<GameButton>(_buy(p)).variant;
-      expect(variant(StoreProduct.partyPass), GameButtonVariant.reward);
-      expect(variant(StoreProduct.removeAds), GameButtonVariant.secondary);
-      expect(variant(StoreProduct.avatarPack01), GameButtonVariant.secondary);
+      expect(
+        tester.widget<GameButton>(_buy(StoreProduct.partyPass)).variant,
+        GameButtonVariant.reward,
+      );
+      for (final p in [StoreProduct.removeAds, StoreProduct.avatarPack01]) {
+        expect(tester.widget<SmallGameButton>(_buy(p)), isNotNull);
+      }
     });
     testWidgets('no saving line for different currencies', (tester) async {
       final offers = allOffers()
@@ -315,11 +317,15 @@ void main() {
         FakeStoreService(availableSnapshot(buying: StoreProduct.avatarPack01)),
       );
       expect(
-        tester.widget<GameButton>(_buy(StoreProduct.avatarPack01)).isLoading,
+        tester
+            .widget<SmallGameButton>(_buy(StoreProduct.avatarPack01))
+            .isLoading,
         isTrue,
       );
       expect(
-        tester.widget<GameButton>(_buy(StoreProduct.removeAds)).onPressed,
+        tester
+            .widget<SmallGameButton>(_buy(StoreProduct.removeAds))
+            .onPressed,
         isNull,
       );
       expect(
@@ -492,7 +498,7 @@ void main() {
         TextDirection.ltr,
         reason: 'a Latin price must not be reversed inside Arabic text',
       );
-      expect(find.text(_ar.storePassOnePayment), findsOneWidget);
+      expect(find.text(_ar.storePassLine(24)), findsOneWidget);
       expect(find.text(_ar.storeSaving(23)), findsOneWidget);
     });
 

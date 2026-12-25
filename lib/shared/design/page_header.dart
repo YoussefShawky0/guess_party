@@ -42,6 +42,7 @@ class PageHeader extends StatelessWidget {
             child: SizedBox.square(
               dimension: 44,
               child: IconButton(
+                key: const Key('page-header-back'),
                 padding: EdgeInsets.zero,
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: onBack ?? () => Navigator.maybePop(context),

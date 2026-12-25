@@ -137,7 +137,7 @@ abstract class AppLocalizations {
   /// No description provided for @soundEffects.
   ///
   /// In en, this message translates to:
-  /// **'Sound effects'**
+  /// **'Sounds'**
   String get soundEffects;
 
   /// No description provided for @vibration.
@@ -257,7 +257,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Policy'**
+  /// **'Privacy'**
   String get privacyPolicy;
 
   /// No description provided for @updateAvailable.
@@ -2402,12 +2402,6 @@ abstract class AppLocalizations {
   /// **'Played {games} and {rounds}'**
   String statsPlayedLine(String games, String rounds);
 
-  /// No description provided for @statsImposterLine.
-  ///
-  /// In en, this message translates to:
-  /// **'You were the impostor in {rounds}'**
-  String statsImposterLine(String rounds);
-
   /// No description provided for @badgeUnlockedCount.
   ///
   /// In en, this message translates to:
@@ -2453,7 +2447,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsGuestCardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Create an account to keep your stats forever'**
+  /// **'So you never lose these numbers'**
   String get statsGuestCardTitle;
 
   /// No description provided for @newBadgeUnlocked.
@@ -3569,31 +3563,13 @@ abstract class AppLocalizations {
   /// No description provided for @storePassTitle.
   ///
   /// In en, this message translates to:
-  /// **'Party Pass'**
+  /// **'Party pack'**
   String get storePassTitle;
-
-  /// No description provided for @storePassBody.
-  ///
-  /// In en, this message translates to:
-  /// **'No ad after a game, plus both avatar packs.'**
-  String get storePassBody;
-
-  /// No description provided for @storePassOnePayment.
-  ///
-  /// In en, this message translates to:
-  /// **'One payment, no subscription'**
-  String get storePassOnePayment;
-
-  /// No description provided for @storePassFaces.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} new avatars'**
-  String storePassFaces(int count);
 
   /// No description provided for @storeSaving.
   ///
   /// In en, this message translates to:
-  /// **'Saves {percent}% compared to buying them one by one'**
+  /// **'Save {percent}% over buying them alone'**
   String storeSaving(int percent);
 
   /// No description provided for @storeRemoveAdsTitle.
@@ -3605,7 +3581,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeRemoveAdsBody.
   ///
   /// In en, this message translates to:
-  /// **'No ad after a game. An ad you choose to watch stays optional. The game itself stays the same.'**
+  /// **'No ad after a game'**
   String get storeRemoveAdsBody;
 
   /// No description provided for @storeDisguisesTitle.
@@ -3631,6 +3607,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'12 animal avatars.'**
   String get storeAnimalsBody;
+
+  /// No description provided for @storePassLine.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads after a game + {count} avatars. Pay once'**
+  String storePassLine(int count);
+
+  /// No description provided for @storePackLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} avatars'**
+  String storePackLine(int count);
+
+  /// No description provided for @storeAdsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads you choose to watch stay optional'**
+  String get storeAdsOptional;
+
+  /// No description provided for @settingsSecureShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure'**
+  String get settingsSecureShort;
+
+  /// No description provided for @statsSecureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure your account'**
+  String get statsSecureTitle;
 
   /// No description provided for @storeOwned.
   ///

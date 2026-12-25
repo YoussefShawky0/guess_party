@@ -3,6 +3,7 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/store/presentation/views/widgets/store_product_card.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/feature_icon.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 
@@ -17,6 +18,7 @@ class StoreProductRow extends StatelessWidget {
     required this.snapshot,
     required this.onBuy,
     this.avatarId,
+    this.icon,
     this.first = false,
   });
 
@@ -29,6 +31,9 @@ class StoreProductRow extends StatelessWidget {
   /// The face of a pack. Null (Remove ads): the slot stays empty so names line
   /// up.
   final String? avatarId;
+
+  /// A drawn icon for a product with no face (Remove ads).
+  final GameFeature? icon;
   final bool first;
 
   static const double _slot = 50;
@@ -57,7 +62,9 @@ class StoreProductRow extends StatelessWidget {
               width: _slot,
               height: _slot,
               child: id == null
-                  ? null
+                  ? (icon == null
+                        ? null
+                        : Center(child: FeatureIcon(icon!, size: 34)))
                   : PlayerAvatar(
                       key: Key('store-avatars-${product.id}'),
                       name: '',

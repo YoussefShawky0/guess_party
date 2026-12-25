@@ -3,6 +3,7 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/design/small_game_button.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 
 /// Store prices are shown as the store wrote them. Latin prices stay left to
@@ -42,9 +43,6 @@ class StoreProductAction extends StatelessWidget {
   final GameButtonSize size;
   final String? semanticHint;
   final bool compact;
-
-  /// Width of the price button in a row.
-  static const double compactWidth = 128;
 
   @override
   Widget build(BuildContext context) {
@@ -106,23 +104,32 @@ class StoreProductAction extends StatelessWidget {
 
     final offer = snapshot.offers[product];
     if (offer == null) return const SizedBox.shrink();
-    final button = GameButton(
-      key: Key('store-buy-${product.id}'),
-      label: offer.price,
-      size: size,
-      variant:
-          variant ??
-          (product == StoreProduct.partyPass
-              ? GameButtonVariant.primary
-              : GameButtonVariant.secondary),
-      semanticHint: semanticHint,
-      isLoading: snapshot.buying == product,
-      onPressed: snapshot.buying == null && enabled ? onBuy : null,
-    );
+    final onPressed = snapshot.buying == null && enabled ? onBuy : null;
+    final isLoading = snapshot.buying == product;
+    final Widget button = compact
+        ? SmallGameButton(
+            key: Key('store-buy-${product.id}'),
+            label: offer.price,
+            width: 92,
+            isLoading: isLoading,
+            onPressed: onPressed,
+          )
+        : GameButton(
+            key: Key('store-buy-${product.id}'),
+            label: offer.price,
+            size: size,
+            variant:
+                variant ??
+                (product == StoreProduct.partyPass
+                    ? GameButtonVariant.primary
+                    : GameButtonVariant.secondary),
+            semanticHint: semanticHint,
+            isLoading: isLoading,
+            onPressed: onPressed,
+          );
     final direction = _priceDirection(offer.price);
-    final priced = direction == null
+    return direction == null
         ? button
         : Directionality(textDirection: direction, child: button);
-    return compact ? SizedBox(width: compactWidth, child: priced) : priced;
   }
 }

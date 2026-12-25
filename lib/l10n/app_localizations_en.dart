@@ -27,7 +27,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howToPlay => 'How to Play';
 
   @override
-  String get soundEffects => 'Sound effects';
+  String get soundEffects => 'Sounds';
 
   @override
   String get vibration => 'Vibration';
@@ -88,7 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkForUpdates => 'Check for Updates';
 
   @override
-  String get privacyPolicy => 'Privacy Policy';
+  String get privacyPolicy => 'Privacy';
 
   @override
   String get updateAvailable => 'Update Available';
@@ -1317,11 +1317,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String statsImposterLine(String rounds) {
-    return 'You were the impostor in $rounds';
-  }
-
-  @override
   String badgeUnlockedCount(int unlocked, int total) {
     return '$unlocked of $total';
   }
@@ -1347,8 +1342,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get badgesTitle => 'Badges';
 
   @override
-  String get statsGuestCardTitle =>
-      'Create an account to keep your stats forever';
+  String get statsGuestCardTitle => 'So you never lose these numbers';
 
   @override
   String get newBadgeUnlocked => 'New badge unlocked!';
@@ -2141,30 +2135,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adPrivacyChoices => 'Ad privacy choices';
 
   @override
-  String get storePassTitle => 'Party Pass';
-
-  @override
-  String get storePassBody => 'No ad after a game, plus both avatar packs.';
-
-  @override
-  String get storePassOnePayment => 'One payment, no subscription';
-
-  @override
-  String storePassFaces(int count) {
-    return '$count new avatars';
-  }
+  String get storePassTitle => 'Party pack';
 
   @override
   String storeSaving(int percent) {
-    return 'Saves $percent% compared to buying them one by one';
+    return 'Save $percent% over buying them alone';
   }
 
   @override
   String get storeRemoveAdsTitle => 'Remove ads';
 
   @override
-  String get storeRemoveAdsBody =>
-      'No ad after a game. An ad you choose to watch stays optional. The game itself stays the same.';
+  String get storeRemoveAdsBody => 'No ad after a game';
 
   @override
   String get storeDisguisesTitle => 'Disguises pack';
@@ -2178,6 +2160,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeAnimalsBody => '12 animal avatars.';
+
+  @override
+  String storePassLine(int count) {
+    return 'No ads after a game + $count avatars. Pay once';
+  }
+
+  @override
+  String storePackLine(int count) {
+    return '$count avatars';
+  }
+
+  @override
+  String get storeAdsOptional => 'Ads you choose to watch stay optional';
+
+  @override
+  String get settingsSecureShort => 'Secure';
+
+  @override
+  String get statsSecureTitle => 'Secure your account';
 
   @override
   String get storeOwned => 'Owned';

@@ -27,7 +27,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get howToPlay => 'طريقة اللعب';
 
   @override
-  String get soundEffects => 'المؤثرات الصوتية';
+  String get soundEffects => 'الأصوات';
 
   @override
   String get vibration => 'الاهتزاز';
@@ -48,16 +48,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get arabic => 'العربية';
 
   @override
-  String get theme => 'السمة';
+  String get theme => 'الشكل';
 
   @override
-  String get chooseTheme => 'اختر السمة';
+  String get chooseTheme => 'اختار الشكل';
 
   @override
   String get demo => 'تجريبي';
 
   @override
-  String get dark => 'داكن';
+  String get dark => 'غامق';
 
   @override
   String get light => 'فاتح';
@@ -88,7 +88,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkForUpdates => 'البحث عن تحديثات';
 
   @override
-  String get privacyPolicy => 'سياسة الخصوصية';
+  String get privacyPolicy => 'الخصوصية';
 
   @override
   String get updateAvailable => 'يتوفر تحديث';
@@ -1321,11 +1321,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String statsImposterLine(String rounds) {
-    return 'كنت الإمبوستر في $rounds';
-  }
-
-  @override
   String badgeUnlockedCount(int unlocked, int total) {
     return '$unlocked من $total';
   }
@@ -1351,7 +1346,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get badgesTitle => 'الأوسمة';
 
   @override
-  String get statsGuestCardTitle => 'اعمل حساب عشان إحصائياتك تفضل معاك للأبد';
+  String get statsGuestCardTitle => 'عشان الأرقام دي متضيعش';
 
   @override
   String get newBadgeUnlocked => 'وسام جديد اتفتح!';
@@ -2197,31 +2192,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adPrivacyChoices => 'خيارات خصوصية الإعلانات';
 
   @override
-  String get storePassTitle => 'بارتي باس';
-
-  @override
-  String get storePassBody =>
-      'من غير إعلان بعد الجيم، وكمان باكيت التنكّر وباكيت الحيوانات.';
-
-  @override
-  String get storePassOnePayment => 'دفعة واحدة، من غير اشتراك';
-
-  @override
-  String storePassFaces(int count) {
-    return '$count أفاتار جديد';
-  }
+  String get storePassTitle => 'باقة الشلة';
 
   @override
   String storeSaving(int percent) {
-    return 'أوفر $percent% من إنك تشتريهم واحد واحد';
+    return 'أوفر $percent% من شرائهم لوحدهم';
   }
 
   @override
   String get storeRemoveAdsTitle => 'شيل الإعلانات';
 
   @override
-  String get storeRemoveAdsBody =>
-      'من غير إعلان بعد الجيم. والإعلان اللي بتختار تشوفه بيفضل اختياري. اللعبة نفسها زي ما هي.';
+  String get storeRemoveAdsBody => 'مفيش إعلان بعد الجيم';
 
   @override
   String get storeDisguisesTitle => 'باكيت التنكّر';
@@ -2234,6 +2216,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storeAnimalsBody => '12 أفاتار حيوانات.';
+
+  @override
+  String storePassLine(int count) {
+    return 'من غير إعلانات بعد الجيم + $count أفاتار. تدفع مرة واحدة';
+  }
+
+  @override
+  String storePackLine(int count) {
+    return '$count أفاتار';
+  }
+
+  @override
+  String get storeAdsOptional => 'الإعلان اللي بتختار تشوفه بيفضل اختياري';
+
+  @override
+  String get settingsSecureShort => 'أمّنه';
+
+  @override
+  String get statsSecureTitle => 'أمّن حسابك';
 
   @override
   String get storeOwned => 'ملكك';

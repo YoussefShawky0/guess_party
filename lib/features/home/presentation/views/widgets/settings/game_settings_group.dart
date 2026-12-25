@@ -10,6 +10,7 @@ import 'package:guess_party/features/home/presentation/views/widgets/settings/se
 import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_picker_sheets.dart';
 import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_row.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/feature_icon.dart';
 
 /// The "Game" card: sounds and vibration (switches backed by [GameFeedback]),
 /// theme and language with their current value at the end.
@@ -74,6 +75,7 @@ class _GameSettingsGroupState extends State<GameSettingsGroup> {
         SettingsRow(
           key: const Key('settings-sound'),
           title: l10n.soundEffects,
+          icon: GameFeature.sound,
           onTap: () => _setSound(!service.soundEnabled),
           trailing: _switch(
             const Key('settings-sound-switch'),
@@ -84,6 +86,7 @@ class _GameSettingsGroupState extends State<GameSettingsGroup> {
         SettingsRow(
           key: const Key('settings-vibration'),
           title: l10n.vibration,
+          icon: GameFeature.vibration,
           onTap: () => _setHaptics(!service.hapticsEnabled),
           trailing: _switch(
             const Key('settings-vibration-switch'),
@@ -96,6 +99,7 @@ class _GameSettingsGroupState extends State<GameSettingsGroup> {
           builder: (context, mode) => SettingsRow(
             key: const Key('settings-theme'),
             title: l10n.theme,
+            icon: GameFeature.moon,
             value: switch (mode) {
               ThemeMode.dark => l10n.dark,
               ThemeMode.light => l10n.light,
@@ -113,6 +117,7 @@ class _GameSettingsGroupState extends State<GameSettingsGroup> {
           builder: (context, locale) => SettingsRow(
             key: const Key('settings-language'),
             title: l10n.language,
+            icon: GameFeature.globe,
             value: switch (locale?.languageCode) {
               'en' => l10n.english,
               'ar' => l10n.arabic,

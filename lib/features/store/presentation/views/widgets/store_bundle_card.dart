@@ -78,24 +78,13 @@ class StoreBundleCard extends StatelessWidget {
                 ),
               ),
               Text(
-                l10n.storePassBody,
+                l10n.storePassLine(faces),
                 textAlign: TextAlign.center,
                 style: softText(
                   context,
                   size: 14,
                   color: AppColors.textSecondary,
                 ),
-              ),
-              // One line each: a number never shares a string with a price.
-              Text(
-                l10n.storePassFaces(faces),
-                textAlign: TextAlign.center,
-                style: softText(context, color: AppColors.textSecondary),
-              ),
-              Text(
-                l10n.storePassOnePayment,
-                textAlign: TextAlign.center,
-                style: softText(context, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 11),
               StoreProductAction(

@@ -25,6 +25,7 @@ import 'package:guess_party/features/home/presentation/views/widgets/settings/up
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
 import 'package:guess_party/shared/design/page_header.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -37,6 +38,7 @@ class SettingsView extends StatefulWidget {
     this.storeService = const DisabledStoreService(),
     this.adConsent = const NoAdConsentService(),
     this.session,
+    this.avatarId,
     super.key,
   });
 
@@ -54,6 +56,9 @@ class SettingsView extends StatefulWidget {
   /// Who is signed in, for the account card. Defaults to the app's session;
   /// without any session there is no card.
   final AuthSessionService? session;
+
+  /// The avatar saved on the account. Null or unknown: the default face.
+  final String? avatarId;
 
   @override
   State<SettingsView> createState() => _SettingsViewState();
@@ -124,6 +129,7 @@ class _SettingsViewState extends State<SettingsView> {
                       if (session != null) ...[
                         SettingsAccountCard(
                           session: session,
+                          avatarId: widget.avatarId,
                           onSecure: () => unawaited(_secureAccount()),
                         ),
                         const SizedBox(height: 18),
@@ -140,6 +146,11 @@ class _SettingsViewState extends State<SettingsView> {
                           context: context,
                           deleteAccount: widget.homeRepository.deleteAccount,
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      _Footer(
+                        version: _appVersion,
+                        onDeveloper: () => _open(_developerUri),
                       ),
                     ],
                   ),
@@ -168,7 +179,7 @@ class _SettingsViewState extends State<SettingsView> {
           rows: [
             SettingsRow(
               title: l10n.howToPlay,
-              reserveIcon: true,
+              icon: GameFeature.gamepad,
               onTap: () => showHowToPlayDialog(context: context),
             ),
             if (showStore)
@@ -179,21 +190,10 @@ class _SettingsViewState extends State<SettingsView> {
                 onTap: () =>
                     context.push(AppRoutes.store, extra: StoreSource.settings),
               ),
-            SettingsRow(
-              title: l10n.appVersion,
-              reserveIcon: true,
-              value: _appVersion,
-            ),
-            SettingsRow(
-              title: l10n.developer,
-              reserveIcon: true,
-              value: 'Youssef Shawky',
-              onTap: () => _open(_developerUri),
-            ),
             if (UpdateService.isSupported(widget.config))
               SettingsRow(
                 title: l10n.checkForUpdates,
-                reserveIcon: true,
+                icon: GameFeature.update,
                 onTap: () => checkForUpdates(
                   context: context,
                   config: widget.config,
@@ -204,17 +204,54 @@ class _SettingsViewState extends State<SettingsView> {
               SettingsRow(
                 key: const Key('settings-ad-privacy'),
                 title: l10n.adPrivacyChoices,
-                reserveIcon: true,
+                icon: GameFeature.shield,
                 onTap: () => unawaited(widget.adConsent.showPrivacyOptions()),
               ),
             SettingsRow(
               title: l10n.privacyPolicy,
-              icon: GameFeature.shield,
+              icon: GameFeature.lock,
               onTap: () => _open(_privacyPolicyUri),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+/// Version and developer: two quiet lines under everything else.
+class _Footer extends StatelessWidget {
+  const _Footer({required this.version, required this.onDeveloper});
+
+  final String version;
+  final VoidCallback onDeveloper;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        Text(
+          '${l10n.appVersion} $version',
+          textAlign: TextAlign.center,
+          style: softText(context),
+        ),
+        InkWell(
+          key: const Key('settings-developer'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: onDeveloper,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44, minWidth: 88),
+            child: Center(
+              child: Text(
+                '${l10n.developer}: Youssef Shawky',
+                textAlign: TextAlign.center,
+                style: softText(context),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -9,7 +9,6 @@ class SettingsRow extends StatelessWidget {
     super.key,
     required this.title,
     this.icon,
-    this.reserveIcon = false,
     this.value,
     this.trailing,
     this.onTap,
@@ -17,9 +16,6 @@ class SettingsRow extends StatelessWidget {
 
   final String title;
   final GameFeature? icon;
-
-  /// Keeps the empty icon space, so titles line up with rows that have one.
-  final bool reserveIcon;
   final String? value;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -44,11 +40,10 @@ class SettingsRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
               child: Row(
                 children: [
-                  if (feature != null)
-                    FeatureIcon(feature, size: _iconSize)
-                  else if (reserveIcon)
-                    const SizedBox(width: _iconSize),
-                  if (feature != null || reserveIcon) const SizedBox(width: 12),
+                  if (feature != null) ...[
+                    FeatureIcon(feature, size: _iconSize),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: Text(
                       title,
@@ -60,7 +55,7 @@ class SettingsRow extends StatelessWidget {
                   ),
                   if (value != null) ...[
                     const SizedBox(width: 12),
-                    Flexible(
+                    Expanded(
                       child: Text(
                         value!,
                         textAlign: TextAlign.end,

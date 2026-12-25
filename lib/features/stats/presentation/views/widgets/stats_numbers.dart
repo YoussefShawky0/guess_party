@@ -21,55 +21,44 @@ class StatsNumbers extends StatelessWidget {
       (stats.imposterEscapes, l10n.statsEscapes),
     ];
 
-    return Column(
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < cells.length; i++)
-                Expanded(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: i == 0
-                          ? null
-                          : BorderDirectional(
-                              start: BorderSide(color: colors.cardBorder),
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < cells.length; i++)
+            Expanded(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: i == 0
+                      ? null
+                      : BorderDirectional(
+                          start: BorderSide(color: colors.cardBorder),
+                        ),
+                ),
+                child: MergeSemantics(
+                  child: Column(
+                    children: [
+                      Text(
+                        '${cells[i].$1}',
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              fontSize: 34,
+                              height: 1.1,
+                              color: colors.textPrimary,
                             ),
-                    ),
-                    child: MergeSemantics(
-                      child: Column(
-                        children: [
-                          Text(
-                            '${cells[i].$1}',
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(
-                                  fontSize: 34,
-                                  height: 1.1,
-                                  color: colors.textPrimary,
-                                ),
-                          ),
-                          Text(
-                            cells[i].$2,
-                            textAlign: TextAlign.center,
-                            style: softText(context),
-                          ),
-                        ],
                       ),
-                    ),
+                      Text(
+                        cells[i].$2,
+                        textAlign: TextAlign.center,
+                        style: softText(context),
+                      ),
+                    ],
                   ),
                 ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.statsImposterLine(l10n.statsRoundsCount(stats.roundsAsImposter)),
-          key: const Key('stats-imposter-line'),
-          textAlign: TextAlign.center,
-          style: softText(context),
-        ),
-      ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

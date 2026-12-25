@@ -34,7 +34,7 @@ class BadgeMedal extends StatelessWidget {
     final tokens = GameTokens.of(context);
     final unlocked = badge.unlocked;
     const edge = 5.0;
-    final icon = FeatureIcon(badge.id.feature, size: size * 0.45);
+    final icon = FeatureIcon(badge.id.feature, size: size * 0.49);
 
     Widget disc(Color color) => Container(
       width: size,
