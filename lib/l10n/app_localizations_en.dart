@@ -286,12 +286,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roomCode => 'Room Code';
 
   @override
-  String get copyRoomCode => 'Copy room code';
-
-  @override
-  String get shareRoom => 'Share Room';
-
-  @override
   String get players => 'Players';
 
   @override
@@ -311,19 +305,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Start the game when enough players are connected';
 
   @override
-  String get onlineMode => 'Online Mode';
-
-  @override
-  String get sharedDeviceMode => 'Shared Device';
-
-  @override
-  String get sharedDeviceRequiresInternet =>
-      'Uses one shared device and requires internet access and an active session.';
-
-  @override
-  String get chooseCategory => 'Choose Category';
-
-  @override
   String get maxPlayers => 'Maximum players';
 
   @override
@@ -334,9 +315,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signUp => 'Sign Up';
-
-  @override
-  String get continueAsGuest => 'Continue as Guest';
 
   @override
   String get email => 'Email';
@@ -355,10 +333,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetPassword => 'Reset password';
-
-  @override
-  String get resetPasswordPrompt =>
-      'Enter your verified email address. If an account exists, we will send recovery instructions.';
 
   @override
   String get sendLink => 'Send link';
@@ -382,22 +356,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportMessage => 'Report message';
 
   @override
-  String get reportReason => 'Reason for report';
-
-  @override
   String get chat => 'Chat';
-
-  @override
-  String get chatMessageHint => 'Type a message';
 
   @override
   String get sendMessage => 'Send message';
 
   @override
   String get loadOlderMessages => 'Load older messages';
-
-  @override
-  String get noMessagesYet => 'No messages yet';
 
   @override
   String roundNumber(int current, int total) {
@@ -412,14 +377,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submitHint => 'Submit Hint';
-
-  @override
-  String get hintInput => 'Enter a helpful hint';
-
-  @override
-  String voteForPlayer(String name) {
-    return 'Vote for $name';
-  }
 
   @override
   String get confirmVote => 'Confirm Vote';
@@ -442,30 +399,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reconnecting => 'Reconnecting...';
-
-  @override
-  String get backOnline => 'Back online';
-
-  @override
-  String get connectionLost => 'Connection lost. Trying to reconnect.';
-
-  @override
-  String get passDevice => 'Pass the device';
-
-  @override
-  String get readyToReveal => 'Ready to reveal';
-
-  @override
-  String get hideRole => 'Hide role';
-
-  @override
-  String get revealRole => 'Reveal role';
-
-  @override
-  String get secretRoleHidden => 'Secret role hidden';
-
-  @override
-  String get innocent => 'Innocent';
 
   @override
   String get imposter => 'Imposter';
@@ -496,9 +429,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotStartSafely => 'Could not start safely. Please try again.';
 
   @override
-  String get routeNotFound => 'Page not found';
-
-  @override
   String routeLabel(String route) {
     return 'Route: $route';
   }
@@ -527,37 +457,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateCheckFailedMessage =>
       'We could not check for updates right now. Please try again later.';
-
-  @override
-  String get chooseMode => 'Choose a Mode';
-
-  @override
-  String get chooseModeDescription =>
-      'Online uses one device per player. Shared-Device Mode is pass-and-play on one device and still requires internet access and a signed-in session.';
-
-  @override
-  String get createOrJoinRoom => 'Create or Join Room';
-
-  @override
-  String get createOrJoinRoomDescription =>
-      'Start a new game or join an existing Online room with friends.';
-
-  @override
-  String get getYourRole => 'Get Your Role';
-
-  @override
-  String get getYourRoleDescription =>
-      'You will be assigned as either an Innocent player or the Imposter. In Shared-Device Mode, pass the device privately for each reveal.';
-
-  @override
-  String get hintsAndVoting => 'Hints & Voting';
-
-  @override
-  String get hintsAndVotingDescription =>
-      'Give hints, then vote for who you think is the Imposter.';
-
-  @override
-  String get resultsAndScoring => 'Results & Scoring';
 
   @override
   String get howPlayWordTitle => 'Everyone gets the same word';
@@ -605,22 +504,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howPlayAction => 'Let’s play';
 
   @override
-  String get resultsAndScoringDescription =>
-      'Everyone who votes for the Imposter gets 10 points. If the Imposter escapes, the Imposter gets 20 points.';
-
-  @override
   String get logout => 'Log out';
 
   @override
   String errorWithMessage(String message) {
     return 'Error: $message';
   }
-
-  @override
-  String get linkRecoveryEmail => 'Link a real recovery email';
-
-  @override
-  String get secureFinishAccount => 'Finish securing your account';
 
   @override
   String get createAccount => 'Create Account';
@@ -677,17 +566,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authHaveAccount => 'I have an account';
 
   @override
-  String get findTheImposter => 'Find the Imposter';
-
-  @override
-  String welcomeUser(String username) {
-    return 'Welcome, $username!';
-  }
-
-  @override
-  String get readyToFindImposter => 'Ready to find the Imposter?';
-
-  @override
   String get enterNewPassword =>
       'Enter a new password for your verified account.';
 
@@ -714,9 +592,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get categoriesLoadFailed =>
       'Failed to load categories. Please try again.';
-
-  @override
-  String get enterRoomCode => 'Enter Room Code';
 
   @override
   String get joinCodePageTitle => 'Join a room';
@@ -756,9 +631,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get roomNotFoundHelp =>
       'Room not found. Check the code and try again.';
-
-  @override
-  String get waitingRoom => 'Waiting Room';
 
   @override
   String get waitingStageTitle => 'The room';
@@ -813,22 +685,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyCode => 'Copy Code';
 
   @override
-  String get shareRoomCode => 'Share Room Code';
-
-  @override
   String shareRoomMessage(String code) {
     return 'Join my Guess Party room!\n\nRoom Code: $code\n\nEnter this code in the app to join the game!';
-  }
-
-  @override
-  String playersNeededToStart(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Need $count more players to start',
-      one: 'Need 1 more player to start',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -843,12 +701,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String playerCount(int count) {
     return '$count players';
   }
-
-  @override
-  String get enterRoomCodeValidation => 'Please enter a room code';
-
-  @override
-  String get roomCodeLengthValidation => 'Room code must be 6 digits';
 
   @override
   String get categoryPlaces => 'Places';
@@ -934,9 +786,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Waiting for the host to start the next round...';
 
   @override
-  String get finalLeaderboard => 'Final Leaderboard';
-
-  @override
   String get backToHome => 'Back to Home';
 
   @override
@@ -985,9 +834,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get revealMyRole => 'Reveal My Role';
 
   @override
-  String get unableToLoadPlayerInfo => 'Unable to load player information';
-
-  @override
   String get cannotVoteForSelf => 'Cannot vote for self';
 
   @override
@@ -1013,21 +859,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameDataUnavailable => 'Game data unavailable.';
-
-  @override
-  String get enterUsernameShort => 'Enter username';
-
-  @override
-  String get yourUsername => 'Your Username';
-
-  @override
-  String get usernameRequired => 'Please enter your username';
-
-  @override
-  String get usernameTooShort => 'Username must be at least 2 characters';
-
-  @override
-  String get noPlayersYet => 'No players yet';
 
   @override
   String get reconnectingToGame => 'Reconnecting to game...';
@@ -1218,9 +1049,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aPlayerFallbackName => 'A player';
-
-  @override
   String get countdownGo => 'GO!';
 
   @override
@@ -1391,15 +1219,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Who\'s the Imposter?';
 
   @override
-  String get profileTitle => 'Profile';
-
-  @override
   String badgeCountSemantics(int unlocked, int total) {
     return '$unlocked of $total badges';
   }
-
-  @override
-  String get guestBannerText => 'Secure your account to keep your stats';
 
   @override
   String get dismiss => 'Dismiss';
@@ -1432,21 +1254,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avatarSaveFailed => 'Couldn\'t save your avatar. Try again.';
 
   @override
-  String get friendsTitle => 'Friends';
-
-  @override
-  String get friendsEntryTooltip => 'Friends';
-
-  @override
   String friendsEntryRequestsTooltip(int count) {
     return 'Friends, $count waiting for you';
   }
 
   @override
   String get friendsMyCodeTitle => 'Your friend code';
-
-  @override
-  String get friendsMyCodeHelp => 'Share it so friends can add you.';
 
   @override
   String get friendCodeCopy => 'Copy friend code';
@@ -1485,9 +1298,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendDecline => 'Decline';
-
-  @override
-  String get friendsListTitle => 'Friends';
 
   @override
   String friendsListCount(int count) {
@@ -1556,11 +1366,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'If you remove the app, your friends are lost unless you secure your account.';
 
   @override
-  String friendInviteCardText(String name) {
-    return '$name invited you to play';
-  }
-
-  @override
   String get friendInviteJoin => 'Join';
 
   @override
@@ -1581,9 +1386,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendAlreadyFriends => 'You are friends';
-
-  @override
-  String get inviteFriendsButton => 'Invite friends';
 
   @override
   String get inviteFriendsTitle => 'Invite friends';
@@ -1686,11 +1488,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get challengesRule =>
       'Online rounds you vote in count. A game counts after 3 of them.';
-
-  @override
-  String challengesRowSummary(int done, int total, String timeLeft) {
-    return '$done of $total done · $timeLeft';
-  }
 
   @override
   String challengesTimeLeftDays(int count) {
@@ -1814,12 +1611,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get challengeDone => 'Done';
 
   @override
-  String get challengesStreakTitle => 'Streak';
-
-  @override
-  String get challengesStreakNone => 'No streak yet';
-
-  @override
   String challengesStreakWeeks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1842,9 +1633,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get challengesNewOnSaturday => 'New challenges on Saturday';
-
-  @override
-  String get challengesInviteFriends => 'Create a room and invite friends';
 
   @override
   String challengesCompleted(int count) {
@@ -1879,26 +1667,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cupsTitle => 'Cups';
 
   @override
-  String get cupsEntrySubtitle => 'Keep score with your group for two weeks';
-
-  @override
   String get cupsCreateButton => 'Create a cup';
 
   @override
   String get cupsJoinButton => 'Join with a code';
 
   @override
-  String get cupsRunningTitle => 'Running cups';
-
-  @override
   String get cupsFinishedTitle => 'Finished cups';
-
-  @override
-  String get cupsEmptyTitle => 'No cups yet';
-
-  @override
-  String get cupsEmptyBody =>
-      'Create a cup for your group, or join one with its code.';
 
   @override
   String get cupFinished => 'Finished';
@@ -2082,11 +1857,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cupPlayFor => 'Play for a cup';
-
-  @override
-  String cupPlayingFor(String name) {
-    return 'Playing for: $name';
-  }
 
   @override
   String get cupNeedMembers =>

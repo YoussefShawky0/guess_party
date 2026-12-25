@@ -36,10 +36,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get language => 'اللغة';
 
   @override
-  String get chooseLanguage => 'اختر اللغة';
+  String get chooseLanguage => 'اختار اللغة';
 
   @override
-  String get systemDefaultLanguage => 'لغة النظام';
+  String get systemDefaultLanguage => 'لغة الموبايل';
 
   @override
   String get english => 'الإنجليزية';
@@ -63,13 +63,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get light => 'فاتح';
 
   @override
-  String get systemDefault => 'إعداد النظام';
+  String get systemDefault => 'زي الموبايل';
 
   @override
-  String get deleteAccount => 'حذف الحساب';
+  String get deleteAccount => 'امسح الحساب';
 
   @override
-  String get deleteAccountTitle => 'حذف حسابك؟';
+  String get deleteAccountTitle => 'تمسح حسابك؟';
 
   @override
   String get deleteAccountMessage =>
@@ -85,29 +85,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get developer => 'المطوّر';
 
   @override
-  String get checkForUpdates => 'البحث عن تحديثات';
+  String get checkForUpdates => 'دوّر على تحديثات';
 
   @override
   String get privacyPolicy => 'الخصوصية';
 
   @override
-  String get updateAvailable => 'يتوفر تحديث';
+  String get updateAvailable => 'فيه تحديث جديد';
 
   @override
   String get updateAvailableMessage =>
       'فيه نسخة جديدة من جيس بارتي. تحب تحدّثها دلوقتي؟';
 
   @override
-  String get later => 'لاحقًا';
+  String get later => 'بعدين';
 
   @override
-  String get update => 'تحديث';
+  String get update => 'حدّث';
 
   @override
   String get updateNow => 'حدّث دلوقتي';
 
   @override
-  String get ok => 'حسنًا';
+  String get ok => 'تمام';
 
   @override
   String get gotIt => 'فهمت';
@@ -116,25 +116,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
-  String get submit => 'إرسال';
+  String get submit => 'ابعت';
 
   @override
-  String get retry => 'إعادة المحاولة';
+  String get retry => 'جرّب تاني';
 
   @override
-  String get goBack => 'رجوع';
+  String get goBack => 'ارجع';
 
   @override
-  String get goHome => 'الصفحة الرئيسية';
+  String get goHome => 'الرئيسية';
 
   @override
-  String get leave => 'مغادرة';
+  String get leave => 'اخرج';
 
   @override
-  String get exit => 'خروج';
+  String get exit => 'اخرج';
 
   @override
-  String get skip => 'تخطي';
+  String get skip => 'عدّي';
 
   @override
   String get game => 'اللعبة';
@@ -292,16 +292,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roomCode => 'كود الغرفة';
 
   @override
-  String get copyRoomCode => 'انسخ كود الغرفة';
+  String get players => 'اللاعيبة';
 
   @override
-  String get shareRoom => 'مشاركة الغرفة';
-
-  @override
-  String get players => 'اللاعبون';
-
-  @override
-  String get host => 'المضيف';
+  String get host => 'صاحب الغرفة';
 
   @override
   String get online => 'متصل';
@@ -310,23 +304,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offline => 'مش متصل';
 
   @override
-  String get startGame => 'بدء اللعبة';
+  String get startGame => 'ابدأ اللعبة';
 
   @override
   String get startGameHint => 'ابدأ لما عدد كفاية من اللاعيبة يدخل';
-
-  @override
-  String get onlineMode => 'اللعب عبر الإنترنت';
-
-  @override
-  String get sharedDeviceMode => 'جهاز مشترك';
-
-  @override
-  String get sharedDeviceRequiresInternet =>
-      'يستخدم جهازًا واحدًا مشتركًا ويتطلب اتصالًا بالإنترنت وجلسة نشطة.';
-
-  @override
-  String get chooseCategory => 'اختر الفئة';
 
   @override
   String get maxPlayers => 'الحد الأقصى للاعيبة';
@@ -335,13 +316,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rounds => 'الجولات';
 
   @override
-  String get login => 'تسجيل الدخول';
+  String get login => 'سجّل دخول';
 
   @override
   String get signUp => 'اعمل حساب';
-
-  @override
-  String get continueAsGuest => 'المتابعة كضيف';
 
   @override
   String get email => 'الإيميل';
@@ -362,14 +340,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resetPassword => 'كلمة سر جديدة';
 
   @override
-  String get resetPasswordPrompt =>
-      'اكتب إيميلك. لو عليه حساب هنبعتلك الخطوات.';
+  String get sendLink => 'ابعت الرابط';
 
   @override
-  String get sendLink => 'إرسال الرابط';
-
-  @override
-  String get chooseNewPassword => 'اختر كلمة مرور جديدة';
+  String get chooseNewPassword => 'اختار كلمة سر جديدة';
 
   @override
   String get updatePassword => 'غيّر كلمة السر';
@@ -384,25 +358,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mutePlayer => 'اكتم اللاعب ده';
 
   @override
-  String get reportMessage => 'الإبلاغ عن الرسالة';
+  String get reportMessage => 'بلّغ عن الرسالة';
 
   @override
-  String get reportReason => 'سبب الإبلاغ';
+  String get chat => 'الشات';
 
   @override
-  String get chat => 'الدردشة';
+  String get sendMessage => 'ابعت الرسالة';
 
   @override
-  String get chatMessageHint => 'اكتب رسالة';
-
-  @override
-  String get sendMessage => 'إرسال الرسالة';
-
-  @override
-  String get loadOlderMessages => 'تحميل رسائل أقدم';
-
-  @override
-  String get noMessagesYet => 'لا توجد رسائل بعد';
+  String get loadOlderMessages => 'حمّل رسايل أقدم';
 
   @override
   String roundNumber(int current, int total) {
@@ -413,27 +378,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get votingPhase => 'التصويت';
 
   @override
-  String get resultsPhase => 'النتائج';
+  String get resultsPhase => 'النتيجة';
 
   @override
-  String get submitHint => 'إرسال التلميح';
+  String get submitHint => 'ابعت التلميح';
 
   @override
-  String get hintInput => 'اكتب تلميح';
+  String get confirmVote => 'أكد التصويت';
 
   @override
-  String voteForPlayer(String name) {
-    return 'التصويت للاعب $name';
-  }
+  String get skipHints => 'نعدّي التلميحات؟';
 
   @override
-  String get confirmVote => 'تأكيد التصويت';
-
-  @override
-  String get skipHints => 'تخطي التلميحات؟';
-
-  @override
-  String get skipVoting => 'تخطي التصويت؟';
+  String get skipVoting => 'نعدّي التصويت؟';
 
   @override
   String skipPhaseConfirmation(String phase) {
@@ -442,35 +399,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String timeRemaining(int seconds) {
-    return 'متبقٍ $seconds ثانية';
+    return 'فاضل $seconds ثانية';
   }
 
   @override
   String get reconnecting => 'بنرجّع الاتصال...';
-
-  @override
-  String get backOnline => 'تمت استعادة الاتصال';
-
-  @override
-  String get connectionLost => 'النت قطع. بنحاول نرجّع الاتصال.';
-
-  @override
-  String get passDevice => 'مرّر الجهاز';
-
-  @override
-  String get readyToReveal => 'جاهز للكشف';
-
-  @override
-  String get hideRole => 'إخفاء الدور';
-
-  @override
-  String get revealRole => 'كشف الدور';
-
-  @override
-  String get secretRoleHidden => 'الدور السري مخفي';
-
-  @override
-  String get innocent => 'بريء';
 
   @override
   String get imposter => 'الإمبوستر';
@@ -501,9 +434,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get couldNotStartSafely => 'معرفناش نبدأ اللعبة. جرّب تاني.';
 
   @override
-  String get routeNotFound => 'الصفحة دي مش موجودة';
-
-  @override
   String routeLabel(String route) {
     return 'المسار: $route';
   }
@@ -515,7 +445,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pleaseWait => 'استنى لحظة.';
 
   @override
-  String get upToDate => 'التطبيق محدّث';
+  String get upToDate => 'معاك آخر نسخة';
 
   @override
   String latestVersionMessage(String version) {
@@ -532,37 +462,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get updateCheckFailedMessage =>
       'معرفناش نشوف التحديثات دلوقتي. جرّب بعدين.';
-
-  @override
-  String get chooseMode => 'اختر نمط اللعب';
-
-  @override
-  String get chooseModeDescription =>
-      'يستخدم اللعب عبر الإنترنت جهازًا لكل لاعب. أما نمط الجهاز المشترك فيعتمد على تمرير جهاز واحد، ويتطلب اتصالًا بالإنترنت وجلسة مسجّلة.';
-
-  @override
-  String get createOrJoinRoom => 'أنشئ غرفة أو انضم إليها';
-
-  @override
-  String get createOrJoinRoomDescription =>
-      'ابدأ لعبة جديدة أو انضم إلى غرفة عبر الإنترنت مع أصدقائك.';
-
-  @override
-  String get getYourRole => 'اعرف دورك';
-
-  @override
-  String get getYourRoleDescription =>
-      'سيتم تعيينك كلاعب بريء أو إمبوستر. في نمط الجهاز المشترك، مرّر الجهاز بشكل خاص لكشف دور كل لاعب.';
-
-  @override
-  String get hintsAndVoting => 'التلميحات والتصويت';
-
-  @override
-  String get hintsAndVotingDescription =>
-      'قدّم تلميحات ثم صوّت لمن تعتقد أنه الإمبوستر.';
-
-  @override
-  String get resultsAndScoring => 'النتائج والنقاط';
 
   @override
   String get howPlayWordTitle => 'كله بياخد نفس الكلمة';
@@ -610,22 +509,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get howPlayAction => 'يلا نلعب';
 
   @override
-  String get resultsAndScoringDescription =>
-      'كل اللي يصوّت على الإمبوستر ياخد 10 نقط. ولو الإمبوستر هرب، ياخد هو 20 نقطة.';
-
-  @override
-  String get logout => 'تسجيل الخروج';
+  String get logout => 'سجّل خروج';
 
   @override
   String errorWithMessage(String message) {
     return 'خطأ: $message';
   }
-
-  @override
-  String get linkRecoveryEmail => 'اربط إيميل حقيقي';
-
-  @override
-  String get secureFinishAccount => 'كمّل تأمين حسابك';
 
   @override
   String get createAccount => 'اعمل حساب';
@@ -682,17 +571,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authHaveAccount => 'عندي حساب';
 
   @override
-  String get findTheImposter => 'اكتشف الإمبوستر';
-
-  @override
-  String welcomeUser(String username) {
-    return 'أهلًا يا $username!';
-  }
-
-  @override
-  String get readyToFindImposter => 'جاهز تكشف الإمبوستر؟';
-
-  @override
   String get enterNewPassword => 'اختار كلمة سر جديدة لحسابك.';
 
   @override
@@ -716,9 +594,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoriesLoadFailed => 'معرفناش نجيب الفئات. جرّب تاني.';
-
-  @override
-  String get enterRoomCode => 'اكتب كود الغرفة';
 
   @override
   String get joinCodePageTitle => 'ادخل غرفة';
@@ -758,9 +633,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roomNotFoundHelp => 'مش لاقيين الغرفة دي. راجع الكود وجرّب تاني.';
-
-  @override
-  String get waitingRoom => 'غرفة الانتظار';
 
   @override
   String get waitingStageTitle => 'الغرفة';
@@ -816,16 +688,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get copyCode => 'انسخ الكود';
 
   @override
-  String get shareRoomCode => 'شارك كود الغرفة';
-
-  @override
   String shareRoomMessage(String code) {
     return 'تعالى العب معايا في جيس بارتي!\n\nكود الغرفة: $code\n\nافتح التطبيق واكتب الكود وادخل العب معانا!';
-  }
-
-  @override
-  String playersNeededToStart(int count) {
-    return 'يلزم $count لاعب إضافي لبدء اللعبة';
   }
 
   @override
@@ -838,14 +702,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String playerCount(int count) {
-    return '$count لاعبين';
+    return '$count لاعيبة';
   }
-
-  @override
-  String get enterRoomCodeValidation => 'اكتب كود الغرفة';
-
-  @override
-  String get roomCodeLengthValidation => 'الكود لازم يكون 6 أرقام';
 
   @override
   String get categoryPlaces => 'أماكن';
@@ -884,19 +742,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryClothes => 'لبس';
 
   @override
-  String get leaveGameTitle => 'مغادرة اللعبة؟';
+  String get leaveGameTitle => 'تخرج من اللعبة؟';
 
   @override
   String get leaveGameMessage => 'متأكد إنك عايز تخرج؟ ده هيأثر على اللعبة.';
 
   @override
-  String get stay => 'البقاء';
+  String get stay => 'خليني';
 
   @override
   String get syncingPlayer => 'بنجهّز بياناتك. جرّب تاني.';
 
   @override
-  String get backOnlineSynced => 'عاد الاتصال وتمت مزامنة اللعبة.';
+  String get backOnlineSynced => 'النت رجع، وإنت معانا تاني.';
 
   @override
   String get loadingGame => 'بنفتح اللعبة...';
@@ -920,21 +778,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get youAreImposter => 'إنت الإمبوستر';
 
   @override
-  String get waitingForHostLeaderboard =>
-      'في انتظار المضيف لعرض لوحة الصدارة...';
+  String get waitingForHostLeaderboard => 'مستنيين صاحب الغرفة يعرض الترتيب...';
 
   @override
   String get waitingForHostNextRound =>
-      'في انتظار المضيف لبدء الجولة التالية...';
-
-  @override
-  String get finalLeaderboard => 'لوحة الصدارة النهائية';
+      'مستنيين صاحب الغرفة يبدأ الجولة الجاية...';
 
   @override
   String get backToHome => 'ارجع للرئيسية';
 
   @override
-  String get exitRoleReveal => 'الخروج من كشف الدور؟';
+  String get exitRoleReveal => 'تخرج من كشف الأدوار؟';
 
   @override
   String get exitRoleRevealMessage => 'متأكد إنك عايز تخرج؟ اللعبة هتتلغي.';
@@ -948,10 +802,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get passPhoneTo => 'مرّر الهاتف إلى';
+  String get passPhoneTo => 'ادّي الموبايل لـ';
 
   @override
-  String get protectRole => 'تأكد من ألا يرى الآخرون!';
+  String get protectRole => 'اتأكد إن محدش شايف!';
 
   @override
   String get scratchToReveal => 'اخربش عشان تعرف دورك';
@@ -966,19 +820,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get innocentUpper => 'البريء!';
 
   @override
-  String get blendIn => 'اندمج مع الآخرين! لا تدعهم يكتشفونك!';
+  String get blendIn => 'مثّل إنك عارف، وأوعى تتقفش!';
 
   @override
-  String get nextPlayer => 'اللاعب التالي';
+  String get nextPlayer => 'اللاعب اللي بعده';
 
   @override
   String get startGameExclamation => 'ابدأ اللعبة!';
 
   @override
   String get revealMyRole => 'اكشف دوري';
-
-  @override
-  String get unableToLoadPlayerInfo => 'معرفناش نجيب بيانات اللاعيبة';
 
   @override
   String get cannotVoteForSelf => 'مينفعش تصوّت لنفسك';
@@ -993,7 +844,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportReasonHint => 'قولنا إيه اللي حصل';
 
   @override
-  String get noMessages => 'لا توجد رسائل بعد';
+  String get noMessages => 'لسه مفيش رسايل';
 
   @override
   String get loadingMessages => 'بنحمّل الرسايل...';
@@ -1008,21 +859,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gameDataUnavailable => 'بيانات اللعبة مش متاحة.';
 
   @override
-  String get enterUsernameShort => 'اكتب اسمك';
-
-  @override
-  String get yourUsername => 'اسم المستخدم';
-
-  @override
-  String get usernameRequired => 'اكتب اسمك الأول';
-
-  @override
-  String get usernameTooShort => 'الاسم لازم يكون حرفين على الأقل';
-
-  @override
-  String get noPlayersYet => 'لسه مفيش لاعيبة';
-
-  @override
   String get reconnectingToGame => 'بنرجّعك للعبة...';
 
   @override
@@ -1032,7 +868,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncingPlayerInfoHelp => 'بنجيب بيانات اللاعيبة... استنى لحظة.';
 
   @override
-  String get allVotesWaitingHost => 'اكتملت الأصوات! في انتظار المضيف...';
+  String get allVotesWaitingHost => 'كله صوّت! مستنيين صاحب الغرفة...';
 
   @override
   String voteCountPlural(int count) {
@@ -1052,7 +888,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get creatingRound => 'بنجهّز الجولة...';
 
   @override
-  String get viewFinalLeaderboard => 'عرض لوحة المتصدرين النهائية';
+  String get viewFinalLeaderboard => 'شوف الترتيب النهائي';
 
   @override
   String get errUnknown => 'حصلت مشكلة. جرّب تاني.';
@@ -1112,7 +948,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errInvalidStaleSeconds => 'معرفناش نحدّث حالة اللاعب. جرّب تاني.';
 
   @override
-  String get errChatRateLimited => 'تمهّل قليلًا قبل إرسال رسالة أخرى.';
+  String get errChatRateLimited => 'استنى شوية قبل ما تبعت رسالة تانية.';
 
   @override
   String get errInvalidChatContent => 'الرسالة لازم تكون 500 حرف بالكتير.';
@@ -1171,7 +1007,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errChatMuteFailed => 'معرفناش نغيّر الكتم.';
 
   @override
-  String get errChatConnectionInterrupted => 'انقطع الاتصال بالمحادثة.';
+  String get errChatConnectionInterrupted => 'الشات فصل.';
 
   @override
   String get errReportFailed => 'البلاغ متبعتش.';
@@ -1185,28 +1021,25 @@ class AppLocalizationsAr extends AppLocalizations {
       'لو الإيميل ده عليه حساب، هتلاقي عليه رابط لكلمة سر جديدة.';
 
   @override
-  String get errAccountUpgradeComplete => 'تمت ترقية حسابك بنجاح.';
+  String get errAccountUpgradeComplete => 'حسابك بقى متأمّن.';
 
   @override
   String get errReportSubmitted => 'البلاغ وصل وهنراجعه.';
 
   @override
   String playerLeftGame(String name) {
-    return 'غادر $name اللعبة';
+    return '$name خرج من اللعبة';
   }
 
   @override
   String playersLeftGame(String names) {
-    return 'غادر $names اللعبة';
+    return '$names خرجوا من اللعبة';
   }
 
   @override
   String playerIsNowHost(String name) {
     return '$name بقى صاحب الغرفة';
   }
-
-  @override
-  String get aPlayerFallbackName => 'لاعب';
 
   @override
   String get countdownGo => 'يلا!';
@@ -1382,15 +1215,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeTitle => 'مين الإمبوستر؟';
 
   @override
-  String get profileTitle => 'الملف الشخصي';
-
-  @override
   String badgeCountSemantics(int unlocked, int total) {
     return '$unlocked من $total أوسمة';
   }
-
-  @override
-  String get guestBannerText => 'أمّن حسابك عشان إحصائياتك تفضل معاك';
 
   @override
   String get dismiss => 'إخفاء';
@@ -1423,21 +1250,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get avatarSaveFailed => 'معرفناش نحفظ صورتك. جرّب تاني.';
 
   @override
-  String get friendsTitle => 'الأصحاب';
-
-  @override
-  String get friendsEntryTooltip => 'الأصحاب';
-
-  @override
   String friendsEntryRequestsTooltip(int count) {
     return 'الأصحاب، $count مستنيينك';
   }
 
   @override
   String get friendsMyCodeTitle => 'كودك إنت';
-
-  @override
-  String get friendsMyCodeHelp => 'ابعته لأصحابك عشان يضيفوك.';
 
   @override
   String get friendCodeCopy => 'انسخ كود الصداقة';
@@ -1476,9 +1294,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get friendDecline => 'ارفض';
-
-  @override
-  String get friendsListTitle => 'الأصحاب';
 
   @override
   String friendsListCount(int count) {
@@ -1546,11 +1361,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لو مسحت التطبيق، أصحابك هيضيعوا إلا لو أمّنت حسابك.';
 
   @override
-  String friendInviteCardText(String name) {
-    return '$name عزمك تلعبوا';
-  }
-
-  @override
   String get friendInviteJoin => 'انضم';
 
   @override
@@ -1571,9 +1381,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get friendAlreadyFriends => 'إنتوا أصحاب';
-
-  @override
-  String get inviteFriendsButton => 'اعزم أصحابك';
 
   @override
   String get inviteFriendsTitle => 'اعزم أصحابك';
@@ -1684,11 +1491,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get challengesRule =>
       'بتتحسب جولات الأونلاين اللي بتصوّت فيها، والجيم بيتحسب بعد 3 جولات منها.';
-
-  @override
-  String challengesRowSummary(int done, int total, String timeLeft) {
-    return 'خلّصت $done من $total · $timeLeft';
-  }
 
   @override
   String challengesTimeLeftDays(int count) {
@@ -1842,12 +1644,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get challengeDone => 'تم';
 
   @override
-  String get challengesStreakTitle => 'السلسلة';
-
-  @override
-  String get challengesStreakNone => 'لسه مفيش سلسلة';
-
-  @override
   String challengesStreakWeeks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1873,9 +1669,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get challengesNewOnSaturday => 'تحديات جديدة يوم السبت';
-
-  @override
-  String get challengesInviteFriends => 'اعمل غرفة وادعي أصحابك';
 
   @override
   String challengesCompleted(int count) {
@@ -1913,25 +1706,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cupsTitle => 'الكاسات';
 
   @override
-  String get cupsEntrySubtitle => 'احسبوا النقط مع شلّتكم لمدة أسبوعين';
-
-  @override
   String get cupsCreateButton => 'اعمل كاس';
 
   @override
   String get cupsJoinButton => 'انضم بكود';
 
   @override
-  String get cupsRunningTitle => 'الكاسات الشغالة';
-
-  @override
   String get cupsFinishedTitle => 'الكاسات اللي خلصت';
-
-  @override
-  String get cupsEmptyTitle => 'لسه معندكش كاسات';
-
-  @override
-  String get cupsEmptyBody => 'اعمل كاس لشلّتك، أو انضم لكاس بالكود بتاعه.';
 
   @override
   String get cupFinished => 'خلص';
@@ -2125,11 +1906,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cupPlayFor => 'العبوا على كاس';
-
-  @override
-  String cupPlayingFor(String name) {
-    return 'بتلعبوا على: $name';
-  }
 
   @override
   String get cupNeedMembers =>

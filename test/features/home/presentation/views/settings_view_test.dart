@@ -84,7 +84,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('settings-delete-account')));
       await tester.pumpAndSettle();
-      expect(find.text('حذف حسابك؟'), findsOneWidget);
+      expect(find.text('تمسح حسابك؟'), findsOneWidget);
       expect(find.text('إلغاء'), findsOneWidget);
     },
   );

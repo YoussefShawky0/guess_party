@@ -104,7 +104,6 @@ void main() {
         findsNWidgets(winners == 0 ? 0 : 1),
       );
       expect(_painter<PodiumConfettiPainter>(), findsNothing);
-      expect(find.text(l10n.finalLeaderboard), findsNothing);
       for (final widget in tester.widgetList<Opacity>(
         find.ancestor(of: _crown, matching: find.byType(Opacity)),
       )) {
