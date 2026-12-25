@@ -204,7 +204,7 @@ void main() {
       );
       final actions = tester
           .widgetList<SettingsGroup>(find.byType(SettingsGroup))
-          .singleWhere((group) => group.title == null);
+          .single;
       expect(actions.rows.cast<SettingsRow>().map((row) => row.title), [
         _en.howToPlay,
         _en.storeTitle,

@@ -59,7 +59,10 @@ class _MiniPainter extends CustomPainter {
   void _screen(Canvas canvas, {required bool dark}) {
     canvas.drawRect(
       const Rect.fromLTWH(0, 0, width, height),
-      Paint()..color = dark ? AppColors.background : AppColors.textPrimary,
+      Paint()
+        ..color = dark
+            ? AppColors.background
+            : AppColors.settingsBackgroundLight,
     );
     canvas.drawRRect(
       RRect.fromLTRBR(10, 10, 52, 18, const Radius.circular(4)),

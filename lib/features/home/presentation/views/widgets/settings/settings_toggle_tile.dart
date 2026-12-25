@@ -40,6 +40,7 @@ class SettingsToggleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final tokens = GameTokens.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final foreground = on ? tokens.primaryOn : colors.textPrimary;
 
     Widget drawing = FeatureIcon(feature, size: _icon);
@@ -58,7 +59,11 @@ class SettingsToggleTile extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: Material(
-        color: on ? colors.surfaceLight : colors.surface,
+        color: on
+            ? colors.surfaceLight
+            : dark
+            ? colors.surface
+            : AppColors.settingsTileOffLight,
         borderRadius: BorderRadius.circular(22),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -85,6 +90,7 @@ class SettingsToggleTile extends StatelessWidget {
                             context,
                           ).copyWith(color: foreground),
                         ),
+                        const SizedBox(height: 4),
                         Text(
                           stateLabel,
                           style: settingsTileStateStyle(

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_text_width.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 const double kSettingsTileGap = 11;
 
@@ -10,9 +12,8 @@ TextStyle settingsTileTitleStyle(BuildContext context) => _title(
   context,
 ).copyWith(fontSize: 18, fontWeight: FontWeight.w800, height: 1.2);
 
-TextStyle settingsTileStateStyle(BuildContext context) => _title(
-  context,
-).copyWith(fontSize: 14, fontWeight: FontWeight.w600, height: 1.2);
+TextStyle settingsTileStateStyle(BuildContext context) =>
+    softText(context, size: 14);
 
 TextStyle settingsOptionStyle(BuildContext context) => _title(
   context,
@@ -26,21 +27,9 @@ bool settingsLabelsFit(
   double available,
   List<(String, TextStyle)> labels,
 ) {
-  final scaler = MediaQuery.textScalerOf(context);
-  final direction = Directionality.of(context);
-  final base = DefaultTextStyle.of(context).style;
-  for (final (text, style) in labels) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: base.merge(style)),
-      textDirection: direction,
-      textScaler: scaler,
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    if (width > available) return false;
-  }
-  return true;
+  return labels.every(
+    (label) => settingsTextWidth(context, label.$1, label.$2) <= available,
+  );
 }
 
 /// Equal-width tiles side by side, or full-width rows one under the other.

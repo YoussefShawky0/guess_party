@@ -139,6 +139,7 @@ class AppColors {
   static const Color stageRing = Color(0xFFBDE8F5);
 
   static const Color settingsBackgroundLight = Color(0xFFF4F7FC);
+  static const Color settingsTileOffLight = Color(0xFFE3EAF4);
   static const Color settingsDividerLight = Color(0xFFD5DEEB);
   static const Color settingsDangerLight = Color(0xFFB91C1C);
 
