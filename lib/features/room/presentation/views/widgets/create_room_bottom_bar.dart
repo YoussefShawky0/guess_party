@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
 import 'category_picker.dart';
@@ -43,7 +42,6 @@ class CreateRoomBottomBar extends StatelessWidget {
     }
     return SetupBottomBar(
       label: l10n.createRoom,
-      icon: const FaIcon(FontAwesomeIcons.plus),
       onPressed: canGo ? onCreate : null,
       disabledReason: blocked,
       isLoading: loading,
