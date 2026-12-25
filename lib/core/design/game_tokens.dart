@@ -10,7 +10,6 @@ class GameSpacing {
   final double md = 12;
   final double lg = 16;
   final double xl = 24;
-  final double xxl = 32;
 }
 
 /// Corner radii.

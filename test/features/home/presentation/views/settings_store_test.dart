@@ -212,7 +212,7 @@ void main() {
         _en.adPrivacyChoices,
         _en.privacyPolicy,
       ]);
-      expect(find.text(_en.settingsMoreGroup), findsNothing);
+      expect(find.text('More'), findsNothing);
     },
     variant: const TargetPlatformVariant({TargetPlatform.android}),
   );

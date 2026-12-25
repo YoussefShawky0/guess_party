@@ -21,9 +21,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGuestAccount => 'Guest account';
 
   @override
-  String get settingsMoreGroup => 'More';
-
-  @override
   String get howToPlay => 'How to Play';
 
   @override

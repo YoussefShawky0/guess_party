@@ -66,18 +66,6 @@ class RoundInfo extends Equatable {
   bool get allRequiredVotesSubmitted =>
       requiredVoteCount > 0 && submittedVoteCount >= requiredVoteCount;
 
-  int get remainingSeconds {
-    final now = DateTime.now().toUtc();
-    final difference = phaseEndTime.difference(now);
-    return difference.inSeconds > 0 ? difference.inSeconds : 0;
-  }
-
-  bool get hasAllHints => playerHints.length == playerIds.length;
-
-  bool get hasAllVotes => allRequiredVotesSubmitted;
-
-  String? getPlayerHint(String playerId) => playerHints[playerId];
-
   String? getPlayerVote(String playerId) => playerVotes[playerId];
 
   /// Returns a map of playerId → number of votes received in this round.

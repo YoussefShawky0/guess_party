@@ -21,9 +21,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsGuestAccount => 'حساب ضيف';
 
   @override
-  String get settingsMoreGroup => 'أكتر';
-
-  @override
   String get howToPlay => 'طريقة اللعب';
 
   @override

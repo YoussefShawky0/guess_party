@@ -27,29 +27,9 @@ class GameState extends Equatable {
 
   bool get isImposter => currentRound.isImposter(currentPlayerId);
 
-  bool get canSubmitHint =>
-      currentRound.phase == GamePhase.hints &&
-      currentRound.getPlayerHint(currentPlayerId) == null;
-
   bool get canVote =>
       currentRound.phase == GamePhase.voting &&
       currentRound.getPlayerVote(currentPlayerId) == null;
-
-  Player? getPlayer(String playerId) {
-    try {
-      return players.firstWhere((p) => p.id == playerId);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  int getPlayerScore(String playerId) => playerScores[playerId] ?? 0;
-
-  List<Player> get sortedPlayers {
-    final sorted = List<Player>.from(players);
-    sorted.sort((a, b) => getPlayerScore(b.id).compareTo(getPlayerScore(a.id)));
-    return sorted;
-  }
 
   bool get isLastRound => currentRound.roundNumber >= totalRounds;
 
