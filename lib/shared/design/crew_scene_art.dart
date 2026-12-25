@@ -87,65 +87,23 @@ final List<String> crewSceneAssets = [
   '$_dir/card_imposter.png',
 ];
 
-/// Maps the drawing to the canvas: [dx] centres it, [top] leaves room for the
-/// status bar.
+/// The flat sky behind everything. The lamp and its cone are drawn on top by
+/// `CrewSceneLampPainter`, because they move.
 class CrewSceneBackdropPainter extends CustomPainter {
-  const CrewSceneBackdropPainter({
-    required this.scale,
-    required this.dx,
-    required this.top,
-  });
-
-  final double scale;
-  final double dx;
-  final double top;
+  const CrewSceneBackdropPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = CrewSceneColors.sky);
-    canvas.save();
-    canvas.translate(dx, top);
-    canvas.scale(scale);
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(180, 0)
-        ..lineTo(-30, 330)
-        ..lineTo(390, 330)
-        ..close(),
-      Paint()..color = CrewSceneColors.cone.withValues(alpha: .45),
-    );
-
-    final line = Paint()
-      ..color = CrewSceneColors.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
-      ..strokeJoin = StrokeJoin.round
-      ..strokeCap = StrokeCap.round;
-    // The lamp hangs from the top edge, also behind the status bar.
-    canvas.drawLine(Offset(180, -top / scale), const Offset(180, 0), line);
-    final lamp = Path()
-      ..moveTo(150, 0)
-      ..lineTo(210, 0)
-      ..lineTo(226, 30)
-      ..lineTo(134, 30)
-      ..close();
-    canvas.drawPath(lamp, Paint()..color = CrewSceneColors.lamp);
-    canvas.drawPath(lamp, line);
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(180, 32), width: 56, height: 16),
-      Paint()..color = CrewSceneColors.bulb,
-    );
-    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(CrewSceneBackdropPainter old) =>
-      old.scale != scale || old.dx != dx || old.top != top;
+  bool shouldRepaint(CrewSceneBackdropPainter old) => false;
 }
 
 /// The table in front of the bodies. Its top edge runs flat past the drawing
-/// so it fills a wide screen.
+/// so it fills a wide screen. [dx] centres the drawing, [top] leaves room for
+/// the status bar.
 class CrewSceneTablePainter extends CustomPainter {
   const CrewSceneTablePainter({
     required this.scale,

@@ -6,14 +6,16 @@ import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/presentation/game_feedback.dart';
 
 import 'crew_scene_art.dart';
+import 'crew_scene_lamp.dart';
 
 const _imposterPoses = ['calm', 'watched', 'panic', 'hide'];
 
 /// The Home picture: the crew round a table, everyone holding a word card,
 /// the red imposter holding a "?" and pretending to know.
 ///
-/// Calm by default: every 7 to 10 seconds one short act (the crew glance, all
-/// stare, the imposter ducks), the rest of the time it is still. A tap on a
+/// Calm by default: every 7 to 10 seconds one short act (the lamp goes out and
+/// all stare, the crew glance, the imposter ducks), the rest of the time it is
+/// still. The first act comes after 4 seconds. A tap on a
 /// character is extra fun, not a feature, so the characters are hidden from
 /// screen readers and the whole scene is labelled with the title.
 ///
@@ -43,7 +45,10 @@ class CrewScene extends StatefulWidget {
 
 class _CrewSceneState extends State<CrewScene>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  static const _acts = [1, 2, 3];
+  static const _acts = [2, 1, 3];
+  static const _firstWait = Duration(seconds: 4);
+  // The faces turn to the stare at this point of the lamp act, in full dark.
+  static const _lampStare = Duration(milliseconds: 1000);
   static const _actLength = {
     1: Duration(milliseconds: 900),
     2: Duration(milliseconds: 900),
@@ -62,6 +67,9 @@ class _CrewSceneState extends State<CrewScene>
   late final _tilt = AnimationController(vsync: this, duration: _glide);
   late final _hop = AnimationController(vsync: this, duration: _hopLength);
 
+  /// The lamp act, 0..1 over [lampLength]. At rest it is 0, which is full light.
+  late final _lamp = AnimationController(vsync: this, duration: lampLength);
+
   Timer? _actTimer;
   Timer? _idleTimer;
   Timer? _duckTimer;
@@ -78,6 +86,7 @@ class _CrewSceneState extends State<CrewScene>
   bool _resumed = true;
   bool _idle = false;
   bool _precached = false;
+  bool _firstAct = true;
 
   @override
   void initState() {
@@ -119,6 +128,7 @@ class _CrewSceneState extends State<CrewScene>
     _hide.dispose();
     _tilt.dispose();
     _hop.dispose();
+    _lamp.dispose();
     super.dispose();
   }
 
@@ -136,6 +146,7 @@ class _CrewSceneState extends State<CrewScene>
       _idleTimer = null;
       _actTimer?.cancel();
       _actTimer = null;
+      if (_lamp.isAnimating || _lamp.value != 0) _lamp.value = 0;
       if (_act != 0) {
         _act = 0;
         _move();
@@ -144,15 +155,36 @@ class _CrewSceneState extends State<CrewScene>
   }
 
   void _scheduleAct() {
-    final wait = Duration(milliseconds: 7000 + _random.nextInt(3001));
+    final wait = _firstAct
+        ? _firstWait
+        : Duration(milliseconds: 7000 + _random.nextInt(3001));
+    _firstAct = false;
     _actTimer = Timer(wait, () {
-      _act = _acts[_nextAct++ % _acts.length];
+      final act = _acts[_nextAct++ % _acts.length];
+      if (act == 2) {
+        _playLamp();
+      } else {
+        _play(act, _actLength[act]!);
+      }
+    });
+  }
+
+  void _play(int act, Duration length) {
+    _act = act;
+    _changed();
+    _actTimer = Timer(length, () {
+      _act = 0;
       _changed();
-      _actTimer = Timer(_actLength[_act]!, () {
-        _act = 0;
-        _changed();
-        _scheduleAct();
-      });
+      _scheduleAct();
+    });
+  }
+
+  /// The lamp always leads into the stare: calm faces while it flickers, the
+  /// stare from full dark, and the stare lasts its 900 ms after the light is back.
+  void _playLamp() {
+    _lamp.forward(from: 0);
+    _actTimer = Timer(_lampStare, () {
+      _play(2, lampLength - _lampStare + _actLength[2]!);
     });
   }
 
@@ -300,7 +332,13 @@ class _CrewSceneState extends State<CrewScene>
                 children: [
                   Positioned.fill(
                     child: CustomPaint(
-                      painter: CrewSceneBackdropPainter(
+                      painter: const CrewSceneBackdropPainter(),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: CrewSceneLampPainter(
+                        lamp: _lamp,
                         scale: scale,
                         dx: dx,
                         top: top,
@@ -329,6 +367,14 @@ class _CrewSceneState extends State<CrewScene>
                       child: AnimatedBuilder(
                         animation: Listenable.merge([_hide, _tilt]),
                         builder: (_, _) => _cards(frame),
+                      ),
+                    ),
+                  ),
+                  // Darkens the picture but not the title.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: CrewSceneShadePainter(lamp: _lamp),
                       ),
                     ),
                   ),

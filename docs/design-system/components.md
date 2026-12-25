@@ -31,8 +31,12 @@
   art scales up to 600 px wide and can shrink further with `maxHeight`, with
   a full-width backdrop. Pass the status bar height as `topInset` and put
   settings in `trailing` at the top end. The title (`homeTitle`) is on the
-  table. One short act plays every 7 to 10 s. Tapping a character makes it
-  react. Reduce motion keeps the scene still and taps change the pose. It
+  table. One short act plays every 7 to 10 s, the first after 4 s, in the order
+  stare, glance, duck. The stare always starts with the lamp: it trembles, goes
+  out for a moment and comes back (1.8 s, a swing of at most 2 degrees), and the
+  faces turn to the imposter while it is dark. The picture darkens once; only
+  the bulb and cone carry the flicker (WCAG 2.3.1). Tapping a character makes
+  it react. Reduce motion keeps the scene still and taps change the pose. It
   pauses when the app is in the background, when `TickerMode` is off and after
   60 s without a pointer. Screen readers get one label for the scene.
   The artwork in `assets/images/crew/` comes from `tool/art/export.py`.
