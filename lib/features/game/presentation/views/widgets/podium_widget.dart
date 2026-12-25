@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -169,10 +168,9 @@ class _PodiumPlace extends StatelessWidget {
       curve: Curves.easeOutCubic,
     );
     final crownDrop = Interval(.49, .73, curve: tokens.motion.bounce);
-    final nameStyle = TextStyle(
+    final nameStyle = textTheme.titleLarge!.copyWith(
       color: colors.textPrimary,
       fontSize: 14,
-      fontWeight: FontWeight.w700,
       height: 1.2,
     );
 
@@ -204,9 +202,9 @@ class _PodiumPlace extends StatelessWidget {
                     if (winner)
                       AnimatedBuilder(
                         animation: entrance,
-                        child: FaIcon(
-                          FontAwesomeIcons.crown,
-                          size: 28,
+                        child: Icon(
+                          Icons.workspace_premium_rounded,
+                          size: 30,
                           color: face,
                         ),
                         builder: (context, child) => Opacity(
@@ -279,10 +277,9 @@ class _PodiumPlace extends StatelessWidget {
                                 ),
                                 Text(
                                   context.l10n.scorePoints(entry.score),
-                                  style: TextStyle(
+                                  style: textTheme.titleLarge?.copyWith(
                                     color: ink,
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ],

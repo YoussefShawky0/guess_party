@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
@@ -271,7 +272,11 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
         Center(
           child: Text(
             context.l10n.waitingForPlayers,
-            style: TextStyle(color: AppColors.of(context).textSecondary),
+            style: softText(
+              context,
+              size: 14,
+              color: AppColors.of(context).textSecondary,
+            ),
           ),
         ),
       );

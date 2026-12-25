@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
+/// A page-sized failure: the shocked crew figure, a short title, the reason
+/// as a soft line and one clear way out. Retry is the main button when there
+/// is one; otherwise Go Back is.
 class ErrorScreen extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
@@ -17,73 +21,69 @@ class ErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isTablet = size.width > 600;
+    final colors = AppColors.of(context);
+    final l10n = context.l10n;
+    final isTablet = MediaQuery.sizeOf(context).width > 600;
+    final retry = onRetry;
+    final goBack = onGoBack;
 
     return Scaffold(
-      backgroundColor: AppColors.of(context).background,
-      body: Center(
-        child: Padding(
-          padding: EdgeInsets.all(isTablet ? 32 : 24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              FaIcon(
-                FontAwesomeIcons.triangleExclamation,
-                color: AppColors.error,
-                size: isTablet ? 80 : 64,
+      backgroundColor: colors.background,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(isTablet ? 32 : 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/images/crew/box_shock.png',
+                    height: isTablet ? 140 : 110,
+                    excludeFromSemantics: true,
+                  ),
+                  const SizedBox(height: 16),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.somethingWentWrong,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: colors.textPrimary,
+                        fontSize: isTablet ? 24 : 20,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: softText(
+                      context,
+                      size: isTablet ? 16 : 14,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  if (retry != null)
+                    GameButton(label: l10n.retry, onPressed: retry)
+                  else if (goBack != null)
+                    GameButton(label: l10n.goBack, onPressed: goBack),
+                  if (retry != null && goBack != null) ...[
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: goBack,
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        foregroundColor: colors.textSecondary,
+                      ),
+                      child: Text(l10n.goBack),
+                    ),
+                  ],
+                ],
               ),
-              SizedBox(height: isTablet ? 32 : 24),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: isTablet ? 20 : 18,
-                  color: AppColors.of(context).textPrimary,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(height: isTablet ? 40 : 32),
-              if (onRetry != null)
-                ElevatedButton(
-                  onPressed: onRetry,
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isTablet ? 32 : 24,
-                      vertical: isTablet ? 16 : 14,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    context.l10n.retry,
-                    style: TextStyle(
-                      fontSize: isTablet ? 18 : 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              if (onRetry != null && onGoBack != null)
-                SizedBox(height: isTablet ? 16 : 12),
-              if (onGoBack != null)
-                TextButton(
-                  onPressed: onGoBack,
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: isTablet ? 32 : 24,
-                      vertical: isTablet ? 16 : 14,
-                    ),
-                  ),
-                  child: Text(
-                    context.l10n.goBack,
-                    style: TextStyle(
-                      fontSize: isTablet ? 18 : 16,
-                      color: AppColors.of(context).textSecondary,
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/chat/domain/entities/chat_message.dart';
@@ -47,18 +48,18 @@ class ChatMessageBubble extends StatelessWidget {
             if (!isCurrentUser)
               Text(
                 message.username,
-                style: TextStyle(
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: AppColors.of(context).textSecondary,
-                  fontWeight: FontWeight.bold,
                   fontSize: isTablet ? 13 : 12,
                 ),
               ),
             if (!isCurrentUser) const SizedBox(height: 4),
             Text(
               message.content,
-              style: TextStyle(
+              style: softText(
+                context,
+                size: isTablet ? 16 : 14,
                 color: AppColors.of(context).textPrimary,
-                fontSize: isTablet ? 16 : 14,
               ),
             ),
           ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
@@ -36,16 +37,15 @@ class RematchInviteCard extends StatelessWidget {
         children: [
           Text(
             context.l10n.rematchInviteTitle(hostName),
-            style: TextStyle(
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: colors.textPrimary,
               fontSize: 16,
-              fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             context.l10n.rematchInviteBody,
-            style: TextStyle(color: colors.textSecondary, fontSize: 14),
+            style: softText(context, size: 14, color: colors.textSecondary),
           ),
           const SizedBox(height: 12),
           Row(

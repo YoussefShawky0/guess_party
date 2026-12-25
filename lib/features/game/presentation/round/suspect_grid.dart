@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -159,7 +160,7 @@ class _OwnSeat extends StatelessWidget {
       child: Text(
         context.l10n.cannotVoteForSelf,
         textAlign: TextAlign.center,
-        style: TextStyle(color: colors.textSecondary, fontSize: 14),
+        style: softText(context, size: 14, color: colors.textSecondary),
       ),
     );
   }

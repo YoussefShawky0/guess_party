@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
@@ -185,7 +186,11 @@ class _ChatPanelState extends State<_ChatPanel> {
       return Center(
         child: Text(
           localizedErrorMessage(context.l10n, state.code),
-          style: TextStyle(color: AppColors.of(context).textSecondary),
+          style: softText(
+            context,
+            size: 14,
+            color: AppColors.of(context).textSecondary,
+          ),
         ),
       );
     }
@@ -194,7 +199,11 @@ class _ChatPanelState extends State<_ChatPanel> {
       return Center(
         child: Text(
           context.l10n.noMessages,
-          style: TextStyle(color: AppColors.of(context).textSecondary),
+          style: softText(
+            context,
+            size: 14,
+            color: AppColors.of(context).textSecondary,
+          ),
         ),
       );
     }

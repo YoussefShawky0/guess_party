@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/local_role_reveal/reveal_card_frame.dart';
@@ -118,19 +118,21 @@ class PassPhoneCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FaIcon(
-            FontAwesomeIcons.eyeSlash,
+          Icon(
+            Icons.visibility_off_rounded,
             color: Colors.white,
-            size: isTablet ? 18 : 14,
+            size: isTablet ? 20 : 16,
           ),
           const SizedBox(width: 10),
           Flexible(
             child: Text(
               context.l10n.protectRole,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              style: softText(
+                context,
+                size: 14,
+                weight: 600,
                 color: Colors.white,
-                fontWeight: FontWeight.w600,
               ),
             ),
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 
 /// "Leave the game?" confirmation. Resolves to false when dismissed.
 ///
@@ -11,39 +12,21 @@ Future<bool> showLeaveGameDialog(
 }) async {
   return await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: AppColors.of(context).surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+        builder: (ctx) => GameDialog(
+          icon: Icon(
+            Icons.warning_amber_rounded,
+            color: AppColors.warning,
+            size: 28,
           ),
-          title: Row(
-            children: [
-              Icon(
-                Icons.warning_amber_rounded,
-                color: AppColors.warning,
-                size: 28,
-              ),
-              const SizedBox(width: 12),
-              Text(
-                context.l10n.leaveGameTitle,
-                style: TextStyle(color: AppColors.of(context).textPrimary),
-              ),
-            ],
-          ),
-          content: Text(
-            context.l10n.leaveGameMessage,
-            style: TextStyle(
-              color: AppColors.of(context).textSecondary,
-              fontSize: 16,
-            ),
-          ),
+          title: context.l10n.leaveGameTitle,
+          message: context.l10n.leaveGameMessage,
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(
-                context.l10n.stay,
-                style: TextStyle(color: AppColors.of(context).textMuted),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.of(context).textMuted,
               ),
+              child: Text(context.l10n.stay),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(true),

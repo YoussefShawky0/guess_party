@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -155,7 +156,7 @@ class _Verdict extends StatelessWidget {
           Text(
             l10n.roundImposterVotes(imposterVotes, totalVotes),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white),
+            style: softText(context, size: 14, color: Colors.white),
           ),
         ],
         SizedBox(height: spacing.md),
@@ -213,7 +214,7 @@ class _Ranking extends StatelessWidget {
         ),
         Text(
           l10n.roundAfterRounds(round.roundNumber, totalRounds),
-          style: TextStyle(color: colors.textSecondary),
+          style: softText(context, size: 14, color: colors.textSecondary),
         ),
         SizedBox(height: spacing.md),
         for (final entry in rankGameOverPlayers(players, playerScores)) ...[
@@ -302,7 +303,11 @@ class _RankRow extends StatelessWidget {
                   Text(
                     l10n.voteCountPlural(votes),
                     key: Key('votes-${player.id}'),
-                    style: TextStyle(color: colors.textSecondary, fontSize: 12),
+                    style: softText(
+                      context,
+                      size: 12,
+                      color: colors.textSecondary,
+                    ),
                   ),
               ],
             ),
