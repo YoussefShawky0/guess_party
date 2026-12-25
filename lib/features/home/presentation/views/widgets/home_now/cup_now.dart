@@ -22,7 +22,7 @@ class CupNow extends StatelessWidget {
 
     return NowFrame(
       key: const Key('home-now-cup'),
-      leading: const FeatureIcon(GameFeature.cup, size: NowFrame.leadingSize),
+      leading: const FeatureIcon(GameFeature.cup, size: 46),
       title: title,
       body: body,
       semanticLabel: '$title. $body',

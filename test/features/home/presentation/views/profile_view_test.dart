@@ -307,7 +307,7 @@ void main() {
       expect(find.text('3/9'), findsOneWidget);
       expect(find.text(_en.profileGames), findsOneWidget);
       expect(find.text(_en.profileWins), findsOneWidget);
-      expect(find.text(_en.badgesTitle), findsOneWidget);
+      expect(find.text(_en.profileBadges), findsOneWidget);
     });
 
     testWidgets('a secured account has no card; numbers wait for the data', (
@@ -780,23 +780,23 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('in Arabic "3/9" keeps its order and the chevron mirrors', (
+    testWidgets('in Arabic "3/9" keeps its order and rows are flat', (
       tester,
     ) async {
       await _pump(tester, locale: const Locale('ar'));
 
       final badges = tester.widget<Text>(find.text('3/9'));
       expect(badges.textDirection, TextDirection.ltr);
-      expect(Icons.chevron_right.matchTextDirection, isTrue);
 
       final row = find.byKey(const Key('profile-stats'));
-      final chevron = find.descendant(
-        of: row,
-        matching: find.byIcon(Icons.chevron_right),
+      expect(
+        find.descendant(of: row, matching: find.byIcon(Icons.chevron_right)),
+        findsNothing,
       );
       final icon = find.descendant(of: row, matching: find.byType(Image));
-      // The icon starts at the right edge, the chevron ends at the left.
-      expect(tester.getCenter(chevron).dx, lessThan(tester.getCenter(icon).dx));
+      final label = find.descendant(of: row, matching: find.byType(Text));
+      // The icon starts at the right edge, the text follows to its left.
+      expect(tester.getCenter(label).dx, lessThan(tester.getCenter(icon).dx));
     });
   });
 

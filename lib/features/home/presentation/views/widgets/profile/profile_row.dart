@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
 
-/// One row of the Me page: drawn icon, label and a chevron that mirrors.
-/// With [danger] it is the red log-out row.
+/// One flat row of the Me page: drawn icon and label, with a thin line above
+/// it. No box, no chevron. With [danger] it is the soft red log-out row, which
+/// never has a line above it.
 class ProfileRow extends StatelessWidget {
   const ProfileRow({
     super.key,
@@ -12,6 +12,7 @@ class ProfileRow extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.danger = false,
+    this.showDivider = true,
   });
 
   final GameFeature feature;
@@ -19,41 +20,39 @@ class ProfileRow extends StatelessWidget {
   final VoidCallback onTap;
   final bool danger;
 
+  /// The 1 px line above the row. Pass false on the first row of a list.
+  final bool showDivider;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final tokens = GameTokens.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     // Red that reads on both backgrounds: lighter on dark, deeper on light.
     final red = dark ? AppColors.imposterCardIcon : AppColors.errorDark;
     final fg = danger ? red : colors.textPrimary;
-    final radius = BorderRadius.circular(tokens.radius.md);
+    final line = dark ? const Color(0xFF16304D) : const Color(0xFFD5DEEB);
 
     return Semantics(
       button: true,
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: Material(
-        color: danger ? Colors.transparent : colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: danger ? red : colors.cardBorder),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: showDivider && !danger
+              ? Border(top: BorderSide(color: line))
+              : null,
         ),
         child: InkWell(
-          borderRadius: radius,
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: tokens.spacing.lg,
-                vertical: tokens.spacing.sm,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 children: [
                   FeatureIcon(feature, size: 31),
-                  SizedBox(width: tokens.spacing.md),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Text(
                       label,
@@ -62,7 +61,6 @@ class ProfileRow extends StatelessWidget {
                       ).textTheme.labelLarge?.copyWith(fontSize: 17, color: fg),
                     ),
                   ),
-                  if (!danger) Icon(Icons.chevron_right, color: fg),
                 ],
               ),
             ),

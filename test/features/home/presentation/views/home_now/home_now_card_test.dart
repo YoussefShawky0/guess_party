@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
@@ -47,6 +48,16 @@ class _FakeChallengesCubit extends ChallengesCubit {
   _FakeChallengesCubit(ChallengesState initial)
     : super(repository: _UnusedChallengesRepository()) {
     emit(initial);
+  }
+}
+
+/// A cubit that refuses to decline: the invite stays in its state.
+class _RefusingInvitesCubit extends FakeFriendInvitesCubit {
+  _RefusingInvitesCubit({super.invites});
+
+  @override
+  Future<void> decline(FriendRoomInvite invite) async {
+    throw StateError('declined too late');
   }
 }
 
@@ -170,7 +181,7 @@ void main() {
           expect(find.byKey(_card), findsOneWidget);
           expect(find.text(l10n.homeInviteBody), findsOneWidget);
           expect(find.text(l10n.homeInviteEnter), findsOneWidget);
-          expect(find.text(l10n.friendInviteNotNow), findsOneWidget);
+          expect(find.text(l10n.friendInviteNotNow), findsNothing);
         });
 
         testWidgets('cup, $mode', (tester) async {
@@ -287,20 +298,22 @@ void main() {
         challenges: _FakeChallengesCubit(_challenges(_closeChallenge)),
       );
 
-      final goal = challengeTitle(l10n, ChallengeKey.playRounds, 5);
       final time = timeLeftText(
         l10n,
         TimeLeft.of(const Duration(days: 2, hours: 3)),
       );
       expect(find.text(l10n.challengeLeftRounds(1)), findsOneWidget);
       expect(
-        find.text(l10n.homeChallengeGoal(goal, '\u2068$time\u2069')),
+        find.text(l10n.homeChallengeGoal('\u2068$time\u2069')),
         findsOneWidget,
       );
       expect(
         tester
             .widget<LinearProgressIndicator>(
-              find.byKey(const Key('home-now-progress')),
+              find.descendant(
+                of: find.byKey(const Key('home-now-progress')),
+                matching: find.byType(LinearProgressIndicator),
+              ),
             )
             .value,
         closeTo(.8, 1e-9),
@@ -457,16 +470,89 @@ void main() {
       await tester.pump();
     });
 
-    testWidgets('Not now declines and the card goes', (tester) async {
+    for (final reduceMotion in [false, true]) {
+      for (final dx in [-500.0, 500.0]) {
+        testWidgets(
+          'swiping the invite away ($dx, reduced motion $reduceMotion) '
+          'declines it and the card goes',
+          (tester) async {
+            final cubit = FakeFriendInvitesCubit(invites: [_invite()]);
+            await _pump(tester, invites: cubit, reduceMotion: reduceMotion);
+
+            await tester.drag(find.byKey(_card), Offset(dx, 0));
+            await tester.pumpAndSettle();
+
+            expect(cubit.declined, ['i1']);
+            expect(find.byKey(_card), findsNothing);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+
+    testWidgets('a refused decline still removes the dismissed card', (
+      tester,
+    ) async {
+      final cubit = _RefusingInvitesCubit(invites: [_invite()]);
+      await _pump(
+        tester,
+        invites: cubit,
+        cups: _FakeCupsCubit(_cups(rule.cup('c1'))),
+      );
+
+      await tester.drag(find.byKey(_card), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+
+      // The cubit kept the invite, but the swiped card must not come back
+      // and a dismissed Dismissible must not stay in the tree.
+      expect(find.byKey(_card), findsNothing);
+      expect(find.byType(Dismissible), findsNothing);
+      expect(find.byKey(_cupCard), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a screen reader can decline with a custom action', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final l10n = _l10n(const Locale('en'));
       final cubit = FakeFriendInvitesCubit(invites: [_invite()]);
       await _pump(tester, invites: cubit);
 
-      await tester.tap(find.byKey(const Key('friend-invite-not-now')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      final node = tester.getSemantics(find.text(l10n.homeInviteBody));
+      final action = CustomSemanticsAction(label: l10n.friendInviteNotNow);
+      expect(
+        node.getSemanticsData().customSemanticsActionIds,
+        contains(CustomSemanticsAction.getIdentifier(action)),
+      );
+      tester.semantics.performAction(
+        find.semantics.byAction(SemanticsAction.customAction),
+        SemanticsAction.customAction,
+        args: CustomSemanticsAction.getIdentifier(action),
+      );
+      await tester.pumpAndSettle();
 
       expect(cubit.declined, ['i1']);
       expect(find.byKey(_card), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('while joining the card cannot be swiped away', (tester) async {
+      final gate = Completer<void>();
+      final cubit = FakeFriendInvitesCubit(invites: [_invite()])
+        ..acceptGate = gate;
+      await _pump(tester, invites: cubit);
+
+      await tester.tap(find.byKey(const Key('friend-invite-join')));
+      await tester.pump();
+      await tester.drag(find.byKey(_card), const Offset(-500, 0));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(cubit.declined, isEmpty);
+      expect(find.byKey(_card), findsOneWidget);
+
+      gate.complete();
+      await tester.pump();
     });
 
     testWidgets('an invite that arrives replaces a challenge', (tester) async {
@@ -578,12 +664,14 @@ void main() {
 
       final semantics = tester.getSemantics(find.byKey(_challengeCard));
       expect(semantics.label, contains(l10n.challengeProgressOf(4, 5)));
+      expect(
+        semantics.label,
+        contains(challengeTitle(l10n, ChallengeKey.playRounds, 5)),
+      );
       handle.dispose();
     });
 
-    testWidgets('both invite buttons are at least 44 px high and named', (
-      tester,
-    ) async {
+    testWidgets('the Enter pill is at least 44 px and named', (tester) async {
       final handle = tester.ensureSemantics();
       final l10n = _l10n(const Locale('en'));
       await _pump(
@@ -592,17 +680,32 @@ void main() {
         textScale: 1.3,
       );
 
-      for (final key in const [
-        Key('friend-invite-join'),
-        Key('friend-invite-not-now'),
-      ]) {
-        final size = tester.getSize(find.byKey(key));
-        expect(size.height, greaterThanOrEqualTo(44), reason: '$key');
-        expect(size.width, greaterThanOrEqualTo(44), reason: '$key');
-      }
+      final size = tester.getSize(find.byKey(const Key('friend-invite-join')));
+      expect(size.height, greaterThanOrEqualTo(44));
+      expect(size.width, greaterThanOrEqualTo(44));
       expect(find.bySemanticsLabel(l10n.homeInviteEnter), findsOneWidget);
-      expect(find.bySemanticsLabel(l10n.friendInviteNotNow), findsOneWidget);
+      expect(find.byKey(const Key('friend-invite-not-now')), findsNothing);
       handle.dispose();
+    });
+
+    testWidgets('the pill keeps its width while joining', (tester) async {
+      final gate = Completer<void>();
+      final cubit = FakeFriendInvitesCubit(invites: [_invite()])
+        ..acceptGate = gate;
+      await _pump(tester, invites: cubit);
+      final before = tester.getSize(
+        find.byKey(const Key('friend-invite-join')),
+      );
+
+      await tester.tap(find.byKey(const Key('friend-invite-join')));
+      await tester.pump();
+
+      expect(
+        tester.getSize(find.byKey(const Key('friend-invite-join'))),
+        before,
+      );
+      gate.complete();
+      await tester.pump();
     });
   });
 }
