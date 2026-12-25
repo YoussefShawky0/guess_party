@@ -169,6 +169,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get createPreviousCategory => 'Previous category';
+
+  @override
+  String get createNextCategory => 'Next category';
+
+  @override
+  String get createRoundsTile => 'Rounds';
+
+  @override
+  String get createHintTile => 'Hint time';
+
+  @override
+  String get createPlayersTile => 'Players';
+
+  @override
+  String createUpTo(int count) {
+    return 'Up to $count';
+  }
+
+  @override
   String get createSurpriseUs => 'Surprise us';
 
   @override

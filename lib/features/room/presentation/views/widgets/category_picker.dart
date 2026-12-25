@@ -9,10 +9,8 @@ import 'package:guess_party/shared/design/soft_text.dart';
 import 'category_catalog.dart';
 import 'category_tile_grid.dart';
 
+export 'category_catalog.dart' show CategoriesStatus;
 export 'category_tile_grid.dart';
-
-/// Where the category list is.
-enum CategoriesStatus { loading, ready, failed, empty }
 
 /// "What will you play?": "Surprise us" and the first categories as tiles,
 /// the rest in a sheet. [selected] null is "Surprise us".

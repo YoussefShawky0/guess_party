@@ -410,6 +410,42 @@ abstract class AppLocalizations {
   /// **'All categories ({count})'**
   String createAllCategories(int count);
 
+  /// No description provided for @createPreviousCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous category'**
+  String get createPreviousCategory;
+
+  /// No description provided for @createNextCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Next category'**
+  String get createNextCategory;
+
+  /// No description provided for @createRoundsTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds'**
+  String get createRoundsTile;
+
+  /// No description provided for @createHintTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint time'**
+  String get createHintTile;
+
+  /// No description provided for @createPlayersTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get createPlayersTile;
+
+  /// No description provided for @createUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count}'**
+  String createUpTo(int count);
+
   /// No description provided for @createSurpriseUs.
   ///
   /// In en, this message translates to:

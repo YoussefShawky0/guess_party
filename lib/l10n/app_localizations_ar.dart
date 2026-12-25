@@ -169,6 +169,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get createPreviousCategory => 'الفئة اللي قبلها';
+
+  @override
+  String get createNextCategory => 'الفئة اللي بعدها';
+
+  @override
+  String get createRoundsTile => 'جولات';
+
+  @override
+  String get createHintTile => 'وقت التلميح';
+
+  @override
+  String get createPlayersTile => 'لاعيبة';
+
+  @override
+  String createUpTo(int count) {
+    return 'لحد $count';
+  }
+
+  @override
   String get createSurpriseUs => 'فاجئنا';
 
   @override
