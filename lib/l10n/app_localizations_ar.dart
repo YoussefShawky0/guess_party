@@ -1297,7 +1297,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get friendsMyCodeTitle => 'كود صداقتك';
+  String get friendsMyCodeTitle => 'كودك إنت';
 
   @override
   String get friendsMyCodeHelp => 'ابعته لأصحابك عشان يضيفوك.';
@@ -1309,7 +1309,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get friendCodeCopied => 'الكود اتنسخ';
 
   @override
-  String get friendCodeShare => 'شارك كود الصداقة';
+  String get friendCodeShare => 'شارك كودك';
 
   @override
   String friendCodeShareMessage(String code) {
@@ -1320,7 +1320,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get friendsAddByCodeTitle => 'ضيف صاحب';
 
   @override
-  String get friendCodeFieldLabel => 'كود الصداقة';
+  String get friendCodeFieldLabel => 'الكود بتاعه';
 
   @override
   String get friendAddButton => 'ضيف';
@@ -1342,6 +1342,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get friendsListTitle => 'الأصحاب';
+
+  @override
+  String friendsListCount(int count) {
+    return 'أصحابك ($count)';
+  }
+
+  @override
+  String get friendHistoryRecord => 'سجلّكم';
 
   @override
   String get friendsSentTitle => 'الطلبات اللي بعتّها';
@@ -1853,6 +1861,17 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cupMetadataComma => '،';
+
+  @override
+  String get cupPodiumNeedsMembers =>
+      'المنصة بتظهر لما يبقى فيه 3 لاعيبة على الأقل.';
+
+  @override
+  String get cupPodiumWaiting =>
+      'المنصة بتظهر لما 3 لاعيبة يبقى ليهم ترتيب وفيه نقط.';
 
   @override
   String get cupNoChampion =>

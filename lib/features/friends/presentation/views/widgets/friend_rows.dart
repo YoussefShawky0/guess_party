@@ -1,106 +1,76 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_person.dart';
 import 'package:guess_party/features/friends/presentation/views/widgets/friend_person_avatar.dart';
 import 'package:guess_party/l10n/l10n.dart';
-import 'package:guess_party/shared/design/game_button.dart';
 
 enum FriendMenuAction { remove, block }
 
-/// Shared card shell for a person: avatar, ellipsized name, [trailing].
-class _PersonCard extends StatelessWidget {
-  const _PersonCard({
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({
     required this.person,
-    required this.cardKey,
-    this.trailing,
-    this.bottom,
-    this.onTap,
-    this.tapLabel,
+    required this.rowKey,
+    required this.trailing,
+    this.onOpen,
+    this.divided = true,
+    this.avatarSize = 48,
   });
 
   final FriendPerson person;
-  final Key cardKey;
-
-  /// Makes the avatar and name a button; [trailing] stays separate.
-  final VoidCallback? onTap;
-  final String? tapLabel;
-  final Widget? trailing;
-  final Widget? bottom;
-
-  Widget _tappable(Widget child) {
-    if (onTap == null) return child;
-    return Semantics(
-      button: true,
-      label: tapLabel,
-      onTap: onTap,
-      excludeSemantics: true,
-      // The card behind paints an opaque colour, so the ripple needs its own
-      // Material above it.
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
+  final Key rowKey;
+  final Widget trailing;
+  final VoidCallback? onOpen;
+  final bool divided;
+  final double avatarSize;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final tokens = GameTokens.of(context);
-
     final identity = Row(
       children: [
-        FriendPersonAvatar(person: person),
-        SizedBox(width: tokens.spacing.md),
+        FriendPersonAvatar(person: person, size: avatarSize),
+        const SizedBox(width: 12),
         Expanded(
           child: Text(
             person.displayName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.titleLarge!.copyWith(
               color: colors.textPrimary,
               fontSize: 16,
-              fontWeight: FontWeight.w600,
+              fontVariations: const [FontVariation('wght', 600)],
             ),
           ),
         ),
       ],
     );
-
     return Container(
-      key: cardKey,
-      margin: EdgeInsetsDirectional.only(bottom: tokens.spacing.sm),
-      padding: EdgeInsetsDirectional.symmetric(
-        horizontal: tokens.spacing.md,
-        vertical: tokens.spacing.xs,
-      ),
+      key: rowKey,
+      padding: const EdgeInsetsDirectional.fromSTEB(2, 9, 0, 9),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(tokens.radius.md),
-        border: Border.all(color: colors.cardBorder),
+        border: divided
+            ? Border(
+                top: BorderSide(color: colors.cardBorder.withValues(alpha: .5)),
+              )
+            : null,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: Row(
-              children: [
-                Expanded(child: _tappable(identity)),
-                if (trailing != null) trailing!,
-              ],
-            ),
+          Expanded(
+            child: onOpen == null
+                ? identity
+                : Semantics(
+                    button: true,
+                    label: context.l10n.friendHistoryOpenLabel(
+                      person.displayName,
+                    ),
+                    excludeSemantics: true,
+                    onTap: onOpen,
+                    child: InkWell(onTap: onOpen, child: identity),
+                  ),
           ),
-          if (bottom != null) bottom!,
+          const SizedBox(width: 4),
+          trailing,
         ],
       ),
     );
@@ -128,6 +98,7 @@ class _PersonMenu extends StatelessWidget {
       key: Key('friend-menu-${person.userId}'),
       tooltip: l10n.friendMenuTooltip(person.displayName),
       enabled: enabled,
+      padding: EdgeInsets.zero,
       icon: Icon(Icons.more_vert, color: AppColors.of(context).textSecondary),
       onSelected: onSelected,
       itemBuilder: (_) => [
@@ -152,28 +123,55 @@ class FriendRow extends StatelessWidget {
     required this.busy,
     required this.onMenu,
     required this.onOpen,
+    this.divided = true,
   });
 
   final FriendPerson person;
   final bool busy;
   final ValueChanged<FriendMenuAction> onMenu;
 
-  /// Tapping the person (not the menu) opens their history.
+  final bool divided;
   final VoidCallback onOpen;
 
   @override
-  Widget build(BuildContext context) => _PersonCard(
-    cardKey: Key('friend-row-${person.userId}'),
-    person: person,
-    onTap: onOpen,
-    tapLabel: context.l10n.friendHistoryOpenLabel(person.displayName),
-    trailing: _PersonMenu(
+  Widget build(BuildContext context) {
+    return _PersonRow(
+      rowKey: Key('friend-row-${person.userId}'),
       person: person,
-      enabled: !busy,
-      includeRemove: true,
-      onSelected: onMenu,
-    ),
-  );
+      divided: divided,
+      onOpen: onOpen,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton(
+            key: Key('friend-record-${person.userId}'),
+            onPressed: onOpen,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textPrimary,
+              minimumSize: const Size(44, 28),
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: 13),
+              visualDensity: VisualDensity.standard,
+              tapTargetSize: MaterialTapTargetSize.padded,
+              textStyle: Theme.of(
+                context,
+              ).textTheme.labelLarge!.copyWith(fontSize: 14),
+              backgroundColor: AppColors.buttonSecondary,
+            ),
+            child: Text(context.l10n.friendHistoryRecord),
+          ),
+          SizedBox.square(
+            dimension: 44,
+            child: _PersonMenu(
+              person: person,
+              enabled: !busy,
+              includeRemove: true,
+              onSelected: onMenu,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class IncomingRequestRow extends StatelessWidget {
@@ -195,40 +193,32 @@ class IncomingRequestRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tokens = GameTokens.of(context);
-    return _PersonCard(
-      cardKey: Key('incoming-row-${person.userId}'),
+    return _PersonRow(
+      rowKey: Key('incoming-row-${person.userId}'),
       person: person,
-      trailing: _PersonMenu(
-        person: person,
-        enabled: !busy,
-        includeRemove: false,
-        onSelected: (_) => onBlock(),
-      ),
-      bottom: Padding(
-        padding: EdgeInsetsDirectional.only(bottom: tokens.spacing.sm),
-        child: Row(
-          children: [
-            Expanded(
-              child: GameButton(
-                key: Key('incoming-accept-${person.userId}'),
-                label: l10n.friendAccept,
-                size: GameButtonSize.md,
-                onPressed: busy ? null : onAccept,
-              ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextButton(
+            key: Key('incoming-accept-${person.userId}'),
+            onPressed: busy ? null : onAccept,
+            child: Text(l10n.friendAccept),
+          ),
+          TextButton(
+            key: Key('incoming-decline-${person.userId}'),
+            onPressed: busy ? null : onDecline,
+            child: Text(l10n.friendDecline),
+          ),
+          SizedBox.square(
+            dimension: 44,
+            child: _PersonMenu(
+              person: person,
+              enabled: !busy,
+              includeRemove: false,
+              onSelected: (_) => onBlock(),
             ),
-            SizedBox(width: tokens.spacing.sm),
-            Expanded(
-              child: GameButton(
-                key: Key('incoming-decline-${person.userId}'),
-                variant: GameButtonVariant.secondary,
-                label: l10n.friendDecline,
-                size: GameButtonSize.md,
-                onPressed: busy ? null : onDecline,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -254,8 +244,9 @@ class TextActionRow extends StatelessWidget {
   final VoidCallback onAction;
 
   @override
-  Widget build(BuildContext context) => _PersonCard(
-    cardKey: rowKey,
+  Widget build(BuildContext context) => _PersonRow(
+    rowKey: rowKey,
+    avatarSize: 36,
     person: person,
     trailing: TextButton(
       key: actionKey,

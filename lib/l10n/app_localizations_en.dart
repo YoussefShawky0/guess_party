@@ -1319,7 +1319,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendCodeCopied => 'Code copied';
 
   @override
-  String get friendCodeShare => 'Share friend code';
+  String get friendCodeShare => 'Share your code';
 
   @override
   String friendCodeShareMessage(String code) {
@@ -1352,6 +1352,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsListTitle => 'Friends';
+
+  @override
+  String friendsListCount(int count) {
+    return 'Your friends ($count)';
+  }
+
+  @override
+  String get friendHistoryRecord => 'Your record';
 
   @override
   String get friendsSentTitle => 'Sent requests';
@@ -1811,6 +1819,17 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cupMetadataComma => ',';
+
+  @override
+  String get cupPodiumNeedsMembers =>
+      'The podium appears when the cup has at least 3 members.';
+
+  @override
+  String get cupPodiumWaiting =>
+      'The podium appears when 3 players have a place and points are on the board.';
 
   @override
   String get cupNoChampion =>

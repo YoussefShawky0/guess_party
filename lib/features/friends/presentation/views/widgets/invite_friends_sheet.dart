@@ -9,7 +9,10 @@ import 'package:guess_party/features/friends/presentation/cubit/invite_friends_c
 import 'package:guess_party/features/friends/presentation/views/widgets/friend_person_avatar.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/design/game_button.dart';
+
+part 'invite_friend_row.dart';
 
 /// Opens the "Invite friends" sheet.
 ///
@@ -94,10 +97,9 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
           children: [
             Text(
               l10n.inviteFriendsTitle,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(
                 color: colors.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontSize: 19,
               ),
             ),
             SizedBox(height: tokens.spacing.md),
@@ -109,10 +111,10 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
                   child: Text(
                     localizedErrorMessage(l10n, _inviteError!),
                     key: const Key('invite-friends-action-error'),
-                    style: const TextStyle(
-                      color: AppColors.error,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                    style: softText(
+                      context,
+                      size: 13,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ),
@@ -149,7 +151,10 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
               localizedErrorMessage(l10n, state.loadError!),
               key: const Key('invite-friends-error'),
               textAlign: TextAlign.center,
-              style: TextStyle(color: colors.textPrimary, fontSize: 16),
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                color: colors.textPrimary,
+                fontSize: 16,
+              ),
             ),
             const SizedBox(height: 16),
             GameButton(
@@ -213,73 +218,10 @@ class _InviteFriendsSheetState extends State<InviteFriendsSheet> {
       text,
       key: key,
       textAlign: TextAlign.center,
-      style: TextStyle(
+      style: Theme.of(context).textTheme.titleLarge!.copyWith(
         color: AppColors.of(context).textSecondary,
         fontSize: 16,
       ),
     ),
   );
-}
-
-class _FriendInviteRow extends StatelessWidget {
-  const _FriendInviteRow({
-    required this.friend,
-    required this.invited,
-    required this.busy,
-    required this.onInvite,
-  });
-
-  final FriendPerson friend;
-  final bool invited;
-  final bool busy;
-  final VoidCallback onInvite;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = AppColors.of(context);
-    final tokens = GameTokens.of(context);
-
-    return ConstrainedBox(
-      key: Key('invite-row-${friend.userId}'),
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(
-        padding: EdgeInsetsDirectional.symmetric(vertical: tokens.spacing.xs),
-        child: Row(
-          children: [
-            FriendPersonAvatar(person: friend),
-            SizedBox(width: tokens.spacing.md),
-            Expanded(
-              child: Text(
-                friend.displayName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: colors.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            SizedBox(width: tokens.spacing.sm),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 112),
-              child: GameButton(
-                key: Key('invite-button-${friend.userId}'),
-                label: invited
-                    ? l10n.inviteFriendInvited
-                    : l10n.inviteFriendAction,
-                size: GameButtonSize.md,
-                variant: invited
-                    ? GameButtonVariant.secondary
-                    : GameButtonVariant.primary,
-                isLoading: busy,
-                onPressed: invited || busy ? null : onInvite,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
