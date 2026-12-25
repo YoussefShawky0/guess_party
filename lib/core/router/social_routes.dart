@@ -1,0 +1,101 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:guess_party/core/config/app_config.dart';
+import 'package:guess_party/core/di/injection_container.dart';
+import 'package:guess_party/core/localization/locale_cubit.dart';
+import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/core/services/ad_consent_service.dart';
+import 'package:guess_party/core/services/analytics_service.dart'
+    show StoreSource;
+import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/core/services/resettable_store.dart';
+import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/core/theme/theme_cubit.dart';
+import 'package:guess_party/features/cups/presentation/cubit/cup_cubit.dart';
+import 'package:guess_party/features/cups/presentation/views/cup_view.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friend_history_cubit.dart';
+import 'package:guess_party/features/friends/presentation/views/friend_history_view.dart';
+import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
+import 'package:guess_party/features/home/presentation/views/settings_view.dart';
+import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
+import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
+import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
+import 'package:guess_party/features/store/presentation/views/store_view.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
+
+List<RouteBase> socialRoutes() => [
+  GoRoute(
+    path: AppRoutes.store,
+    builder: (context, state) => BlocProvider(
+      create: (_) {
+        final cubit = sl<StoreCubit>();
+        if (state.extra case final StoreSource source) {
+          cubit.trackOpened(source);
+        }
+        return cubit;
+      },
+      child: StoreView(
+        // Only a test store can forget its purchases.
+        onReset: switch (sl<StoreService>()) {
+          final ResettableStore store => store.reset,
+          _ => null,
+        },
+      ),
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.cupTemplate,
+    builder: (context, state) {
+      final cupId = state.pathParameters['cupId']!;
+      return BlocProvider(
+        create: (_) => sl<CupCubit>(param1: cupId)
+          ..trackViewed()
+          ..load(),
+        child: const CupView(),
+      );
+    },
+  ),
+  GoRoute(
+    path: AppRoutes.friendHistoryTemplate,
+    builder: (context, state) {
+      final friendId = state.pathParameters['userId']!;
+      final myAvatar =
+          sl<SupabaseClient>().auth.currentUser?.userMetadata?['avatar_id'];
+      return BlocProvider(
+        create: (_) => sl<FriendHistoryCubit>(param1: friendId)
+          ..trackOpened()
+          ..load(),
+        child: FriendHistoryView(
+          myUserId: sl<AuthSessionService>().currentUserId ?? '',
+          myAvatarId: myAvatar is String && AvatarCatalog.isValid(myAvatar)
+              ? myAvatar
+              : null,
+        ),
+      );
+    },
+  ),
+  GoRoute(
+    path: AppRoutes.settings,
+    builder: (context, state) => SettingsView(
+      themeCubit: sl<ThemeCubit>(),
+      localeCubit: sl<LocaleCubit>(),
+      config: sl<AppConfig>(),
+      homeRepository: sl<HomeRepository>(),
+      storeService: sl<StoreService>(),
+      adConsent: sl<AdConsentService>(),
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.stats,
+    builder: (context, state) => BlocProvider(
+      create: (_) => sl<PlayerStatsCubit>()
+        ..trackViewed()
+        ..load(),
+      child: StatsView(
+        isGuest: sl<AuthSessionService>().isAnonymous,
+        startAtBadges: state.uri.queryParameters['show'] == 'badges',
+      ),
+    ),
+  ),
+];
