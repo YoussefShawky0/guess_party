@@ -116,59 +116,35 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
+  /// No description provided for @settingsGuestAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest account'**
+  String get settingsGuestAccount;
+
+  /// No description provided for @settingsMoreGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get settingsMoreGroup;
+
   /// No description provided for @howToPlay.
   ///
   /// In en, this message translates to:
   /// **'How to Play'**
   String get howToPlay;
 
-  /// No description provided for @gameRules.
-  ///
-  /// In en, this message translates to:
-  /// **'Game Rules'**
-  String get gameRules;
-
-  /// No description provided for @learnHowToPlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Learn how to play Guess Party'**
-  String get learnHowToPlay;
-
-  /// No description provided for @appearance.
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get appearance;
-
-  /// No description provided for @soundAndHaptics.
-  ///
-  /// In en, this message translates to:
-  /// **'Sound and vibration'**
-  String get soundAndHaptics;
-
   /// No description provided for @soundEffects.
   ///
   /// In en, this message translates to:
-  /// **'Sound effects'**
+  /// **'Sounds'**
   String get soundEffects;
-
-  /// No description provided for @soundEffectsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Play short sounds during the game'**
-  String get soundEffectsSubtitle;
 
   /// No description provided for @vibration.
   ///
   /// In en, this message translates to:
   /// **'Vibration'**
   String get vibration;
-
-  /// No description provided for @vibrationSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Vibrate at key moments in the game'**
-  String get vibrationSubtitle;
 
   /// No description provided for @language.
   ///
@@ -236,29 +212,11 @@ abstract class AppLocalizations {
   /// **'System Default'**
   String get systemDefault;
 
-  /// No description provided for @about.
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get about;
-
-  /// No description provided for @account.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get account;
-
   /// No description provided for @deleteAccount.
   ///
   /// In en, this message translates to:
   /// **'Delete Account'**
   String get deleteAccount;
-
-  /// No description provided for @deleteAccountSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Permanently remove this account and its data'**
-  String get deleteAccountSubtitle;
 
   /// No description provided for @deleteAccountTitle.
   ///
@@ -296,23 +254,11 @@ abstract class AppLocalizations {
   /// **'Check for Updates'**
   String get checkForUpdates;
 
-  /// No description provided for @managedByGooglePlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Managed by Google Play'**
-  String get managedByGooglePlay;
-
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Policy'**
+  /// **'Privacy'**
   String get privacyPolicy;
-
-  /// No description provided for @viewPrivacyPolicy.
-  ///
-  /// In en, this message translates to:
-  /// **'View our privacy policy'**
-  String get viewPrivacyPolicy;
 
   /// No description provided for @updateAvailable.
   ///
@@ -1249,12 +1195,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error: {message}'**
   String errorWithMessage(String message);
-
-  /// No description provided for @secureGuestAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Secure this guest account'**
-  String get secureGuestAccount;
 
   /// No description provided for @linkRecoveryEmail.
   ///
@@ -2426,41 +2366,77 @@ abstract class AppLocalizations {
   /// **'My Stats'**
   String get statsTitle;
 
-  /// No description provided for @statsGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Games played'**
-  String get statsGames;
-
   /// No description provided for @statsWins.
   ///
   /// In en, this message translates to:
   /// **'Wins'**
   String get statsWins;
 
-  /// No description provided for @statsRounds.
-  ///
-  /// In en, this message translates to:
-  /// **'Rounds played'**
-  String get statsRounds;
-
-  /// No description provided for @statsAsImposter.
-  ///
-  /// In en, this message translates to:
-  /// **'Times as impostor'**
-  String get statsAsImposter;
-
   /// No description provided for @statsEscapes.
   ///
   /// In en, this message translates to:
-  /// **'Impostor escapes'**
+  /// **'Escapes'**
   String get statsEscapes;
 
   /// No description provided for @statsCorrectVotes.
   ///
   /// In en, this message translates to:
-  /// **'Correct votes'**
+  /// **'Imposter spotted'**
   String get statsCorrectVotes;
+
+  /// No description provided for @statsGamesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 game} other{{count} games}}'**
+  String statsGamesCount(int count);
+
+  /// No description provided for @statsRoundsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 round} other{{count} rounds}}'**
+  String statsRoundsCount(int count);
+
+  /// No description provided for @statsPlayedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Played {games} and {rounds}'**
+  String statsPlayedLine(String games, String rounds);
+
+  /// No description provided for @badgeUnlockedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{unlocked} of {total}'**
+  String badgeUnlockedCount(int unlocked, int total);
+
+  /// No description provided for @badgeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {target}'**
+  String badgeProgress(int current, int target);
+
+  /// No description provided for @badgeYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get badgeYours;
+
+  /// No description provided for @badgeLockedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get badgeLockedSemantics;
+
+  /// No description provided for @badgeUnlockedSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get badgeUnlockedSemantics;
+
+  /// No description provided for @statsSecureAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go'**
+  String get statsSecureAction;
 
   /// No description provided for @badgesTitle.
   ///
@@ -2471,7 +2447,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsGuestCardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Create an account to keep your stats forever'**
+  /// **'So you never lose these numbers'**
   String get statsGuestCardTitle;
 
   /// No description provided for @newBadgeUnlocked.
@@ -2537,7 +2513,7 @@ abstract class AppLocalizations {
   /// No description provided for @badgeMasterOfDisguiseDescription.
   ///
   /// In en, this message translates to:
-  /// **'Escape as the impostor 5 times'**
+  /// **'Escape as the imposter 5 times'**
   String get badgeMasterOfDisguiseDescription;
 
   /// No description provided for @badgeDetectiveName.
@@ -2549,13 +2525,13 @@ abstract class AppLocalizations {
   /// No description provided for @badgeDetectiveDescription.
   ///
   /// In en, this message translates to:
-  /// **'Vote for the impostor correctly 20 times'**
+  /// **'Vote for the imposter correctly 20 times'**
   String get badgeDetectiveDescription;
 
   /// No description provided for @homeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Who\'s the Impostor?'**
+  /// **'Who\'s the Imposter?'**
   String get homeTitle;
 
   /// No description provided for @profileTitle.
@@ -2969,7 +2945,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendHistoryIdentified.
   ///
   /// In en, this message translates to:
-  /// **'{total, plural, =1{You spotted {name} as the impostor {count} of {total} time} other{You spotted {name} as the impostor {count} of {total} times}}'**
+  /// **'{total, plural, =1{You spotted {name} as the imposter {count} of {total} time} other{You spotted {name} as the imposter {count} of {total} times}}'**
   String friendHistoryIdentified(String name, int count, int total);
 
   /// No description provided for @friendHistoryGamesTogether.
@@ -3083,7 +3059,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeSpotImpostor.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Spot the impostor 1 time} other{Spot the impostor {count} times}}'**
+  /// **'{count, plural, =1{Spot the imposter 1 time} other{Spot the imposter {count} times}}'**
   String challengeSpotImpostor(int count);
 
   /// No description provided for @challengeScorePoints.
@@ -3578,52 +3554,22 @@ abstract class AppLocalizations {
   /// **'Store'**
   String get storeTitle;
 
-  /// No description provided for @storeTileSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Avatars and no ad after a game'**
-  String get storeTileSubtitle;
-
   /// No description provided for @adPrivacyChoices.
   ///
   /// In en, this message translates to:
   /// **'Ad privacy choices'**
   String get adPrivacyChoices;
 
-  /// No description provided for @adPrivacyChoicesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Change what ads may use'**
-  String get adPrivacyChoicesSubtitle;
-
   /// No description provided for @storePassTitle.
   ///
   /// In en, this message translates to:
-  /// **'Party Pass'**
+  /// **'Party pack'**
   String get storePassTitle;
-
-  /// No description provided for @storePassBody.
-  ///
-  /// In en, this message translates to:
-  /// **'No ad after a game, plus both avatar packs.'**
-  String get storePassBody;
-
-  /// No description provided for @storePassOnePayment.
-  ///
-  /// In en, this message translates to:
-  /// **'One payment, no subscription'**
-  String get storePassOnePayment;
-
-  /// No description provided for @storePassFaces.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} new avatars'**
-  String storePassFaces(int count);
 
   /// No description provided for @storeSaving.
   ///
   /// In en, this message translates to:
-  /// **'Saves {percent}% compared to buying them one by one'**
+  /// **'Save {percent}% over buying them alone'**
   String storeSaving(int percent);
 
   /// No description provided for @storeRemoveAdsTitle.
@@ -3635,7 +3581,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeRemoveAdsBody.
   ///
   /// In en, this message translates to:
-  /// **'No ad after a game. An ad you choose to watch stays optional. The game itself stays the same.'**
+  /// **'No ad after a game'**
   String get storeRemoveAdsBody;
 
   /// No description provided for @storeDisguisesTitle.
@@ -3661,6 +3607,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'12 animal avatars.'**
   String get storeAnimalsBody;
+
+  /// No description provided for @storePassLine.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads after a game + {count} avatars. Pay once'**
+  String storePassLine(int count);
+
+  /// No description provided for @storePackLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} avatars'**
+  String storePackLine(int count);
+
+  /// No description provided for @storeAdsOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads you choose to watch stay optional'**
+  String get storeAdsOptional;
+
+  /// No description provided for @settingsSecureShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure'**
+  String get settingsSecureShort;
+
+  /// No description provided for @statsSecureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure your account'**
+  String get statsSecureTitle;
 
   /// No description provided for @storeOwned.
   ///
@@ -4421,7 +4397,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeLeftImpostors.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{One impostor to go!} other{{count} impostors to go!}}'**
+  /// **'{count, plural, =1{One imposter to go!} other{{count} imposters to go!}}'**
   String challengeLeftImpostors(int count);
 
   /// No description provided for @challengeLeftPoints.

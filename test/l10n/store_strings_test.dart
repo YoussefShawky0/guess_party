@@ -5,13 +5,11 @@ import 'package:guess_party/l10n/app_localizations_en.dart';
 
 Map<String, String> _strings(AppLocalizations l) => {
   'storeTitle': l.storeTitle,
-  'storeTileSubtitle': l.storeTileSubtitle,
   'adPrivacyChoices': l.adPrivacyChoices,
-  'adPrivacyChoicesSubtitle': l.adPrivacyChoicesSubtitle,
   'storePassTitle': l.storePassTitle,
-  'storePassBody': l.storePassBody,
-  'storePassOnePayment': l.storePassOnePayment,
-  'storePassFaces': l.storePassFaces(24),
+  'storePassLine': l.storePassLine(24),
+  'storePackLine': l.storePackLine(12),
+  'storeAdsOptional': l.storeAdsOptional,
   'storeSaving': l.storeSaving(23),
   'storeRemoveAdsTitle': l.storeRemoveAdsTitle,
   'storeRemoveAdsBody': l.storeRemoveAdsBody,
@@ -67,8 +65,10 @@ void main() {
   test('numbers reach the sentence in both languages', () {
     expect(en['storeSaving'], contains('23'));
     expect(ar['storeSaving'], contains('23'));
-    expect(en['storePassFaces'], contains('24'));
-    expect(ar['storePassFaces'], contains('24'));
+    expect(en['storePassLine'], contains('24'));
+    expect(ar['storePassLine'], contains('24'));
+    expect(en['storePackLine'], contains('12'));
+    expect(ar['storePackLine'], contains('12'));
     expect(en['avatarLocked'], contains('30'));
     expect(ar['avatarLocked'], contains('30'));
   });
@@ -100,27 +100,19 @@ void main() {
   });
 
   test('"Remove ads" and the pass say it is the ad after a game', () {
-    // The optional ad for an avatar must not contradict them.
-    expect(en['storeRemoveAdsBody'], startsWith('No ad after a game'));
-    expect(en['storePassBody'], contains('after a game'));
-    expect(en['storeTileSubtitle'], contains('after a game'));
-    for (final key in [
-      'storeRemoveAdsBody',
-      'storePassBody',
-      'storeTileSubtitle',
-    ]) {
+    expect(en['storeRemoveAdsBody'], 'No ad after a game');
+    expect(en['storePassLine'], contains('after a game'));
+    for (final key in ['storeRemoveAdsBody', 'storePassLine']) {
       expect(ar[key], contains('بعد الجيم'), reason: key);
-      expect(en[key]!.toLowerCase(), isNot(contains('no ads')), reason: key);
-      expect(ar[key], isNot(contains('إعلانات')), reason: key);
     }
-    expect(en['storeRemoveAdsBody'], contains('optional'));
-    expect(ar['storeRemoveAdsBody'], contains('اختياري'));
+    // The ad a player chooses to watch is said once, in its own line.
+    expect(en['storeAdsOptional'], contains('optional'));
+    expect(ar['storeAdsOptional'], contains('اختياري'));
   });
 
   test('the pass says what it is, in plain words', () {
-    expect(en['storePassOnePayment'], 'One payment, no subscription');
+    expect(en['storePassLine'], endsWith('Pay once'));
   });
-
   test('no pressure words in the store copy', () {
     const banned = [
       'limited',

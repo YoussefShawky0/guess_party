@@ -1,0 +1,83 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:guess_party/core/config/app_config.dart';
+import 'package:guess_party/core/di/injection_container.dart';
+import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/features/arena/presentation/views/arena_view.dart';
+import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
+import 'package:guess_party/features/cups/presentation/cubit/cups_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
+import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
+import 'package:guess_party/features/friends/presentation/views/friends_view.dart';
+import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
+import 'package:guess_party/features/home/presentation/shell/home_shell.dart';
+import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
+import 'package:guess_party/features/home/presentation/views/home_view.dart';
+import 'package:guess_party/features/home/presentation/views/profile_view.dart';
+import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
+
+List<RouteBase> shellRoutes(ShellPageObserver pages) => [
+  StatefulShellRoute.indexedStack(
+    notifyRootObserver: false,
+    builder: (context, state, navigation) {
+      final userId = sl<AuthSessionService>().currentUserId;
+      return MultiBlocProvider(
+        key: ValueKey(userId),
+        providers: [
+          BlocProvider(create: (_) => sl<HomeCubit>()),
+          BlocProvider(
+            create: (_) => sl<BadgeSummaryCubit>(param1: userId ?? ''),
+          ),
+          BlocProvider(create: (_) => sl<FriendsCubit>()),
+          if (userId != null)
+            BlocProvider(create: (_) => sl<FriendInvitesCubit>(param1: userId)),
+          BlocProvider(create: (_) => sl<ChallengesCubit>()),
+          BlocProvider(create: (_) => sl<CupsCubit>()),
+        ],
+        child: HomeShell(navigation: navigation, pages: pages),
+      );
+    },
+    branches: [
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.home,
+            builder: (context, state) => HomeView(
+              config: sl<AppConfig>(),
+              storeService: sl<StoreService>(),
+            ),
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.arena,
+            builder: (context, state) => const ArenaView(),
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.friends,
+            builder: (context, state) =>
+                FriendsView(isGuest: sl<AuthSessionService>().isAnonymous),
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.profile,
+            builder: (context, state) =>
+                ProfileView(storeService: sl<StoreService>()),
+          ),
+        ],
+      ),
+    ],
+  ),
+];

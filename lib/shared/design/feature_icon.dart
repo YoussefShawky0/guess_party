@@ -14,7 +14,17 @@ enum GameFeature {
   clock,
   mask,
   settings,
-  door;
+  door,
+  sound,
+  vibration,
+  moon,
+  globe,
+  gamepad,
+  lock,
+  noads,
+  flag,
+  search,
+  update;
 
   String get asset => 'assets/icons/feature/$name.png';
 }

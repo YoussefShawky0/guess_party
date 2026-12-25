@@ -238,7 +238,6 @@ class _ModeCard extends StatelessWidget {
 
   Widget _mode(BuildContext context, String title, String caption) => Expanded(
     child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           title,

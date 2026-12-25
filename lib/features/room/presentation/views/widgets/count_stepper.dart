@@ -62,8 +62,7 @@ class CountStepper extends StatelessWidget {
               child: ExcludeSemantics(
                 child: Text(
                   label,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
+                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
                     fontSize: 16,
                     color: colors.textPrimary,
                   ),
@@ -83,9 +82,8 @@ class CountStepper extends StatelessWidget {
                   '$value',
                   key: Key('$keyPrefix-value'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 20,
+                  style: Theme.of(context).textTheme.headlineSmall!.copyWith(
+                    fontSize: 22,
                     color: colors.textPrimary,
                   ),
                 ),

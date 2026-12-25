@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/di/injection_container.dart';
 import 'package:guess_party/core/router/app_router.dart';
@@ -216,7 +217,7 @@ void main() {
     expect(before.every((cubit) => cubit.isClosed), isTrue);
     expect(app.friends.activeSubscriptions, 0);
 
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.byType(GameButton));
     await _settle(tester);
     expect(find.byType(HomeView), findsOneWidget);
     expect(app.friends.activeSubscriptions, 1);

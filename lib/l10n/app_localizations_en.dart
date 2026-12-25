@@ -18,31 +18,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get settingsGuestAccount => 'Guest account';
+
+  @override
+  String get settingsMoreGroup => 'More';
+
+  @override
   String get howToPlay => 'How to Play';
 
   @override
-  String get gameRules => 'Game Rules';
-
-  @override
-  String get learnHowToPlay => 'Learn how to play Guess Party';
-
-  @override
-  String get appearance => 'Appearance';
-
-  @override
-  String get soundAndHaptics => 'Sound and vibration';
-
-  @override
-  String get soundEffects => 'Sound effects';
-
-  @override
-  String get soundEffectsSubtitle => 'Play short sounds during the game';
+  String get soundEffects => 'Sounds';
 
   @override
   String get vibration => 'Vibration';
-
-  @override
-  String get vibrationSubtitle => 'Vibrate at key moments in the game';
 
   @override
   String get language => 'Language';
@@ -78,17 +66,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get systemDefault => 'System Default';
 
   @override
-  String get about => 'About';
-
-  @override
-  String get account => 'Account';
-
-  @override
   String get deleteAccount => 'Delete Account';
-
-  @override
-  String get deleteAccountSubtitle =>
-      'Permanently remove this account and its data';
 
   @override
   String get deleteAccountTitle => 'Delete your account?';
@@ -110,13 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkForUpdates => 'Check for Updates';
 
   @override
-  String get managedByGooglePlay => 'Managed by Google Play';
-
-  @override
-  String get privacyPolicy => 'Privacy Policy';
-
-  @override
-  String get viewPrivacyPolicy => 'View our privacy policy';
+  String get privacyPolicy => 'Privacy';
 
   @override
   String get updateAvailable => 'Update Available';
@@ -643,9 +615,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorWithMessage(String message) {
     return 'Error: $message';
   }
-
-  @override
-  String get secureGuestAccount => 'Secure this guest account';
 
   @override
   String get linkRecoveryEmail => 'Link a real recovery email';
@@ -1314,29 +1283,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsTitle => 'My Stats';
 
   @override
-  String get statsGames => 'Games played';
-
-  @override
   String get statsWins => 'Wins';
 
   @override
-  String get statsRounds => 'Rounds played';
+  String get statsEscapes => 'Escapes';
 
   @override
-  String get statsAsImposter => 'Times as impostor';
+  String get statsCorrectVotes => 'Imposter spotted';
 
   @override
-  String get statsEscapes => 'Impostor escapes';
+  String statsGamesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games',
+      one: '1 game',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get statsCorrectVotes => 'Correct votes';
+  String statsRoundsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsPlayedLine(String games, String rounds) {
+    return 'Played $games and $rounds';
+  }
+
+  @override
+  String badgeUnlockedCount(int unlocked, int total) {
+    return '$unlocked of $total';
+  }
+
+  @override
+  String badgeProgress(int current, int target) {
+    return '$current of $target';
+  }
+
+  @override
+  String get badgeYours => 'Yours';
+
+  @override
+  String get badgeLockedSemantics => 'Locked';
+
+  @override
+  String get badgeUnlockedSemantics => 'Unlocked';
+
+  @override
+  String get statsSecureAction => 'Go';
 
   @override
   String get badgesTitle => 'Badges';
 
   @override
-  String get statsGuestCardTitle =>
-      'Create an account to keep your stats forever';
+  String get statsGuestCardTitle => 'So you never lose these numbers';
 
   @override
   String get newBadgeUnlocked => 'New badge unlocked!';
@@ -1370,17 +1378,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgeMasterOfDisguiseDescription =>
-      'Escape as the impostor 5 times';
+      'Escape as the imposter 5 times';
 
   @override
   String get badgeDetectiveName => 'Detective';
 
   @override
   String get badgeDetectiveDescription =>
-      'Vote for the impostor correctly 20 times';
+      'Vote for the imposter correctly 20 times';
 
   @override
-  String get homeTitle => 'Who\'s the Impostor?';
+  String get homeTitle => 'Who\'s the Imposter?';
 
   @override
   String get profileTitle => 'Profile';
@@ -1630,8 +1638,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'You spotted $name as the impostor $count of $total times',
-      one: 'You spotted $name as the impostor $count of $total time',
+      other: 'You spotted $name as the imposter $count of $total times',
+      one: 'You spotted $name as the imposter $count of $total time',
     );
     return '$_temp0';
   }
@@ -1747,8 +1755,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Spot the impostor $count times',
-      one: 'Spot the impostor 1 time',
+      other: 'Spot the imposter $count times',
+      one: 'Spot the imposter 1 time',
     );
     return '$_temp0';
   }
@@ -2126,39 +2134,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeTitle => 'Store';
 
   @override
-  String get storeTileSubtitle => 'Avatars and no ad after a game';
-
-  @override
   String get adPrivacyChoices => 'Ad privacy choices';
 
   @override
-  String get adPrivacyChoicesSubtitle => 'Change what ads may use';
-
-  @override
-  String get storePassTitle => 'Party Pass';
-
-  @override
-  String get storePassBody => 'No ad after a game, plus both avatar packs.';
-
-  @override
-  String get storePassOnePayment => 'One payment, no subscription';
-
-  @override
-  String storePassFaces(int count) {
-    return '$count new avatars';
-  }
+  String get storePassTitle => 'Party pack';
 
   @override
   String storeSaving(int percent) {
-    return 'Saves $percent% compared to buying them one by one';
+    return 'Save $percent% over buying them alone';
   }
 
   @override
   String get storeRemoveAdsTitle => 'Remove ads';
 
   @override
-  String get storeRemoveAdsBody =>
-      'No ad after a game. An ad you choose to watch stays optional. The game itself stays the same.';
+  String get storeRemoveAdsBody => 'No ad after a game';
 
   @override
   String get storeDisguisesTitle => 'Disguises pack';
@@ -2172,6 +2162,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storeAnimalsBody => '12 animal avatars.';
+
+  @override
+  String storePassLine(int count) {
+    return 'No ads after a game + $count avatars. Pay once';
+  }
+
+  @override
+  String storePackLine(int count) {
+    return '$count avatars';
+  }
+
+  @override
+  String get storeAdsOptional => 'Ads you choose to watch stay optional';
+
+  @override
+  String get settingsSecureShort => 'Secure';
+
+  @override
+  String get statsSecureTitle => 'Secure your account';
 
   @override
   String get storeOwned => 'Owned';
@@ -2646,8 +2655,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count impostors to go!',
-      one: 'One impostor to go!',
+      other: '$count imposters to go!',
+      one: 'One imposter to go!',
     );
     return '$_temp0';
   }

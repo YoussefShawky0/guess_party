@@ -4,6 +4,7 @@ import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/room/domain/room_setup.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 import 'category_picker.dart';
 import 'count_stepper.dart';
@@ -84,7 +85,7 @@ class CreateRoomStepOne extends StatelessWidget {
             key: isOnline
                 ? const Key('online-mode-hint')
                 : const Key('shared-device-connectivity-notice'),
-            style: TextStyle(fontSize: 13, color: colors.textSecondary),
+            style: softText(context),
           ),
         ),
         gap,
@@ -113,8 +114,7 @@ class CreateRoomStepOne extends StatelessWidget {
           padding: EdgeInsets.only(bottom: tokens.spacing.sm),
           child: Text(
             l10n.hintTimeTitle,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
+            style: Theme.of(context).textTheme.titleLarge!.copyWith(
               fontSize: 18,
               color: colors.textPrimary,
             ),
@@ -186,7 +186,7 @@ class _MoreSettings extends StatelessWidget {
                   Expanded(
                     child: Text(
                       context.l10n.moreSettings,
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.labelLarge!.copyWith(
                         fontSize: 15,
                         color: colors.textSecondary,
                       ),

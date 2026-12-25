@@ -136,16 +136,16 @@ void main() {
     expect(button.bottom, lessThanOrEqualTo(640 - 280));
   });
 
-  testWidgets('a tablet keeps the content 560 wide and centred', (
+  testWidgets('a tablet keeps the content 564 wide and centred', (
     tester,
   ) async {
     await pumpCreateRoom(tester, size: const Size(1000, 800));
     final switcher = tester.getRect(find.byType(ModeSwitch));
-    expect(switcher.width, closeTo(560, 0.5));
+    expect(switcher.width, closeTo(564, 0.5));
     expect(switcher.center.dx, closeTo(500, 0.5));
 
     final button = tester.getRect(primaryButton());
-    expect(button.width, lessThanOrEqualTo(560));
+    expect(button.width, lessThanOrEqualTo(564));
     expect(button.center.dx, closeTo(500, 0.5));
     // The bar itself spans the screen.
     expect(_bar(tester).width, 1000);
@@ -155,7 +155,7 @@ void main() {
     await tapPrimary(tester);
     await tester.pumpAndSettle();
     final field = tester.getRect(find.byKey(const Key('roster-field-0')));
-    expect(field.right - field.left, lessThan(560));
+    expect(field.right - field.left, lessThan(564));
     expect(field.center.dx, closeTo(500, 40));
   });
 

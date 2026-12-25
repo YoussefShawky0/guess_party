@@ -412,8 +412,13 @@ void main() {
           );
           final blocked = find.byKey(const Key('friends-blocked-section'));
           await tester.ensureVisible(blocked);
+          await tester.pumpAndSettle();
           await tester.tap(blocked);
           await tester.pumpAndSettle();
+          expect(
+            find.text('Long blocked person name goes here too'),
+            findsOneWidget,
+          );
           expect(tester.takeException(), isNull);
         },
       );

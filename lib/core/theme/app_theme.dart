@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 
@@ -8,7 +9,7 @@ class AppTheme {
   static const backgroundColor = AppColors.background;
   static const surfaceColor = AppColors.surface;
 
-  /// Font family of headings and buttons (see `pubspec.yaml`).
+  /// The game font, used for all text (see `pubspec.yaml`).
   static const headingFontFamily = 'BalooBhaijaan2';
 
   static TextStyle _baloo(double weight) => TextStyle(
@@ -17,8 +18,28 @@ class AppTheme {
     fontVariations: [FontVariation('wght', weight)],
   );
 
-  /// Baloo Bhaijaan 2 on heading and button slots only. Body styles keep the
-  /// default font. Merged over the default text theme by [ThemeData].
+  /// Status and navigation bar for a page in [theme]: the page's own colour
+  /// shows behind the status bar, and the navigation bar takes [bottom].
+  static SystemUiOverlayStyle systemBars(
+    ThemeData theme, {
+    Color? bottom,
+    bool onColour = false,
+  }) {
+    final dark = theme.brightness == Brightness.dark;
+    final base = dark || onColour
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
+    return base.copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: bottom ?? theme.scaffoldBackgroundColor,
+      systemNavigationBarIconBrightness: dark
+          ? Brightness.light
+          : Brightness.dark,
+    );
+  }
+
+  /// Heavy weights on heading and button slots. Body styles use the same font
+  /// at its normal weight. Merged over the default text theme by [ThemeData].
   static TextTheme get _headingTextTheme => TextTheme(
     displayLarge: _baloo(800),
     displayMedium: _baloo(800),
@@ -34,6 +55,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: headingFontFamily,
       primaryColor: primaryColor,
       scaffoldBackgroundColor: backgroundColor,
       textTheme: _headingTextTheme,
@@ -84,6 +106,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: headingFontFamily,
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: bg,
       textTheme: _headingTextTheme,

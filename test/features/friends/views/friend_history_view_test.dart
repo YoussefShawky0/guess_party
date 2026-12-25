@@ -219,7 +219,7 @@ void main() {
     expect(find.text('30'), findsNWidgets(2));
   });
 
-  testWidgets('says how often I spotted the friend as the impostor', (
+  testWidgets('says how often I spotted the friend as the imposter', (
     tester,
   ) async {
     await _pump(tester, _data(historyJson()));
@@ -227,7 +227,7 @@ void main() {
     final sentence = _textOf(tester, const Key('friend-history-identified'));
     expect(sentence, contains('You spotted'));
     expect(sentence, contains('Bob'));
-    expect(sentence, contains('as the impostor 3 of 5 times'));
+    expect(sentence, contains('as the imposter 3 of 5 times'));
   });
 
   testWidgets('hides the impostor line when the friend never was one', (

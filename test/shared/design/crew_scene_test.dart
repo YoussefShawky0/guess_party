@@ -15,7 +15,7 @@ class _CountingFeedback extends SilentGameFeedback {
   Future<void> tapHaptic() async => taps++;
 }
 
-const _enTitle = "Who's the Impostor?";
+const _enTitle = "Who's the Imposter?";
 
 void main() {
   Future<void> pumpScene(

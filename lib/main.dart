@@ -186,9 +186,7 @@ class _GuessPartyState extends State<GuessParty> {
                 // A page with a coloured stage sets its own.
                 builder: (context, child) =>
                     AnnotatedRegion<SystemUiOverlayStyle>(
-                      value: Theme.of(context).brightness == Brightness.dark
-                          ? SystemUiOverlayStyle.light
-                          : SystemUiOverlayStyle.dark,
+                      value: AppTheme.systemBars(Theme.of(context)),
                       child: child!,
                     ),
               ),
