@@ -1,27 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
-import 'package:guess_party/shared/widgets/error_snackbar.dart';
+import 'package:guess_party/shared/presentation/code_actions.dart';
 import 'package:share_plus/share_plus.dart';
-
-/// `ABCD2345` -> `ABCD-2345`. Anything that is not 8 characters is left alone.
-String formatFriendCode(String code) =>
-    code.length == 8 ? '${code.substring(0, 4)}-${code.substring(4)}' : code;
 
 class FriendCodeCard extends StatelessWidget {
   const FriendCodeCard({super.key, required this.code});
 
   final String code;
-
-  Future<void> _copy(BuildContext context) async {
-    final message = context.l10n.friendCodeCopied;
-    await Clipboard.setData(ClipboardData(text: formatFriendCode(code)));
-    if (!context.mounted) return;
-    ErrorSnackBar.showSuccess(context, message);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +35,7 @@ class FriendCodeCard extends StatelessWidget {
               child: InkWell(
                 key: const Key('friend-code-copy'),
                 borderRadius: shape,
-                onTap: () => _copy(context),
+                onTap: () => copyFriendCode(context, code),
                 child: Padding(
                   padding: const EdgeInsetsDirectional.symmetric(
                     horizontal: 14,

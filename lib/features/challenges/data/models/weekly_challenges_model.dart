@@ -1,3 +1,4 @@
+import 'package:guess_party/core/data/json_readers.dart';
 import 'package:guess_party/features/challenges/domain/entities/weekly_challenges.dart';
 
 class WeeklyChallengesModel extends WeeklyChallenges {
@@ -19,9 +20,9 @@ class WeeklyChallengesModel extends WeeklyChallenges {
         json['challenges'] is List &&
         json['newly_earned'] is List) {
       final weekStart = json['week_start'];
-      final seconds = _count(json['ends_in_seconds']);
-      final streak = _count(json['streak']);
-      final earnedCount = _count(json['earned_count']);
+      final seconds = wholeCount(json['ends_in_seconds']);
+      final streak = wholeCount(json['streak']);
+      final earnedCount = wholeCount(json['earned_count']);
 
       final rawChallenges = json['challenges'] as List;
       final known = <WeeklyChallenge>[];
@@ -75,8 +76,8 @@ WeeklyChallenge? _challenge(Object? raw) {
   final key = ChallengeKey.fromWireName(name);
   if (key == null) return null;
 
-  final progress = _count(raw['progress']);
-  final target = _count(raw['target']);
+  final progress = wholeCount(raw['progress']);
+  final target = wholeCount(raw['target']);
   final earned = raw['earned'];
   if (progress == null || target == null || target < 1 || earned is! bool) {
     throw const FormatException('Invalid challenge');
@@ -99,13 +100,4 @@ bool _isDate(String value) {
     int.parse(value.substring(8, 10)),
   );
   return date.toIso8601String().startsWith(value);
-}
-
-/// A whole number >= 0, whether it arrived as an int or as 3.0.
-int? _count(Object? value) {
-  if (value is! num || !value.isFinite || value != value.truncate()) {
-    return null;
-  }
-  final whole = value.toInt();
-  return whole < 0 ? null : whole;
 }

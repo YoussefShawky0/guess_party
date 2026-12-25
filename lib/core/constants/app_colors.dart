@@ -149,11 +149,6 @@ class AppColors {
     Color(0xFF14B8A6), // Teal
   ];
 
-  /// Get avatar color based on index (cycles through available colors)
-  static Color getAvatarColor(int index) {
-    return avatarColors[index % avatarColors.length];
-  }
-
   /// Returns the theme-aware colors for the current context.
   static AppColorsTheme of(BuildContext context) =>
       Theme.of(context).extension<AppColorsTheme>()!;

@@ -298,31 +298,6 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     }
   }
 
-  Future<void> loadRoomPlayers({required String roomId}) async {
-    // Guard against emitting after cubit is closed
-    if (isClosed) return;
-
-    final currentState = state;
-    final result = await _repository.getRoomPlayers(roomId: roomId);
-
-    // Check again after async operation
-    if (isClosed) return;
-
-    result.fold(
-      (failure) {
-        // Keep current waiting-room state stable on transient refresh failures.
-        if (currentState is! RoomDetailsLoaded) {
-          emit(RoomError(failure.code));
-        }
-      },
-      (players) {
-        if (currentState is RoomDetailsLoaded) {
-          emit(currentState.copyWith(players: players));
-        }
-      },
-    );
-  }
-
   Future<void> startGameSession(String roomId) async {
     if (isClosed) return;
 

@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
-import 'package:guess_party/features/game/presentation/feedback/game_feedback_listener.dart'
-    show gameFeedbackOf;
+import 'package:guess_party/shared/presentation/game_feedback.dart';
 
 /// `reward` is gold, for the one celebratory action on a screen (for example
 /// "View final leaderboard"). Use it instead of `primary`, never next to it.

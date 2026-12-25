@@ -12,13 +12,12 @@ import 'package:guess_party/features/cups/presentation/cubit/cup_cubit.dart';
 import 'package:guess_party/features/cups/presentation/cup_text.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/cup_code_card.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/cup_standing_row.dart';
-import 'package:guess_party/features/friends/presentation/views/widgets/friend_code_card.dart'
-    show formatFriendCode;
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/page_header.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/cup_stage.dart';
 import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/presentation/code_actions.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 
 part 'widgets/cup_detail_body.dart';

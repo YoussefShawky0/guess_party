@@ -1,3 +1,4 @@
+import 'package:guess_party/core/data/json_readers.dart';
 import 'package:guess_party/features/friends/data/models/friend_person_model.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_history.dart';
 
@@ -15,7 +16,7 @@ class FriendHistoryGameModel extends FriendHistoryGame {
     if (json is Map) {
       final category = json['category'];
       final comparable = json['comparable'];
-      final rounds = _count(json['shared_rounds']);
+      final rounds = wholeCount(json['shared_rounds']);
       final date = _date(json['played_at']);
       final mine = _score(json['my_score']);
       final theirs = _score(json['friend_score']);
@@ -62,14 +63,14 @@ class FriendHistoryModel extends FriendHistory {
   /// on the numbers.
   factory FriendHistoryModel.fromJson(Object? json) {
     if (json is Map && json['recent'] is List) {
-      final games = _count(json['games']);
-      final rounds = _count(json['rounds']);
-      final comparableGames = _count(json['comparable_games']);
-      final aheadMe = _count(json['ahead_me']);
-      final aheadFriend = _count(json['ahead_friend']);
-      final level = _count(json['level']);
-      final identified = _count(json['identified']);
-      final friendImposterRounds = _count(json['friend_imposter_rounds']);
+      final games = wholeCount(json['games']);
+      final rounds = wholeCount(json['rounds']);
+      final comparableGames = wholeCount(json['comparable_games']);
+      final aheadMe = wholeCount(json['ahead_me']);
+      final aheadFriend = wholeCount(json['ahead_friend']);
+      final level = wholeCount(json['level']);
+      final identified = wholeCount(json['identified']);
+      final friendImposterRounds = wholeCount(json['friend_imposter_rounds']);
       final rawDate = json['last_played_at'];
       final lastPlayedAt = rawDate == null ? null : _date(rawDate);
       final recent = [
@@ -112,15 +113,6 @@ class FriendHistoryModel extends FriendHistory {
     }
     throw const FormatException('Invalid friend history');
   }
-}
-
-/// A whole number >= 0, whether it arrived as an int or as 3.0.
-int? _count(Object? value) {
-  if (value is! num || !value.isFinite || value != value.truncate()) {
-    return null;
-  }
-  final whole = value.toInt();
-  return whole < 0 ? null : whole;
 }
 
 int? _score(Object? value) {

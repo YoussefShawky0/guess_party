@@ -60,10 +60,6 @@ class RosterController extends ChangeNotifier {
 
   List<RosterRow> get rows => List.unmodifiable(_rows);
 
-  /// The player tried to start (Start, or Done on the last row): every
-  /// problem shows now.
-  bool get attempted => _attempted;
-
   /// The problem of row [index] as the player may see it now. A duplicate
   /// shows at once; too short / too long wait until the player left the field
   /// or tried to start.
