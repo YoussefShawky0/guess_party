@@ -1277,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @authStageTitle.
   ///
   /// In en, this message translates to:
-  /// **'Who\'s the impostor?'**
+  /// **'Who\'s the imposter?'**
   String get authStageTitle;
 
   /// No description provided for @authStageSubtitle.

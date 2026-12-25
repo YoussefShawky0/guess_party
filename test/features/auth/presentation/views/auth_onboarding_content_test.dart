@@ -14,7 +14,7 @@ void main() {
     await _pump(tester, onStart: () => starts++, onLogin: () => logins++);
 
     expect(find.byKey(const Key('auth-figures')), findsOneWidget);
-    expect(find.text("Who's the impostor?"), findsOneWidget);
+    expect(find.text("Who's the imposter?"), findsOneWidget);
     expect(find.text("The crew's game. 4 to 10 players"), findsOneWidget);
     expect(find.text("What's your name?"), findsOneWidget);
     expect(find.text('Your friends will see this name'), findsOneWidget);

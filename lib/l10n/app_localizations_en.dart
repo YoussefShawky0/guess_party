@@ -657,7 +657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionEnded => 'Your session ended. Please sign in again.';
 
   @override
-  String get authStageTitle => 'Who\'s the impostor?';
+  String get authStageTitle => 'Who\'s the imposter?';
 
   @override
   String authStageSubtitle(int min, int max) {

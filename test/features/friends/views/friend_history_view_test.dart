@@ -337,7 +337,7 @@ void main() {
   testWidgets('Arabic uses the Arabic words', (tester) async {
     await _pump(tester, _data(historyJson()), locale: const Locale('ar'));
 
-    expect(find.text('أنت'), findsWidgets);
+    expect(find.text('إنت'), findsWidgets);
     expect(find.text('مين نتيجته أعلى أكتر؟'), findsOneWidget);
     expect(find.text('جيمات سوا'), findsOneWidget);
     expect(find.text('لاعبو كرة القدم'), findsOneWidget);

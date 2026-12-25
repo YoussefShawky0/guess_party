@@ -31,7 +31,7 @@ void main() {
     expect(find.text('جهاز مشترك'), findsOneWidget);
     expect(find.text('بدء اللعبة'), findsOneWidget);
     expect(find.text('Guess Party'), findsOneWidget);
-    expect(find.text('مرحبًا، زياد!'), findsOneWidget);
+    expect(find.text('أهلًا يا زياد!'), findsOneWidget);
     expect(find.text('هل أنت مستعد لاكتشاف الإمبوستر؟'), findsOneWidget);
     expect(find.text('مسكتوا الإمبوستر!'), findsOneWidget);
     expect(find.text('الترتيب'), findsOneWidget);

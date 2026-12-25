@@ -213,7 +213,7 @@
   "backToEmailLogin": "Back to email login",
   "useLegacyAccount": "Use a legacy username account",
   "sessionEnded": "Your session ended. Please sign in again.",
-  "authStageTitle": "Who's the impostor?",
+  "authStageTitle": "Who's the imposter?",
   "authStageSubtitle": "The crew's game. {min} to {max} players",
   "@authStageSubtitle": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
   "authNameHeading": "What's your name?",

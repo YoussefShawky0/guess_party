@@ -7,7 +7,7 @@ Route `/auth` (`AppRoutes.auth`), `AuthView` in
 
 | Part | What it shows |
 |---|---|
-| Stage | Blue (`stageTalk`) with rounded bottom corners, also behind the status bar, the same in both themes. Title "Who's the impostor?" (38, heavy), "The crew's game. 4 to 10 players", and the crew standing on the bottom edge |
+| Stage | Blue (`stageTalk`) with rounded bottom corners, also behind the status bar, the same in both themes. Title "Who's the imposter?" (38, heavy), "The crew's game. 4 to 10 players", and the crew standing on the bottom edge |
 | Name | "What's your name?", the field with a gold border (darker gold in the light theme) and the caption "Your friends will see this name" |
 | Footer | The main button "Let's play" and the text button "I have an account", fixed at the bottom |
 | Session ended | A quiet red banner between the stage and the name, only after the session ended |

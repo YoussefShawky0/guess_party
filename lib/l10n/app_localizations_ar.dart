@@ -12,7 +12,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appName => 'Guess Party';
 
   @override
-  String get bootstrapErrorTitle => 'تعذر تشغيل Guess Party';
+  String get bootstrapErrorTitle => 'Guess Party مش راضي يفتح';
 
   @override
   String get settings => 'الإعدادات';
@@ -73,10 +73,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountMessage =>
-      'سيؤدي ذلك إلى إزالة حسابك وبيانات اللعبة المرتبطة به نهائيًا. لا يمكن التراجع عن هذا الإجراء.';
+      'حسابك وكل بيانات لعبك هيتمسحوا خالص، ومش هتقدر ترجّعهم.';
 
   @override
-  String get deleteAccountFailed => 'تعذر حذف الحساب';
+  String get deleteAccountFailed => 'معرفناش نمسح الحساب';
 
   @override
   String get appVersion => 'إصدار التطبيق';
@@ -95,7 +95,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateAvailableMessage =>
-      'يتوفر إصدار جديد من جيس بارتي. هل تريد تحديثه الآن؟';
+      'فيه نسخة جديدة من جيس بارتي. تحب تحدّثها دلوقتي؟';
 
   @override
   String get later => 'لاحقًا';
@@ -104,7 +104,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get update => 'تحديث';
 
   @override
-  String get updateNow => 'حدّث الآن';
+  String get updateNow => 'حدّث دلوقتي';
 
   @override
   String get ok => 'حسنًا';
@@ -143,10 +143,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sharedDeviceGame => 'لعبة الجهاز المشترك';
 
   @override
-  String get preparing => 'جارٍ التحضير...';
+  String get preparing => 'بنجهّز...';
 
   @override
-  String get createRoom => 'إنشاء غرفة';
+  String get createRoom => 'اعمل غرفة';
 
   @override
   String get modeOnlineLabel => 'أونلاين';
@@ -280,20 +280,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get joinRoom => 'الانضمام إلى غرفة';
 
   @override
-  String get userNotAuthenticated => 'المستخدم غير مسجّل الدخول';
+  String get userNotAuthenticated => 'إنت مش مسجّل دخول';
 
   @override
-  String get somethingWentWrong => 'حدث خطأ ما';
+  String get somethingWentWrong => 'حصلت مشكلة';
 
   @override
-  String get hostClosedRoom =>
-      'أغلق المضيف الغرفة. ستتم العودة إلى الصفحة الرئيسية.';
+  String get hostClosedRoom => 'صاحب الغرفة قفلها. هترجع للرئيسية.';
 
   @override
-  String get roomCode => 'رمز الغرفة';
+  String get roomCode => 'كود الغرفة';
 
   @override
-  String get copyRoomCode => 'نسخ رمز الغرفة';
+  String get copyRoomCode => 'انسخ كود الغرفة';
 
   @override
   String get shareRoom => 'مشاركة الغرفة';
@@ -308,13 +307,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get online => 'متصل';
 
   @override
-  String get offline => 'غير متصل';
+  String get offline => 'مش متصل';
 
   @override
   String get startGame => 'بدء اللعبة';
 
   @override
-  String get startGameHint => 'ابدأ اللعبة عند اتصال عدد كافٍ من اللاعبين';
+  String get startGameHint => 'ابدأ لما عدد كفاية من اللاعيبة يدخل';
 
   @override
   String get onlineMode => 'اللعب عبر الإنترنت';
@@ -339,16 +338,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get login => 'تسجيل الدخول';
 
   @override
-  String get signUp => 'إنشاء حساب';
+  String get signUp => 'اعمل حساب';
 
   @override
   String get continueAsGuest => 'المتابعة كضيف';
 
   @override
-  String get email => 'البريد الإلكتروني';
+  String get email => 'الإيميل';
 
   @override
-  String get password => 'كلمة المرور';
+  String get password => 'كلمة السر';
 
   @override
   String get username => 'اسم المستخدم';
@@ -357,14 +356,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get displayName => 'الاسم الظاهر';
 
   @override
-  String get forgotPassword => 'هل نسيت كلمة المرور؟';
+  String get forgotPassword => 'نسيت كلمة السر؟';
 
   @override
-  String get resetPassword => 'إعادة تعيين كلمة المرور';
+  String get resetPassword => 'كلمة سر جديدة';
 
   @override
   String get resetPasswordPrompt =>
-      'أدخل بريدك الإلكتروني الموثّق. إذا كان الحساب موجودًا فسنرسل تعليمات الاسترداد.';
+      'اكتب إيميلك. لو عليه حساب هنبعتلك الخطوات.';
 
   @override
   String get sendLink => 'إرسال الرابط';
@@ -373,16 +372,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chooseNewPassword => 'اختر كلمة مرور جديدة';
 
   @override
-  String get updatePassword => 'تحديث كلمة المرور';
+  String get updatePassword => 'غيّر كلمة السر';
 
   @override
-  String get returnToLogin => 'العودة إلى تسجيل الدخول';
+  String get returnToLogin => 'ارجع لتسجيل الدخول';
 
   @override
   String get secureYourAccount => 'تأمين حسابك';
 
   @override
-  String get mutePlayer => 'كتم هذا اللاعب';
+  String get mutePlayer => 'اكتم اللاعب ده';
 
   @override
   String get reportMessage => 'الإبلاغ عن الرسالة';
@@ -420,7 +419,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get submitHint => 'إرسال التلميح';
 
   @override
-  String get hintInput => 'أدخل تلميحًا مفيدًا';
+  String get hintInput => 'اكتب تلميح';
 
   @override
   String voteForPlayer(String name) {
@@ -438,7 +437,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String skipPhaseConfirmation(String phase) {
-    return 'هل تريد بالتأكيد التخطي إلى $phase؟';
+    return 'متأكد إنك عايز تعدّي لـ $phase؟';
   }
 
   @override
@@ -447,13 +446,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get reconnecting => 'جارٍ إعادة الاتصال...';
+  String get reconnecting => 'بنرجّع الاتصال...';
 
   @override
   String get backOnline => 'تمت استعادة الاتصال';
 
   @override
-  String get connectionLost => 'انقطع الاتصال. جارٍ محاولة الاتصال مجددًا.';
+  String get connectionLost => 'النت قطع. بنحاول نرجّع الاتصال.';
 
   @override
   String get passDevice => 'مرّر الجهاز';
@@ -480,10 +479,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get leaderboard => 'لوحة الصدارة';
 
   @override
-  String get gameOver => 'انتهت اللعبة';
+  String get gameOver => 'اللعبة خلصت';
 
   @override
-  String get playAgain => 'العب مجددًا';
+  String get playAgain => 'العبوا تاني';
 
   @override
   String get winner => 'الفائز';
@@ -495,14 +494,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String connectedPlayersRequired(int count) {
-    return 'لا يوجد عدد كافٍ من اللاعبين المتصلين. يلزم $count على الأقل للتخطي أو التقدم.';
+    return 'اللاعيبة المتصلين مش كفاية. لازم $count على الأقل عشان نكمّل.';
   }
 
   @override
-  String get couldNotStartSafely => 'تعذر بدء اللعبة بأمان. حاول مرة أخرى.';
+  String get couldNotStartSafely => 'معرفناش نبدأ اللعبة. جرّب تاني.';
 
   @override
-  String get routeNotFound => 'الصفحة غير موجودة';
+  String get routeNotFound => 'الصفحة دي مش موجودة';
 
   @override
   String routeLabel(String route) {
@@ -510,29 +509,29 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get checkingForUpdates => 'جارٍ البحث عن تحديثات...';
+  String get checkingForUpdates => 'بندوّر على تحديثات...';
 
   @override
-  String get pleaseWait => 'يرجى الانتظار قليلًا.';
+  String get pleaseWait => 'استنى لحظة.';
 
   @override
   String get upToDate => 'التطبيق محدّث';
 
   @override
   String latestVersionMessage(String version) {
-    return 'أنت تستخدم أحدث إصدار من جيس بارتي ($version).';
+    return 'معاك أحدث نسخة من جيس بارتي ($version).';
   }
 
   @override
   String get playStoreUpdateMessage =>
-      'يتوفر إصدار أحدث من جيس بارتي على متجر Google Play.';
+      'فيه نسخة أحدث من جيس بارتي على Google Play.';
 
   @override
-  String get updateCheckFailed => 'تعذر البحث عن تحديث';
+  String get updateCheckFailed => 'معرفناش نشوف التحديثات';
 
   @override
   String get updateCheckFailedMessage =>
-      'تعذر البحث عن تحديثات الآن. حاول مرة أخرى لاحقًا.';
+      'معرفناش نشوف التحديثات دلوقتي. جرّب بعدين.';
 
   @override
   String get chooseMode => 'اختر نمط اللعب';
@@ -623,23 +622,23 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get linkRecoveryEmail => 'ربط بريد استرداد حقيقي';
+  String get linkRecoveryEmail => 'اربط إيميل حقيقي';
 
   @override
   String get secureFinishAccount => 'كمّل تأمين حسابك';
 
   @override
-  String get createAccount => 'إنشاء حساب';
+  String get createAccount => 'اعمل حساب';
 
   @override
   String get legacyAccount => 'حساب قديم';
 
   @override
-  String get welcomeBack => 'مرحبًا بعودتك';
+  String get welcomeBack => 'أهلًا بيك تاني';
 
   @override
   String get legacyAccountHelp =>
-      'استخدم هذا الخيار فقط لحساب موجود يعتمد اسم المستخدم. بعد تسجيل الدخول، اربط بريدًا حقيقيًا من الصفحة الرئيسية.';
+      'ده للحسابات القديمة اللي باسم مستخدم بس. بعد ما تدخل، اربط إيميل حقيقي من صفحة حسابك.';
 
   @override
   String get legacyUsername => 'اسم المستخدم القديم';
@@ -648,19 +647,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legacyLogin => 'دخول بالحساب القديم';
 
   @override
-  String get alreadyHaveAccount => 'لديك حساب بالفعل؟ سجّل الدخول';
+  String get alreadyHaveAccount => 'عندك حساب؟ سجّل دخول';
 
   @override
-  String get createVerifiedAccount => 'إنشاء حساب ببريد إلكتروني موثّق';
+  String get createVerifiedAccount => 'اعمل حساب بالإيميل';
 
   @override
-  String get backToEmailLogin => 'العودة إلى الدخول بالبريد';
+  String get backToEmailLogin => 'ارجع للدخول بالإيميل';
 
   @override
-  String get useLegacyAccount => 'استخدام حساب قديم باسم المستخدم';
+  String get useLegacyAccount => 'ادخل بحساب قديم باسم مستخدم';
 
   @override
-  String get sessionEnded => 'انتهت جلستك. سجّل الدخول مرة أخرى.';
+  String get sessionEnded => 'خرجت من حسابك. سجّل دخول تاني.';
 
   @override
   String get authStageTitle => 'مين الإمبوستر؟';
@@ -687,39 +686,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String welcomeUser(String username) {
-    return 'مرحبًا، $username!';
+    return 'أهلًا يا $username!';
   }
 
   @override
-  String get readyToFindImposter => 'هل أنت مستعد لاكتشاف الإمبوستر؟';
+  String get readyToFindImposter => 'جاهز تكشف الإمبوستر؟';
 
   @override
-  String get enterNewPassword => 'أدخل كلمة مرور جديدة لحسابك الموثّق.';
+  String get enterNewPassword => 'اختار كلمة سر جديدة لحسابك.';
 
   @override
-  String get newPassword => 'كلمة المرور الجديدة';
+  String get newPassword => 'كلمة السر الجديدة';
 
   @override
-  String get confirmPassword => 'تأكيد كلمة المرور';
+  String get confirmPassword => 'اكتب كلمة السر تاني';
 
   @override
-  String get passwordsDoNotMatch => 'كلمتا المرور غير متطابقتين';
+  String get passwordsDoNotMatch => 'الاتنين مش زي بعض';
 
   @override
-  String get recoveryLinkExpired => 'رابط استرداد كلمة المرور لم يعد صالحًا.';
+  String get recoveryLinkExpired =>
+      'الرابط ده مبقاش شغال. اطلب واحد جديد من صفحة الدخول.';
 
   @override
-  String get gameMode => 'نمط اللعب';
+  String get gameMode => 'طريقة اللعب';
 
   @override
-  String get noInternet =>
-      'لا يوجد اتصال بالإنترنت. تحقق من الشبكة وحاول مجددًا.';
+  String get noInternet => 'مفيش نت. شوف الشبكة وجرّب تاني.';
 
   @override
-  String get categoriesLoadFailed => 'تعذر تحميل الفئات. حاول مرة أخرى.';
+  String get categoriesLoadFailed => 'معرفناش نجيب الفئات. جرّب تاني.';
 
   @override
-  String get enterRoomCode => 'أدخل رمز الغرفة';
+  String get enterRoomCode => 'اكتب كود الغرفة';
 
   @override
   String get joinCodePageTitle => 'ادخل غرفة';
@@ -755,11 +754,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get joinCodeInvite => 'دعوة لغرفة';
 
   @override
-  String get roomNotFound => 'الغرفة غير موجودة';
+  String get roomNotFound => 'مش لاقيين الغرفة دي';
 
   @override
-  String get roomNotFoundHelp =>
-      'الغرفة غير موجودة. تحقق من الرمز وحاول مرة أخرى.';
+  String get roomNotFoundHelp => 'مش لاقيين الغرفة دي. راجع الكود وجرّب تاني.';
 
   @override
   String get waitingRoom => 'غرفة الانتظار';
@@ -815,14 +813,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get waitingStageCupChange => 'غيّر';
 
   @override
-  String get copyCode => 'نسخ الرمز';
+  String get copyCode => 'انسخ الكود';
 
   @override
-  String get shareRoomCode => 'مشاركة رمز الغرفة';
+  String get shareRoomCode => 'شارك كود الغرفة';
 
   @override
   String shareRoomMessage(String code) {
-    return 'انضم إلى غرفتي في جيس بارتي!\n\nرمز الغرفة: $code\n\nأدخل هذا الرمز في التطبيق للانضمام إلى اللعبة!';
+    return 'تعالى العب معايا في جيس بارتي!\n\nكود الغرفة: $code\n\nافتح التطبيق واكتب الكود وادخل العب معانا!';
   }
 
   @override
@@ -844,10 +842,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get enterRoomCodeValidation => 'يرجى إدخال رمز الغرفة';
+  String get enterRoomCodeValidation => 'اكتب كود الغرفة';
 
   @override
-  String get roomCodeLengthValidation => 'يجب أن يتكون رمز الغرفة من 6 أرقام';
+  String get roomCodeLengthValidation => 'الكود لازم يكون 6 أرقام';
 
   @override
   String get categoryPlaces => 'أماكن';
@@ -889,38 +887,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get leaveGameTitle => 'مغادرة اللعبة؟';
 
   @override
-  String get leaveGameMessage =>
-      'هل تريد بالتأكيد المغادرة؟ سيؤثر ذلك في اللعبة الحالية.';
+  String get leaveGameMessage => 'متأكد إنك عايز تخرج؟ ده هيأثر على اللعبة.';
 
   @override
   String get stay => 'البقاء';
 
   @override
-  String get syncingPlayer => 'جارٍ مزامنة اللاعب. حاول مرة أخرى.';
+  String get syncingPlayer => 'بنجهّز بياناتك. جرّب تاني.';
 
   @override
   String get backOnlineSynced => 'عاد الاتصال وتمت مزامنة اللعبة.';
 
   @override
-  String get loadingGame => 'جارٍ تحميل اللعبة...';
+  String get loadingGame => 'بنفتح اللعبة...';
 
   @override
-  String get waitingForPlayers => 'في انتظار اللاعبين...';
+  String get waitingForPlayers => 'مستنيين اللاعيبة...';
 
   @override
-  String get syncingRole => 'جارٍ مزامنة دورك...';
+  String get syncingRole => 'بنجيب دورك...';
 
   @override
-  String get skipHintsConfirmation => 'هل تريد بالتأكيد الانتقال إلى التصويت؟';
+  String get skipHintsConfirmation => 'متأكد إنك عايز تعدّي للتصويت؟';
 
   @override
-  String get skipVotingConfirmation => 'هل تريد بالتأكيد الانتقال إلى النتائج؟';
+  String get skipVotingConfirmation => 'متأكد إنك عايز تعدّي للنتيجة؟';
 
   @override
   String get character => 'الشخصية';
 
   @override
-  String get youAreImposter => 'أنت الإمبوستر';
+  String get youAreImposter => 'إنت الإمبوستر';
 
   @override
   String get waitingForHostLeaderboard =>
@@ -934,17 +931,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get finalLeaderboard => 'لوحة الصدارة النهائية';
 
   @override
-  String get backToHome => 'العودة إلى الرئيسية';
+  String get backToHome => 'ارجع للرئيسية';
 
   @override
   String get exitRoleReveal => 'الخروج من كشف الدور؟';
 
   @override
-  String get exitRoleRevealMessage =>
-      'هل تريد بالتأكيد الخروج؟ سيتم إلغاء اللعبة.';
+  String get exitRoleRevealMessage => 'متأكد إنك عايز تخرج؟ اللعبة هتتلغي.';
 
   @override
-  String get loadingSharedSession => 'جارٍ تحميل جلسة الجهاز المشترك...';
+  String get loadingSharedSession => 'بنفتح لعبة الجهاز المشترك...';
 
   @override
   String playerProgress(int current, int total) {
@@ -961,7 +957,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scratchToReveal => 'اخربش عشان تعرف دورك';
 
   @override
-  String get youAreThe => 'أنت';
+  String get youAreThe => 'إنت';
 
   @override
   String get imposterUpper => 'الإمبوستر!';
@@ -982,59 +978,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get revealMyRole => 'اكشف دوري';
 
   @override
-  String get unableToLoadPlayerInfo => 'تعذر تحميل معلومات اللاعبين';
+  String get unableToLoadPlayerInfo => 'معرفناش نجيب بيانات اللاعيبة';
 
   @override
-  String get cannotVoteForSelf => 'لا يمكنك التصويت لنفسك';
+  String get cannotVoteForSelf => 'مينفعش تصوّت لنفسك';
 
   @override
-  String get cannotVoteSelf => 'لا يمكنك التصويت لنفسك';
+  String get cannotVoteSelf => 'مينفعش تصوّت لنفسك';
 
   @override
-  String get finalizingResults => 'جارٍ إنهاء النتائج...';
+  String get finalizingResults => 'بنحسب النتيجة...';
 
   @override
-  String get reportReasonHint => 'أخبرنا بما حدث';
+  String get reportReasonHint => 'قولنا إيه اللي حصل';
 
   @override
   String get noMessages => 'لا توجد رسائل بعد';
 
   @override
-  String get loadingMessages => 'جارٍ التحميل...';
+  String get loadingMessages => 'بنحمّل الرسايل...';
 
   @override
   String get typeMessage => 'اكتب رسالة...';
 
   @override
-  String get pageNotFound => 'الصفحة غير موجودة';
+  String get pageNotFound => 'الصفحة دي مش موجودة';
 
   @override
-  String get gameDataUnavailable => 'بيانات اللعبة غير متاحة.';
+  String get gameDataUnavailable => 'بيانات اللعبة مش متاحة.';
 
   @override
-  String get enterUsernameShort => 'أدخل اسم المستخدم';
+  String get enterUsernameShort => 'اكتب اسمك';
 
   @override
   String get yourUsername => 'اسم المستخدم';
 
   @override
-  String get usernameRequired => 'يرجى إدخال اسم المستخدم';
+  String get usernameRequired => 'اكتب اسمك الأول';
 
   @override
-  String get usernameTooShort => 'يجب ألا يقل اسم المستخدم عن حرفين';
+  String get usernameTooShort => 'الاسم لازم يكون حرفين على الأقل';
 
   @override
-  String get noPlayersYet => 'لا يوجد لاعبون بعد';
+  String get noPlayersYet => 'لسه مفيش لاعيبة';
 
   @override
-  String get reconnectingToGame => 'جارٍ إعادة الاتصال باللعبة...';
+  String get reconnectingToGame => 'بنرجّعك للعبة...';
 
   @override
-  String get voteSubmittedWaiting => 'تم إرسال التصويت! في انتظار النتائج...';
+  String get voteSubmittedWaiting => 'صوتك وصل! مستنيين النتيجة...';
 
   @override
-  String get syncingPlayerInfoHelp =>
-      'جارٍ مزامنة معلومات اللاعب... يرجى الانتظار.';
+  String get syncingPlayerInfoHelp => 'بنجيب بيانات اللاعيبة... استنى لحظة.';
 
   @override
   String get allVotesWaitingHost => 'اكتملت الأصوات! في انتظار المضيف...';
@@ -1054,152 +1049,146 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get creatingRound => 'جارٍ إنشاء الجولة...';
+  String get creatingRound => 'بنجهّز الجولة...';
 
   @override
   String get viewFinalLeaderboard => 'عرض لوحة المتصدرين النهائية';
 
   @override
-  String get errUnknown => 'حدث خطأ ما. حاول مرة أخرى.';
+  String get errUnknown => 'حصلت مشكلة. جرّب تاني.';
 
   @override
-  String get errNetwork => 'انقطع الاتصال. جارٍ إعادة الاتصال...';
+  String get errNetwork => 'النت قطع. بنرجّع الاتصال...';
 
   @override
-  String get errUnauthorized => 'ليس لديك صلاحية للقيام بذلك.';
+  String get errUnauthorized => 'مش مسموحلك تعمل ده.';
 
   @override
-  String get errDuplicateAction => 'لقد قمت بهذا الإجراء بالفعل.';
+  String get errDuplicateAction => 'إنت عملت ده قبل كده.';
 
   @override
-  String get errInvalidInput => 'المدخلات غير صحيحة. تحقق منها وحاول مرة أخرى.';
+  String get errInvalidInput => 'فيه حاجة غلط في اللي كتبته. راجعه وجرّب تاني.';
 
   @override
-  String get errAuthRequired => 'سجّل الدخول للمتابعة.';
+  String get errAuthRequired => 'سجّل دخول عشان تكمّل.';
 
   @override
-  String get errHostRequired => 'هذا الإجراء متاح للمضيف فقط.';
+  String get errHostRequired => 'صاحب الغرفة بس اللي يقدر يعمل ده.';
 
   @override
-  String get errRoomMemberRequired =>
-      'يجب أن تكون داخل هذه الغرفة للقيام بذلك.';
+  String get errRoomMemberRequired => 'لازم تكون جوه الغرفة عشان تعمل ده.';
 
   @override
-  String get errRoomParticipantRequired => 'أنت لست لاعبًا في هذه الغرفة.';
+  String get errRoomParticipantRequired => 'إنت مش لاعب في الغرفة دي.';
 
   @override
-  String get errRoundParticipantRequired => 'أنت لا تشارك في هذه الجولة.';
+  String get errRoundParticipantRequired => 'إنت مش لاعب في الجولة دي.';
 
   @override
-  String get errRoundNotFound => 'هذه الجولة لم تعد متاحة.';
+  String get errRoundNotFound => 'الجولة دي مبقتش موجودة.';
 
   @override
-  String get errPlayerNotFound => 'تعذّر العثور على هذا اللاعب.';
+  String get errPlayerNotFound => 'مش لاقيين اللاعب ده.';
 
   @override
-  String get errRoomFull => 'هذه الغرفة ممتلئة.';
+  String get errRoomFull => 'الغرفة دي مليانة.';
 
   @override
-  String get errRoomAlreadyStarted => 'بدأت هذه الغرفة بالفعل.';
+  String get errRoomAlreadyStarted => 'اللعبة بدأت في الغرفة دي.';
 
   @override
-  String get errRoomNotActive => 'هذه الغرفة لم تعد نشطة.';
+  String get errRoomNotActive => 'الغرفة دي اتقفلت.';
 
   @override
-  String get errNotEnoughPlayers => 'لا يوجد عدد كافٍ من اللاعبين للمتابعة.';
+  String get errNotEnoughPlayers => 'عدد اللاعيبة مش كفاية عشان نكمّل.';
 
   @override
-  String get errOnlineRoomRequired =>
-      'هذا الإجراء متاح في الغرف عبر الإنترنت فقط.';
+  String get errOnlineRoomRequired => 'ده في غرف الأونلاين بس.';
 
   @override
-  String get errInvalidRoomSettings => 'إعدادات الغرفة غير صالحة.';
+  String get errInvalidRoomSettings => 'فيه حاجة غلط في إعدادات الغرفة.';
 
   @override
-  String get errInvalidStaleSeconds =>
-      'تعذّر تحديث حالة اللاعب. حاول مرة أخرى.';
+  String get errInvalidStaleSeconds => 'معرفناش نحدّث حالة اللاعب. جرّب تاني.';
 
   @override
   String get errChatRateLimited => 'تمهّل قليلًا قبل إرسال رسالة أخرى.';
 
   @override
-  String get errInvalidChatContent => 'يجب ألا تتجاوز الرسالة 500 حرف.';
+  String get errInvalidChatContent => 'الرسالة لازم تكون 500 حرف بالكتير.';
 
   @override
-  String get errInvalidReportReason =>
-      'يرجى وصف المشكلة حتى نتمكن من مراجعتها.';
+  String get errInvalidReportReason => 'اكتب المشكلة عشان نقدر نراجعها.';
 
   @override
-  String get errPlayerColumnUpdateForbidden =>
-      'هذا التعديل على اللاعب غير مسموح.';
+  String get errPlayerColumnUpdateForbidden => 'التعديل ده مش مسموح.';
 
   @override
-  String get errWrongPhase => 'هذا الإجراء غير متاح في هذه المرحلة.';
+  String get errWrongPhase => 'مينفعش تعمل ده دلوقتي.';
 
   @override
-  String get errVotesIncomplete => 'بانتظار تصويت جميع اللاعبين.';
+  String get errVotesIncomplete => 'مستنيين كل اللاعيبة يصوّتوا.';
 
   @override
-  String get errUsernameTaken => 'هذا الاسم مستخدم بالفعل. جرّب اسمًا آخر.';
+  String get errUsernameTaken => 'الاسم ده متاخد. جرّب اسم تاني.';
 
   @override
-  String get errInvalidUsername => 'هذا الاسم غير صالح. جرّب اسمًا آخر.';
+  String get errInvalidUsername => 'الاسم ده مينفعش. جرّب اسم تاني.';
 
   @override
-  String get errInvalidCredentials => 'بيانات تسجيل الدخول غير صحيحة';
+  String get errInvalidCredentials => 'الإيميل أو كلمة السر غلط';
 
   @override
   String get errEmailNotConfirmed =>
-      'يلزم تأكيد البريد الإلكتروني. تحقق من صندوق الوارد.';
+      'لازم تأكد إيميلك. شوف الرسايل اللي وصلتك.';
 
   @override
-  String get errWeakPassword => 'كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.';
+  String get errWeakPassword => 'كلمة السر ضعيفة. خليها 8 حروف على الأقل.';
 
   @override
   String get errEmailAlreadyRegistered =>
-      'يوجد حساب مسجّل بهذا البريد الإلكتروني. جرّب تسجيل الدخول.';
+      'الإيميل ده عليه حساب. جرّب تسجّل دخول.';
 
   @override
-  String get errRateLimited => 'محاولات كثيرة. حاول مرة أخرى لاحقًا.';
+  String get errRateLimited => 'محاولات كتير. جرّب بعد شوية.';
 
   @override
-  String get errInvalidEmail => 'عنوان البريد الإلكتروني غير صالح';
+  String get errInvalidEmail => 'الإيميل ده مش صح';
 
   @override
-  String get errAccountAlreadyUpgraded =>
-      'هذا الحساب يستخدم بريدًا إلكترونيًا حقيقيًا بالفعل.';
+  String get errAccountAlreadyUpgraded => 'الحساب ده مربوط بإيميل حقيقي خلاص.';
 
   @override
-  String get errChatLoadFailed => 'تعذّر تحميل المحادثة. حاول مرة أخرى.';
+  String get errChatLoadFailed => 'معرفناش نفتح الشات. جرّب تاني.';
 
   @override
-  String get errChatLoadOlderFailed => 'تعذّر تحميل الرسائل الأقدم.';
+  String get errChatLoadOlderFailed => 'معرفناش نجيب الرسايل القديمة.';
 
   @override
-  String get errChatSendFailed => 'تعذّر إرسال الرسالة. حاول مرة أخرى.';
+  String get errChatSendFailed => 'الرسالة متبعتتش. جرّب تاني.';
 
   @override
-  String get errChatMuteFailed => 'تعذّر تحديث إعداد الكتم.';
+  String get errChatMuteFailed => 'معرفناش نغيّر الكتم.';
 
   @override
   String get errChatConnectionInterrupted => 'انقطع الاتصال بالمحادثة.';
 
   @override
-  String get errReportFailed => 'تعذّر إرسال البلاغ.';
+  String get errReportFailed => 'البلاغ متبعتش.';
 
   @override
   String get errEmailVerificationRequired =>
-      'تحقق من بريدك الإلكتروني لتأكيد حسابك، ثم سجّل الدخول.';
+      'افتح إيميلك وأكد حسابك، وبعدها سجّل دخول.';
 
   @override
   String get errPasswordResetRequested =>
-      'إذا كان هناك حساب بهذا البريد الإلكتروني، فقد أرسلنا رابط إعادة تعيين كلمة المرور.';
+      'لو الإيميل ده عليه حساب، هتلاقي عليه رابط لكلمة سر جديدة.';
 
   @override
   String get errAccountUpgradeComplete => 'تمت ترقية حسابك بنجاح.';
 
   @override
-  String get errReportSubmitted => 'تم إرسال البلاغ للمراجعة.';
+  String get errReportSubmitted => 'البلاغ وصل وهنراجعه.';
 
   @override
   String playerLeftGame(String name) {
@@ -1213,7 +1202,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String playerIsNowHost(String name) {
-    return '$name أصبح المضيف الآن';
+    return '$name بقى صاحب الغرفة';
   }
 
   @override
@@ -1431,7 +1420,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get avatarSaveFailed => 'تعذّر حفظ صورتك. حاول مرة أخرى.';
+  String get avatarSaveFailed => 'معرفناش نحفظ صورتك. جرّب تاني.';
 
   @override
   String get friendsTitle => 'الأصحاب';
@@ -1606,7 +1595,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get friendHistoryTitle => 'تاريخكم سوا';
 
   @override
-  String get friendHistoryYou => 'أنت';
+  String get friendHistoryYou => 'إنت';
 
   @override
   String friendHistoryOpenLabel(String name) {
