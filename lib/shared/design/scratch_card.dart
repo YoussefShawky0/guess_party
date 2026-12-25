@@ -134,7 +134,7 @@ class _ScratchCardState extends State<ScratchCard> {
 }
 
 class _CoverPainter extends CustomPainter {
-  static const _ink = Color(0xFF5B6472);
+  static const _ink = Color(0xFF1E2A3D);
 
   final List<Offset?> strokes;
   final double brushRadius;

@@ -60,12 +60,6 @@ void _showDeleteError(BuildContext context, String message) {
       title: context.l10n.deleteAccountFailed,
       message: context.l10n.errorWithMessage(message),
       messageSize: 14,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(context.l10n.ok),
-        ),
-      ],
     ),
   );
 }

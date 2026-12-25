@@ -7,6 +7,7 @@ import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 import 'round_countdown.dart';
 import 'round_rules.dart';
@@ -84,11 +85,24 @@ class SharedHintsView extends StatelessWidget {
                     width:
                         (constraints.maxWidth - spacing.sm * (columns - 1)) /
                         columns,
-                    child: _Speaker(player: player, starts: index == 0),
+                    child: _Speaker(
+                      player: player,
+                      starts: index == 0,
+                      size: columns < 5 ? 56 : 44,
+                    ),
                   ),
               ],
             ),
           ),
+          // More players need the room themselves.
+          if (order.length <= 5) ...[
+            SizedBox(height: spacing.xl),
+            Image.asset(
+              'assets/images/crew/group.png',
+              height: 104,
+              excludeFromSemantics: true,
+            ),
+          ],
         ],
       ),
       action: GameButton(
@@ -100,10 +114,15 @@ class SharedHintsView extends StatelessWidget {
 }
 
 class _Speaker extends StatelessWidget {
-  const _Speaker({required this.player, required this.starts});
+  const _Speaker({
+    required this.player,
+    required this.starts,
+    required this.size,
+  });
 
   final Player player;
   final bool starts;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -118,12 +137,12 @@ class _Speaker extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(
                 color: starts ? AppColors.rewardGold : Colors.transparent,
-                width: 2,
+                width: 3,
               ),
             ),
             child: PlayerAvatar(
               name: player.username,
-              size: 40,
+              size: size,
               avatarId: AvatarCatalog.resolve(
                 player.avatarId,
                 seed: player.userId,
@@ -136,9 +155,26 @@ class _Speaker extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
+            style: softText(
+              context,
+              size: 15,
+              weight: 600,
+              color: AppColors.of(context).textPrimary,
+            ),
           ),
           if (starts)
-            Text(context.l10n.roundStarts, textAlign: TextAlign.center),
+            Text(
+              context.l10n.roundStarts,
+              textAlign: TextAlign.center,
+              style: softText(
+                context,
+                size: 13,
+                weight: 600,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.rewardGold
+                    : AppColors.warningDark,
+              ),
+            ),
         ],
       ),
     );

@@ -202,9 +202,7 @@ class _HomeViewState extends State<HomeView>
             ],
           ),
         ),
-        // In the middle of whatever room is left above the bar.
-        SliverFillRemaining(
-          hasScrollBody: false,
+        SliverToBoxAdapter(
           child: Center(
             child: TextButton(
               key: const Key('home-how-to-play-button'),

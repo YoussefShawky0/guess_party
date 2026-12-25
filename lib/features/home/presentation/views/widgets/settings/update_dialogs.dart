@@ -54,12 +54,6 @@ void _showUpToDateDialog(BuildContext context, String appVersion) {
       ),
       title: context.l10n.upToDate,
       message: context.l10n.latestVersionMessage(appVersion),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(context.l10n.ok),
-        ),
-      ],
     ),
   );
 }
@@ -122,12 +116,6 @@ void _showUpdateErrorDialog(BuildContext context) {
       ),
       title: context.l10n.updateCheckFailed,
       message: context.l10n.updateCheckFailedMessage,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(context.l10n.ok),
-        ),
-      ],
     ),
   );
 }

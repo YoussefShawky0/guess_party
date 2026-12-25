@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 
 /// The shell every confirmation or notice dialog shares: a heavy title with
@@ -11,14 +13,16 @@ class GameDialog extends StatelessWidget {
     super.key,
     required this.title,
     required this.message,
-    required this.actions,
+    this.actions,
     this.icon,
     this.messageSize = 16,
   });
 
   final String title;
   final String message;
-  final List<Widget> actions;
+
+  /// Null: the dialog only tells something, so one wide OK button closes it.
+  final List<Widget>? actions;
 
   /// Small decoration in front of the title; screen readers skip it.
   final Widget? icon;
@@ -53,7 +57,18 @@ class GameDialog extends StatelessWidget {
           color: colors.textSecondary,
         ),
       ),
-      actions: actions,
+      actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+      actions:
+          actions ??
+          [
+            SizedBox(
+              width: double.maxFinite,
+              child: GameButton(
+                label: context.l10n.ok,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ],
     );
   }
 }

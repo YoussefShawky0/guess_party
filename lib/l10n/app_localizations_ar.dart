@@ -146,7 +146,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get preparing => 'بنجهّز...';
 
   @override
-  String get createRoom => 'اعمل غرفة';
+  String get createRoom => 'افتح غرفة';
 
   @override
   String get modeOnlineLabel => 'أونلاين';
@@ -277,7 +277,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sameGroupForgetSemantics => 'امسح الشلة المحفوظة';
 
   @override
-  String get joinRoom => 'الانضمام إلى غرفة';
+  String get joinRoom => 'ادخل بكود';
 
   @override
   String get userNotAuthenticated => 'إنت مش مسجّل دخول';
@@ -310,7 +310,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get startGameHint => 'ابدأ لما عدد كفاية من اللاعيبة يدخل';
 
   @override
-  String get maxPlayers => 'الحد الأقصى للاعيبة';
+  String get maxPlayers => 'أقصى عدد لاعيبة';
 
   @override
   String get rounds => 'الجولات';
@@ -409,7 +409,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get imposter => 'الإمبوستر';
 
   @override
-  String get leaderboard => 'لوحة الصدارة';
+  String get leaderboard => 'الترتيب';
 
   @override
   String get gameOver => 'اللعبة خلصت';
@@ -418,7 +418,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get playAgain => 'العبوا تاني';
 
   @override
-  String get winner => 'الفائز';
+  String get winner => 'الكسبان';
 
   @override
   String scorePoints(int score) {
@@ -587,7 +587,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'الرابط ده مبقاش شغال. اطلب واحد جديد من صفحة الدخول.';
 
   @override
-  String get gameMode => 'طريقة اللعب';
+  String get gameMode => 'هتلعبوا إزاي؟';
 
   @override
   String get noInternet => 'مفيش نت. شوف الشبكة وجرّب تاني.';
@@ -712,16 +712,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryAnimals => 'حيوانات';
 
   @override
-  String get categoryFootballPlayers => 'لاعبو كرة القدم';
+  String get categoryFootballPlayers => 'لاعيبة الكورة';
 
   @override
   String get categoryIslamicFigures => 'شخصيات إسلامية';
 
   @override
-  String get categoryDailyProducts => 'منتجات يومية';
+  String get categoryDailyProducts => 'حاجات البيت';
 
   @override
-  String get categoryFoods => 'أطعمة';
+  String get categoryFoods => 'أكلات';
 
   @override
   String get categoryProfessions => 'مهن';
@@ -1197,7 +1197,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get badgeChampionName => 'البطل';
 
   @override
-  String get badgeChampionDescription => 'فوز في 10 جيمات';
+  String get badgeChampionDescription => 'اكسب 10 جيمات';
 
   @override
   String get badgeMasterOfDisguiseName => 'أستاذ التخفي';
@@ -1220,7 +1220,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dismiss => 'إخفاء';
+  String get dismiss => 'اخفيها';
 
   @override
   String get guestLogoutWarning =>
@@ -1233,10 +1233,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logoutAnyway => 'سجّل خروج برضه';
 
   @override
-  String get syncingYourPlayer => 'بنزامن بيانات لاعبك...';
+  String get syncingYourPlayer => 'بنجهّز بياناتك...';
 
   @override
-  String get chooseAvatar => 'اختر صورتك';
+  String get chooseAvatar => 'اختار صورتك';
 
   @override
   String get changeAvatar => 'غيّر صورتك';
@@ -1689,10 +1689,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errCupLimitReached =>
-      'إنت في 5 كاسات شغالة بالفعل. اخرج من واحد أو استنى لما واحد يخلص.';
+      'إنت في 5 كاسات شغالة خلاص. اخرج من واحد أو استنى لما واحد يخلص.';
 
   @override
-  String get errCupFull => 'الكاس ده فيه 12 عضو بالفعل.';
+  String get errCupFull => 'الكاس ده كمل 12 عضو.';
 
   @override
   String get errCupNotFound =>
@@ -1700,7 +1700,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errCupRoomLocked =>
-      'المضيف بس هو اللي يقدر يختار الكاس، وطول ما الغرفة لسه مستنية.';
+      'صاحب الغرفة بس اللي يقدر يختار الكاس، وقبل ما اللعبة تبدأ.';
 
   @override
   String get cupsTitle => 'الكاسات';
@@ -1899,7 +1899,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cupLeaveBody =>
-      'النتايج اللي اتسجلت بالفعل هتفضل وتتحسب. تقدر تنضم تاني بالكود طول ما الكاس شغال.';
+      'النتايج اللي اتسجلت هتفضل وتتحسب. تقدر تنضم تاني بالكود طول ما الكاس شغال.';
 
   @override
   String get cupLeftNotice => 'خرجت من الكاس';
@@ -2078,7 +2078,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lockedAvatarBuyHint(String pack) {
-    return 'بيشتري $pack';
+    return 'بييجي مع $pack';
   }
 
   @override
@@ -2093,7 +2093,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'مفيش إعلان متاح دلوقتي. جرّب تاني بعد شوية.';
 
   @override
-  String get lockedAvatarClose => 'إغلاق';
+  String get lockedAvatarClose => 'اقفل';
 
   @override
   String get avatarTrialOver => 'الـ24 ساعة بتوع الأفاتار ده خلصوا.';
@@ -2105,7 +2105,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get removeAdsLine => 'شيل الإعلانات';
 
   @override
-  String get removeAdsLineHide => 'إخفاء';
+  String get removeAdsLineHide => 'اخفيها';
 
   @override
   String get secureHeroTitle => 'احفظ حسابك';

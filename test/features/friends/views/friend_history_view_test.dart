@@ -340,7 +340,7 @@ void main() {
     expect(find.text('إنت'), findsWidgets);
     expect(find.text('مين نتيجته أعلى أكتر؟'), findsOneWidget);
     expect(find.text('جيمات سوا'), findsOneWidget);
-    expect(find.text('لاعبو كرة القدم'), findsOneWidget);
+    expect(find.text('لاعيبة الكورة'), findsOneWidget);
     expect(
       _textOf(tester, const Key('friend-history-identified')),
       contains('3 من 5 مرات'),
