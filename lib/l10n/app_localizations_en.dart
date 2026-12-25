@@ -2373,6 +2373,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeInviteEnter => 'Enter';
 
   @override
+  String get lampTurnOff => 'Turn the lamp off';
+
+  @override
+  String get lampTurnOn => 'Turn the lamp on';
+
+  @override
   String homeCupLastDay(String name) {
     return 'Last day of $name!';
   }

@@ -2430,6 +2430,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeInviteEnter => 'ادخل';
 
   @override
+  String get lampTurnOff => 'اطفي اللمبة';
+
+  @override
+  String get lampTurnOn => 'نوّر اللمبة';
+
+  @override
   String homeCupLastDay(String name) {
     return 'آخر يوم في $name!';
   }

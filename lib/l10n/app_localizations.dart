@@ -3962,6 +3962,18 @@ abstract class AppLocalizations {
   /// **'Enter'**
   String get homeInviteEnter;
 
+  /// No description provided for @lampTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the lamp off'**
+  String get lampTurnOff;
+
+  /// No description provided for @lampTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the lamp on'**
+  String get lampTurnOn;
+
   /// No description provided for @homeCupLastDay.
   ///
   /// In en, this message translates to:
