@@ -19,6 +19,7 @@ class _FakeRepo implements RoomRepository {
   final StreamController<List<RoomInvite>> invites =
       StreamController<List<RoomInvite>>();
   Failure? respondFailure;
+  Completer<void>? responseGate;
   bool respondReturnsNull = false;
   final List<(String, bool)> responses = [];
 
@@ -34,6 +35,7 @@ class _FakeRepo implements RoomRepository {
     required bool accept,
   }) async {
     responses.add((roomId, accept));
+    await responseGate?.future;
     if (respondFailure case final failure?) return Left(failure);
     if (!accept || respondReturnsNull) return const Right(null);
     const room = RoomModel(
@@ -138,6 +140,24 @@ void main() {
     expect(repo.responses, [('new-room', true)]);
     await sub.cancel();
   });
+
+  test(
+    'new invite and repeated accept cannot overlap the active accept',
+    () async {
+      final gate = repo.responseGate = Completer<void>();
+      repo.invites.add([invite()]);
+      await pump();
+      final first = cubit.accept();
+      final repeated = cubit.accept();
+      repo.invites.add([invite(roomId: 'another-room')]);
+      await pump();
+      final overlapping = cubit.accept();
+      gate.complete();
+      await Future.wait([first, repeated, overlapping]);
+      expect(repo.responses, [('new-room', true)]);
+      expect(cubit.state, const RematchJoined('new-room'));
+    },
+  );
 
   test('accept failure emits failed and the card does not return', () async {
     repo.respondFailure = const ServerFailure(

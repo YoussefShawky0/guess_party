@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/failures.dart';
@@ -78,6 +80,34 @@ void main() {
     expect(repository.getGameStateCalls, 1);
     expect(cubit.state, isA<GameError>());
     expect((cubit.state as GameError).code, AppErrorCode.roomNotFound);
+  });
+
+  test('closing cancels the pending retry timer immediately', () async {
+    const backoff = Duration(minutes: 1);
+    cubit = buildCubit(const [backoff]);
+    repository.getGameStateFailures.add(_networkFailure);
+
+    Timer? retryTimer;
+    final loading = runZoned(
+      load,
+      zoneSpecification: ZoneSpecification(
+        createTimer: (_, parent, zone, duration, callback) {
+          final timer = parent.createTimer(zone, duration, callback);
+          if (duration == backoff) retryTimer = timer;
+          return timer;
+        },
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(retryTimer?.isActive, isTrue);
+    await cubit.close();
+    try {
+      expect(retryTimer?.isActive, isFalse);
+      await loading;
+      expect(repository.getGameStateCalls, 1);
+    } finally {
+      retryTimer?.cancel();
+    }
   });
 
   test(

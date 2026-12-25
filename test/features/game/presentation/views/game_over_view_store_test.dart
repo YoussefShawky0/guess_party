@@ -1,3 +1,5 @@
+import '../../../../helpers/critical_layout.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -102,6 +104,7 @@ Future<_Run> _pump(
   double textScale = 1,
   Size size = const Size(360, 640),
   bool host = false,
+  List<Player>? players,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -114,7 +117,7 @@ Future<_Run> _pump(
       GoRoute(
         path: '/over',
         builder: (_, __) => GameOverView(
-          players: host ? _fourPlayers : _players,
+          players: players ?? (host ? _fourPlayers : _players),
           playerScores: _scores,
           adService: adService,
           storeService: store,
@@ -166,6 +169,36 @@ final _line = find.byKey(const Key('game-over-remove-ads'));
 final _home = find.byKey(const Key('game-over-home'));
 
 void main() {
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets('critical layout $size at $scale in ${locale.languageCode}', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        host: true,
+        locale: locale,
+        textScale: scale,
+        size: size,
+        players: [
+          for (var i = 0; i < 10; i++)
+            Player(
+              id: 'p$i',
+              roomId: 'r1',
+              userId: 'u${i + 1}',
+              username: wideName,
+              score: 0,
+              isHost: i == 0,
+              isOnline: true,
+            ),
+        ],
+      );
+      if (_home.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(_home, 300);
+      }
+      await expectReachableAction(tester, _home, size);
+    });
+  }
+
   setUpAll(loadGameFonts);
   setUp(GameOverRemoveAdsLine.resetSession);
   tearDown(GameOverRemoveAdsLine.resetSession);

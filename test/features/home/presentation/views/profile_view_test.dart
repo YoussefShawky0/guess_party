@@ -1,3 +1,5 @@
+import '../../../../helpers/critical_layout.dart';
+
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
@@ -252,6 +254,25 @@ Future<void> _tapLocked(WidgetTester tester, String id) async {
 }
 
 void main() {
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets('critical layout $size at $scale in ${locale.languageCode}', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        user: _user(name: wideName),
+        locale: locale,
+        textScale: scale,
+        size: size,
+      );
+      await expectReachableAction(
+        tester,
+        find.byKey(const Key('profile-avatar-edit')),
+        size,
+      );
+    });
+  }
+
   setUpAll(loadGameFonts);
 
   group('rows', () {

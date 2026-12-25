@@ -33,6 +33,7 @@ class RoundInfo extends Equatable {
   final Map<String, String?> playerVotes; // voterId -> votedPlayerId
   final int submittedVoteCount;
   final int requiredVoteCount;
+  final int? revision;
 
   const RoundInfo({
     required this.id,
@@ -48,6 +49,7 @@ class RoundInfo extends Equatable {
     required this.playerVotes,
     this.submittedVoteCount = 0,
     this.requiredVoteCount = 0,
+    this.revision,
   });
 
   bool isImposter(String playerId) => playerId == imposterPlayerId;
@@ -103,6 +105,7 @@ class RoundInfo extends Equatable {
     Map<String, String?>? playerVotes,
     int? submittedVoteCount,
     int? requiredVoteCount,
+    int? revision,
   }) {
     return RoundInfo(
       id: id ?? this.id,
@@ -122,6 +125,7 @@ class RoundInfo extends Equatable {
       playerVotes: playerVotes ?? this.playerVotes,
       submittedVoteCount: submittedVoteCount ?? this.submittedVoteCount,
       requiredVoteCount: requiredVoteCount ?? this.requiredVoteCount,
+      revision: revision ?? this.revision,
     );
   }
 
@@ -140,5 +144,6 @@ class RoundInfo extends Equatable {
     playerVotes,
     submittedVoteCount,
     requiredVoteCount,
+    revision,
   ];
 }

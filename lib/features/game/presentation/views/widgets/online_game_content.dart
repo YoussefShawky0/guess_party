@@ -49,7 +49,28 @@ class OnlineGameContent extends StatefulWidget {
   State<OnlineGameContent> createState() => _OnlineGameContentState();
 }
 
-class _OnlineGameContentState extends State<OnlineGameContent> {
+class _OnlineGameContentState extends State<OnlineGameContent>
+    with WidgetsBindingObserver {
+  bool _needsRevealAfterBackground = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) return;
+    setState(() => _needsRevealAfterBackground = true);
+  }
+
   /// Below this height (in logical pixels) the hints screen is in its tight
   /// layout. A 640 px phone without the keyboard has about 600.
   static const double _compactBelowHeight = 500;
@@ -171,10 +192,18 @@ class _OnlineGameContentState extends State<OnlineGameContent> {
           ) ??
           '',
       compact: compact,
-      hidden: _hiddenRoundId == round.id,
-      onToggle: () => setState(
-        () => _hiddenRoundId = _hiddenRoundId == round.id ? null : round.id,
-      ),
+      hidden: _needsRevealAfterBackground || _hiddenRoundId == round.id,
+      onToggle: () {
+        final lifecycle = WidgetsBinding.instance.lifecycleState;
+        if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+        setState(() {
+          _hiddenRoundId =
+              _needsRevealAfterBackground || _hiddenRoundId == round.id
+              ? null
+              : round.id;
+          _needsRevealAfterBackground = false;
+        });
+      },
     );
   }
 }
