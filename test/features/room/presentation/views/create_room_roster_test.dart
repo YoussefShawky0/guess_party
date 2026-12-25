@@ -45,7 +45,7 @@ void main() {
       tester,
     ) async {
       await pumpCreateRoom(tester);
-      await tester.tap(find.byKey(const Key('mode-local')));
+      await tapSharedMode(tester);
       await tester.pump();
       expect(find.text('Next: who is playing?'), findsWidgets);
       await tapPrimary(tester);
@@ -114,7 +114,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('mode-online')));
       await tester.pump();
-      await tester.tap(find.byKey(const Key('mode-local')));
+      await tapSharedMode(tester);
       await tester.pump();
       await tapPrimary(tester);
       await tester.pumpAndSettle();

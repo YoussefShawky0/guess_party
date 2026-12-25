@@ -7,6 +7,8 @@ import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/setup_tiles.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
+import 'package:guess_party/features/room/presentation/views/widgets/category_table_scene.dart';
+
 import 'create_room_test_support.dart';
 
 const _rounds = 'setup-rounds';
@@ -23,7 +25,7 @@ void main() {
       await pumpCreateRoom(tester);
 
       expect(tileValue(tester, _rounds), '5');
-      expect(tileValue(tester, _hint), '5 minutes');
+      expect(tileValue(tester, _hint), '5 min');
       expect(tileValue(tester, _players), 'Up to 10');
       for (final label in ['Rounds', 'Hint time', 'Players']) {
         expect(find.text(label), findsOneWidget);
@@ -52,7 +54,7 @@ void main() {
 
     testWidgets('Shared device has two tiles and no players', (tester) async {
       await pumpCreateRoom(tester);
-      await tester.tap(find.byKey(const Key('mode-local')));
+      await tapSharedMode(tester);
       await tester.pump();
 
       expect(find.byKey(const Key(_rounds)), findsOneWidget);
@@ -123,13 +125,16 @@ void main() {
       tester,
     ) async {
       await pumpCreateRoom(tester, size: const Size(320, 700), textScale: 1.3);
-      Rect hint() => tester.getRect(find.byKey(const Key(_hint)));
+      // Measured inside the page: opening the tile scrolls to it.
+      Rect hint() => tester
+          .getRect(find.byKey(const Key(_hint)))
+          .shift(-tester.getTopLeft(find.byType(CategoryTableScene)));
       final before = hint();
       await openTile(tester, _hint);
       await tester.tap(_hintChip(900));
       await tester.pumpAndSettle();
       await closeSheet(tester);
-      expect(tileValue(tester, _hint), '15 minutes');
+      expect(tileValue(tester, _hint), '15 min');
       expect(hint().topLeft, before.topLeft);
       expect(hint().width, before.width);
     });
@@ -259,7 +264,7 @@ void main() {
       await tester.pump();
       expect(isSelected(tester, _hintChip(420)), isTrue);
       expect(isSelected(tester, _hintChip(300)), isFalse);
-      expect(tileValue(tester, _hint), '7 minutes', reason: 'live');
+      expect(tileValue(tester, _hint), '7 min', reason: 'live');
       await closeSheet(tester);
       await tapPrimary(tester);
       expect(rig.cubit.created.single['duration'], 420);
@@ -474,7 +479,7 @@ void main() {
               textScale: scale,
             );
             if (!online) {
-              await tester.tap(find.byKey(const Key('mode-local')));
+              await tapSharedMode(tester);
               await tester.pump();
             }
             final ids = [_rounds, _hint, if (online) _players];

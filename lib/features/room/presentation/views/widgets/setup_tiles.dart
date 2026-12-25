@@ -15,6 +15,7 @@ class SetupTileSpec {
     required this.label,
     required this.value,
     required this.possible,
+    this.spokenValue,
     this.onTap,
   });
 
@@ -22,6 +23,9 @@ class SetupTileSpec {
   final String id;
   final String label;
   final String value;
+
+  /// What a screen reader says when [value] is shortened to fit.
+  final String? spokenValue;
 
   /// Every text [value] can be, so that the layout does not change when a
   /// value does.
@@ -127,7 +131,7 @@ class _SetupTile extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       label: spec.label,
-      value: spec.value,
+      value: spec.spokenValue ?? spec.value,
       excludeSemantics: true,
       onTap: onTap,
       child: Material(

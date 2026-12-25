@@ -48,7 +48,7 @@ void main() {
           isFalse,
         );
 
-        await tester.tap(find.byKey(const Key('mode-local')));
+        await tapSharedMode(tester);
         await tester.pump();
         expect(
           isSelected(tester, find.byKey(const Key('mode-online'))),
@@ -71,7 +71,7 @@ void main() {
         findsNothing,
       );
 
-      await tester.tap(find.byKey(const Key('mode-local')));
+      await tapSharedMode(tester);
       await tester.pump();
       expect(
         find.descendant(
@@ -94,12 +94,12 @@ void main() {
     testWidgets('is written in Arabic too', (tester) async {
       await pumpCreateRoom(tester, locale: const Locale('ar'));
       expect(find.text('أونلاين'), findsOneWidget);
-      expect(find.text('جهاز مشترك'), findsOneWidget);
+      expect(find.text('موبايل واحد'), findsOneWidget);
       expect(
         find.text('كل واحد من موبايله. من 4 لـ 10 لاعيبة.'),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const Key('mode-local')));
+      await tapSharedMode(tester);
       await tester.pump();
       expect(find.text('موبايل واحد بيلف عليكم. لازم نت.'), findsOneWidget);
       expect(find.text('التالي: مين هيلعب؟'), findsWidgets);

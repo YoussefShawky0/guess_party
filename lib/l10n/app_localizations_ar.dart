@@ -140,7 +140,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get game => 'اللعبة';
 
   @override
-  String get sharedDeviceGame => 'لعبة الجهاز المشترك';
+  String get sharedDeviceGame => 'لعبة على موبايل واحد';
 
   @override
   String get preparing => 'بنجهّز...';
@@ -152,7 +152,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modeOnlineLabel => 'أونلاين';
 
   @override
-  String get modeSharedLabel => 'جهاز مشترك';
+  String get modeSharedLabel => 'موبايل واحد';
 
   @override
   String get modeOnlineHint => 'كل واحد من موبايله. من 4 لـ 10 لاعيبة.';
@@ -211,7 +211,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String hintTimeChip(int count) {
-    return '$count د';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -517,10 +526,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get howPlayOnlineBody => 'كل واحد من موبايله';
 
   @override
-  String get howPlayShared => 'جهاز مشترك';
+  String get howPlayShared => 'موبايل واحد';
 
   @override
-  String get howPlaySharedBody => 'موبايل واحد بيلف';
+  String get howPlaySharedBody => 'بيلف عليكم كلكم';
 
   @override
   String get howPlayAction => 'يلا نلعب';
@@ -811,7 +820,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exitRoleRevealMessage => 'متأكد إنك عايز تخرج؟ اللعبة هتتلغي.';
 
   @override
-  String get loadingSharedSession => 'بنفتح لعبة الجهاز المشترك...';
+  String get loadingSharedSession => 'بنفتح اللعبة على موبايل واحد...';
 
   @override
   String playerProgress(int current, int total) {

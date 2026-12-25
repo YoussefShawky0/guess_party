@@ -282,10 +282,12 @@ void main() {
       );
       await tester.pump();
       final scrollable = tester.state<ScrollableState>(
-        find.descendant(
-          of: find.byKey(const ValueKey('create-room-step-1')),
-          matching: find.byType(Scrollable),
-        ),
+        find
+            .descendant(
+              of: find.byKey(const ValueKey('create-room-step-1')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       expect(scrollable.position.pixels, greaterThan(0));
       expect(tester.getRect(back), before);
@@ -389,7 +391,7 @@ void main() {
     // The bar itself spans the screen.
     expect(_bar(tester).width, 1000);
 
-    await tester.tap(find.byKey(const Key('mode-local')));
+    await tapSharedMode(tester);
     await tester.pump();
     await tapPrimary(tester);
     await tester.pumpAndSettle();
@@ -403,7 +405,7 @@ void main() {
       tester,
     ) async {
       await pumpCreateRoom(tester, size: const Size(360, 640), keyboard: 280);
-      await tester.tap(find.byKey(const Key('mode-local')));
+      await tapSharedMode(tester);
       await tester.pump();
       await tapPrimary(tester);
       await tester.pumpAndSettle();

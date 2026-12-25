@@ -202,8 +202,9 @@ class CreateRoomStepOne extends StatelessWidget {
       SetupTileSpec(
         id: 'setup-hint-time',
         label: l10n.createHintTile,
-        value: l10n.hintTimeFull(draft.hintSeconds ~/ 60),
-        possible: hintMinutes.map(l10n.hintTimeFull).toList(),
+        value: l10n.hintTimeChip(draft.hintSeconds ~/ 60),
+        spokenValue: l10n.hintTimeFull(draft.hintSeconds ~/ 60),
+        possible: hintMinutes.map(l10n.hintTimeChip).toList(),
         onTap: open(showHintTimeSheet),
       ),
       if (online)

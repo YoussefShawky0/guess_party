@@ -47,7 +47,7 @@ void main() {
       expect(store.loads, ['u1']);
       expect(isSelected(tester, find.byKey(const Key('mode-local'))), isTrue);
       expect(_rounds(tester), '4');
-      expect(_hint(tester), '10 minutes');
+      expect(_hint(tester), '10 min');
       expect(chosen(tester), 'foods');
       expect(find.text('Next: who is playing?'), findsWidgets);
     });
@@ -59,7 +59,7 @@ void main() {
       await tester.tap(find.byKey(const Key('mode-online')));
       await tester.pump();
       expect(_rounds(tester), '7');
-      expect(_hint(tester), '7 minutes');
+      expect(_hint(tester), '7 min');
       expect(chosen(tester), 'animals', reason: 'its own');
       expect(tileValue(tester, 'setup-players'), 'Up to 6');
 
@@ -68,7 +68,7 @@ void main() {
         await tester.pump();
       });
       await choose(tester, 'places');
-      await tester.tap(find.byKey(const Key('mode-local')));
+      await tapSharedMode(tester);
       await tester.pump();
 
       expect(_rounds(tester), '4', reason: 'Shared kept its own rounds');
@@ -102,7 +102,7 @@ void main() {
       await tester.tap(find.byKey(const Key('mode-online')));
       await tester.pump();
       expect(chosen(tester), 'animals', reason: 'online remembers its own');
-      await tester.tap(find.byKey(const Key('mode-local')));
+      await tapSharedMode(tester);
       await tester.pump();
       expect(chosen(tester), 'foods');
     });
@@ -195,7 +195,7 @@ void main() {
 
       expect(find.text('Play Again'), findsOneWidget);
       expect(_rounds(tester), '7');
-      expect(_hint(tester), '7 minutes');
+      expect(_hint(tester), '7 min');
       expect(chosen(tester), 'foods');
       expect(isSelected(tester, find.byKey(const Key('mode-online'))), isTrue);
       expect(tileValue(tester, 'setup-players'), 'Up to 6');
@@ -431,7 +431,7 @@ void main() {
       expect(cubit.created.single['mode'], 'online');
 
       // Still unlocked: the answer has not come yet.
-      await tester.tap(find.byKey(const Key('mode-local')));
+      await tapSharedMode(tester);
       await tester.pump();
       expect(
         find.byKey(const Key('setup-players')),

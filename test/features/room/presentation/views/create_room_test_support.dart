@@ -446,6 +446,14 @@ String tileValue(WidgetTester tester, String id) => tester
     )
     .data!;
 
+/// Switches the page to Shared-Device; small screens must scroll to it.
+Future<void> tapSharedMode(WidgetTester tester) async {
+  final mode = find.byKey(const Key('mode-local'));
+  await tester.ensureVisible(mode);
+  await tester.pump();
+  await tester.tap(mode);
+}
+
 /// Opens the sheet behind a setup tile.
 Future<void> openTile(WidgetTester tester, String id) async {
   await tester.ensureVisible(find.byKey(Key(id)));
@@ -455,6 +463,8 @@ Future<void> openTile(WidgetTester tester, String id) async {
 }
 
 Future<void> closeSheet(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(const Key('setup-sheet-ok')));
+  await tester.pump();
   await tester.tap(find.byKey(const Key('setup-sheet-ok')));
   await tester.pumpAndSettle();
 }
@@ -476,7 +486,7 @@ Future<void> typeNames(WidgetTester tester, List<String> names) async {
 
 /// Online in step 1, then Shared and on to step 2.
 Future<void> goToRoster(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('mode-local')));
+  await tapSharedMode(tester);
   await tester.pump();
   await tapPrimary(tester);
   await tester.pumpAndSettle();
