@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/shared/design/ambient_loop.dart';
 
@@ -40,7 +39,7 @@ class _GlyphSpec {
     this.angle,
   );
 
-  final FaIconData icon;
+  final IconData icon;
 
   /// Horizontal position, 0..1 of the width.
   final double x;
@@ -55,20 +54,20 @@ class _GlyphSpec {
 }
 
 const _specs = <_GlyphSpec>[
-  _GlyphSpec(FontAwesomeIcons.circleQuestion, 0.08, 0.00, 30, 1, -0.2),
-  _GlyphSpec(FontAwesomeIcons.eye, 0.24, 0.35, 26, 1, 0.15),
-  _GlyphSpec(FontAwesomeIcons.masksTheater, 0.41, 0.70, 32, 1, -0.1),
-  _GlyphSpec(FontAwesomeIcons.userSecret, 0.58, 0.15, 30, 1, 0.2),
-  _GlyphSpec(FontAwesomeIcons.circleQuestion, 0.74, 0.55, 24, 2, 0.3),
-  _GlyphSpec(FontAwesomeIcons.eye, 0.90, 0.90, 28, 1, -0.25),
-  _GlyphSpec(FontAwesomeIcons.userSecret, 0.15, 0.60, 22, 2, 0.1),
-  _GlyphSpec(FontAwesomeIcons.masksTheater, 0.32, 0.10, 24, 2, -0.3),
-  _GlyphSpec(FontAwesomeIcons.circleQuestion, 0.50, 0.40, 34, 1, 0.05),
-  _GlyphSpec(FontAwesomeIcons.eye, 0.66, 0.80, 22, 2, 0.2),
-  _GlyphSpec(FontAwesomeIcons.userSecret, 0.83, 0.25, 26, 1, -0.15),
-  _GlyphSpec(FontAwesomeIcons.masksTheater, 0.95, 0.50, 20, 2, 0.25),
-  _GlyphSpec(FontAwesomeIcons.circleQuestion, 0.03, 0.85, 22, 1, 0.3),
-  _GlyphSpec(FontAwesomeIcons.eye, 0.48, 0.95, 20, 2, -0.05),
+  _GlyphSpec(Icons.help_outline_rounded, 0.08, 0.00, 30, 1, -0.2),
+  _GlyphSpec(Icons.visibility_rounded, 0.24, 0.35, 26, 1, 0.15),
+  _GlyphSpec(Icons.theater_comedy_rounded, 0.41, 0.70, 32, 1, -0.1),
+  _GlyphSpec(Icons.person_rounded, 0.58, 0.15, 30, 1, 0.2),
+  _GlyphSpec(Icons.help_outline_rounded, 0.74, 0.55, 24, 2, 0.3),
+  _GlyphSpec(Icons.visibility_rounded, 0.90, 0.90, 28, 1, -0.25),
+  _GlyphSpec(Icons.person_rounded, 0.15, 0.60, 22, 2, 0.1),
+  _GlyphSpec(Icons.theater_comedy_rounded, 0.32, 0.10, 24, 2, -0.3),
+  _GlyphSpec(Icons.help_outline_rounded, 0.50, 0.40, 34, 1, 0.05),
+  _GlyphSpec(Icons.visibility_rounded, 0.66, 0.80, 22, 2, 0.2),
+  _GlyphSpec(Icons.person_rounded, 0.83, 0.25, 26, 1, -0.15),
+  _GlyphSpec(Icons.theater_comedy_rounded, 0.95, 0.50, 20, 2, 0.25),
+  _GlyphSpec(Icons.help_outline_rounded, 0.03, 0.85, 22, 1, 0.3),
+  _GlyphSpec(Icons.visibility_rounded, 0.48, 0.95, 20, 2, -0.05),
 ];
 
 class _Glyph {

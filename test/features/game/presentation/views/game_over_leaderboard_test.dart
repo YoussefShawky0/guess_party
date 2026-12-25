@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -34,11 +33,7 @@ Finder _painter<T extends CustomPainter>() => find.byWidgetPredicate(
   (widget) => widget is CustomPaint && widget.painter is T,
 );
 
-final _crown = find.byWidgetPredicate(
-  (widget) =>
-      widget is FaIcon &&
-      widget.icon == (const FaIcon(FontAwesomeIcons.crown)).icon,
-);
+final _crown = find.byIcon(Icons.workspace_premium_rounded);
 
 void main() {
   setUpAll(loadGameFonts);

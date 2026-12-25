@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
+import 'package:guess_party/shared/widgets/notice_card.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/cups/presentation/cubit/game_over_cup_cubit.dart';
 import 'package:guess_party/features/cups/presentation/cup_text.dart';
@@ -39,89 +41,81 @@ class GameOverCupCard extends StatelessWidget {
         final counted = result.counted;
         final place = result.place;
 
+        final textTheme = Theme.of(context).textTheme;
         return Padding(
           padding: const EdgeInsetsDirectional.only(bottom: 16),
           child: Semantics(
             button: true,
-            child: Material(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                key: const Key('game-over-cup-card'),
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => onOpen(cup.id),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsetsDirectional.all(16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: (counted ? AppColors.goldMedal : colors.cardBorder)
-                          .withValues(alpha: 0.7),
-                    ),
+            child: NoticeCard(
+              tapKey: const Key('game-over-cup-card'),
+              borderColor: counted ? AppColors.goldMedal : colors.cardBorder,
+              onTap: () => onOpen(cup.id),
+              child: Row(
+                children: [
+                  const ExcludeSemantics(
+                    child: FeatureIcon(GameFeature.cup, size: 28),
                   ),
-                  child: Row(
-                    children: [
-                      const FaIcon(
-                        FontAwesomeIcons.trophy,
-                        size: 20,
-                        color: AppColors.goldMedal,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          isolate(cup.name),
+                          style: textTheme.titleLarge?.copyWith(
+                            color: colors.textPrimary,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        if (counted) ...[
+                          Text(
+                            key: const Key('game-over-cup-points'),
+                            l10n.cupGameOverPoints(result.points),
+                            style: softText(
+                              context,
+                              size: 14,
+                              weight: 600,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          if (place != null)
                             Text(
-                              isolate(cup.name),
-                              style: TextStyle(
-                                color: colors.textPrimary,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                              key: const Key('game-over-cup-place'),
+                              l10n.cupGameOverNow(place),
+                              style: softText(
+                                context,
+                                size: 14,
+                                color: colors.textSecondary,
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            if (counted) ...[
-                              Text(
-                                key: const Key('game-over-cup-points'),
-                                l10n.cupGameOverPoints(result.points),
-                                style: TextStyle(
-                                  color: colors.textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              if (place != null)
-                                Text(
-                                  key: const Key('game-over-cup-place'),
-                                  l10n.cupGameOverNow(place),
-                                  style: TextStyle(color: colors.textSecondary),
-                                ),
-                            ] else ...[
-                              Text(
-                                key: const Key('game-over-cup-not-counted'),
-                                l10n.cupGameOverNotCounted,
-                                style: TextStyle(
-                                  color: colors.textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.cupGameOverWhy,
-                                style: TextStyle(
-                                  color: colors.textMuted,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      Icon(Icons.chevron_right, color: colors.textMuted),
-                    ],
+                        ] else ...[
+                          Text(
+                            key: const Key('game-over-cup-not-counted'),
+                            l10n.cupGameOverNotCounted,
+                            style: softText(
+                              context,
+                              size: 14,
+                              weight: 600,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.cupGameOverWhy,
+                            style: softText(
+                              context,
+                              size: 13,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ),
+                  Icon(Icons.chevron_right, color: colors.textMuted),
+                ],
               ),
             ),
           ),

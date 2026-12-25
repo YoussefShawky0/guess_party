@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
@@ -86,33 +87,21 @@ class _HomeViewState extends State<HomeView>
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.of(context).surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Icon(Icons.system_update, color: AppColors.primary, size: 28),
-            const SizedBox(width: 12),
-            Text(
-              context.l10n.updateAvailable,
-              style: TextStyle(color: AppColors.of(context).textPrimary),
-            ),
-          ],
+      builder: (context) => GameDialog(
+        icon: Icon(
+          Icons.system_update_rounded,
+          color: AppColors.primary,
+          size: 28,
         ),
-        content: Text(
-          context.l10n.updateAvailableMessage,
-          style: TextStyle(
-            color: AppColors.of(context).textSecondary,
-            fontSize: 16,
-          ),
-        ),
+        title: context.l10n.updateAvailable,
+        message: context.l10n.updateAvailableMessage,
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(
-              context.l10n.later,
-              style: TextStyle(color: AppColors.of(context).textMuted),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.of(context).textMuted,
             ),
+            child: Text(context.l10n.later),
           ),
           ElevatedButton(
             onPressed: () {

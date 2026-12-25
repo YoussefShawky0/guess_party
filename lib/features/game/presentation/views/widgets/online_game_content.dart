@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
@@ -68,7 +69,11 @@ class _OnlineGameContentState extends State<OnlineGameContent> {
         child: Center(
           child: Text(
             context.l10n.waitingForPlayers,
-            style: TextStyle(color: AppColors.of(context).textSecondary),
+            style: softText(
+              context,
+              size: 14,
+              color: AppColors.of(context).textSecondary,
+            ),
           ),
         ),
       );
@@ -200,9 +205,10 @@ class OnlineRoleSyncCard extends StatelessWidget {
           Expanded(
             child: Text(
               context.l10n.syncingRole,
-              style: TextStyle(
+              style: softText(
+                context,
+                size: 14,
                 color: AppColors.of(context).textSecondary,
-                fontSize: 14,
               ),
             ),
           ),

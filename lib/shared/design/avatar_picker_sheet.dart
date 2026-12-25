@@ -131,11 +131,11 @@ class AvatarPickerSheet extends StatelessWidget {
                           header: true,
                           child: Text(
                             title,
-                            style: TextStyle(
-                              color: colors.textSecondary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: colors.textSecondary,
+                                  fontSize: 14,
+                                ),
                           ),
                         ),
                       ),
@@ -296,11 +296,11 @@ class _AvatarTile extends StatelessWidget {
                           const SizedBox(width: 2),
                           Text(
                             context.l10n.avatarTrialBadge,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: badge * 0.36,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontSize: badge * 0.36,
+                                ),
                           ),
                         ],
                       ),

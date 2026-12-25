@@ -82,12 +82,12 @@ class PlayerAvatar extends StatelessWidget {
                       child: Center(
                         child: Text(
                           initialOf(name),
-                          style: TextStyle(
-                            color: onColor,
-                            fontSize: size * 0.45,
-                            fontWeight: FontWeight.w800,
-                            height: 1,
-                          ),
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                color: onColor,
+                                fontSize: size * 0.45,
+                                height: 1,
+                              ),
                         ),
                       ),
                     ),

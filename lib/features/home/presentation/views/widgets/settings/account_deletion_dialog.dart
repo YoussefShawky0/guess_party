@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/error/failures.dart';
@@ -13,16 +14,10 @@ Future<void> confirmAccountDeletion({
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      backgroundColor: AppColors.of(context).surface,
-      title: Text(
-        context.l10n.deleteAccountTitle,
-        style: TextStyle(color: AppColors.of(context).textPrimary),
-      ),
-      content: Text(
-        context.l10n.deleteAccountMessage,
-        style: TextStyle(color: AppColors.of(context).textSecondary),
-      ),
+    builder: (dialogContext) => GameDialog(
+      title: context.l10n.deleteAccountTitle,
+      message: context.l10n.deleteAccountMessage,
+      messageSize: 14,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -61,16 +56,10 @@ Future<void> confirmAccountDeletion({
 void _showDeleteError(BuildContext context, String message) {
   showDialog<void>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      backgroundColor: AppColors.of(context).surface,
-      title: Text(
-        context.l10n.deleteAccountFailed,
-        style: TextStyle(color: AppColors.of(context).textPrimary),
-      ),
-      content: Text(
-        context.l10n.errorWithMessage(message),
-        style: TextStyle(color: AppColors.of(context).textSecondary),
-      ),
+    builder: (dialogContext) => GameDialog(
+      title: context.l10n.deleteAccountFailed,
+      message: context.l10n.errorWithMessage(message),
+      messageSize: 14,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(),

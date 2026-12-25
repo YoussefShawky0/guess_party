@@ -115,6 +115,9 @@ class _ScratchCardState extends State<ScratchCard> {
                             brushRadius: widget.brushRadius,
                             label: widget.coverLabel,
                             textDirection: Directionality.of(context),
+                            labelStyle:
+                                Theme.of(context).textTheme.labelLarge ??
+                                const TextStyle(),
                           ),
                         ),
                       ),
@@ -137,12 +140,14 @@ class _CoverPainter extends CustomPainter {
   final double brushRadius;
   final String label;
   final TextDirection textDirection;
+  final TextStyle labelStyle;
 
   _CoverPainter({
     required this.strokes,
     required this.brushRadius,
     required this.label,
     required this.textDirection,
+    required this.labelStyle,
   });
 
   /// Icon and label in the middle of the cover. Painted inside the cover's
@@ -163,11 +168,7 @@ class _CoverPainter extends CustomPainter {
     final text = TextPainter(
       text: TextSpan(
         text: label,
-        style: const TextStyle(
-          color: _ink,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-        ),
+        style: labelStyle.copyWith(color: _ink, fontSize: 18),
       ),
       textAlign: TextAlign.center,
       textDirection: textDirection,

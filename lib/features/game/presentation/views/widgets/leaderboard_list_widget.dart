@@ -73,10 +73,9 @@ class LeaderboardListWidget extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           '${entry.place}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.headlineSmall?.copyWith(fontSize: 18),
                         ),
                       ),
                     ),
@@ -92,10 +91,9 @@ class LeaderboardListWidget extends StatelessWidget {
                             player.username,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleLarge?.copyWith(fontSize: 16),
                           ),
                         ),
                         if (isMe) ...[
@@ -112,10 +110,9 @@ class LeaderboardListWidget extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         context.l10n.scorePoints(entry.score),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleLarge?.copyWith(fontSize: 15),
                       ),
                     ),
                   ),

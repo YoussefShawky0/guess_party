@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
@@ -21,9 +22,10 @@ class RoleRevealProgress extends StatelessWidget {
       children: [
         Text(
           context.l10n.playerProgress(currentIndex + 1, total),
-          style: TextStyle(
+          style: softText(
+            context,
+            size: isTablet ? 18 : 14,
             color: AppColors.of(context).textSecondary,
-            fontSize: isTablet ? 18 : 14,
           ),
         ),
         const SizedBox(height: 12),

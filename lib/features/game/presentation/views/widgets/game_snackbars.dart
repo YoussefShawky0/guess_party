@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
@@ -32,8 +33,10 @@ void _showGameSnackBar(
 Widget _message(BuildContext context, String text, {double? fontSize}) {
   return Text(
     text,
-    style: TextStyle(
-      fontSize: fontSize,
+    style: softText(
+      context,
+      size: fontSize ?? 14,
+      weight: 600,
       color: AppColors.of(context).textPrimary,
     ),
   );
