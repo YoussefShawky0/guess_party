@@ -23,6 +23,7 @@ import 'widgets/category_picker.dart';
 import 'widgets/create_room_bottom_bar.dart';
 import 'widgets/create_room_draft.dart';
 import 'widgets/create_room_form.dart';
+import 'widgets/create_room_setup_loading.dart';
 import 'widgets/create_room_step_one.dart';
 import 'widgets/create_room_step_two.dart';
 import 'widgets/roster_bottom_bar.dart';
@@ -301,17 +302,7 @@ class _CreateRoomViewState extends State<CreateRoomView> {
   Widget _scrollArea(BuildContext context, bool loading, bool inStepTwo) {
     final Widget content;
     if (!_form.setupReady) {
-      content = Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32),
-        child: Center(
-          child: Semantics(
-            label: context.l10n.createBlockedSetup,
-            child: const CircularProgressIndicator(
-              key: Key('create-room-setup-loading'),
-            ),
-          ),
-        ),
-      );
+      content = const CreateRoomSetupLoading();
     } else if (inStepTwo) {
       content = _stepTwo(context, loading);
     } else {

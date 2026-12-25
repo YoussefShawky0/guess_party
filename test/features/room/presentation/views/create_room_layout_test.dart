@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/room/domain/room_setup.dart';
+import 'package:guess_party/features/room/presentation/views/widgets/category_tile_grid.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/mode_switch.dart';
+import 'package:guess_party/shared/design/shimmer.dart';
 
 import 'create_room_test_support.dart';
 
@@ -32,6 +36,50 @@ Rect _bar(WidgetTester tester) =>
     tester.getRect(find.byKey(const Key('setup-bottom-bar')));
 
 void main() {
+  for (final width in [320.0, 390.0]) {
+    for (final locale in ['ar', 'en']) {
+      testWidgets('category placeholders match the grid at $width in $locale', (
+        tester,
+      ) async {
+        final categories = Completer<Map<String, String>>();
+        await pumpCreateRoom(
+          tester,
+          locale: Locale(locale),
+          size: Size(width, 640),
+          textScale: 1.3,
+          query: FakeQuery(() => categories.future),
+          settle: false,
+        );
+
+        final loading = find.byKey(const Key('categories-loading'));
+        final placeholders = find.descendant(
+          of: loading,
+          matching: find.byType(ShimmerBlock),
+        );
+        expect(placeholders, findsNWidgets(6));
+        final gridRect = tester.getRect(loading);
+        final tileRects = [
+          for (var i = 0; i < 6; i++) tester.getRect(placeholders.at(i)),
+        ];
+        expect(tester.takeException(), isNull);
+
+        categories.complete(serverCategories);
+        await tester.pump();
+        final ready = find.byType(CategoryTileGrid);
+        final tiles = find.descendant(
+          of: ready,
+          matching: find.byType(CategoryTile),
+        );
+        expect(tester.getRect(ready), gridRect);
+        expect(tiles, findsNWidgets(6));
+        for (var i = 0; i < 6; i++) {
+          expect(tester.getRect(tiles.at(i)), tileRects[i]);
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
   for (final setup in _setups) {
     for (final locale in ['ar', 'en']) {
       for (final dark in [true, false]) {
