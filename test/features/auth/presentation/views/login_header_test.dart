@@ -18,9 +18,9 @@ void main() {
     final image = tester.widget<Image>(find.byKey(const Key('login-figures')));
     final provider = image.image as AssetImage;
 
-    expect(provider.assetName, 'assets/images/Figures.png');
+    expect(provider.assetName, 'assets/images/crew/group.png');
     expect(image.width, 220);
-    expect(image.height, closeTo(100.7, 0.1));
+    expect(image.height, closeTo(109.5, 0.1));
     expect(find.text('Welcome Back'), findsOneWidget);
   });
 
