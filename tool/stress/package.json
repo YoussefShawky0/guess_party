@@ -1,0 +1,19 @@
+{
+  "name": "guess-party-server-stress",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stress and attack harness for a throwaway local Supabase stack. Never ships in the app.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "for f in run.js lib/*.js scenarios/*.js test/*.js; do node --check \"$f\" || exit 1; done",
+    "test": "node --test \"test/*.test.js\"",
+    "stress": "node run.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "pg": "8.23.1"
+  }
+}
