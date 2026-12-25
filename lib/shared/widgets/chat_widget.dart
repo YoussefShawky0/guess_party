@@ -1,81 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:guess_party/shared/design/soft_text.dart';
-import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
+import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/chat/domain/entities/chat_message.dart';
 import 'package:guess_party/features/chat/domain/repositories/chat_repository.dart';
 import 'package:guess_party/features/chat/presentation/cubit/chat_cubit.dart';
+import 'package:guess_party/features/chat/presentation/cubit/chat_questions.dart';
 import 'package:guess_party/features/chat/presentation/cubit/chat_state.dart';
+import 'package:guess_party/features/chat/presentation/widgets/chat_message_list.dart';
+import 'package:guess_party/features/chat/presentation/widgets/chat_player_row.dart';
+import 'package:guess_party/features/chat/presentation/widgets/chat_prompt.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/widgets/chat_input.dart';
 import 'package:guess_party/shared/widgets/chat_message_actions.dart';
-import 'package:guess_party/shared/widgets/chat_message_bubble.dart';
 
-/// The chat of a round. It fills the height it is given: messages on top, the
-/// input at the bottom. In the hints phase the input is also where hints are
-/// written, so [hintText] can replace the default placeholder.
 class ChatWidget extends StatelessWidget {
-  final String roomId;
-  final String roundId;
-  final String currentPlayerId;
-
-  /// Room players, to show each sender's avatar. A sender who is not in the
-  /// list (for example someone who left) gets a letter avatar.
-  final List<Player> players;
-  final String? hintText;
-
-  /// Tighter padding, for when the keyboard leaves little room.
-  final bool compact;
-
   const ChatWidget({
     super.key,
     required this.roomId,
     required this.roundId,
     required this.currentPlayerId,
     this.players = const [],
+    this.participantIds = const {},
     this.hintText,
     this.compact = false,
+    this.stageBuilder,
   });
 
+  final String roomId;
+  final String roundId;
+  final String currentPlayerId;
+  final List<Player> players;
+  final Set<String> participantIds;
+  final String? hintText;
+  final bool compact;
+  final Widget Function(Widget? playerRow)? stageBuilder;
+
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      key: ValueKey('chat-$roomId-$roundId'),
-      create: (context) =>
-          ChatCubit(context.read<ChatRepository>())
-            ..start(roomId: roomId, roundId: roundId),
-      child: _ChatPanel(
-        currentPlayerId: currentPlayerId,
-        players: players,
-        hintText: hintText,
-        compact: compact,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => BlocProvider(
+    key: ValueKey('chat-$roomId-$roundId'),
+    create: (context) =>
+        ChatCubit(context.read<ChatRepository>())
+          ..start(roomId: roomId, roundId: roundId),
+    child: _ChatPanel(chat: this),
+  );
 }
 
 class _ChatPanel extends StatefulWidget {
-  final String currentPlayerId;
-  final List<Player> players;
-  final String? hintText;
-  final bool compact;
+  const _ChatPanel({required this.chat});
 
-  const _ChatPanel({
-    required this.currentPlayerId,
-    required this.players,
-    required this.hintText,
-    required this.compact,
-  });
+  final ChatWidget chat;
 
   @override
   State<_ChatPanel> createState() => _ChatPanelState();
 }
 
 class _ChatPanelState extends State<_ChatPanel> {
-  final TextEditingController _messageController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
+  final _messageController = TextEditingController();
+  final _scrollController = ScrollController();
+  final _questions = ChatQuestions();
+  String? _askedPlayerId;
 
   @override
   void dispose() {
@@ -84,43 +69,53 @@ class _ChatPanelState extends State<_ChatPanel> {
     super.dispose();
   }
 
-  // The list is reversed (newest at offset 0), so the latest messages stay in
-  // view on first load and when the keyboard shrinks the list.
-  void _scrollToBottom() {
+  void _followNewMessages() {
+    if (!_scrollController.hasClients || _scrollController.offset > 48) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scrollController.jumpTo(0);
+      } else {
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
     });
   }
 
-  Future<void> _sendMessage(ChatCubit cubit) async {
-    final content = _messageController.text.trim();
-    if (content.isEmpty) return;
-    await cubit.send(content);
-    if (!mounted) return;
-    final state = cubit.state;
-    if (state is ChatLoaded && state.messageCode == null) {
-      _messageController.clear();
-    }
+  Future<void> _send(
+    ChatCubit cubit,
+    Player? asked,
+    ChatMessage? pinned,
+  ) async {
+    final draft = _messageController.text;
+    final reply = asked == null ? pinned?.id : null;
+    final sent = await cubit.send(
+      draft,
+      askedPlayerId: asked?.id,
+      replyToId: reply,
+    );
+    if (!mounted || !sent) return;
+    if (_messageController.text == draft) _messageController.clear();
+    setState(() {
+      if (asked != null) _askedPlayerId = null;
+      if (reply != null) _questions.dismiss(reply);
+    });
+    _followNewMessages();
   }
 
   Future<void> _showMessageActions(ChatCubit cubit, ChatMessage message) async {
-    final isCurrentUser = message.playerId == widget.currentPlayerId;
     final action = await showChatMessageActions(
       context,
-      isCurrentUser: isCurrentUser,
+      isCurrentUser: message.playerId == widget.chat.currentPlayerId,
     );
     if (!mounted || action == null) return;
-
     if (action == 'mute') {
       await cubit.setMuted(playerId: message.playerId, muted: true);
       return;
     }
-
     final reason = await askChatReportReason(context);
     if (!mounted || reason == null || reason.trim().isEmpty) return;
     await cubit.report(messageId: message.id, reason: reason);
@@ -128,120 +123,122 @@ class _ChatPanelState extends State<_ChatPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isTablet = size.width > 600;
+    final chat = widget.chat;
+    final cubit = context.read<ChatCubit>();
+    final l10n = context.l10n;
+    final players = {for (final player in chat.players) player.id: player};
+    final others = chat.players
+        .where(
+          (p) =>
+              p.id != chat.currentPlayerId &&
+              chat.participantIds.contains(p.id),
+        )
+        .toList();
 
     return BlocConsumer<ChatCubit, ChatState>(
-      listenWhen: (previous, current) {
-        if (current is! ChatLoaded) return false;
-        return current.messageCode != null ||
-            (previous is ChatLoaded &&
-                current.messages.length > previous.messages.length);
-      },
-      listener: (context, state) {
-        if (state is! ChatLoaded) return;
-        final code = state.messageCode;
-        if (code != null) {
-          final messenger = ScaffoldMessenger.of(context);
-          messenger
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(localizedErrorMessage(context.l10n, code)),
-              ),
-            );
-          context.read<ChatCubit>().acknowledgeMessage();
-        } else {
-          _scrollToBottom();
-        }
+      listenWhen: (previous, current) =>
+          current is ChatLoaded &&
+          current.messageCode != null &&
+          (previous is! ChatLoaded ||
+              current.messageCode != previous.messageCode),
+      listener: (context, current) {
+        if (current is! ChatLoaded) return;
+        final code = current.messageCode;
+        if (code == null) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(localizedErrorMessage(l10n, code))),
+          );
+        cubit.acknowledgeMessage();
       },
       builder: (context, state) {
-        final cubit = context.read<ChatCubit>();
-        return Column(
-          children: [
-            Expanded(child: _buildMessages(context, state, cubit, isTablet)),
-            ChatInput(
-              controller: _messageController,
-              hintText: widget.hintText ?? context.l10n.typeMessage,
-              compact: widget.compact,
-              isSending: state is ChatLoaded && state.isSending,
-              onSend: () => _sendMessage(cubit),
-            ),
-          ],
+        final loaded = state is ChatLoaded ? state : null;
+        final sending = loaded?.isSending ?? false;
+        final unanswered = ChatQuestions.unanswered(loaded?.messages ?? []);
+        final pinned = _questions.pinned(unanswered, chat.currentPlayerId);
+        final asked = players[_askedPlayerId];
+        final reply = asked == null ? pinned : null;
+        final row = chat.compact || others.isEmpty || chat.stageBuilder == null
+            ? null
+            : ChatPlayerRow(
+                players: others,
+                selectedId: asked?.id,
+                waitingIds: {
+                  for (final message in unanswered) message.askedPlayerId!,
+                },
+                onSelect: sending
+                    ? null
+                    : (player) => setState(() {
+                        _askedPlayerId = asked?.id == player.id
+                            ? null
+                            : player.id;
+                      }),
+              );
+        final stage = chat.stageBuilder?.call(row);
+        return ColoredBox(
+          color: AppColors.of(context).background,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (stage != null) stage,
+              Expanded(
+                child: ChatMessageList(
+                  state: state,
+                  controller: _scrollController,
+                  players: players,
+                  currentPlayerId: chat.currentPlayerId,
+                  loadOlder: cubit.loadOlder,
+                  onMessageActions: (message) =>
+                      _showMessageActions(cubit, message),
+                  compact: chat.compact,
+                ),
+              ),
+              ChatInput(
+                controller: _messageController,
+                hintText: asked != null
+                    ? l10n.chatWriteQuestion
+                    : reply != null
+                    ? l10n.chatWriteAnswer(reply.username)
+                    : chat.hintText ?? l10n.typeMessage,
+                compact: chat.compact,
+                isSending: sending,
+                onSend: () => _send(cubit, asked, pinned),
+                prompt: _prompt(asked, reply, sending, players),
+              ),
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _buildMessages(
-    BuildContext context,
-    ChatState state,
-    ChatCubit cubit,
-    bool isTablet,
+  ChatPrompt? _prompt(
+    Player? asked,
+    ChatMessage? reply,
+    bool sending,
+    Map<String, Player> players,
   ) {
-    if (state is ChatLoading || state is ChatInitial) {
-      return Center(child: CircularProgressIndicator(color: AppColors.primary));
-    }
-    if (state is ChatFailure) {
-      return Center(
-        child: Text(
-          localizedErrorMessage(context.l10n, state.code),
-          style: softText(
-            context,
-            size: 14,
-            color: AppColors.of(context).textSecondary,
-          ),
-        ),
+    final l10n = context.l10n;
+    if (asked != null) {
+      return ChatPrompt(
+        player: asked,
+        name: asked.username,
+        title: l10n.chatAsking(asked.username),
+        onClose: sending ? null : () => setState(() => _askedPlayerId = null),
+        compact: widget.chat.compact,
       );
     }
-    final loaded = state as ChatLoaded;
-    if (loaded.messages.isEmpty) {
-      return Center(
-        child: Text(
-          context.l10n.noMessages,
-          style: softText(
-            context,
-            size: 14,
-            color: AppColors.of(context).textSecondary,
-          ),
-        ),
-      );
-    }
-
-    // Newest first: the list is reversed so it sticks to the input. The
-    // "load older" row therefore comes last.
-    final hasOlder = loaded.nextCursor != null;
-    return ListView.builder(
-      reverse: true,
-      controller: _scrollController,
-      padding: EdgeInsets.all(widget.compact ? 8 : 16),
-      itemCount: loaded.messages.length + (hasOlder ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == loaded.messages.length) {
-          return Center(
-            child: TextButton(
-              onPressed: loaded.isLoadingOlder ? null : cubit.loadOlder,
-              child: Text(
-                loaded.isLoadingOlder
-                    ? context.l10n.loadingMessages
-                    : context.l10n.loadOlderMessages,
-              ),
-            ),
-          );
-        }
-        final message = loaded.messages[loaded.messages.length - 1 - index];
-        final isCurrentUser = message.playerId == widget.currentPlayerId;
-
-        return ChatMessageBubble(
-          message: message,
-          sender: widget.players
-              .where((player) => player.id == message.playerId)
-              .firstOrNull,
-          isCurrentUser: isCurrentUser,
-          isTablet: isTablet,
-          onLongPress: () => _showMessageActions(cubit, message),
-        );
-      },
+    if (reply == null) return null;
+    return ChatPrompt(
+      player: players[reply.playerId],
+      name: reply.username,
+      title: l10n.chatWaitingForAnswer(reply.username),
+      question: reply.content,
+      onClose: sending
+          ? null
+          : () => setState(() => _questions.dismiss(reply.id)),
+      compact: widget.chat.compact,
     );
   }
 }

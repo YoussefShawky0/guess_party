@@ -57,6 +57,24 @@ class ChatLoaded extends ChatState {
     );
   }
 
+  ChatLoaded withMute(String playerId, {required bool muted}) {
+    final ids = {...mutedPlayerIds};
+    if (muted) {
+      ids.add(playerId);
+    } else {
+      ids.remove(playerId);
+    }
+    return copyWith(
+      mutedPlayerIds: ids,
+      messages: muted
+          ? messages
+                .where((m) => m.playerId != playerId)
+                .toList(growable: false)
+          : messages,
+      clearErrorMessage: true,
+    );
+  }
+
   @override
   List<Object?> get props => [
     messages,

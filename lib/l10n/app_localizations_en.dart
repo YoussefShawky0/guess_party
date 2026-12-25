@@ -2308,7 +2308,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roundTapToShow => 'Tap to see your role';
 
   @override
-  String get roundTime => 'Time';
+  String chatAsking(String name) {
+    return 'Asking $name';
+  }
+
+  @override
+  String chatYouAsked(String name) {
+    return 'You asked $name';
+  }
+
+  @override
+  String chatAsksYou(String name) {
+    return '$name asks you';
+  }
+
+  @override
+  String chatAsksPlayer(String sender, String recipient) {
+    return '$sender asks $recipient';
+  }
+
+  @override
+  String chatWaitingForAnswer(String name) {
+    return '$name is waiting for your answer';
+  }
+
+  @override
+  String chatWriteAnswer(String name) {
+    return 'Write your answer to $name';
+  }
+
+  @override
+  String get chatWriteQuestion => 'Write your question';
+
+  @override
+  String get chatQuestionMark => '?';
+
+  @override
+  String get chatDismissPrompt => 'Close question prompt';
+
+  @override
+  String get chatQuestionWaiting => 'Question waiting';
+
+  @override
+  String get errInvalidChatTarget =>
+      'That player or question is no longer available.';
+
+  @override
+  String get talkYourWord => 'Your word';
+
+  @override
+  String get talkYourRole => 'Your role';
+
+  @override
+  String get chatFormerPlayer => 'a former player';
 
   @override
   String get roundWriteHint => 'Write your hint';

@@ -83,7 +83,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     final timeUp = _timeUp(tester);
 
-    await tester.tap(find.text('Vote now'));
+    await tester.tap(find.byTooltip('Vote now'));
     await settle(tester);
     await tester.tap(find.text('Skip'));
     await settle(tester);

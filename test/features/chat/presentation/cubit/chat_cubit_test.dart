@@ -206,6 +206,8 @@ class FakeChatRepository implements ChatRepository {
     required String roomId,
     required String roundId,
     required String content,
+    String? askedPlayerId,
+    String? replyToId,
   }) async {
     final error = sendError;
     if (error != null) throw error;
@@ -225,7 +227,9 @@ class FakeChatRepository implements ChatRepository {
   Stream<ChatMessage> watchNewMessages({
     required String roomId,
     required String roundId,
+    void Function()? onSubscribed,
   }) {
+    onSubscribed?.call();
     watchCount++;
     return _realtime.stream;
   }

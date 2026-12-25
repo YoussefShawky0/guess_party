@@ -96,6 +96,44 @@ void main() {
     );
   });
 
+  testWidgets(
+    'muting the question sender removes the quote from a visible reply',
+    (tester) async {
+      final repository = WidgetFakeChatRepository(
+        pages: [
+          ChatPage(
+            messages: [
+              chatMessage(
+                'question',
+                playerId: 'karim',
+                username: 'Karim',
+                content: 'Original question',
+                askedPlayerId: 'ali',
+              ),
+              chatMessage(
+                'reply',
+                playerId: 'ali',
+                username: 'Ali',
+                content: 'The reply',
+                replyToId: 'question',
+              ),
+            ],
+            nextCursor: null,
+          ),
+        ],
+      );
+      await tester.pumpWidget(chatHarness(repository));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('chat-quote-reply')), findsOneWidget);
+      await tester.longPress(find.byKey(const Key('chat-bubble-question')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mute this player'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('chat-quote-reply')), findsNothing);
+      expect(find.text('The reply'), findsOneWidget);
+    },
+  );
+
   testWidgets('the hint text replaces the placeholder and no header shows', (
     tester,
   ) async {
@@ -136,6 +174,8 @@ ChatMessage chatMessage(
   String username = 'Current',
   String content = 'hello',
   DateTime? createdAt,
+  String? askedPlayerId,
+  String? replyToId,
 }) {
   return ChatMessage(
     id: id,
@@ -145,6 +185,8 @@ ChatMessage chatMessage(
     username: username,
     content: content,
     createdAt: createdAt ?? DateTime.utc(2026, 1, 1),
+    askedPlayerId: askedPlayerId,
+    replyToId: replyToId,
   );
 }
 
@@ -178,6 +220,8 @@ class WidgetFakeChatRepository implements ChatRepository {
     required String roomId,
     required String roundId,
     required String content,
+    String? askedPlayerId,
+    String? replyToId,
   }) async {
     sentContent.add(content);
     return chatMessage('sent', username: 'Current');
@@ -196,7 +240,9 @@ class WidgetFakeChatRepository implements ChatRepository {
   Stream<ChatMessage> watchNewMessages({
     required String roomId,
     required String roundId,
+    void Function()? onSubscribed,
   }) {
+    onSubscribed?.call();
     return _stream.stream;
   }
 }

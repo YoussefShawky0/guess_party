@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
-import 'package:guess_party/features/game/presentation/views/widgets/character_card.dart';
+import 'package:guess_party/features/chat/presentation/widgets/talk_word_card.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/online_game_content.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 
@@ -73,7 +73,7 @@ void main() {
     );
     await _load(tester);
     expect(find.byType(RoundCountdown), findsOneWidget);
-    expect(find.byType(CharacterCard), findsOneWidget);
+    expect(find.byType(TalkWordCard), findsOneWidget);
     expect(find.text('Round 1 of 3'), findsOneWidget);
     expect(find.text('Write your hint'), findsOneWidget);
     // One input only: no second way to submit a hint.
@@ -88,7 +88,7 @@ void main() {
       _content(onlineLoaded(round: onlineRound()), calls),
     );
     await _load(tester);
-    await tester.tap(find.text('Vote now'));
+    await tester.tap(find.byTooltip('Vote now'));
     await settle(tester);
     expect(find.text('Skip hints?'), findsOneWidget);
     await tester.tap(find.text('Skip'));
@@ -99,7 +99,7 @@ void main() {
       _content(onlineLoaded(round: onlineRound(), me: 'p2'), _Calls()),
     );
     await _load(tester);
-    expect(find.text('Vote now'), findsNothing);
+    expect(find.byTooltip('Vote now'), findsNothing);
   });
 
   testWidgets('imposter and innocent see their own card; no identity syncs', (
@@ -123,7 +123,7 @@ void main() {
     await _load(tester);
     expect(find.byType(OnlineRoleSyncCard), findsOneWidget);
     expect(find.text('Syncing your role...'), findsOneWidget);
-    expect(find.byType(CharacterCard), findsNothing);
+    expect(find.byType(TalkWordCard), findsNothing);
     expect(find.text('You are the Imposter'), findsNothing);
     expect(find.text('Cat'), findsNothing);
 
@@ -142,7 +142,7 @@ void main() {
         _content(onlineLoaded(round: onlineRound()), _Calls()),
       );
       await _load(tester);
-      await tester.tap(find.byType(CharacterCard));
+      await tester.tap(find.byType(TalkWordCard));
       await tester.pump();
       expect(find.text('Hidden'), findsOneWidget);
 
@@ -191,7 +191,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'my hint');
     expect(chat.loads, 1);
 
-    await tester.tap(find.byType(CharacterCard));
+    await tester.tap(find.byType(TalkWordCard));
     await tester.pump();
     tester.view.viewInsets = const FakeViewPadding(bottom: 280);
     addTearDown(tester.view.resetViewInsets);
@@ -216,7 +216,7 @@ void main() {
           '${unresolved ? ', role syncing' : ''}: card, last message and '
           'input stay usable', (tester) async {
         useScreen(tester, const Size(320, 640));
-        tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
         addTearDown(tester.view.resetViewInsets);
         final chat = FakeChatRepository(
           messages: [
@@ -235,14 +235,15 @@ void main() {
             _Calls(),
             chat: chat,
             locale: locale,
-            textScale: 1.3,
+            textScale: 2,
             unresolved: unresolved,
           ),
         );
         await _load(tester);
         expect(tester.takeException(), isNull);
 
-        const visibleBottom = 640.0 - 280;
+        expect(find.byKey(const Key('chat-player-row')), findsNothing);
+        const visibleBottom = 640.0 - 300;
         final list = tester.getRect(find.byType(ListView));
         final newest = tester.getRect(find.text('message 7'));
         // Really on screen: inside the list's own visible area.
@@ -250,7 +251,7 @@ void main() {
         expect(newest.top, greaterThanOrEqualTo(list.top));
         expect(newest.bottom, lessThanOrEqualTo(list.bottom));
         for (final finder in [
-          find.byType(unresolved ? OnlineRoleSyncCard : CharacterCard),
+          find.byType(unresolved ? OnlineRoleSyncCard : TalkWordCard),
           find.byType(TextField),
         ]) {
           final rect = tester.getRect(finder);

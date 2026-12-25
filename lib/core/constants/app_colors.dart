@@ -131,6 +131,14 @@ class AppColors {
   // Round stages: the coloured top of a round screen. Same in both themes,
   // always with white text.
   static const Color stageTalk = Color(0xFF1C4D8D);
+  static const Color talkComposer = Color(0xFF0F2540);
+  static const Color talkInputHint = Color(0xFF8EA3BB);
+  static const Color talkQuote = Color(0xFFB9C6D8);
+  static const Color talkPlanePaper = Colors.white;
+  static const Color talkPlaneOutline = Color(0xFF0B1622);
+  static const Color talkTimerFace = Color(0xFFFFF3C4);
+  static const Color talkWordCaption = Color(0xFFBBF7D0);
+  static const Color talkSeatRing = Color(0x66FFFFFF);
   static const Color stageBlueDeep = Color(0xFF133A6B);
   static const Color stageVote = Color(0xFF5B3FA8);
   static const Color stageImposter = Color(0xFF8F2020);

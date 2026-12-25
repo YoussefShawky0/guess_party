@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/chat/presentation/widgets/talk_word_card.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/round/online_hints_view.dart';
@@ -90,29 +91,33 @@ class _OnlineGameContentState extends State<OnlineGameContent> {
         // box, so a short box means the keyboard is open.
         return LayoutBuilder(
           builder: (context, box) {
-            final compact = box.maxHeight < _compactBelowHeight;
-            return OnlineHintsView(
-              roundNumber: round.roundNumber,
-              totalRounds: gameState.totalRounds,
-              phaseEndTime: round.phaseEndTime,
-              onTimeUp: widget.onPhaseTimeUp,
-              onLeave: widget.onLeave,
-              wordCard: _wordCard(
-                context,
-                round,
-                identityUnresolved,
-                compact: compact,
-              ),
-              chat: ChatWidget(
-                roomId: gameState.roomId,
-                roundId: round.id,
-                currentPlayerId: currentPlayerId ?? gameState.currentPlayerId,
-                players: players,
-                hintText: context.l10n.roundWriteHint,
-                compact: compact,
-              ),
-              onVoteNow: isHost ? widget.onSkipHints : null,
+            final compact =
+                MediaQuery.viewInsetsOf(context).bottom > 0 ||
+                box.maxHeight < _compactBelowHeight;
+            return ChatWidget(
+              roomId: gameState.roomId,
+              roundId: round.id,
+              currentPlayerId: currentPlayerId ?? gameState.currentPlayerId,
+              players: players,
+              participantIds: round.playerIds.toSet(),
+              hintText: context.l10n.roundWriteHint,
               compact: compact,
+              stageBuilder: (playerRow) => OnlineHintsView(
+                roundNumber: round.roundNumber,
+                totalRounds: gameState.totalRounds,
+                phaseEndTime: round.phaseEndTime,
+                onTimeUp: widget.onPhaseTimeUp,
+                onLeave: widget.onLeave,
+                wordCard: _wordCard(
+                  context,
+                  round,
+                  identityUnresolved,
+                  talkCompact: compact,
+                ),
+                playerRow: playerRow,
+                onVoteNow: isHost ? widget.onSkipHints : null,
+                compact: compact,
+              ),
             );
           },
         );
@@ -153,7 +158,7 @@ class _OnlineGameContentState extends State<OnlineGameContent> {
     BuildContext context,
     RoundInfo round,
     bool identityUnresolved, {
-    bool compact = false,
+    bool? talkCompact,
   }) {
     final isImposter =
         !identityUnresolved && round.isImposter(widget.currentPlayer!.id);
@@ -163,18 +168,43 @@ class _OnlineGameContentState extends State<OnlineGameContent> {
     if (identityUnresolved || (!isImposter && character == null)) {
       return const OnlineRoleSyncCard();
     }
+    final word =
+        character?.displayName(Localizations.localeOf(context).languageCode) ??
+        '';
+    final hidden = _hiddenRoundId == round.id;
+    void toggle() => setState(() => _hiddenRoundId = hidden ? null : round.id);
+    if (talkCompact != null) {
+      final l10n = context.l10n;
+      return TalkWordCard(
+        caption: hidden
+            ? l10n.roundTapToShow
+            : isImposter
+            ? l10n.talkYourRole
+            : l10n.talkYourWord,
+        title: hidden
+            ? l10n.roundCardHidden
+            : isImposter
+            ? l10n.youAreImposter
+            : word,
+        color: hidden
+            ? AppColors.stageHidden
+            : isImposter
+            ? AppColors.imposterCardBg
+            : AppColors.stageInnocent,
+        captionColor: hidden
+            ? AppColors.textSecondary
+            : isImposter
+            ? AppColors.imposterCardSubtext
+            : AppColors.talkWordCaption,
+        compact: talkCompact,
+        onTap: toggle,
+      );
+    }
     return CharacterCard(
       isImposter: isImposter,
-      word:
-          character?.displayName(
-            Localizations.localeOf(context).languageCode,
-          ) ??
-          '',
-      compact: compact,
-      hidden: _hiddenRoundId == round.id,
-      onToggle: () => setState(
-        () => _hiddenRoundId = _hiddenRoundId == round.id ? null : round.id,
-      ),
+      word: word,
+      hidden: hidden,
+      onToggle: toggle,
     );
   }
 }
