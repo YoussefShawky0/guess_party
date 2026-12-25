@@ -388,6 +388,13 @@ Future<CreateRoomRig> pumpCreateRoom(
 
 Finder primaryButton() => find.byKey(const Key('setup-primary-button'));
 
+/// The arrow of the page header in step two. The key sits on the header, so
+/// the arrow is looked up inside it.
+Finder rosterBackButton() => find.descendant(
+  of: find.byKey(const Key('roster-back')),
+  matching: find.byType(IconButton),
+);
+
 Finder tile(String key) => find.byKey(Key('category-tile-$key'));
 
 Future<void> tapPrimary(WidgetTester tester) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// The pinned action of a setup step. Sits above the keyboard-safe area; a
 /// short line above the button says why it is off.
@@ -54,7 +55,7 @@ class SetupBottomBar extends StatelessWidget {
     return DecoratedBox(
       key: const Key('setup-bottom-bar'),
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: colors.background,
         border: Border(top: BorderSide(color: colors.cardBorder)),
       ),
       child: SafeArea(
@@ -62,12 +63,12 @@ class SetupBottomBar extends StatelessWidget {
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+            constraints: const BoxConstraints(maxWidth: 600),
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
-                tokens.spacing.lg,
+                18,
                 tokens.spacing.md,
-                tokens.spacing.lg,
+                18,
                 tokens.spacing.md,
               ),
               child: Column(
@@ -81,8 +82,8 @@ class SetupBottomBar extends StatelessWidget {
                         reason,
                         key: const Key('setup-disabled-reason'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
+                        style: softText(
+                          context,
                           color: isDark
                               ? AppColors.warning
                               : AppColors.warningDark,

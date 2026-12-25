@@ -79,12 +79,12 @@ void main() {
       expect(_text(tester, 1), 'Bob');
     });
 
-    testWidgets('the app bar arrow does the same', (tester) async {
+    testWidgets('the header arrow does the same', (tester) async {
       await pumpCreateRoom(tester);
       await goToRoster(tester);
       await typeNames(tester, ['Ann']);
 
-      await tester.tap(find.byKey(const Key('roster-back')));
+      await tester.tap(rosterBackButton());
       await tester.pumpAndSettle();
       expect(find.text('Create Room'), findsOneWidget);
 
@@ -97,7 +97,7 @@ void main() {
       await pumpCreateRoom(tester);
       await goToRoster(tester);
       await typeNames(tester, ['Ann', 'Bob', 'Cy']);
-      await tester.tap(find.byKey(const Key('roster-back')));
+      await tester.tap(rosterBackButton());
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('mode-online')));

@@ -80,8 +80,7 @@ class HintTimeChips extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
+                  style: Theme.of(context).textTheme.labelLarge!.copyWith(
                     fontSize: 16,
                     color: selected ? tokens.primaryOn : colors.textPrimary,
                   ),

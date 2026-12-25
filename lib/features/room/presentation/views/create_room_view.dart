@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
-import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
@@ -17,7 +16,7 @@ import 'package:guess_party/features/room/domain/room_setup.dart';
 import 'package:guess_party/features/room/domain/surprise_category.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
-import 'package:guess_party/shared/widgets/app_bar_title.dart';
+import 'package:guess_party/shared/design/page_header.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 
 import 'widgets/category_picker.dart';
@@ -403,6 +402,18 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     }
   }
 
+  void _ignoreBack() {}
+
+  /// Leaves the form. "Play again" arrives with `go`, so there may be nothing
+  /// to pop.
+  void _leave() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.home);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<RoomCubit, RoomState>(
@@ -411,7 +422,6 @@ class _CreateRoomViewState extends State<CreateRoomView> {
         final loading = state is RoomLoading;
         final inStepTwo = _step == 2 && _isShared;
         final l10n = context.l10n;
-        final colors = AppColors.of(context);
 
         return PopScope(
           canPop: !inStepTwo && !loading,
@@ -419,29 +429,33 @@ class _CreateRoomViewState extends State<CreateRoomView> {
             if (!didPop && inStepTwo && !loading) _backToStepOne();
           },
           child: Scaffold(
-            backgroundColor: colors.background,
-            appBar: AppBar(
-              backgroundColor: colors.surface,
-              leading: inStepTwo
-                  ? IconButton(
-                      key: const Key('roster-back'),
-                      icon: const BackButtonIcon(),
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
-                      onPressed: loading ? null : _backToStepOne,
-                    )
-                  : null,
-              title: AppBarTitle(
-                title: inStepTwo
-                    ? l10n.whoPlaysTitle
-                    : widget.rematch != null
-                    ? l10n.playAgain
-                    : l10n.createRoom,
+            backgroundColor: AppColors.of(context).background,
+            body: SafeArea(
+              bottom: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: Column(
+                    children: [
+                      PageHeader(
+                        key: inStepTwo ? const Key('roster-back') : null,
+                        title: inStepTwo
+                            ? l10n.whoPlaysTitle
+                            : widget.rematch != null
+                            ? l10n.playAgain
+                            : l10n.createRoom,
+                        onBack: loading
+                            ? _ignoreBack
+                            : inStepTwo
+                            ? _backToStepOne
+                            : _leave,
+                      ),
+                      Expanded(child: _scrollArea(context, loading, inStepTwo)),
+                    ],
+                  ),
+                ),
               ),
-              centerTitle: true,
             ),
-            body: _scrollArea(context, loading, inStepTwo),
             // In this slot, not in the body: messages then show above the
             // pinned button instead of on top of it.
             bottomNavigationBar: Padding(
@@ -457,11 +471,10 @@ class _CreateRoomViewState extends State<CreateRoomView> {
   }
 
   Widget _scrollArea(BuildContext context, bool loading, bool inStepTwo) {
-    final tokens = GameTokens.of(context);
     final Widget content;
     if (!_setupReady) {
       content = Padding(
-        padding: EdgeInsets.symmetric(vertical: tokens.spacing.xxl),
+        padding: const EdgeInsets.symmetric(vertical: 32),
         child: Center(
           child: Semantics(
             label: context.l10n.createBlockedSetup,
@@ -499,14 +512,8 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     return SingleChildScrollView(
       key: ValueKey('create-room-step-$_step'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.all(tokens.spacing.lg),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: content,
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+      child: content,
     );
   }
 

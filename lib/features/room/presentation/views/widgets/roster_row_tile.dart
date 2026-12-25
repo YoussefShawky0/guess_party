@@ -4,6 +4,7 @@ import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/room/domain/local_roster.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 import 'roster_controller.dart';
 import 'roster_remove_button.dart';
@@ -105,14 +106,15 @@ class RosterRowTile extends StatelessWidget {
                       onEditingComplete: onSubmitted,
                       textCapitalization: TextCapitalization.words,
                       scrollPadding: const EdgeInsets.only(bottom: 24),
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.labelLarge!.copyWith(
                         fontSize: 16,
-                        fontWeight: FontWeight.w600,
                         color: colors.textPrimary,
                       ),
                       decoration: InputDecoration(
                         hintText: l10n.rosterNameHint(number),
-                        hintStyle: TextStyle(
+                        hintStyle: softText(
+                          context,
+                          size: 16,
                           color: colors.textSecondary.withValues(alpha: 0.7),
                         ),
                         border: InputBorder.none,
@@ -149,7 +151,7 @@ class RosterRowTile extends StatelessWidget {
             child: Text(
               message,
               key: Key('roster-error-$index'),
-              style: TextStyle(color: error, fontSize: 13),
+              style: softText(context, color: error),
             ),
           ),
       ],

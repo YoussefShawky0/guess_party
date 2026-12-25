@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// "Same group as last time?": tap to fill the table, "Forget" to drop it.
 class SavedGroupCard extends StatelessWidget {
@@ -56,8 +57,7 @@ class SavedGroupCard extends StatelessWidget {
                     children: [
                       Text(
                         l10n.sameGroupTitle,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
                           fontSize: 16,
                           color: colors.textPrimary,
                         ),
@@ -67,10 +67,7 @@ class SavedGroupCard extends StatelessWidget {
                         names.join(separator),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: colors.textSecondary,
-                        ),
+                        style: softText(context, color: colors.textSecondary),
                       ),
                     ],
                   ),
@@ -89,6 +86,9 @@ class SavedGroupCard extends StatelessWidget {
               style: TextButton.styleFrom(
                 minimumSize: const Size(48, 48),
                 foregroundColor: colors.textMuted,
+                textStyle: Theme.of(
+                  context,
+                ).textTheme.labelLarge!.copyWith(fontSize: 14),
               ),
               child: Text(l10n.sameGroupForget),
             ),

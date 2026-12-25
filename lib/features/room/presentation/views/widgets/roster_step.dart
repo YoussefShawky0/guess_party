@@ -127,8 +127,7 @@ class _RosterStepState extends State<RosterStep> {
           padding: EdgeInsets.only(bottom: tokens.spacing.sm),
           child: Text(
             l10n.rosterPlayersHeading,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
+            style: Theme.of(context).textTheme.titleLarge!.copyWith(
               fontSize: 18,
               color: colors.textPrimary,
             ),
