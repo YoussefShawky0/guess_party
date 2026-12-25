@@ -16,16 +16,14 @@ import 'package:guess_party/features/room/domain/room_setup.dart';
 import 'package:guess_party/features/room/domain/surprise_category.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
-import 'package:guess_party/shared/design/page_header.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 
-import 'widgets/category_picker.dart';
+import 'widgets/category_catalog.dart';
 import 'widgets/create_room_bottom_bar.dart';
-import 'widgets/create_room_draft.dart';
 import 'widgets/create_room_form.dart';
-import 'widgets/create_room_setup_loading.dart';
+import 'widgets/create_room_sender.dart';
 import 'widgets/create_room_step_one.dart';
-import 'widgets/create_room_step_two.dart';
+import 'widgets/create_room_step_two_page.dart';
 import 'widgets/roster_bottom_bar.dart';
 import 'widgets/roster_controller.dart';
 
@@ -74,12 +72,6 @@ class _CreateRoomViewState extends State<CreateRoomView> {
   late final RosterController _roster;
   late final CreateRoomForm _form;
 
-  /// Closes the "could not load categories" message. It stays up while this
-  /// screen is open (it holds the only Retry) and must not outlive it.
-  VoidCallback? _closeLoadError;
-
-  CreateRoomDraft get _draft => _form.draft;
-
   @override
   void initState() {
     super.initState();
@@ -96,12 +88,11 @@ class _CreateRoomViewState extends State<CreateRoomView> {
       rematch: seed,
     )..addListener(_onFormChanged);
     unawaited(_form.loadSavedSetup());
-    unawaited(_loadCategories());
+    unawaited(_form.loadCategories());
   }
 
   @override
   void dispose() {
-    _closeLoadError?.call();
     _form
       ..removeListener(_onFormChanged)
       ..dispose();
@@ -115,40 +106,18 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     if (mounted) setState(() {});
   }
 
-  String _failureMessage(AppErrorCode? code) {
+  String? _failureMessage() {
+    final code = _form.categoriesFailure;
+    if (code == null) return null;
     return code == AppErrorCode.network
         ? context.l10n.noInternet
         : context.l10n.categoriesLoadFailed;
   }
 
-  Future<void> _loadCategories() async {
-    final failure = await _form.loadCategories();
-    if (!mounted || failure == null) return;
-    _closeLoadError?.call();
-    final loadError = ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        persist: true,
-        content: Text(_failureMessage(failure)),
-        action: SnackBarAction(
-          label: context.l10n.retry,
-          onPressed: _retryCategories,
-        ),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-    _closeLoadError = loadError.close;
-    unawaited(
-      loadError.closed.then((_) {
-        if (_closeLoadError == loadError.close) _closeLoadError = null;
-      }),
-    );
-  }
-
   void _retryCategories() {
-    if (!mounted || _form.categoriesStatus == CategoriesStatus.loading) return;
-    _closeLoadError?.call();
+    if (_form.categoriesStatus == CategoriesStatus.loading) return;
     _form.markCategoriesLoading();
-    unawaited(_loadCategories());
+    unawaited(_form.loadCategories());
   }
 
   void _goToStepTwo() {
@@ -178,34 +147,11 @@ class _CreateRoomViewState extends State<CreateRoomView> {
       avatarIds: isShared ? _roster.avatarIds : const <String>[],
     );
     if (submission == null) return;
-    final settings = submission.settings;
-    final group = submission.group;
-    final maxPlayers = group?.names.length ?? settings.maxPlayers;
-
-    final cubit = context.read<RoomCubit>();
-    final seed = widget.rematch;
-    if (seed != null) {
-      cubit.createRematch(
-        seed: seed,
-        category: submission.playedCategory,
-        maxRounds: settings.rounds,
-        maxPlayers: maxPlayers,
-        roundDuration: settings.hintSeconds,
-        username: widget.username,
-        localPlayerAvatarIds: group?.avatarIds,
-        localPlayerNames: group?.names,
-      );
-      return;
-    }
-    cubit.createNewRoom(
-      category: submission.playedCategory,
-      maxRounds: settings.rounds,
+    sendCreateRoom(
+      context.read<RoomCubit>(),
+      submission: submission,
       username: widget.username,
-      maxPlayers: maxPlayers,
-      roundDuration: settings.hintSeconds,
-      gameMode: submission.mode,
-      localPlayerAvatarIds: group?.avatarIds,
-      localPlayerNames: group?.names,
+      seed: widget.rematch,
     );
   }
 
@@ -250,7 +196,6 @@ class _CreateRoomViewState extends State<CreateRoomView> {
       builder: (context, state) {
         final loading = state is RoomLoading;
         final inStepTwo = _form.step == 2 && _form.isShared;
-        final l10n = context.l10n;
 
         return PopScope(
           canPop: !inStepTwo && !loading,
@@ -259,32 +204,9 @@ class _CreateRoomViewState extends State<CreateRoomView> {
           },
           child: Scaffold(
             backgroundColor: AppColors.of(context).background,
-            body: SafeArea(
-              bottom: false,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 600),
-                  child: Column(
-                    children: [
-                      PageHeader(
-                        key: inStepTwo ? const Key('roster-back') : null,
-                        title: inStepTwo
-                            ? l10n.whoPlaysTitle
-                            : widget.rematch != null
-                            ? l10n.playAgain
-                            : l10n.createRoom,
-                        onBack: loading
-                            ? _ignoreBack
-                            : inStepTwo
-                            ? _backToStepOne
-                            : _leave,
-                      ),
-                      Expanded(child: _scrollArea(context, loading, inStepTwo)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            body: inStepTwo
+                ? _stepTwoPage(context, loading)
+                : _stepOne(loading),
             // In this slot, not in the body: messages then show above the
             // pinned button instead of on top of it.
             bottomNavigationBar: Padding(
@@ -299,47 +221,20 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     );
   }
 
-  Widget _scrollArea(BuildContext context, bool loading, bool inStepTwo) {
-    final Widget content;
-    if (!_form.setupReady) {
-      content = const CreateRoomSetupLoading();
-    } else if (inStepTwo) {
-      content = _stepTwo(context, loading);
-    } else {
-      content = CreateRoomStepOne(
-        mode: _form.mode,
-        modeLocked: widget.rematch != null,
-        onModeChanged: _form.setMode,
-        categoriesStatus: _form.categoriesStatus,
-        categories: _form.categories,
-        category: _form.category,
-        onCategory: _form.setCategory,
-        onRetryCategories: _retryCategories,
-        categoriesFailure: _form.categoriesFailure == null
-            ? null
-            : _failureMessage(_form.categoriesFailure),
-        rounds: _draft.rounds,
-        onRounds: _form.setRounds,
-        hintSeconds: _draft.hintSeconds,
-        onHintSeconds: _form.setHintSeconds,
-        maxPlayers: _draft.maxPlayers,
-        onMaxPlayers: _form.setMaxPlayers,
-        moreOpen: _form.moreOpen,
-        onToggleMore: _form.toggleMore,
-        enabled: !loading,
-      );
-    }
-
-    return SingleChildScrollView(
-      key: ValueKey('create-room-step-${_form.step}'),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
-      child: content,
+  Widget _stepOne(bool loading) {
+    return CreateRoomStepOne(
+      form: _form,
+      isRematch: widget.rematch != null,
+      enabled: !loading,
+      onBack: loading ? _ignoreBack : _leave,
+      onRetryCategories: _retryCategories,
+      failureMessage: _failureMessage(),
     );
   }
 
-  Widget _stepTwo(BuildContext context, bool loading) {
-    return CreateRoomStepTwo(
+  Widget _stepTwoPage(BuildContext context, bool loading) {
+    return CreateRoomStepTwoPage(
+      onBack: loading ? _ignoreBack : _backToStepOne,
       roster: _roster,
       check: widget.checkRoster(_roster.allNames),
       storeService: widget.storeService,

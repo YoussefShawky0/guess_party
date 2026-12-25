@@ -229,9 +229,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get moreSettings => 'إعدادات أكتر';
-
-  @override
   String get createNextWhoPlays => 'التالي: مين هيلعب؟';
 
   @override

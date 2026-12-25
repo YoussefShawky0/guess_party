@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
-import 'category_picker.dart';
+import 'category_catalog.dart';
 import 'setup_bottom_bar.dart';
 
 /// The pinned bar of step 1: "Create Room", or "Next" for a Shared-Device

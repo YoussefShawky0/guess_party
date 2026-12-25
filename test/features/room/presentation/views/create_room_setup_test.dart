@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
 import 'package:guess_party/features/room/domain/room_setup.dart';
+import 'package:guess_party/features/room/presentation/views/widgets/category_catalog.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import 'create_room_test_support.dart';
@@ -20,8 +21,20 @@ const _saved = SavedRoomSetup(
   lastCategory: 'places',
 );
 
-String _rounds(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const Key('rounds-value'))).data!;
+String _rounds(WidgetTester tester) => tileValue(tester, 'setup-rounds');
+
+String _hint(WidgetTester tester) => tileValue(tester, 'setup-hint-time');
+
+/// Changes a value in the sheet behind its tile, then closes the sheet.
+Future<void> _inSheet(
+  WidgetTester tester,
+  String tileId,
+  Future<void> Function() change,
+) async {
+  await openTile(tester, tileId);
+  await change();
+  await closeSheet(tester);
+}
 
 void main() {
   group('saved setup', () {
@@ -34,11 +47,8 @@ void main() {
       expect(store.loads, ['u1']);
       expect(isSelected(tester, find.byKey(const Key('mode-local'))), isTrue);
       expect(_rounds(tester), '4');
-      expect(
-        isSelected(tester, find.byKey(const Key('hint-chip-600'))),
-        isTrue,
-      );
-      expect(isSelected(tester, tile('foods')), isTrue);
+      expect(_hint(tester), '10 minutes');
+      expect(chosen(tester), 'foods');
       expect(find.text('Next: who is playing?'), findsWidgets);
     });
 
@@ -49,31 +59,22 @@ void main() {
       await tester.tap(find.byKey(const Key('mode-online')));
       await tester.pump();
       expect(_rounds(tester), '7');
-      expect(
-        isSelected(tester, find.byKey(const Key('hint-chip-420'))),
-        isTrue,
-      );
-      expect(isSelected(tester, tile('animals')), isTrue, reason: 'its own');
-      expect(
-        find.byKey(const Key('max-players-value')),
-        findsOneWidget,
-        reason: 'not 10: shown open',
-      );
-      expect(
-        tester.widget<Text>(find.byKey(const Key('max-players-value'))).data,
-        '6',
-      );
+      expect(_hint(tester), '7 minutes');
+      expect(chosen(tester), 'animals', reason: 'its own');
+      expect(tileValue(tester, 'setup-players'), 'Up to 6');
 
-      await tester.tap(find.byKey(const Key('rounds-increase')));
-      await tester.tap(tile('places'));
-      await tester.pump();
+      await _inSheet(tester, 'setup-rounds', () async {
+        await tester.tap(find.byKey(const Key('rounds-increase')));
+        await tester.pump();
+      });
+      await choose(tester, 'places');
       await tester.tap(find.byKey(const Key('mode-local')));
       await tester.pump();
 
       expect(_rounds(tester), '4', reason: 'Shared kept its own rounds');
       expect(
-        isSelected(tester, tile('places')),
-        isTrue,
+        chosen(tester),
+        'places',
         reason: 'the category the player chose here carries over',
       );
       await tester.tap(find.byKey(const Key('mode-online')));
@@ -91,14 +92,26 @@ void main() {
         ),
       );
       await pumpCreateRoom(tester, userId: 'u1', store: store);
-      expect(isSelected(tester, tile('surprise')), isTrue);
+      expect(chosen(tester), isNull);
+    });
+
+    testWidgets('a mode that restores its draft category until the player '
+        'chose one here', (tester) async {
+      await pumpCreateRoom(tester, userId: 'u1', store: FakeSetupStore(_saved));
+      expect(chosen(tester), 'foods');
+      await tester.tap(find.byKey(const Key('mode-online')));
+      await tester.pump();
+      expect(chosen(tester), 'animals', reason: 'online remembers its own');
+      await tester.tap(find.byKey(const Key('mode-local')));
+      await tester.pump();
+      expect(chosen(tester), 'foods');
     });
 
     testWidgets('nothing saved: online, defaults', (tester) async {
       await pumpCreateRoom(tester, userId: 'u1');
       expect(_rounds(tester), '5');
       expect(find.byKey(const Key('mode-online')), findsOneWidget);
-      expect(find.text('More settings'), findsOneWidget);
+      expect(find.byKey(const Key('setup-players')), findsOneWidget);
     });
 
     testWidgets('the form waits for the store, then gives up after a second', (
@@ -111,7 +124,18 @@ void main() {
         find.byKey(const Key('create-room-setup-loading')),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('rounds-value')), findsNothing);
+      expect(find.byKey(const Key('setup-rounds')), findsNothing);
+      expect(theScene(tester).status, CategoriesStatus.loading);
+      expect(theStrip(tester).status, CategoriesStatus.loading);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('create-room-setup-loading')),
+          matching: find.byKey(const Key('mode-online')),
+        ),
+        findsOneWidget,
+        reason: 'only the unseen stand-in that holds the room',
+      );
+      expect(find.byKey(const Key('mode-online')), findsOneWidget);
       expect(tester.widget<GameButton>(primaryButton()).onPressed, isNull);
 
       await tester.pump(const Duration(milliseconds: 900));
@@ -171,16 +195,10 @@ void main() {
 
       expect(find.text('Play Again'), findsOneWidget);
       expect(_rounds(tester), '7');
-      expect(
-        isSelected(tester, find.byKey(const Key('hint-chip-420'))),
-        isTrue,
-      );
-      expect(isSelected(tester, tile('foods')), isTrue);
+      expect(_hint(tester), '7 minutes');
+      expect(chosen(tester), 'foods');
       expect(isSelected(tester, find.byKey(const Key('mode-online'))), isTrue);
-      expect(
-        tester.widget<Text>(find.byKey(const Key('max-players-value'))).data,
-        '6',
-      );
+      expect(tileValue(tester, 'setup-players'), 'Up to 6');
 
       await tester.tap(
         find.byKey(const Key('mode-local')),
@@ -292,10 +310,8 @@ void main() {
       );
 
       await tapPrimary(tester);
-      await tester.tap(tile('animals'));
-      await tester.pump();
-      await tester.tap(tile('surprise'));
-      await tester.pump();
+      await choose(tester, 'animals');
+      await choose(tester, null);
       await tapPrimary(tester);
 
       expect(rig.surprise.calls, 2);
@@ -304,8 +320,7 @@ void main() {
 
     testWidgets('a picked category never asks for a surprise', (tester) async {
       final rig = await pumpCreateRoom(tester);
-      await tester.tap(tile('clothes'));
-      await tester.pump();
+      await choose(tester, 'clothes');
       await tapPrimary(tester);
       expect(rig.surprise.calls, 0);
       expect(rig.cubit.created.single['category'], 'clothes');
@@ -317,9 +332,11 @@ void main() {
         'waiting room', (tester) async {
       final store = FakeSetupStore();
       final rig = await pumpCreateRoom(tester, userId: 'u1', store: store);
-      await tester.tap(tile('animals'));
-      await tester.tap(find.byKey(const Key('hint-chip-900')));
-      await tester.pump();
+      await choose(tester, 'animals');
+      await _inSheet(tester, 'setup-hint-time', () async {
+        await tester.tap(find.byKey(const Key('hint-chip-900')));
+        await tester.pump();
+      });
       await tapPrimary(tester);
       await tester.pumpAndSettle();
 
@@ -416,7 +433,11 @@ void main() {
       // Still unlocked: the answer has not come yet.
       await tester.tap(find.byKey(const Key('mode-local')));
       await tester.pump();
-      expect(find.text('More settings'), findsNothing, reason: 'now Shared');
+      expect(
+        find.byKey(const Key('setup-players')),
+        findsNothing,
+        reason: 'now Shared',
+      );
 
       cubit.preHold!.complete();
       await tester.pumpAndSettle();
@@ -441,7 +462,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('mode-online')));
       await tester.pump();
-      expect(find.text('More settings'), findsOneWidget, reason: 'now Online');
+      expect(
+        find.byKey(const Key('setup-players')),
+        findsOneWidget,
+        reason: 'now Online',
+      );
 
       cubit.preHold!.complete();
       await tester.pumpAndSettle();
@@ -459,24 +484,21 @@ void main() {
       await tapPrimary(tester);
       expect(cubit.created, hasLength(1));
 
-      // Mode, tiles, steppers, chips: nothing answers.
+      // Mode, tiles and the category card: nothing answers.
       await tester.tap(
         find.byKey(const Key('mode-local')),
         warnIfMissed: false,
       );
-      await tester.tap(tile('animals'), warnIfMissed: false);
-      await tester.tap(
-        find.byKey(const Key('rounds-increase')),
-        warnIfMissed: false,
-      );
-      await tester.tap(
-        find.byKey(const Key('hint-chip-900')),
-        warnIfMissed: false,
-      );
-      await tester.pump();
+      for (final id in ['setup-rounds', 'setup-hint-time', 'setup-players']) {
+        await tester.tap(find.byKey(Key(id)), warnIfMissed: false);
+        await tester.pump();
+      }
+      expect(find.byKey(const Key('setup-sheet-ok')), findsNothing);
+      expect(theStrip(tester).enabled, isFalse);
+      expect(theScene(tester).enabled, isFalse);
       expect(_rounds(tester), '5');
       expect(
-        find.text('More settings'),
+        find.byKey(const Key('setup-players')),
         findsOneWidget,
         reason: 'still Online',
       );

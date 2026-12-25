@@ -71,7 +71,6 @@
   "@hintTimeChip": {"placeholders": {"count": {"type": "int"}}},
   "hintTimeFull": "{count, plural, =1{1 minute} other{{count} minutes}}",
   "@hintTimeFull": {"placeholders": {"count": {"type": "int"}}},
-  "moreSettings": "More settings",
   "createNextWhoPlays": "Next: who is playing?",
   "whoPlaysTitle": "Who is playing?",
   "rosterPlayersHeading": "Players",

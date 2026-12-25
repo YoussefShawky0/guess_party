@@ -1,88 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
-import 'package:guess_party/shared/design/shimmer.dart';
 
 import 'category_catalog.dart';
 
-class CategoryTileData {
-  const CategoryTileData({
-    required this.key,
-    required this.picture,
-    required this.label,
-  });
-
-  /// Null is "Surprise us".
-  final String? key;
-
-  /// Asset of its drawing.
-  final String picture;
-  final String label;
-}
-
-/// Tiles in rows of three.
+/// Every choice as a tile, in rows of three.
 class CategoryTileGrid extends StatelessWidget {
   const CategoryTileGrid({
     super.key,
-    required this.tiles,
+    required this.choices,
     required this.selected,
     required this.enabled,
     required this.onSelected,
-    this.minimumTileCount = 0,
   });
 
-  final List<CategoryTileData> tiles;
+  final List<CategoryChoice> choices;
   final String? selected;
   final bool enabled;
   final ValueChanged<String?> onSelected;
-  final int minimumTileCount;
-
-  @override
-  Widget build(BuildContext context) {
-    return _TileRows(
-      count: tiles.length < minimumTileCount ? minimumTileCount : tiles.length,
-      tileAt: (index) {
-        if (index >= tiles.length) return const SizedBox.shrink();
-        final tile = tiles[index];
-        return CategoryTile(
-          data: tile,
-          selected: tile.key == selected,
-          enabled: enabled,
-          onTap: () => onSelected(tile.key),
-        );
-      },
-    );
-  }
-}
-
-class CategoryLoadingGrid extends StatelessWidget {
-  const CategoryLoadingGrid({super.key});
-
-  static const tileCount = visibleCategoryCount + 1;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = GameTokens.of(context).radius.md;
-    return _TileRows(
-      count: tileCount,
-      tileAt: (_) => ShimmerBlock(radius: radius),
-    );
-  }
-}
-
-class _TileRows extends StatelessWidget {
-  const _TileRows({required this.count, required this.tileAt});
 
   static const columns = 3;
-  final int count;
-  final Widget Function(int) tileAt;
 
   @override
   Widget build(BuildContext context) {
     final gap = GameTokens.of(context).spacing.sm + 1;
     final height = _tileHeight(context);
     final rows = <Widget>[];
-    for (var start = 0; start < count; start += columns) {
+    for (var start = 0; start < choices.length; start += columns) {
       rows.add(
         SizedBox(
           height: height,
@@ -92,8 +36,8 @@ class _TileRows extends StatelessWidget {
               for (var i = 0; i < columns; i++) ...[
                 if (i > 0) SizedBox(width: gap),
                 Expanded(
-                  child: start + i < count
-                      ? tileAt(start + i)
+                  child: start + i < choices.length
+                      ? _tile(choices[start + i])
                       : const SizedBox.shrink(),
                 ),
               ],
@@ -101,31 +45,33 @@ class _TileRows extends StatelessWidget {
           ),
         ),
       );
-      if (start + columns < count) rows.add(SizedBox(height: gap));
+      if (start + columns < choices.length) rows.add(SizedBox(height: gap));
     }
     return Column(children: rows);
   }
 
-  double _tileHeight(BuildContext context) {
-    final direction = Directionality.of(context);
-    double measure(String text, double size, TextScaler scaler) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: _tileStyle(context, size)),
-        textDirection: direction,
-        textScaler: scaler,
-      )..layout();
-      final height = painter.height;
-      painter.dispose();
-      return height;
-    }
+  Widget _tile(CategoryChoice choice) => CategoryTile(
+    data: choice,
+    selected: choice.key == selected,
+    enabled: enabled,
+    onTap: () => onSelected(choice.key),
+  );
 
-    final labelHeight = measure('0\n0', 13, MediaQuery.textScalerOf(context));
-    return (2 * _tilePadding + _tileLabelGap + _pictureSize + labelHeight)
-        .clamp(86.0, double.infinity);
+  /// Two label lines are always reserved so that the rows stay even at any
+  /// text size.
+  double _tileHeight(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(text: '0\n0', style: _tileStyle(context, 13)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final labelHeight = painter.height;
+    painter.dispose();
+    return 2 * _tilePadding + _tileLabelGap + _pictureSize + labelHeight;
   }
 }
 
-const _pictureSize = 44.0;
+const _pictureSize = 56.0;
 const _tilePadding = 10.0;
 const _tileLabelGap = 4.0;
 
@@ -142,7 +88,7 @@ class CategoryTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final CategoryTileData data;
+  final CategoryChoice data;
   final bool selected;
   final bool enabled;
   final VoidCallback onTap;
@@ -173,55 +119,52 @@ class CategoryTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: enabled ? onTap : null,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 86),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: _tilePadding,
-                  ),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset(
-                          data.picture,
-                          width: _pictureSize,
-                          height: _pictureSize,
-                          cacheWidth: 192,
-                          excludeFromSemantics: true,
-                        ),
-                        const SizedBox(height: _tileLabelGap),
-                        Text(
-                          data.label,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: _tileStyle(
-                            context,
-                            13,
-                          ).copyWith(color: colors.textPrimary),
-                        ),
-                      ],
-                    ),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: _tilePadding,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        data.picture,
+                        width: _pictureSize,
+                        height: _pictureSize,
+                        cacheWidth: 224,
+                        excludeFromSemantics: true,
+                      ),
+                      const SizedBox(height: _tileLabelGap),
+                      Text(
+                        data.label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: _tileStyle(
+                          context,
+                          13,
+                        ).copyWith(color: colors.textPrimary),
+                      ),
+                    ],
                   ),
                 ),
-                // The gold border alone would be colour as the only sign.
-                if (selected)
-                  PositionedDirectional(
-                    top: 4,
-                    end: 4,
-                    child: Icon(
-                      Icons.check_circle_rounded,
-                      key: const Key('category-selected-check'),
-                      size: 16,
-                      color: gold,
-                    ),
+              ),
+              // The gold border alone would be colour as the only sign.
+              if (selected)
+                PositionedDirectional(
+                  top: 4,
+                  end: 4,
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    key: const Key('category-selected-check'),
+                    size: 16,
+                    color: gold,
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
