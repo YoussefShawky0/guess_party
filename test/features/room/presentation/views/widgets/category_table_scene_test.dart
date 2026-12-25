@@ -227,8 +227,29 @@ void main() {
             expect(_card, findsOneWidget);
             expect(
               _next,
-              status == CategoriesStatus.ready ? findsOneWidget : findsNothing,
+              status == CategoriesStatus.ready ||
+                      status == CategoriesStatus.loading
+                  ? findsOneWidget
+                  : findsNothing,
             );
+            if (status == CategoriesStatus.loading) {
+              expect(
+                tester
+                    .widget<IconButton>(
+                      find.descendant(
+                        of: _next,
+                        matching: find.byType(IconButton),
+                      ),
+                    )
+                    .onPressed,
+                isNull,
+                reason: 'the arrows wait for the categories',
+              );
+              expect(
+                find.byKey(const Key('all-categories-button')),
+                findsNothing,
+              );
+            }
             expect(
               find.byKey(const Key('categories-loading')),
               status == CategoriesStatus.loading

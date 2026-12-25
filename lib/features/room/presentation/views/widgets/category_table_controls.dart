@@ -16,7 +16,10 @@ class CategoryTableControls extends StatelessWidget {
   });
 
   final double scale;
-  final int count;
+
+  /// Null while the categories load: the arrows are there but do nothing, and
+  /// the link is left out, so nothing moves when they arrive.
+  final int? count;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
   final VoidCallback? onShowAll;
@@ -26,6 +29,7 @@ class CategoryTableControls extends StatelessWidget {
     final l10n = context.l10n;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final target = math.max(48.0, 48 * scale);
+    final count = this.count;
     final linkStyle = Theme.of(context).textTheme.labelLarge!.copyWith(
       fontSize: 15 * scale,
       fontWeight: FontWeight.w700,
@@ -38,28 +42,31 @@ class CategoryTableControls extends StatelessWidget {
           scale: scale,
           target: target,
           pointsRight: rtl,
+          loading: count == null,
           label: l10n.createPreviousCategory,
           onPressed: onPrevious,
         ),
         Expanded(
           child: SizedBox(
             height: target,
-            child: TextButton(
-              key: const Key('all-categories-button'),
-              onPressed: onShowAll,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.textMuted,
-                splashFactory: MediaQuery.disableAnimationsOf(context)
-                    ? NoSplash.splashFactory
-                    : null,
-                padding: EdgeInsets.fromLTRB(6, 12 * scale, 6, 0),
-                textStyle: linkStyle,
-              ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(l10n.createAllCategories(count)),
-              ),
-            ),
+            child: count == null
+                ? null
+                : TextButton(
+                    key: const Key('all-categories-button'),
+                    onPressed: onShowAll,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.textMuted,
+                      splashFactory: MediaQuery.disableAnimationsOf(context)
+                          ? NoSplash.splashFactory
+                          : null,
+                      padding: EdgeInsets.fromLTRB(6, 12 * scale, 6, 0),
+                      textStyle: linkStyle,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l10n.createAllCategories(count)),
+                    ),
+                  ),
           ),
         ),
         _CategoryArrow(
@@ -67,6 +74,7 @@ class CategoryTableControls extends StatelessWidget {
           scale: scale,
           target: target,
           pointsRight: !rtl,
+          loading: count == null,
           label: l10n.createNextCategory,
           onPressed: onNext,
         ),
@@ -81,6 +89,7 @@ class _CategoryArrow extends StatelessWidget {
     required this.scale,
     required this.target,
     required this.pointsRight,
+    required this.loading,
     required this.label,
     required this.onPressed,
   });
@@ -88,6 +97,7 @@ class _CategoryArrow extends StatelessWidget {
   final double scale;
   final double target;
   final bool pointsRight;
+  final bool loading;
   final String label;
   final VoidCallback? onPressed;
 
@@ -108,7 +118,7 @@ class _CategoryArrow extends StatelessWidget {
           width: 48 * scale,
           height: 48 * scale,
           decoration: BoxDecoration(
-            color: onPressed == null
+            color: onPressed == null && !loading
                 ? CrewSceneColors.lamp.withValues(alpha: .55)
                 : CrewSceneColors.lamp,
             shape: BoxShape.circle,

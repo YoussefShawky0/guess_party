@@ -178,18 +178,20 @@ class _CategoryTableSceneState extends State<CategoryTableScene>
                   height: 216 * scale,
                   child: _card(context, scale),
                 ),
-                if (_ready)
+                if (_ready || widget.status == CategoriesStatus.loading)
                   PositionedDirectional(
                     start: drawingLeft + 28 * scale,
                     end: drawingLeft + 28 * scale,
                     top: inset + 326 * scale - math.max(48, 48 * scale) / 2,
                     child: CategoryTableControls(
                       scale: scale,
-                      count: widget.choices
-                          .where((choice) => choice.key != null)
-                          .length,
-                      onPrevious: _canWalk ? () => _walk(-1) : null,
-                      onNext: _canWalk ? () => _walk(1) : null,
+                      count: _ready
+                          ? widget.choices
+                                .where((choice) => choice.key != null)
+                                .length
+                          : null,
+                      onPrevious: _ready && _canWalk ? () => _walk(-1) : null,
+                      onNext: _ready && _canWalk ? () => _walk(1) : null,
                       onShowAll: widget.enabled ? widget.onShowAll : null,
                     ),
                   ),

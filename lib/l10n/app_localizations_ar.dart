@@ -146,7 +146,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get preparing => 'بنجهّز...';
 
   @override
-  String get createRoom => 'افتح غرفة';
+  String get createRoom => 'افتح الغرفة';
 
   @override
   String get modeOnlineLabel => 'أونلاين';
@@ -158,7 +158,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modeOnlineHint => 'كل واحد من موبايله. من 4 لـ 10 لاعيبة.';
 
   @override
-  String get modeSharedHint => 'موبايل واحد بيلف عليكم. لازم نت.';
+  String get modeSharedHint => 'موبايل واحد بيلف عليكم. محتاج نت.';
 
   @override
   String get createCategoryQuestion => 'هتلعبوا على إيه؟';
@@ -207,7 +207,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stepperDecrease => 'قلّل';
 
   @override
-  String get hintTimeTitle => 'وقت التلميحات في الجولة';
+  String get hintTimeTitle => 'وقت التلميح في الجولة';
 
   @override
   String hintTimeChip(int count) {

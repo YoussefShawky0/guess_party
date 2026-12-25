@@ -273,7 +273,7 @@ void main() {
     testWidgets('the Arabic chips read in full', (tester) async {
       await pumpCreateRoom(tester, locale: const Locale('ar'));
       await openTile(tester, _hint);
-      expect(find.text('وقت التلميحات في الجولة'), findsOneWidget);
+      expect(find.text('وقت التلميح في الجولة'), findsOneWidget);
       for (final text in ['5 دقايق', '7 دقايق', '10 دقايق', '15 دقيقة']) {
         expect(find.text(text), findsWidgets, reason: text);
       }

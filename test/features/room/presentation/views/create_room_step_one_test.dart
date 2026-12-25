@@ -101,7 +101,7 @@ void main() {
       );
       await tapSharedMode(tester);
       await tester.pump();
-      expect(find.text('موبايل واحد بيلف عليكم. لازم نت.'), findsOneWidget);
+      expect(find.text('موبايل واحد بيلف عليكم. محتاج نت.'), findsOneWidget);
       expect(find.text('التالي: مين هيلعب؟'), findsWidgets);
     });
   });

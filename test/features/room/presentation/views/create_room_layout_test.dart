@@ -305,7 +305,7 @@ void main() {
           tester.getSemantics(find.byKey(const Key('page-header-back'))).label,
         );
         final header = labels.indexOf(
-          locale == 'ar' ? 'افتح غرفة' : 'Create Room',
+          locale == 'ar' ? 'افتح الغرفة' : 'Create Room',
         );
         final mode = labels.indexOf(
           locale == 'ar' ? 'هتلعبوا إزاي؟' : 'Game Mode',
