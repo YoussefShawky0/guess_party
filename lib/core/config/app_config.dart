@@ -103,8 +103,6 @@ class AppConfig {
   bool get analyticsCollectionEnabled =>
       environment != AppEnvironment.development || analyticsDebug;
 
-  static AppConfig fromEnvironment() => fromCompileTime();
-
   static AppConfig fromCompileTime() => fromMap(const {
     'APP_ENVIRONMENT': String.fromEnvironment('APP_ENVIRONMENT'),
     'APP_DISTRIBUTION': String.fromEnvironment('APP_DISTRIBUTION'),
