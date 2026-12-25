@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 
-/// The title row of a pushed page: a round back button at the start, the
-/// title in the middle and an optional [trailing] widget at the end.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
@@ -13,85 +11,58 @@ class PageHeader extends StatelessWidget {
   });
 
   final String title;
-
-  /// Sits at the end. Keep it at most 44 px wide: it is balanced by an empty
-  /// box of that width on the other side.
   final Widget? trailing;
-
-  /// Face of the back button. Defaults to the card colour of the theme.
   final Color? buttonColor;
-
-  /// Defaults to popping the current route.
   final VoidCallback? onBack;
-
-  static const double _tapSize = 44;
-  static const double _faceSize = 40;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final label = MaterialLocalizations.of(context).backButtonTooltip;
-    final back = onBack ?? () => Navigator.of(context).maybePop();
-
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 8),
-      child: Row(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 6),
+      child: Stack(
+        alignment: AlignmentDirectional.center,
         children: [
-          Tooltip(
-            message: label,
-            child: Semantics(
-              button: true,
-              label: label,
-              excludeSemantics: true,
-              onTap: back,
-              child: SizedBox(
-                width: _tapSize,
-                height: _tapSize,
-                child: Center(
-                  child: Material(
-                    color: buttonColor ?? colors.surface,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      key: const Key('page-header-back'),
-                      onTap: back,
-                      child: SizedBox(
-                        width: _faceSize,
-                        height: _faceSize,
-                        child: Icon(
-                          Icons.arrow_back,
-                          size: 20,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 54),
             child: Semantics(
               header: true,
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontSize: 19,
+                style: Theme.of(context).textTheme.headlineSmall!.copyWith(
                   color: colors.textPrimary,
+                  fontSize: 19,
                 ),
               ),
             ),
           ),
-          SizedBox(
-            width: _tapSize,
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: trailing,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SizedBox.square(
+              dimension: 44,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: onBack ?? () => Navigator.maybePop(context),
+                icon: Ink(
+                  width: 40,
+                  height: 40,
+                  decoration: ShapeDecoration(
+                    color: buttonColor ?? colors.surface,
+                    shape: const CircleBorder(),
+                  ),
+                  child: Icon(
+                    Icons.arrow_back_rounded,
+                    color: colors.textPrimary,
+                    size: 20,
+                  ),
+                ),
+              ),
             ),
           ),
+          if (trailing != null)
+            Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
         ],
       ),
     );

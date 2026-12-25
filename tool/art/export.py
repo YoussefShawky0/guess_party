@@ -19,7 +19,10 @@ POSES = [
     *(f"{who}_{pose}" for who in ("tall", "box", "round", "pear") for pose in ("calm", "look", "shock")),
     *(f"imposter_{pose}" for pose in ("calm", "watched", "panic", "hide")),
 ]
-ICONS = "stats cup target friends store words medal shield clock mask settings door".split()
+ICONS = (
+    "stats cup target friends store words medal shield clock mask settings door "
+    "sound vibration moon globe gamepad lock noads flag search update"
+).split()
 
 
 def shoot(browser: str, name: str, width: int, height: int, scale: int) -> Image.Image:
@@ -57,7 +60,7 @@ def main() -> None:
     for name, cell in cells(shoot(browser, "cards", 300, 120, 3), ("card_word", "card_imposter"), 2, 360, 360):
         save(cell, ASSETS / "images/crew" / f"{name}.png")
     save(shoot(browser, "group", 625, 311, 2), ASSETS / "images/crew/group.png")
-    for name, cell in cells(shoot(browser, "icons", 1152, 384, 1), ICONS, 6, 192, 192):
+    for name, cell in cells(shoot(browser, "icons", 1152, 768, 1), ICONS, 6, 192, 192):
         save(cell, ASSETS / "icons/feature" / f"{name}.png")
     for name, target in {
         "icon": "icons/app_icon.png",

@@ -3,6 +3,7 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// "Save your progress": shown to an account that can still be secured.
 class ProfileSecureCard extends StatelessWidget {
@@ -14,8 +15,7 @@ class ProfileSecureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = GameTokens.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(tokens.radius.md);
+    final radius = BorderRadius.circular(20);
 
     return Semantics(
       button: true,
@@ -30,35 +30,38 @@ class ProfileSecureCard extends StatelessWidget {
           borderRadius: radius,
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 72),
+            constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: EdgeInsets.all(tokens.spacing.lg),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               child: Row(
                 children: [
-                  const FeatureIcon(GameFeature.shield, size: 40),
+                  const FeatureIcon(GameFeature.shield, size: 36),
                   SizedBox(width: tokens.spacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           l10n.profileSecureTitle,
-                          style: textTheme.titleLarge?.copyWith(
-                            fontSize: 18,
-                            color: Colors.white,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontSize: 16,
+                                height: 1.3,
+                                color: Colors.white,
+                              ),
                         ),
                         Text(
                           l10n.profileSecureBody,
-                          style: textTheme.labelLarge?.copyWith(
-                            fontSize: 14,
-                            color: Colors.white,
+                          style: softText(
+                            context,
+                            size: 13,
+                            color: AppColors.successLight,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right, color: Colors.white),
                 ],
               ),
             ),

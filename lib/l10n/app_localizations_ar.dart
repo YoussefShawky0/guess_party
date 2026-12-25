@@ -566,6 +566,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resultsAndScoring => 'النتائج والنقاط';
 
   @override
+  String get howPlayWordTitle => 'كله بياخد نفس الكلمة';
+
+  @override
+  String get howPlayWordBody => 'إلا واحد: الإمبوستر. هو مش عارفها.';
+
+  @override
+  String get howPlayWordExample => 'بيتزا';
+
+  @override
+  String get howPlayHintTitle => 'كل واحد يقول تلميح';
+
+  @override
+  String get howPlayHintBody =>
+      'لمّح من غير ما تفضح الكلمة. والإمبوستر بيمثّل.';
+
+  @override
+  String get howPlayVoteTitle => 'صوّتوا';
+
+  @override
+  String get howPlayVoteBody => 'مين فيكم اللي مش عارف؟';
+
+  @override
+  String get howPlayRevealTitle => 'اكشفوه';
+
+  @override
+  String howPlayRevealBody(int votePoints, int escapePoints) {
+    return 'صوّت عليه صح؟ ليك $votePoints نقط. هرب؟ ياخد $escapePoints.';
+  }
+
+  @override
+  String get howPlayOnline => 'أونلاين';
+
+  @override
+  String get howPlayOnlineBody => 'كل واحد من موبايله';
+
+  @override
+  String get howPlayShared => 'جهاز مشترك';
+
+  @override
+  String get howPlaySharedBody => 'موبايل واحد بيلف';
+
+  @override
+  String get howPlayAction => 'يلا نلعب';
+
+  @override
   String get resultsAndScoringDescription =>
       'كل اللي يصوّت على الإمبوستر ياخد 10 نقط. ولو الإمبوستر هرب، ياخد هو 20 نقطة.';
 
@@ -675,6 +720,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterRoomCode => 'أدخل رمز الغرفة';
 
   @override
+  String get joinCodePageTitle => 'ادخل غرفة';
+
+  @override
+  String get joinCodeQuestion => 'الكود كام؟';
+
+  @override
+  String get joinCodeHelp => '6 أرقام عند صاحب الغرفة';
+
+  @override
+  String get joinCodePaste => 'الصق الكود';
+
+  @override
+  String get joinCodeAction => 'ادخل الغرفة';
+
+  @override
+  String joinCodeRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count أرقام',
+      two: 'فاضل رقمين',
+      one: 'فاضل رقم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get joinCodeInvites => 'دعوات من أصحابك';
+
+  @override
+  String get joinCodeInvite => 'دعوة لغرفة';
+
+  @override
   String get roomNotFound => 'الغرفة غير موجودة';
 
   @override
@@ -683,6 +761,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get waitingRoom => 'غرفة الانتظار';
+
+  @override
+  String get waitingStageTitle => 'الغرفة';
+
+  @override
+  String get waitingStageSendCode => 'ابعت الكود لأصحابك';
+
+  @override
+  String get waitingStageShare => 'شارك الكود';
+
+  @override
+  String get waitingStageInvite => 'ادعي صاحب';
+
+  @override
+  String waitingStageJoined(int count) {
+    return 'وصل $count';
+  }
+
+  @override
+  String get waitingStageDetailSeparator => '، ';
+
+  @override
+  String get waitingStageOneNeeded => 'لازم واحد';
+
+  @override
+  String get waitingStageSeatNeeded => 'لازم لاعب';
+
+  @override
+  String get waitingStageStart => 'ابدأ اللعبة';
+
+  @override
+  String waitingStageStartNeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ناقص $count لاعيبة عشان نبدأ',
+      two: 'ناقص لاعبين عشان نبدأ',
+      one: 'ناقص لاعب واحد عشان نبدأ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get waitingStageStarting => 'اللعبة بتبدأ…';
+
+  @override
+  String get waitingStageGuest => 'مستنيين صاحب الغرفة';
+
+  @override
+  String get waitingStageCupChange => 'غيّر';
 
   @override
   String get copyCode => 'نسخ الرمز';
@@ -1320,7 +1448,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get friendsMyCodeTitle => 'كود صداقتك';
+  String get friendsMyCodeTitle => 'كودك إنت';
 
   @override
   String get friendsMyCodeHelp => 'ابعته لأصحابك عشان يضيفوك.';
@@ -1332,7 +1460,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get friendCodeCopied => 'الكود اتنسخ';
 
   @override
-  String get friendCodeShare => 'شارك كود الصداقة';
+  String get friendCodeShare => 'شارك كودك';
 
   @override
   String friendCodeShareMessage(String code) {
@@ -1343,7 +1471,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get friendsAddByCodeTitle => 'ضيف صاحب';
 
   @override
-  String get friendCodeFieldLabel => 'كود الصداقة';
+  String get friendCodeFieldLabel => 'الكود بتاعه';
 
   @override
   String get friendAddButton => 'ضيف';
@@ -1365,6 +1493,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get friendsListTitle => 'الأصحاب';
+
+  @override
+  String friendsListCount(int count) {
+    return 'أصحابك ($count)';
+  }
+
+  @override
+  String get friendHistoryRecord => 'سجلّكم';
 
   @override
   String get friendsSentTitle => 'الطلبات اللي بعتّها';
@@ -1876,6 +2012,17 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cupMetadataComma => '،';
+
+  @override
+  String get cupPodiumNeedsMembers =>
+      'المنصة بتظهر لما يبقى فيه 3 لاعيبة على الأقل.';
+
+  @override
+  String get cupPodiumWaiting =>
+      'المنصة بتظهر لما 3 لاعيبة يبقى ليهم ترتيب وفيه نقط.';
 
   @override
   String get cupNoChampion =>

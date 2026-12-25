@@ -16,6 +16,7 @@ import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/tab_title.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import '../../helpers/game_ui_helpers.dart';
@@ -192,8 +193,8 @@ void main() {
       );
       final running = byKey('cup-card-cup-1');
       final finished = byKey('cup-card-winner');
-      expect(find.text('6 members'), findsNWidgets(3));
-      expect(find.text('1 day left'), findsNWidgets(2));
+      expect(find.textContaining('6 members, '), findsNWidgets(3));
+      expect(find.textContaining('1 day left'), findsNWidgets(2));
       expect(tester.widget<Text>(byKey('cup-card-place-cup-1')).data, '2');
       expect(find.text('Your place'), findsOneWidget);
       expect(byKey('cup-card-place-unranked'), findsNothing);
@@ -295,6 +296,19 @@ void main() {
     expect(find.text('Your streak is safe this week'), findsOneWidget);
     expect(find.text('Done'), findsNWidgets(3));
 
+    // The long rule is behind the info button, not on the card.
+    expect(byKey('challenges-rule'), findsNothing);
+    await tester.ensureVisible(byKey('challenges-rule-info'));
+    await tester.tap(byKey('challenges-rule-info'));
+    await settle(tester);
+    expect(
+      tester.widget<Text>(byKey('challenges-rule')).data,
+      'Online rounds you vote in count. A game counts after 3 of them.',
+    );
+    await tester.tap(find.text('Got it!'));
+    await settle(tester);
+    expect(byKey('challenges-rule'), findsNothing);
+
     challenges.setState(
       ChallengesState(data: data, announcement: announcement, isLoading: true),
     );
@@ -323,7 +337,7 @@ void main() {
         final arabic = locale.languageCode == 'ar';
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: find.byType(TabTitle),
             matching: find.text(arabic ? 'الساحة' : 'Arena'),
           ),
           findsOneWidget,

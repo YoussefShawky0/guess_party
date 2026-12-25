@@ -171,7 +171,7 @@ class _ProfileViewState extends State<ProfileView> {
               child: SafeArea(
                 top: false,
                 child: Padding(
-                  padding: EdgeInsets.all(tokens.spacing.xl),
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -194,6 +194,14 @@ class _ProfileViewState extends State<ProfileView> {
                         ),
                         gap,
                       ],
+                      ProfileRow(
+                        key: const Key('profile-badges'),
+                        feature: GameFeature.medal,
+                        showDivider: false,
+                        label: l10n.profileBadges,
+                        onTap: () =>
+                            router.push<void>('${AppRoutes.stats}?show=badges'),
+                      ),
                       KeyedSubtree(
                         key: const Key('home-trophy-chip'),
                         child: ProfileRow(
@@ -204,7 +212,6 @@ class _ProfileViewState extends State<ProfileView> {
                         ),
                       ),
                       if (_storeVisible) ...[
-                        SizedBox(height: tokens.spacing.sm),
                         ProfileRow(
                           key: const Key('profile-store'),
                           feature: GameFeature.store,
@@ -215,14 +222,12 @@ class _ProfileViewState extends State<ProfileView> {
                           ),
                         ),
                       ],
-                      SizedBox(height: tokens.spacing.sm),
                       ProfileRow(
                         key: const Key('profile-settings'),
                         feature: GameFeature.settings,
                         label: l10n.settings,
                         onTap: () => router.push<void>(AppRoutes.settings),
                       ),
-                      SizedBox(height: tokens.spacing.xl),
                       ProfileRow(
                         key: const Key('profile-logout'),
                         feature: GameFeature.door,

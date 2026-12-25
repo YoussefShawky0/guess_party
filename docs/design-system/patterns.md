@@ -78,3 +78,18 @@ player looks, a cup deadline cannot be won back, a challenge lasts a week.
 Every number on the card is the real one from when the data arrived and does
 not tick. Failed loads hide the cup and the challenge; they never show old
 numbers as if they were fresh.
+
+
+### How the cards look and act
+
+- All now cards share one frame: surface colour with no border, radius 20,
+  icon or avatar on the start side, a heavy title, one light second line
+  (`softText`), and, for a challenge, a 9 px gold bar on a dark track under
+  the text only, never under the icon.
+- The invite is one row: avatar, text and a small gold "Enter" pill (44 px tap
+  area, spinner while joining, same width). There is no visible "Not now".
+  The player swipes the card away in either direction, and a screen reader
+  gets the same thing as a custom action named "Not now". While the invite is
+  being joined it cannot be swiped. The card that was swiped away is hidden by
+  `HomeNowCard` itself at once, even when the server call fails or is
+  refused, so a dismissed card never stays in the tree.

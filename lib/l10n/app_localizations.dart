@@ -1094,6 +1094,90 @@ abstract class AppLocalizations {
   /// **'Results & Scoring'**
   String get resultsAndScoring;
 
+  /// No description provided for @howPlayWordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone gets the same word'**
+  String get howPlayWordTitle;
+
+  /// No description provided for @howPlayWordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Except the imposter, who doesn’t know it.'**
+  String get howPlayWordBody;
+
+  /// No description provided for @howPlayWordExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Pizza'**
+  String get howPlayWordExample;
+
+  /// No description provided for @howPlayHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone gives a hint'**
+  String get howPlayHintTitle;
+
+  /// No description provided for @howPlayHintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hint without giving the word away. The imposter bluffs.'**
+  String get howPlayHintBody;
+
+  /// No description provided for @howPlayVoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote'**
+  String get howPlayVoteTitle;
+
+  /// No description provided for @howPlayVoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Who among you doesn’t know the word?'**
+  String get howPlayVoteBody;
+
+  /// No description provided for @howPlayRevealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal the imposter'**
+  String get howPlayRevealTitle;
+
+  /// No description provided for @howPlayRevealBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A correct vote gets {votePoints} points. If the imposter escapes, they get {escapePoints}.'**
+  String howPlayRevealBody(int votePoints, int escapePoints);
+
+  /// No description provided for @howPlayOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get howPlayOnline;
+
+  /// No description provided for @howPlayOnlineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on their own phone'**
+  String get howPlayOnlineBody;
+
+  /// No description provided for @howPlayShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared device'**
+  String get howPlayShared;
+
+  /// No description provided for @howPlaySharedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass one phone around'**
+  String get howPlaySharedBody;
+
+  /// No description provided for @howPlayAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s play'**
+  String get howPlayAction;
+
   /// No description provided for @resultsAndScoringDescription.
   ///
   /// In en, this message translates to:
@@ -1298,6 +1382,54 @@ abstract class AppLocalizations {
   /// **'Enter Room Code'**
   String get enterRoomCode;
 
+  /// No description provided for @joinCodePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a room'**
+  String get joinCodePageTitle;
+
+  /// No description provided for @joinCodeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s the code?'**
+  String get joinCodeQuestion;
+
+  /// No description provided for @joinCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the host for the 6 digits'**
+  String get joinCodeHelp;
+
+  /// No description provided for @joinCodePaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the code'**
+  String get joinCodePaste;
+
+  /// No description provided for @joinCodeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the room'**
+  String get joinCodeAction;
+
+  /// No description provided for @joinCodeRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 digit left} other{{count} digits left}}'**
+  String joinCodeRemaining(int count);
+
+  /// No description provided for @joinCodeInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites from friends'**
+  String get joinCodeInvites;
+
+  /// No description provided for @joinCodeInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Room invite'**
+  String get joinCodeInvite;
+
   /// No description provided for @roomNotFound.
   ///
   /// In en, this message translates to:
@@ -1315,6 +1447,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting Room'**
   String get waitingRoom;
+
+  /// No description provided for @waitingStageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The room'**
+  String get waitingStageTitle;
+
+  /// No description provided for @waitingStageSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code to your friends'**
+  String get waitingStageSendCode;
+
+  /// No description provided for @waitingStageShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the code'**
+  String get waitingStageShare;
+
+  /// No description provided for @waitingStageInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a friend'**
+  String get waitingStageInvite;
+
+  /// No description provided for @waitingStageJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} joined'**
+  String waitingStageJoined(int count);
+
+  /// No description provided for @waitingStageDetailSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get waitingStageDetailSeparator;
+
+  /// No description provided for @waitingStageOneNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'One more needed'**
+  String get waitingStageOneNeeded;
+
+  /// No description provided for @waitingStageSeatNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed'**
+  String get waitingStageSeatNeeded;
+
+  /// No description provided for @waitingStageStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the game'**
+  String get waitingStageStart;
+
+  /// No description provided for @waitingStageStartNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One more player needed to start} other{{count} more players needed to start}}'**
+  String waitingStageStartNeeds(int count);
+
+  /// No description provided for @waitingStageStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get waitingStageStarting;
+
+  /// No description provided for @waitingStageGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the host'**
+  String get waitingStageGuest;
+
+  /// No description provided for @waitingStageCupChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get waitingStageCupChange;
 
   /// No description provided for @copyCode.
   ///
@@ -2447,7 +2657,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendCodeShare.
   ///
   /// In en, this message translates to:
-  /// **'Share friend code'**
+  /// **'Share your code'**
   String get friendCodeShare;
 
   /// No description provided for @friendCodeShareMessage.
@@ -2509,6 +2719,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friends'**
   String get friendsListTitle;
+
+  /// No description provided for @friendsListCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends ({count})'**
+  String friendsListCount(int count);
+
+  /// No description provided for @friendHistoryRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Your record'**
+  String get friendHistoryRecord;
 
   /// No description provided for @friendsSentTitle.
   ///
@@ -3055,6 +3277,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Champion} other{Champions}}'**
   String cupChampionsTitle(int count);
+
+  /// No description provided for @cupMetadataComma.
+  ///
+  /// In en, this message translates to:
+  /// **','**
+  String get cupMetadataComma;
+
+  /// No description provided for @cupPodiumNeedsMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'The podium appears when the cup has at least 3 members.'**
+  String get cupPodiumNeedsMembers;
+
+  /// No description provided for @cupPodiumWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The podium appears when 3 players have a place and points are on the board.'**
+  String get cupPodiumWaiting;
 
   /// No description provided for @cupNoChampion.
   ///

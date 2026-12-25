@@ -149,7 +149,7 @@ class HomeTabBar extends StatelessWidget {
                             height: 1.4,
                             color: colors.textPrimary,
                           )
-                        : softText(context),
+                        : softText(context, weight: 600),
                   ),
                 ],
               ),

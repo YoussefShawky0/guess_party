@@ -6,6 +6,7 @@ import 'package:guess_party/features/cups/presentation/views/widgets/cup_card.da
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
 import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 import 'arena_section_status.dart';
 
@@ -56,29 +57,25 @@ class ArenaCups extends StatelessWidget {
         padding: EdgeInsets.all(tokens.spacing.lg),
         decoration: BoxDecoration(
           color: colors.surface,
-          borderRadius: BorderRadius.circular(tokens.radius.lg),
-          border: Border.all(color: colors.cardBorder),
+          borderRadius: BorderRadius.circular(22),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Center(child: FeatureIcon(GameFeature.cup, size: 64)),
-            SizedBox(height: tokens.spacing.sm),
+            const Center(child: FeatureIcon(GameFeature.cup, size: 74)),
             Text(
               l10n.cupsHookTitle,
               textAlign: TextAlign.center,
               style: theme.titleLarge!.copyWith(
                 color: colors.textPrimary,
-                fontSize: 20,
+                fontSize: 19,
+                height: 1.3,
               ),
             ),
             Text(
               l10n.cupsHookBody,
               textAlign: TextAlign.center,
-              style: theme.labelLarge!.copyWith(
-                color: colors.textSecondary,
-                fontSize: 15,
-              ),
+              style: softText(context, size: 14, color: colors.textSecondary),
             ),
             SizedBox(height: tokens.spacing.lg),
             actions,

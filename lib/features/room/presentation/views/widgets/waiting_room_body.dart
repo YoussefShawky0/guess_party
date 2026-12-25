@@ -1,171 +1,204 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/core/design/game_tokens.dart';
+import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/room/domain/entities/room.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
-import 'package:guess_party/features/room/presentation/views/widgets/invited_players_section.dart';
-import 'package:guess_party/features/room/presentation/views/widgets/players_list.dart';
-import 'package:guess_party/features/room/presentation/views/widgets/room_code_card.dart';
-import 'package:guess_party/features/room/presentation/views/widgets/share_room_button.dart';
-import 'package:guess_party/features/room/presentation/views/widgets/start_game_button.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
+
+import 'invited_players_section.dart';
+import 'players_list.dart';
+import 'room_code_card.dart';
+import 'share_room_button.dart';
+import 'start_game_button.dart';
 
 class WaitingRoomBody extends StatefulWidget {
-  final String roomId;
-  final String roomCode;
-  final bool isHost;
-  final int playerCount;
-  final VoidCallback onStartGame;
-  final Widget Function(String roomId)? playersListBuilder;
-
-  /// Opens the "Invite friends" sheet. Null (Shared-Device Mode, or friends
-  /// not available) hides the button.
-  final VoidCallback? onInviteFriends;
-
-  /// The cup this room plays for (Online Mode). It sits at the bottom of the
-  /// players area, above Start, so that when it appears late no button moves.
-  final Widget? cupSection;
-
   const WaitingRoomBody({
     super.key,
-    required this.roomId,
-    required this.roomCode,
+    required this.header,
+    required this.room,
+    required this.players,
     required this.isHost,
-    required this.playerCount,
     required this.onStartGame,
     this.playersListBuilder,
     this.onInviteFriends,
     this.cupSection,
   });
 
+  final Widget header;
+  final Room room;
+  final List<Player> players;
+  final bool isHost;
+  final VoidCallback onStartGame;
+  final Widget Function(String roomId)? playersListBuilder;
+  final VoidCallback? onInviteFriends;
+  final Widget? cupSection;
+
   @override
   State<WaitingRoomBody> createState() => _WaitingRoomBodyState();
 }
 
 class _WaitingRoomBodyState extends State<WaitingRoomBody> {
-  bool _isStarting = false;
+  Timer? _startCooldown;
 
   void _handleStartGame() {
-    if (_isStarting) return;
-
+    if (_startCooldown != null) return;
     setState(() {
-      _isStarting = true;
+      _startCooldown = Timer(const Duration(seconds: 3), () {
+        setState(() => _startCooldown = null);
+      });
     });
-
     widget.onStartGame();
-
-    // Reset after 3 seconds
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        setState(() {
-          _isStarting = false;
-        });
-      }
-    });
   }
 
-  /// Below this height the list of players would be squeezed to nothing, so
-  /// everything above "Start" scrolls instead.
-  static const double _minFixedHeight = 620;
-  static const double _scrollingListHeight = 220;
+  @override
+  void dispose() {
+    _startCooldown?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isTablet = size.width > 600;
-    final minFixedHeight = MediaQuery.textScalerOf(
-      context,
-    ).scale(_minFixedHeight);
-
-    final header = <Widget>[
-      RoomCodeCard(roomCode: widget.roomCode),
-      SizedBox(height: isTablet ? 24 : 16),
-      ShareRoomButton(roomCode: widget.roomCode),
-      if (widget.onInviteFriends != null) ...[
-        const SizedBox(height: 12),
-        GameButton(
-          key: const Key('waiting-room-invite-friends'),
-          variant: GameButtonVariant.secondary,
-          size: GameButtonSize.md,
-          label: context.l10n.inviteFriendsButton,
-          icon: const FaIcon(FontAwesomeIcons.userPlus),
-          onPressed: widget.onInviteFriends,
-        ),
-      ],
-    ];
-    final players = widget.playersListBuilder != null
-        ? widget.playersListBuilder!(widget.roomId)
-        : PlayersList(roomId: widget.roomId);
-
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: isTablet ? size.width * 0.15 : 24,
-          vertical: isTablet ? 24 : 16,
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: constraints.maxHeight < minFixedHeight
-                    ? _scrolling(header, players)
-                    : _fixed(header, players, isTablet),
-              ),
-              if (widget.isHost) ...[
-                SizedBox(height: isTablet ? 24 : 16),
-                StartGameButton(
-                  roomId: widget.roomId,
-                  onPressed: _handleStartGame,
-                  isEnabled: !_isStarting,
-                  playerCount: widget.playerCount,
+    final l10n = context.l10n;
+    final room = widget.room;
+    final playersListBuilder = widget.playersListBuilder;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _WaitingStage(
+                  header: widget.header,
+                  code: room.roomCode,
+                  onInviteFriends: widget.onInviteFriends,
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (playersListBuilder case final buildPlayers?)
+                        SizedBox(height: 220, child: buildPlayers(room.id))
+                      else
+                        PlayersList(room: room, players: widget.players),
+                      if (widget.cupSection case final cup?) cup,
+                      if (widget.isHost) const InvitedPlayersScope(),
+                    ],
+                  ),
                 ),
               ],
-            ],
+            ),
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 20),
+          child: widget.isHost
+              ? StartGameButton(
+                  onPressed: _handleStartGame,
+                  isEnabled: _startCooldown == null,
+                  playerCount: widget.players.length,
+                )
+              : Text(
+                  l10n.waitingStageGuest,
+                  textAlign: TextAlign.center,
+                  style: softText(context),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _WaitingStage extends StatelessWidget {
+  const _WaitingStage({
+    required this.header,
+    required this.code,
+    required this.onInviteFriends,
+  });
+
+  final Widget header;
+  final String code;
+  final VoidCallback? onInviteFriends;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
+    final l10n = context.l10n;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark ? AppColors.stageTalk : colors.surface,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(34)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: header,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.waitingStageSendCode,
+                  style: softText(context, size: 13, color: colors.textPrimary),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                RoomCodeCard(roomCode: code),
+                const SizedBox(height: 13),
+                Row(
+                  spacing: 9,
+                  children: [
+                    Expanded(flex: 59, child: ShareRoomButton(roomCode: code)),
+                    if (onInviteFriends != null)
+                      Expanded(flex: 41, child: _inviteButton(context)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  /// The cup section lives inside the area of the list: when it arrives late
-  /// it takes room from the list (at most half of it), so no button moves.
-  Widget _fixed(List<Widget> header, Widget players, bool isTablet) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ...header,
-      SizedBox(height: isTablet ? 32 : 16),
-      if (widget.isHost) const InvitedPlayersScope(),
-      Expanded(
-        child: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            children: [
-              Expanded(child: players),
-              if (widget.cupSection != null)
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxHeight: constraints.maxHeight / 2,
-                  ),
-                  child: SingleChildScrollView(child: widget.cupSection),
-                ),
-            ],
-          ),
+  Widget _inviteButton(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = GameTokens.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Theme(
+      data: theme.copyWith(
+        extensions: [
+          AppColors.of(context),
+          if (dark)
+            tokens.copyWith(
+              secondaryFace: AppColors.buttonSecondaryEdge,
+              secondaryEdge: AppColors.buttonDisabledEdge,
+            )
+          else
+            tokens,
+        ],
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: GameButton(
+          key: const Key('waiting-room-invite-friends'),
+          variant: GameButtonVariant.secondary,
+          size: GameButtonSize.md,
+          label: context.l10n.waitingStageInvite,
+          onPressed: onInviteFriends,
         ),
       ),
-    ],
-  );
-
-  /// Small phones and large text. The cup comes before the list here, where it
-  /// can be reached; only the list moves when it arrives.
-  Widget _scrolling(List<Widget> header, Widget players) =>
-      SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ...header,
-            if (widget.cupSection != null) widget.cupSection!,
-            const SizedBox(height: 16),
-            if (widget.isHost) const InvitedPlayersScope(),
-            SizedBox(height: _scrollingListHeight, child: players),
-          ],
-        ),
-      );
+    );
+  }
 }

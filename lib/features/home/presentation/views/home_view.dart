@@ -13,6 +13,7 @@ import 'package:guess_party/core/services/update_service.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/crew_scene.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:in_app_update/in_app_update.dart';
 
 import '../cubit/home_cubit.dart';
@@ -21,6 +22,7 @@ import '../shell/shell_tab.dart';
 import 'widgets/home_action_buttons.dart';
 import 'widgets/home_avatar_honesty.dart';
 import 'widgets/home_now/home_now_card.dart';
+import 'widgets/settings/how_to_play_dialog.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({
@@ -155,59 +157,83 @@ class _HomeViewState extends State<HomeView>
   Widget _play(BuildContext context) {
     final l10n = context.l10n;
     final height = MediaQuery.sizeOf(context).height;
-    return SingleChildScrollView(
+    return CustomScrollView(
       controller: ShellTab.scrollOf(context, HomeTab.play),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AnnotatedRegion<SystemUiOverlayStyle>(
-            value: SystemUiOverlayStyle.light,
-            child: CrewScene(
-              // Edge to edge, except on short screens: both buttons must show.
-              maxHeight: height * (height < 700 ? .45 : .54),
-              topInset: MediaQuery.viewPaddingOf(context).top,
-              trailing: IconButton(
-                key: const Key('home-settings-button'),
-                tooltip: l10n.settings,
-                constraints: const BoxConstraints.tightFor(
-                  width: 44,
-                  height: 44,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AnnotatedRegion<SystemUiOverlayStyle>(
+                value: SystemUiOverlayStyle.light,
+                child: CrewScene(
+                  // Edge to edge, except on short screens: both buttons must show.
+                  maxHeight: height * (height < 700 ? .45 : .54),
+                  topInset: MediaQuery.viewPaddingOf(context).top,
+                  trailing: IconButton(
+                    key: const Key('home-settings-button'),
+                    tooltip: l10n.settings,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 44,
+                      height: 44,
+                    ),
+                    style: IconButton.styleFrom(
+                      fixedSize: const Size.square(44),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      backgroundColor: Colors.black.withValues(alpha: .27),
+                    ),
+                    onPressed: () => context.push(AppRoutes.settings),
+                    icon: const FeatureIcon(GameFeature.settings, size: 28),
+                  ),
                 ),
-                style: IconButton.styleFrom(
-                  fixedSize: const Size.square(44),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  backgroundColor: Colors.black.withValues(alpha: .27),
-                ),
-                onPressed: () => context.push(AppRoutes.settings),
-                icon: const FeatureIcon(GameFeature.settings, size: 28),
               ),
-            ),
-          ),
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
-              child: SafeArea(
-                top: false,
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-                  child: HomeActionButtons(
-                    card: HomeNowCard(
-                      onOpenArena: () => context.go(AppRoutes.arena),
-                      onOpenCup: (id) => context.push(AppRoutes.cup(id)),
-                      onJoined: (id) {
-                        if (context.mounted) {
-                          context.go(AppRoutes.roomWaiting(id));
-                        }
-                      },
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+                      child: HomeActionButtons(
+                        card: HomeNowCard(
+                          onOpenArena: () => context.go(AppRoutes.arena),
+                          onOpenCup: (id) => context.push(AppRoutes.cup(id)),
+                          onJoined: (id) {
+                            if (context.mounted) {
+                              context.go(AppRoutes.roomWaiting(id));
+                            }
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
+            ],
+          ),
+        ),
+        // In the middle of whatever room is left above the bar.
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: TextButton(
+              key: const Key('home-how-to-play-button'),
+              onPressed: () => showHowToPlayDialog(context: context),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              child: Text(
+                l10n.howToPlay,
+                style: softText(
+                  context,
+                  size: 15,
+                  weight: 600,
+                  color: AppColors.of(context).textSecondary,
+                ),
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
