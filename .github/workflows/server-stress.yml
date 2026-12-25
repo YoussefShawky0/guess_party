@@ -86,6 +86,17 @@ jobs:
             select external_id, max_events_per_second, max_joins_per_second, max_concurrent_users, max_channels_per_client from _realtime.tenants;"
           sleep 45 # the tenant is cached by the server after its health check
 
+      # The local gateway starts with room for about 1000 sockets and drops
+      # requests above that. The hosted gateway is not what is measured here.
+      - name: Give the local gateway more sockets
+        run: |
+          docker exec supabase_kong_guess_party sh -c 'grep -n worker_connections "${KONG_PREFIX:-/usr/local/kong}/nginx.conf"; ulimit -n'
+          sudo prlimit --pid "$(docker inspect -f '{{.State.Pid}}' supabase_kong_guess_party)" --nofile=65536:65536
+          docker exec -e KONG_NGINX_EVENTS_WORKER_CONNECTIONS=16384 -e KONG_NGINX_MAIN_WORKER_RLIMIT_NOFILE=65536 \
+            supabase_kong_guess_party sh -c 'kong reload && grep -n worker_connections "${KONG_PREFIX:-/usr/local/kong}/nginx.conf"'
+          sleep 5
+          curl -fsS -o /dev/null http://127.0.0.1:54321/auth/v1/health -H "apikey: x" || curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:54321/auth/v1/health
+
       - name: Run stress and attack harness
         working-directory: tool/stress
         env:
