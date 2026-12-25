@@ -17,7 +17,14 @@ class StatsView extends StatelessWidget {
   /// Guests see a card inviting them to secure their account.
   final bool isGuest;
 
-  const StatsView({super.key, this.isGuest = false});
+  /// Opened from the Badges row of the Me page: scrolls to the badges once.
+  final bool startAtBadges;
+
+  const StatsView({
+    super.key,
+    this.isGuest = false,
+    this.startAtBadges = false,
+  });
 
   void _leave(BuildContext context) {
     if (context.canPop()) {
@@ -48,7 +55,11 @@ class StatsView extends StatelessWidget {
           ),
           body: AnimatedGameBackground(
             child: switch (state) {
-              StatsLoaded() => _StatsBody(state: state, isGuest: isGuest),
+              StatsLoaded() => _StatsBody(
+                state: state,
+                isGuest: isGuest,
+                startAtBadges: startAtBadges,
+              ),
               _ => Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               ),
@@ -63,8 +74,13 @@ class StatsView extends StatelessWidget {
 class _StatsBody extends StatelessWidget {
   final StatsLoaded state;
   final bool isGuest;
+  final bool startAtBadges;
 
-  const _StatsBody({required this.state, required this.isGuest});
+  const _StatsBody({
+    required this.state,
+    required this.isGuest,
+    required this.startAtBadges,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +137,7 @@ class _StatsBody extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24),
+                  if (startAtBadges) const _ShowOnce(),
                   Text(
                     l10n.badgesTitle,
                     style: TextStyle(
@@ -144,6 +161,27 @@ class _StatsBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Scrolls the list to itself when it first appears.
+class _ShowOnce extends StatefulWidget {
+  const _ShowOnce();
+
+  @override
+  State<_ShowOnce> createState() => _ShowOnceState();
+}
+
+class _ShowOnceState extends State<_ShowOnce> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Scrollable.ensureVisible(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// Lays children out in two equal columns without fixing their height, so

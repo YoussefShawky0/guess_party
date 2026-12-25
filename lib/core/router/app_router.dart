@@ -285,7 +285,10 @@ class AppRouter {
           create: (_) => sl<PlayerStatsCubit>()
             ..trackViewed()
             ..load(),
-          child: StatsView(isGuest: sl<AuthSessionService>().isAnonymous),
+          child: StatsView(
+            isGuest: sl<AuthSessionService>().isAnonymous,
+            startAtBadges: state.uri.queryParameters['show'] == 'badges',
+          ),
         ),
       ),
       //room flow
