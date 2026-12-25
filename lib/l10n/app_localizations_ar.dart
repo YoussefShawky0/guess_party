@@ -681,9 +681,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alreadyHaveAccount => 'لديك حساب بالفعل؟ سجّل الدخول';
 
   @override
-  String get alreadyHaveAccountPrompt => 'لديك حساب بالفعل؟';
-
-  @override
   String get createVerifiedAccount => 'إنشاء حساب ببريد إلكتروني موثّق';
 
   @override
@@ -696,16 +693,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sessionEnded => 'انتهت جلستك. سجّل الدخول مرة أخرى.';
 
   @override
+  String get authStageTitle => 'مين الإمبوستر؟';
+
+  @override
+  String authStageSubtitle(int min, int max) {
+    return 'لعبة الشلة. $min لـ $max لاعيبة';
+  }
+
+  @override
+  String get authNameHeading => 'اسمك إيه؟';
+
+  @override
+  String get authNameCaption => 'أصحابك هيشوفوك بالاسم ده';
+
+  @override
+  String get authPlay => 'يلا نلعب';
+
+  @override
+  String get authHaveAccount => 'عندي حساب';
+
+  @override
   String get findTheImposter => 'اكتشف الإمبوستر';
-
-  @override
-  String get findTheImposterOwnTheRoom => 'اكتشف الإمبوستر وسيطر على اللعبة.';
-
-  @override
-  String get playAsGuest => 'العب كضيف';
-
-  @override
-  String get noAccountRequired => 'لا حاجة إلى حساب';
 
   @override
   String welcomeUser(String username) {
@@ -714,12 +722,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get readyToFindImposter => 'هل أنت مستعد لاكتشاف الإمبوستر؟';
-
-  @override
-  String get startPlaying => 'ابدأ اللعب';
-
-  @override
-  String get enterUsername => 'أدخل اسم المستخدم';
 
   @override
   String get enterNewPassword => 'أدخل كلمة مرور جديدة لحسابك الموثّق.';

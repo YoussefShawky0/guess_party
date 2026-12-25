@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 class SessionEndedBanner extends StatelessWidget {
   const SessionEndedBanner({super.key});
@@ -18,7 +19,11 @@ class SessionEndedBanner extends StatelessWidget {
       child: Text(
         context.l10n.sessionEnded,
         textAlign: TextAlign.center,
-        style: TextStyle(color: AppColors.of(context).textSecondary),
+        style: softText(
+          context,
+          size: 14,
+          color: AppColors.of(context).textSecondary,
+        ),
       ),
     );
   }

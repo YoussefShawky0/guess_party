@@ -676,9 +676,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alreadyHaveAccount => 'Already have an account? Log in';
 
   @override
-  String get alreadyHaveAccountPrompt => 'Already have an account?';
-
-  @override
   String get createVerifiedAccount => 'Create a verified-email account';
 
   @override
@@ -691,16 +688,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sessionEnded => 'Your session ended. Please sign in again.';
 
   @override
+  String get authStageTitle => 'Who\'s the impostor?';
+
+  @override
+  String authStageSubtitle(int min, int max) {
+    return 'The crew\'s game. $min to $max players';
+  }
+
+  @override
+  String get authNameHeading => 'What\'s your name?';
+
+  @override
+  String get authNameCaption => 'Your friends will see this name';
+
+  @override
+  String get authPlay => 'Let\'s play';
+
+  @override
+  String get authHaveAccount => 'I have an account';
+
+  @override
   String get findTheImposter => 'Find the Imposter';
-
-  @override
-  String get findTheImposterOwnTheRoom => 'Find the imposter. Own the room.';
-
-  @override
-  String get playAsGuest => 'Play as guest';
-
-  @override
-  String get noAccountRequired => 'No account required';
 
   @override
   String welcomeUser(String username) {
@@ -709,12 +717,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readyToFindImposter => 'Ready to find the Imposter?';
-
-  @override
-  String get startPlaying => 'Start Playing';
-
-  @override
-  String get enterUsername => 'Enter your username';
 
   @override
   String get enterNewPassword =>

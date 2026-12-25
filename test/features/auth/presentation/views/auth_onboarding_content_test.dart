@@ -1,179 +1,178 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/auth/presentation/views/widgets/auth_onboarding_content.dart';
-import 'package:guess_party/l10n/app_localizations.dart';
+import 'package:guess_party/shared/design/game_button.dart';
+
+import 'auth_test_harness.dart';
 
 void main() {
-  testWidgets('renders the approved English onboarding hierarchy and actions', (
+  testWidgets('shows the approved English sign-in screen and its actions', (
     tester,
   ) async {
-    var startCount = 0;
-    var loginCount = 0;
-
-    await _pumpOnboarding(
-      tester,
-      locale: const Locale('en'),
-      onStartPlaying: () => startCount++,
-      onLogin: () => loginCount++,
-    );
+    var starts = 0;
+    var logins = 0;
+    await _pump(tester, onStart: () => starts++, onLogin: () => logins++);
 
     expect(find.byKey(const Key('auth-figures')), findsOneWidget);
-    expect(find.byKey(const Key('auth-brand-title')), findsOneWidget);
-    expect(find.text('Find the imposter. Own the room.'), findsOneWidget);
-    expect(find.text('PLAY AS GUEST'), findsOneWidget);
-    expect(find.text('Enter your username'), findsOneWidget);
-    expect(find.text('Start Playing'), findsOneWidget);
-    expect(find.text('No account required'), findsOneWidget);
-    expect(find.text('Already have an account?'), findsOneWidget);
-    expect(find.text('Log In'), findsOneWidget);
+    expect(find.text("Who's the impostor?"), findsOneWidget);
+    expect(find.text("The crew's game. 4 to 10 players"), findsOneWidget);
+    expect(find.text("What's your name?"), findsOneWidget);
+    expect(find.text('Your friends will see this name'), findsOneWidget);
+    expect(find.text("Let's play"), findsOneWidget);
+    expect(find.text('I have an account'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('guest-start-button')));
-    await tester.ensureVisible(find.byKey(const Key('auth-login-action')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('auth-login-action')));
-    await tester.pump();
-
-    expect(startCount, 1);
-    expect(loginCount, 1);
+    expect(starts, 1);
+    expect(logins, 1);
   });
 
-  testWidgets(
-    'renders localized Arabic content in RTL without translating title',
-    (tester) async {
-      await _pumpOnboarding(tester, locale: const Locale('ar'));
+  testWidgets('shows the Arabic screen in RTL', (tester) async {
+    await _pump(tester, locale: const Locale('ar'));
 
-      expect(find.text('Guess Party', findRichText: true), findsOneWidget);
-      expect(find.text('اكتشف الإمبوستر وسيطر على اللعبة.'), findsOneWidget);
-      expect(find.text('العب كضيف'), findsOneWidget);
-      expect(find.text('أدخل اسم المستخدم'), findsOneWidget);
-      expect(find.text('ابدأ اللعب'), findsOneWidget);
-      expect(find.text('لا حاجة إلى حساب'), findsOneWidget);
-      expect(find.text('لديك حساب بالفعل؟'), findsOneWidget);
-      expect(find.text('تسجيل الدخول'), findsOneWidget);
+    expect(find.text('مين الإمبوستر؟'), findsOneWidget);
+    expect(find.text('لعبة الشلة. 4 لـ 10 لاعيبة'), findsOneWidget);
+    expect(find.text('اسمك إيه؟'), findsOneWidget);
+    expect(find.text('أصحابك هيشوفوك بالاسم ده'), findsOneWidget);
+    expect(find.text('يلا نلعب'), findsOneWidget);
+    expect(find.text('عندي حساب'), findsOneWidget);
+    expect(
+      tester
+          .widget<Directionality>(find.byType(Directionality).first)
+          .textDirection,
+      TextDirection.rtl,
+    );
+  });
 
-      final directionality = tester.widget<Directionality>(
-        find.byType(Directionality).first,
-      );
-      expect(directionality.textDirection, TextDirection.rtl);
-    },
-  );
+  testWidgets('the session-ended message stays on this screen', (tester) async {
+    await _pump(tester, sessionEnded: true);
 
-  testWidgets('accepts an Arabic guest username', (tester) async {
-    await _pumpOnboarding(tester, locale: const Locale('ar'));
+    expect(find.byKey(const Key('session-ended-message')), findsOneWidget);
+  });
+
+  testWidgets('accepts an Arabic name', (tester) async {
+    await _pump(tester, locale: const Locale('ar'));
 
     await tester.enterText(
       find.byKey(const Key('guest-username-field')),
       'محمد',
     );
 
-    final form = tester.state<FormState>(find.byType(Form));
-    expect(form.validate(), isTrue);
-    await tester.pump();
-    expect(find.text('محمد'), findsOneWidget);
+    expect(tester.state<FormState>(find.byType(Form)).validate(), isTrue);
   });
+
+  testWidgets(
+    'the main button is disabled and the field locked while loading',
+    (tester) async {
+      var starts = 0;
+      await _pump(tester, isLoading: true, onStart: () => starts++);
+
+      final field = tester.widget<TextFormField>(
+        find.byKey(const Key('guest-username-field')),
+      );
+      expect(field.enabled, isFalse);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.tap(find.byKey(const Key('guest-start-button')));
+      expect(starts, 0);
+    },
+  );
+
+  testWidgets('the keyboard leaves the field and the button on screen', (
+    tester,
+  ) async {
+    await _pump(tester, keyboard: 300);
+    await tester.showKeyboard(find.byKey(const Key('guest-username-field')));
+    await tester.pumpAndSettle();
+
+    const visibleBottom = 790.0 - 300;
+    expect(
+      tester.getBottomLeft(find.byKey(const Key('guest-username-field'))).dy,
+      lessThanOrEqualTo(visibleBottom),
+    );
+    expect(
+      tester.getBottomLeft(find.byType(GameButton)).dy,
+      lessThanOrEqualTo(visibleBottom),
+    );
+  });
+
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    for (final dark in const [true, false]) {
+      testWidgets('fits 320x640 at text scale 1.3 in $locale, dark: $dark', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          locale: locale,
+          dark: dark,
+          size: const Size(320, 640),
+          textScale: 1.3,
+          sessionEnded: true,
+        );
+
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   testWidgets('has no overflow at 200 percent text scale on phone and tablet', (
     tester,
   ) async {
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    for (final size in <Size>[const Size(360, 800), const Size(800, 1000)]) {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-
-      await _pumpOnboarding(
-        tester,
-        locale: const Locale('en'),
-        textScaler: const TextScaler.linear(2),
-      );
-      await tester.pumpAndSettle();
-
+    for (final size in const [Size(360, 800), Size(800, 1000)]) {
+      await _pump(tester, size: size, textScale: 2, sessionEnded: true);
       expect(tester.takeException(), isNull, reason: 'overflow at $size');
-      expect(find.byType(SingleChildScrollView), findsOneWidget);
     }
   });
 
-  testWidgets('centers the complete content group on a tall phone', (
-    tester,
-  ) async {
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    tester.view.physicalSize = const Size(360, 900);
-    tester.view.devicePixelRatio = 1;
-
-    await _pumpOnboarding(tester, locale: const Locale('en'));
-    await tester.pumpAndSettle();
-
-    final contentTop = tester
-        .getTopLeft(find.byKey(const Key('auth-figures')))
-        .dy;
-    final contentBottom = tester
-        .getBottomRight(find.byKey(const Key('auth-login-action')))
-        .dy;
-    final topSpace = contentTop;
-    final bottomSpace = 900 - contentBottom;
-
-    expect((topSpace - bottomSpace).abs(), lessThan(48));
+  testWidgets('the name field is as tall as drawn', (tester) async {
+    await _pump(tester);
+    final box = tester.getSize(find.byKey(const Key('guest-username-field')));
+    expect(box.height, closeTo(63, 3));
   });
 
-  testWidgets('loading state disables input and shows progress feedback', (
+  testWidgets('is centred in 600 px on a tablet without overflow', (
     tester,
   ) async {
-    var startCount = 0;
+    await _pump(tester, size: const Size(900, 1200));
 
-    await _pumpOnboarding(
-      tester,
-      locale: const Locale('en'),
-      isLoading: true,
-      onStartPlaying: () => startCount++,
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byType(GameButton)).width,
+      lessThanOrEqualTo(600),
     );
-
-    final field = tester.widget<TextFormField>(
-      find.byKey(const Key('guest-username-field')),
-    );
-    expect(field.enabled, isFalse);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('guest-start-button')));
-    await tester.pump();
-    expect(startCount, 0);
   });
 }
 
-Future<void> _pumpOnboarding(
+Future<void> _pump(
   WidgetTester tester, {
-  required Locale locale,
-  TextScaler textScaler = TextScaler.noScaling,
+  Locale locale = const Locale('en'),
+  bool dark = true,
+  Size size = const Size(360, 790),
+  double textScale = 1,
+  double keyboard = 0,
   bool isLoading = false,
-  VoidCallback? onStartPlaying,
+  bool sessionEnded = false,
+  VoidCallback? onStart,
   VoidCallback? onLogin,
-}) async {
+}) {
   final controller = TextEditingController();
   addTearDown(controller.dispose);
-
-  await tester.pumpWidget(
-    MaterialApp(
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: AppTheme.darkTheme,
-      builder: (context, child) {
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: textScaler),
-          child: child!,
-        );
-      },
-      home: Scaffold(
-        body: AuthOnboardingContent(
-          formKey: GlobalKey<FormState>(),
-          usernameController: controller,
-          isLoading: isLoading,
-          sessionEnded: false,
-          onStartPlaying: onStartPlaying ?? () {},
-          onLogin: onLogin ?? () {},
-        ),
+  return pumpAuthPage(
+    tester,
+    cubit: FakeAuthCubit(),
+    locale: locale,
+    dark: dark,
+    size: size,
+    textScale: textScale,
+    keyboard: keyboard,
+    settle: !isLoading,
+    page: Scaffold(
+      body: AuthOnboardingContent(
+        formKey: GlobalKey<FormState>(),
+        usernameController: controller,
+        isLoading: isLoading,
+        sessionEnded: sessionEnded,
+        onStartPlaying: onStart ?? () {},
+        onLogin: onLogin ?? () {},
       ),
     ),
   );
