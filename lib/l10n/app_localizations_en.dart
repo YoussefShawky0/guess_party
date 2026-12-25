@@ -48,25 +48,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
-  String get chooseLanguage => 'Choose Language';
-
-  @override
   String get systemDefaultLanguage => 'Like phone';
 
   @override
-  String get english => 'English';
-
-  @override
-  String get arabic => 'Arabic';
-
-  @override
   String get theme => 'Theme';
-
-  @override
-  String get chooseTheme => 'Choose Theme';
-
-  @override
-  String get demo => 'Demo';
 
   @override
   String get dark => 'Dark';

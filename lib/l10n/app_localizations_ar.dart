@@ -48,25 +48,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get language => 'اللغة';
 
   @override
-  String get chooseLanguage => 'اختار اللغة';
-
-  @override
   String get systemDefaultLanguage => 'زي الموبايل';
 
   @override
-  String get english => 'الإنجليزية';
-
-  @override
-  String get arabic => 'العربية';
-
-  @override
   String get theme => 'الشكل';
-
-  @override
-  String get chooseTheme => 'اختار الشكل';
-
-  @override
-  String get demo => 'تجريبي';
 
   @override
   String get dark => 'غامق';
