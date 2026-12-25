@@ -1,4 +1,5 @@
 // Pure helpers about realtime events and HTTP traffic (no client state).
+import { gate } from './gate.js';
 import { assertLocalUrl } from './env.js';
 import { labelFor, classifyHttpError } from './metrics.js';
 
@@ -21,6 +22,10 @@ export const roomUpdated = (roomId, status) => (p) =>
 export const playerArrived = (roomId, userId) => (p) =>
   p.table === 'players' && p.new?.room_id === roomId && p.new?.user_id === userId && p.eventType !== 'DELETE';
 
+// The local gateway has one worker with a fixed number of sockets, shared with
+// the open Realtime connections. Waiting here is not counted as server time.
+const inFlight = gate(200);
+
 /** fetch for supabase-js: localhost guard on every URL, call metrics, 5xx triage. */
 export function countingFetch(ctx) {
   return async (input, init = {}) => {
@@ -28,16 +33,22 @@ export function countingFetch(ctx) {
     assertLocalUrl(url, 'request URL');
     const method = String(init.method || input.method || 'GET').toUpperCase();
     const label = labelFor(method, url);
-    const t0 = performance.now();
+    let t0 = 0;
     let res;
+    let buf;
+    let ms = 0;
     try {
-      res = await fetch(input, init);
+      await inFlight(async () => {
+        t0 = performance.now();
+        res = await fetch(input, init);
+        buf = await res.arrayBuffer();
+        ms = performance.now() - t0;
+      });
     } catch (error) {
-      ctx.metrics.call(label, performance.now() - t0, 0, 'NETWORK', 0);
+      const reason = error?.cause?.code ?? error?.name ?? 'unknown';
+      ctx.metrics.call(label, performance.now() - t0, 0, `NETWORK_${reason}`, 0);
       throw error;
     }
-    const buf = await res.arrayBuffer();
-    const ms = performance.now() - t0;
     let code = null;
     if (res.status >= 400) {
       const text = Buffer.from(buf).toString('utf8');

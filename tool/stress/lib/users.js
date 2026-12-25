@@ -6,6 +6,12 @@
 import { makeClient, Bot } from './bot.js';
 import { mintAccessToken } from './jwt.js';
 import { assertLocalUrl } from './env.js';
+import { gate } from './gate.js';
+
+// The local auth server opens a database connection per sign-up with no pool
+// limit, so rooms signing up together would eat every connection. One queue
+// for all rooms: sign-ups are setup here, not what is being measured.
+const signUp = gate(8);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let counter = 0;
@@ -49,12 +55,12 @@ export async function makeBots(ctx, n, { prefix = 'u', name } = {}) {
     return { email: `stress-${seed}-${counter}@example.com`, password: `pw-${seed}-${counter}-x`, display };
   });
   const users = await pool(specs, 8, async (s) => {
-    const { data, error } = await admin.auth.admin.createUser({
+    const { data, error } = await signUp(() => admin.auth.admin.createUser({
       email: s.email,
       password: s.password,
       email_confirm: true,
       user_metadata: metadata(s.display),
-    });
+    }));
     if (error) throw new Error(`admin.createUser failed: ${error.message}`);
     const id = data.user.id;
     const token =
