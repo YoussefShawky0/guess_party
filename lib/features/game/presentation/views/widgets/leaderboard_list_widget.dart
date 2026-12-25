@@ -84,23 +84,32 @@ class LeaderboardListWidget extends StatelessWidget {
                   GameOverAvatar(entry: entry, size: 40),
                   SizedBox(width: tokens.spacing.sm),
                   Expanded(
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            player.username,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.titleLarge?.copyWith(fontSize: 16),
-                          ),
-                        ),
-                        if (isMe) ...[
-                          SizedBox(width: tokens.spacing.sm),
-                          const GameOverYouTag(),
-                        ],
-                      ],
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final name = Text(
+                          player.username,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleLarge?.copyWith(fontSize: 16),
+                        );
+                        if (!isMe) return name;
+                        if (constraints.maxWidth < 96 &&
+                            MediaQuery.textScalerOf(context).scale(16) > 24) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [name, const GameOverYouTag()],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Flexible(child: name),
+                            SizedBox(width: tokens.spacing.sm),
+                            const GameOverYouTag(),
+                          ],
+                        );
+                      },
                     ),
                   ),
                   SizedBox(width: tokens.spacing.xs),

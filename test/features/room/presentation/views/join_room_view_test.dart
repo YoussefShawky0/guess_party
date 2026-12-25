@@ -1,3 +1,7 @@
+import 'package:guess_party/l10n/app_localizations.dart';
+import 'package:guess_party/shared/design/game_button.dart';
+import '../../../../helpers/critical_layout.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -40,6 +44,37 @@ class JoinTestCubit extends TestRoomCubit {
 }
 
 void main() {
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets('critical layout $size at $scale in ${locale.languageCode}', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      final cubit = JoinTestCubit();
+      addTearDown(cubit.close);
+      await tester.pumpWidget(
+        gameTestApp(
+          locale: locale,
+          textScale: scale,
+          home: BlocProvider<RoomCubit>.value(
+            value: cubit,
+            child: JoinRoomView(session: JoinTestSession()),
+          ),
+        ),
+      );
+      await tester.pump();
+      final labels = AppLocalizations.of(
+        tester.element(find.byType(TextField)),
+      );
+      await expectReachableAction(
+        tester,
+        find.widgetWithText(GameButton, labels.joinCodeAction),
+        size,
+      );
+    });
+  }
+
   setUpAll(loadGameFonts);
 
   testWidgets('six digits submit once and a failed code can be corrected', (

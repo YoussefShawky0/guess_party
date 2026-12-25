@@ -1,3 +1,5 @@
+import '../../../../helpers/critical_layout.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -92,6 +94,21 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets('critical layout $size at $scale in ${locale.languageCode}', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        locale: locale,
+        scale: scale,
+        size: size,
+        session: _Session(needsPassword: true, currentUsername: wideName),
+      );
+      await expectReachableAction(tester, find.byKey(_secure), size);
+    });
   }
 
   testWidgets('shows language and confirms deletion in Arabic', (tester) async {

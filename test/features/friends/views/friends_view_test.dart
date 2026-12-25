@@ -1,3 +1,5 @@
+import '../../../helpers/critical_layout.dart';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,6 +48,30 @@ FriendsState _loaded([FriendsOverview? overview]) =>
     FriendsState(overview: overview ?? sampleOverview());
 
 void main() {
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets('critical layout $size at $scale in ${locale.languageCode}', (
+      tester,
+    ) async {
+      final overview = FriendsOverview(
+        myFriendCode: 'ABCD2345',
+        friends: [for (var i = 0; i < 10; i++) person('p$i', wideName)],
+      );
+      await _pump(
+        tester,
+        FakeFriendsCubit(initial: _loaded(overview)),
+        isGuest: true,
+        locale: locale,
+        textScale: scale,
+        size: size,
+      );
+      await expectReachableAction(
+        tester,
+        find.byKey(const Key('friends-guest-upgrade')),
+        size,
+      );
+    });
+  }
+
   setUpAll(loadGameFonts);
 
   testWidgets('shows the sections in order and keeps blocked collapsed', (

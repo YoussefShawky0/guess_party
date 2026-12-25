@@ -13,7 +13,70 @@ import 'package:guess_party/features/room/domain/repositories/room_repository.da
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/features/room/presentation/views/waiting_room_view.dart';
 
+import 'package:guess_party/features/room/presentation/views/widgets/start_game_button.dart';
+import 'package:guess_party/features/room/presentation/views/widgets/waiting_room_body.dart';
+
+import '../../../../helpers/critical_layout.dart';
+import '../../../../helpers/game_ui_helpers.dart';
+
 void main() {
+  setUpAll(loadGameFonts);
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets(
+      'waiting room with ten wide names at $size scale $scale ${locale.languageCode}',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        var starts = 0;
+        await tester.pumpWidget(
+          gameTestApp(
+            locale: locale,
+            textScale: scale,
+            home: Scaffold(
+              body: WaitingRoomBody(
+                header: const SizedBox(height: 48),
+                room: const Room(
+                  id: 'room-1',
+                  roomCode: 'ABC123',
+                  hostId: 'u1',
+                  maxRounds: 3,
+                  maxPlayers: 10,
+                  roundDuration: 60,
+                  status: 'waiting',
+                  category: 'animals',
+                  currentRound: 0,
+                  usedCharacterIds: [],
+                  gameMode: 'online',
+                ),
+                players: [
+                  for (var i = 0; i < 10; i++)
+                    Player(
+                      id: 'p$i',
+                      roomId: 'room-1',
+                      userId: 'u$i',
+                      username: wideName,
+                      score: 0,
+                      isHost: i == 0,
+                      isOnline: true,
+                    ),
+                ],
+                isHost: true,
+                onStartGame: () => starts++,
+              ),
+            ),
+          ),
+        );
+        final start = find.byType(StartGameButton);
+        await expectReachableAction(tester, start, size);
+        await tester.tap(start);
+        await tester.tap(start);
+        expect(starts, 1);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+  }
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('navigates once to countdown when room becomes active', (

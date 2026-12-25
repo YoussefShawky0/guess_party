@@ -45,7 +45,20 @@ class SharedVotingView extends StatefulWidget {
   State<SharedVotingView> createState() => _SharedVotingViewState();
 }
 
-class _SharedVotingViewState extends State<SharedVotingView> {
+class _SharedVotingViewState extends State<SharedVotingView>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed || _selectedId == null) return;
+    setState(() => _selectedId = null);
+  }
+
   String? _selectedId;
   Future<bool>? _pendingVote;
   Timer? _voteSyncTimeout;
@@ -63,6 +76,7 @@ class _SharedVotingViewState extends State<SharedVotingView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _voteSyncTimeout?.cancel();
     super.dispose();
   }

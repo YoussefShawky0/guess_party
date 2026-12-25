@@ -22,7 +22,7 @@ class CreateRoomTopBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox.square(
-          dimension: 44,
+          dimension: 48,
           child: IconButton(
             key: const Key('page-header-back'),
             padding: EdgeInsets.zero,

@@ -26,7 +26,7 @@ class _PersonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final identity = Row(
+    final avatarAndName = Row(
       children: [
         FriendPersonAvatar(person: person, size: avatarSize),
         const SizedBox(width: 12),
@@ -44,6 +44,15 @@ class _PersonRow extends StatelessWidget {
         ),
       ],
     );
+    final identity = onOpen == null
+        ? avatarAndName
+        : Semantics(
+            button: true,
+            label: context.l10n.friendHistoryOpenLabel(person.displayName),
+            excludeSemantics: true,
+            onTap: onOpen,
+            child: InkWell(onTap: onOpen, child: avatarAndName),
+          );
     return Container(
       key: rowKey,
       padding: const EdgeInsetsDirectional.fromSTEB(2, 9, 0, 9),
@@ -54,24 +63,29 @@ class _PersonRow extends StatelessWidget {
               )
             : null,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: onOpen == null
-                ? identity
-                : Semantics(
-                    button: true,
-                    label: context.l10n.friendHistoryOpenLabel(
-                      person.displayName,
-                    ),
-                    excludeSemantics: true,
-                    onTap: onOpen,
-                    child: InkWell(onTap: onOpen, child: identity),
-                  ),
-          ),
-          const SizedBox(width: 4),
-          trailing,
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final largeText = MediaQuery.textScalerOf(context).scale(16) > 24;
+          if (largeText && constraints.maxWidth < 300) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                identity,
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: trailing,
+                ),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: identity),
+              const SizedBox(width: 4),
+              trailing,
+            ],
+          );
+        },
       ),
     );
   }
@@ -160,7 +174,7 @@ class FriendRow extends StatelessWidget {
             child: Text(context.l10n.friendHistoryRecord),
           ),
           SizedBox.square(
-            dimension: 44,
+            dimension: 48,
             child: _PersonMenu(
               person: person,
               enabled: !busy,
@@ -210,7 +224,7 @@ class IncomingRequestRow extends StatelessWidget {
             child: Text(l10n.friendDecline),
           ),
           SizedBox.square(
-            dimension: 44,
+            dimension: 48,
             child: _PersonMenu(
               person: person,
               enabled: !busy,
