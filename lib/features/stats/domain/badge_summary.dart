@@ -63,9 +63,3 @@ abstract class BadgeSummaryStore {
   Future<void> write(String userId, BadgeSummary summary);
   Future<void> clear(String userId);
 }
-
-/// Remembers that a user dismissed the "secure your account" banner.
-abstract class GuestBannerStore {
-  Future<bool> isDismissed(String userId);
-  Future<void> dismiss(String userId);
-}

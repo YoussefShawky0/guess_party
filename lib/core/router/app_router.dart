@@ -48,7 +48,8 @@ import 'package:guess_party/features/home/domain/repositories/home_repository.da
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
 import 'package:guess_party/features/home/presentation/views/profile_view.dart';
-import 'package:guess_party/features/home/presentation/views/widgets/profile/profile_scope.dart';
+import 'package:guess_party/features/home/presentation/shell/home_shell.dart';
+import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
 import 'package:guess_party/features/home/presentation/views/settings_view.dart';
 import 'package:guess_party/features/chat/domain/repositories/chat_repository.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
@@ -63,7 +64,6 @@ import 'package:guess_party/features/room/presentation/views/countdown_view.dart
 import 'package:guess_party/features/room/presentation/views/create_room_view.dart';
 import 'package:guess_party/features/room/presentation/views/join_room_view.dart';
 import 'package:guess_party/features/room/presentation/views/waiting_room_view.dart';
-import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
@@ -73,7 +73,17 @@ import 'package:guess_party/shared/presentation/views/splash_screen.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
 class AppRouter {
-  static final GoRouter router = GoRouter(
+  static final GoRouter router = create();
+
+  static GoRouter create({String? initialLocation}) =>
+      _buildRouter(ShellPageObserver(), initialLocation);
+
+  static GoRouter _buildRouter(
+    ShellPageObserver pages,
+    String? initialLocation,
+  ) => GoRouter(
+    initialLocation: initialLocation,
+    observers: [pages],
     debugLogDiagnostics: kDebugMode,
     errorBuilder: (context, state) {
       return Scaffold(
@@ -146,73 +156,67 @@ class AppRouter {
           ),
         ),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (context, state) {
+      StatefulShellRoute.indexedStack(
+        notifyRootObserver: false,
+        builder: (context, state, navigation) {
           final userId = sl<AuthSessionService>().currentUserId;
           return MultiBlocProvider(
+            key: ValueKey(userId),
             providers: [
-              BlocProvider(create: (_) => sl<HomeCubit>()..loadUserInfo()),
+              BlocProvider(create: (_) => sl<HomeCubit>()),
               BlocProvider(
-                create: (_) =>
-                    sl<BadgeSummaryCubit>(param1: userId ?? '')..load(),
+                create: (_) => sl<BadgeSummaryCubit>(param1: userId ?? ''),
               ),
-              // Friends are extras: HomeView shows nothing for them when
-              // these fail or are missing.
-              BlocProvider(create: (_) => sl<FriendsCubit>()..load()),
+              BlocProvider(create: (_) => sl<FriendsCubit>()),
               if (userId != null)
                 BlocProvider(
-                  create: (_) =>
-                      sl<FriendInvitesCubit>(param1: userId)..start(),
+                  create: (_) => sl<FriendInvitesCubit>(param1: userId),
                 ),
-              // Weekly challenges are an extra too: no row when missing.
-              if (userId != null)
-                BlocProvider(create: (_) => sl<ChallengesCubit>()..load()),
+              BlocProvider(create: (_) => sl<ChallengesCubit>()),
+              BlocProvider(create: (_) => sl<CupsCubit>()),
             ],
-            child: HomeView(
-              config: sl<AppConfig>(),
-              bannerStore: sl<GuestBannerStore>(),
-              storeService: sl<StoreService>(),
-            ),
+            child: HomeShell(navigation: navigation, pages: pages),
           );
         },
-      ),
-      GoRoute(
-        path: AppRoutes.profile,
-        builder: (context, state) {
-          final userId = sl<AuthSessionService>().currentUserId;
-          final extra = state.extra;
-          return ProfileScope(
-            // Opened from Home: Home's own cubits. A deep link has none.
-            shared: extra is ProfileCubits ? extra : null,
-            createHome: () => sl<HomeCubit>()..loadUserInfo(),
-            createBadges: () =>
-                sl<BadgeSummaryCubit>(param1: userId ?? '')..load(),
-            createFriends: () => sl<FriendsCubit>()..load(),
-            child: ProfileView(storeService: sl<StoreService>()),
-          );
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.friends,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<FriendsCubit>()..load(),
-          child: FriendsView(isGuest: sl<AuthSessionService>().isAnonymous),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.arena,
-        builder: (context, state) => MultiBlocProvider(
-          providers: [
-            BlocProvider(
-              create: (_) => sl<ChallengesCubit>()
-                ..trackViewed()
-                ..load(),
-            ),
-            BlocProvider(create: (_) => sl<CupsCubit>()..load()),
-          ],
-          child: const ArenaView(),
-        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                builder: (context, state) => HomeView(
+                  config: sl<AppConfig>(),
+                  storeService: sl<StoreService>(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.arena,
+                builder: (context, state) => const ArenaView(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.friends,
+                builder: (context, state) =>
+                    FriendsView(isGuest: sl<AuthSessionService>().isAnonymous),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (context, state) =>
+                    ProfileView(storeService: sl<StoreService>()),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.store,

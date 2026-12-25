@@ -1,10 +1,6 @@
-import 'dart:async';
-
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/router/app_routes.dart';
@@ -13,16 +9,20 @@ import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
 import 'package:guess_party/features/home/presentation/views/profile_view.dart';
-import 'package:guess_party/features/home/presentation/views/widgets/profile/profile_scope.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/home_action_buttons.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/home_now/home_now_card.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 import 'package:guess_party/features/stats/domain/repositories/stats_repository.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
+import 'package:guess_party/shared/design/crew_scene.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
+import '../../../../helpers/home_shell_harness.dart';
 import '../../../../helpers/stats_fakes.dart';
+import '../../../friends/views/friends_view_fakes.dart';
 
 const _config = AppConfig(
   environment: AppEnvironment.development,
@@ -35,9 +35,8 @@ const _config = AppConfig(
   sentryDist: null,
 );
 
-const _cachedTwo = BadgeSummary(unlocked: 2, total: 6, gamesPlayed: 5);
-
-// Unlocks firstGame, regular and champion: 3 of 6.
+const _played = BadgeSummary(unlocked: 2, total: 6, gamesPlayed: 5);
+const _nonePlayed = BadgeSummary(unlocked: 0, total: 6, gamesPlayed: 0);
 const _threeBadges = PlayerStats(
   gamesPlayed: 10,
   gamesWon: 10,
@@ -47,337 +46,257 @@ const _threeBadges = PlayerStats(
   correctVotes: 4,
 );
 
-Finder _faIcon(FaIconData icon) => find.byWidgetPredicate(
-  (w) => w is FaIcon && w.icon?.codePoint == icon.codePoint,
-);
+Finder _key(String key) => find.byKey(Key(key));
 
-class _Harness {
-  _Harness(UserInfo user, FakeBadgeSummaryStore? store)
-    : repo = FakeHomeRepository(user),
-      summaryStore = store ?? FakeBadgeSummaryStore();
-
-  final FakeHomeRepository repo;
-  final FakeBadgeSummaryStore summaryStore;
-}
-
-Future<_Harness> _pump(
+Future<GoRouter> _pump(
   WidgetTester tester, {
   UserInfo user = fullUser,
   StatsRepository? stats,
   FakeBadgeSummaryStore? store,
   Locale locale = const Locale('en'),
+  bool light = false,
   double textScale = 1,
+  Size size = const Size(360, 640),
 }) async {
-  tester.view.physicalSize = const Size(800, 1600);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
+  tester.view.padding = const FakeViewPadding(top: 24, bottom: 16);
+  tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 16);
   addTearDown(tester.view.reset);
 
-  final h = _Harness(user, store);
-  final StatsRepository statsRepo = stats ?? FakeStatsRepository(statsFailure);
-  final summaryCubit = BadgeSummaryCubit(
-    repository: statsRepo,
-    store: h.summaryStore,
+  final home = HomeCubit(repository: FakeHomeRepository(user));
+  final badges = BadgeSummaryCubit(
+    repository: stats ?? FakeStatsRepository(statsFailure),
+    store: store ?? FakeBadgeSummaryStore(),
     userId: user.id,
   );
-  final homeCubit = HomeCubit(repository: h.repo);
-  addTearDown(summaryCubit.close);
-  addTearDown(homeCubit.close);
-
-  // A route builder runs again whenever the stack changes: load only once, as
-  // the app's create: does.
-  var started = false;
-  HomeCubit startOnce() {
-    if (!started) {
-      started = true;
-      unawaited(homeCubit.loadUserInfo());
-      unawaited(summaryCubit.load());
-    }
-    return homeCubit;
-  }
-
-  Widget page(String name) => Scaffold(body: Text(name));
-  final router = GoRouter(
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (_, __) => MultiBlocProvider(
-          providers: [
-            BlocProvider.value(value: startOnce()),
-            BlocProvider.value(value: summaryCubit),
-          ],
-          child: HomeView(config: _config, bannerStore: h.summaryStore),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.profile,
-        builder: (_, state) => ProfileScope(
-          shared: state.extra as ProfileCubits?,
-          createHome: () => throw UnimplementedError(),
-          createBadges: () => throw UnimplementedError(),
-          createFriends: () => throw UnimplementedError(),
-          child: const ProfileView(),
-        ),
-      ),
-      for (final route in [
-        AppRoutes.accountUpgrade,
+  final router = testHomeShell(
+    home: home,
+    badges: badges,
+    ownsCubits: true,
+    tabs: {
+      AppRoutes.home: const HomeView(config: _config),
+      AppRoutes.profile: const ProfileView(),
+    },
+    pages: [
+      for (final path in [
         AppRoutes.stats,
         AppRoutes.settings,
         AppRoutes.createRoom,
         AppRoutes.joinRoom,
+        AppRoutes.cupTemplate,
+        AppRoutes.roomWaitingTemplate,
       ])
-        GoRoute(path: route, builder: (_, __) => page('page:$route')),
+        GoRoute(
+          path: path,
+          builder: (_, state) => Scaffold(body: Text(state.uri.path)),
+        ),
     ],
   );
   addTearDown(router.dispose);
-
   await tester.pumpWidget(
-    MaterialApp.router(
-      routerConfig: router,
-      theme: AppTheme.darkTheme,
+    routerApp(
+      router,
       locale: locale,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
-      ),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      textScale: textScale,
+      theme: light ? AppTheme.lightTheme : AppTheme.darkTheme,
     ),
   );
   await _settle(tester);
-  return h;
+  return router;
 }
 
-/// The Home screen has endless animations, so never `pumpAndSettle`. The 3 s
-/// also drains the update-check delay.
 Future<void> _settle(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(seconds: 3));
   await tester.pump(const Duration(milliseconds: 500));
 }
 
-Future<void> _openProfile(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('home-profile-chip')));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 600));
-}
-
 void main() {
-  testWidgets('has exactly two GameButtons and none of the removed widgets', (
+  setUpAll(loadGameFonts);
+
+  testWidgets('hero starts behind the status bar and both actions fit', (
     tester,
   ) async {
-    await _pump(tester, user: guestUser);
-
-    expect(find.byType(GameButton), findsNWidgets(2));
-    expect(find.text('Create Room'), findsOneWidget);
-    expect(find.text('Join Room'), findsOneWidget);
-    expect(find.text("Who's the Impostor?"), findsOneWidget);
-    expect(find.text('How to Play'), findsOneWidget);
-
-    expect(find.byKey(const Key('secure-account-button')), findsNothing);
-    expect(find.byKey(const Key('home-stats-button')), findsNothing);
-    expect(find.text('Log out'), findsNothing);
-    expect(find.text('Secure this guest account'), findsNothing);
-    expect(_faIcon(FontAwesomeIcons.rightFromBracket), findsNothing);
+    await _pump(tester);
+    final hero = find.byType(CrewScene);
+    expect(tester.getTopLeft(hero), Offset.zero);
+    expect(tester.widget<CrewScene>(hero).topInset, 24);
+    expect(tester.getSize(hero).height, lessThanOrEqualTo(288));
+    final buttons = find.byType(GameButton);
+    expect(buttons, findsNWidgets(2));
+    expect(find.text('Open a room').hitTestable(), findsOneWidget);
+    expect(find.text('Enter a code').hitTestable(), findsOneWidget);
+    expect(_key('home-guest-banner'), findsNothing);
+    expect(_key('home-settings-button').hitTestable(), findsOneWidget);
+    expect(tester.getSize(_key('home-settings-button')), const Size.square(44));
   });
 
-  testWidgets('the two buttons and settings navigate', (tester) async {
-    await _pump(tester);
-    await tester.tap(find.text('Create Room'));
-    await _settle(tester);
-    expect(find.text('page:${AppRoutes.createRoom}'), findsOneWidget);
+  testWidgets('buttons and settings push pages over the bar', (tester) async {
+    final router = await _pump(tester);
+    for (final (finder, path) in [
+      (find.text('Open a room'), AppRoutes.createRoom),
+      (find.text('Enter a code'), AppRoutes.joinRoom),
+      (_key('home-settings-button'), AppRoutes.settings),
+    ]) {
+      await tester.tap(finder);
+      await _settle(tester);
+      expect(find.text(path), findsOneWidget);
+      expect(_key('home-tab-bar'), findsNothing);
+      router.pop();
+      await _settle(tester);
+    }
   });
 
   testWidgets('How to Play opens the existing dialog', (tester) async {
     await _pump(tester);
-    await tester.tap(find.byKey(const Key('home-how-to-play-button')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.ensureVisible(_key('home-how-to-play-button'));
+    await tester.tap(_key('home-how-to-play-button'));
+    await _settle(tester);
     expect(find.byType(AlertDialog), findsOneWidget);
+    expect(_key('home-tab-bar'), findsOneWidget);
   });
 
-  testWidgets('trophy chip shows the cached count, then the refreshed one', (
+  testWidgets('the card callbacks open Arena, a cup and a waiting room', (
+    tester,
+  ) async {
+    final router = await _pump(tester);
+    HomeNowCard card() => tester.widget(find.byType(HomeNowCard));
+    card().onOpenArena();
+    await _settle(tester);
+    expect(find.text('tab:${AppRoutes.arena}'), findsOneWidget);
+    expect(_key('home-tab-bar'), findsOneWidget);
+
+    router.go(AppRoutes.home);
+    await _settle(tester);
+    card().onOpenCup('cup-id');
+    await _settle(tester);
+    expect(find.text(AppRoutes.cup('cup-id')), findsOneWidget);
+    expect(_key('home-tab-bar'), findsNothing);
+    router.pop();
+    await _settle(tester);
+
+    card().onJoined('joined-room');
+    await _settle(tester);
+    expect(find.text(AppRoutes.roomWaiting('joined-room')), findsOneWidget);
+    expect(_key('home-tab-bar'), findsNothing);
+    expect(router.canPop(), isFalse);
+  });
+
+  testWidgets(
+    'a card arriving below the buttons leaves their positions fixed',
+    (tester) async {
+      final card = ValueNotifier(false);
+      addTearDown(card.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          theme: AppTheme.darkTheme,
+          home: Scaffold(
+            body: HomeActionButtons(
+              card: ValueListenableBuilder<bool>(
+                valueListenable: card,
+                builder: (_, visible, _) => visible
+                    ? const SizedBox(key: Key('test-now-card'), height: 80)
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ),
+        ),
+      );
+      final buttons = find.byType(GameButton);
+      final open = tester.getRect(buttons.at(0));
+      final join = tester.getRect(buttons.at(1));
+      card.value = true;
+      await tester.pump();
+      expect(tester.getRect(buttons.at(0)), open);
+      expect(tester.getRect(buttons.at(1)), join);
+      expect(
+        tester.getTopLeft(_key('test-now-card')).dy,
+        greaterThan(join.bottom),
+      );
+      expect(
+        tester.getTopLeft(_key('home-how-to-play-button')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(_key('test-now-card')).dy),
+      );
+    },
+  );
+
+  testWidgets('Me shows the cached badge count, then the fresh count', (
     tester,
   ) async {
     final gate = GateStatsRepository();
+    final semantics = tester.ensureSemantics();
     await _pump(
       tester,
+      size: const Size(800, 1600),
       stats: gate,
-      store: FakeBadgeSummaryStore(initial: {'u1': _cachedTwo}),
+      store: FakeBadgeSummaryStore(initial: {'u1': _played}),
     );
-
+    await tester.tap(_key('home-profile-chip'));
+    await _settle(tester);
     expect(find.text('2/6'), findsOneWidget);
     expect(find.text('3/6'), findsNothing);
-
     gate.completer.complete(const Right(_threeBadges));
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.text('3/6'), findsOneWidget);
-    final handle = tester.ensureSemantics();
-    expect(
-      tester.getSemantics(find.byKey(const Key('home-trophy-chip'))),
-      isSemantics(isButton: true, label: '3 of 6 badges'),
-    );
-    handle.dispose();
-
-    await tester.tap(find.byKey(const Key('home-trophy-chip')));
     await _settle(tester);
-    expect(find.text('page:${AppRoutes.stats}'), findsOneWidget);
+    expect(find.text('3/6'), findsOneWidget);
+    expect(find.bySemanticsLabel('3 of 6 badges'), findsOneWidget);
+    semantics.dispose();
+    expect(find.byType(BackButton), findsNothing);
+    await tester.tap(_key('home-trophy-chip'));
+    await _settle(tester);
+    expect(find.text(AppRoutes.stats), findsOneWidget);
   });
 
-  testWidgets('trophy chip shows the icon only while the count is unknown', (
-    tester,
-  ) async {
-    await _pump(tester); // no cache, stats fail
-    expect(find.byKey(const Key('home-trophy-chip')), findsOneWidget);
-    expect(_faIcon(FontAwesomeIcons.trophy), findsOneWidget);
-    expect(find.textContaining('/6'), findsNothing);
-  });
-
-  group('guest banner', () {
-    testWidgets('shows for a guest who played, and can be dismissed', (
-      tester,
-    ) async {
-      final h = await _pump(
-        tester,
-        user: guestUser,
-        store: FakeBadgeSummaryStore(initial: {'u1': _cachedTwo}),
-      );
-      expect(find.byKey(const Key('home-guest-banner')), findsOneWidget);
-      expect(
-        find.text('Secure your account to keep your stats'),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byKey(const Key('home-guest-banner-dismiss')));
-      await tester.pump();
-      expect(find.byKey(const Key('home-guest-banner')), findsNothing);
-      expect(h.summaryStore.dismissed, {'u1'});
-    });
-
-    testWidgets('opens account upgrade', (tester) async {
-      await _pump(
-        tester,
-        user: guestUser,
-        store: FakeBadgeSummaryStore(initial: {'u1': _cachedTwo}),
-      );
-      await tester.tap(find.byKey(const Key('home-guest-banner-open')));
-      await _settle(tester);
-      expect(find.text('page:${AppRoutes.accountUpgrade}'), findsOneWidget);
-    });
-
-    testWidgets('stays hidden once dismissed', (tester) async {
-      final store = FakeBadgeSummaryStore(initial: {'u1': _cachedTwo})
-        ..dismissed.add('u1');
-      await _pump(tester, user: guestUser, store: store);
-      expect(find.byKey(const Key('home-guest-banner')), findsNothing);
-    });
-
-    testWidgets('is hidden for full accounts', (tester) async {
-      await _pump(
-        tester,
-        user: fullUser,
-        store: FakeBadgeSummaryStore(initial: {'u1': _cachedTwo}),
-      );
-      expect(find.byKey(const Key('home-guest-banner')), findsNothing);
-    });
-
-    testWidgets('shows while only the password is missing', (tester) async {
-      await _pump(
-        tester,
-        user: needsPasswordUser,
-        store: FakeBadgeSummaryStore(initial: {'u1': _cachedTwo}),
-      );
-      expect(find.byKey(const Key('home-guest-banner')), findsOneWidget);
-    });
-    testWidgets('is hidden with no data or no games played', (tester) async {
-      await _pump(tester, user: guestUser); // no cache, stats fail
-      expect(find.byKey(const Key('home-guest-banner')), findsNothing);
-    });
-
-    testWidgets('is hidden when the guest has played no games', (tester) async {
-      await _pump(
-        tester,
-        user: guestUser,
-        store: FakeBadgeSummaryStore(
-          initial: {
-            'u1': const BadgeSummary(unlocked: 0, total: 6, gamesPlayed: 0),
-          },
-        ),
-      );
-      expect(find.byKey(const Key('home-guest-banner')), findsNothing);
-    });
-  });
-
-  group('Me page from Home', () {
-    testWidgets('the profile chip opens it on Home\'s own data', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        user: guestUser,
-        store: FakeBadgeSummaryStore(initial: {'u1': _cachedTwo}),
-      );
-      await _openProfile(tester);
-
-      expect(find.byType(ProfileView), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byKey(const Key('profile-mini-stats')), findsOneWidget);
-      expect(find.byKey(const Key('profile-secure')), findsOneWidget);
-      expect(find.byType(BackButton), findsOneWidget);
-    });
-
-    testWidgets('the player who only lacks a password still has the dot', (
-      tester,
-    ) async {
-      await _pump(tester, user: needsPasswordUser);
-      expect(find.byKey(const Key('player-avatar-dot')), findsOneWidget);
-    });
-
-    testWidgets('a fully secured account has no dot', (tester) async {
-      await _pump(tester, user: fullUser);
-      expect(find.byKey(const Key('player-avatar-dot')), findsNothing);
-    });
-
-    testWidgets('logging out from the page clears the cache once', (
-      tester,
-    ) async {
-      final store = FakeBadgeSummaryStore(initial: {'u1': _cachedTwo});
-      final h = await _pump(tester, user: fullUser, store: store);
-      await _openProfile(tester);
-
-      await tester.tap(find.byKey(const Key('profile-logout')));
-      await _settle(tester);
-
-      expect(h.repo.signOutCalls, 1);
-      expect(store.cleared, ['u1']);
-    });
-
-    testWidgets('back returns to Home without a loading screen', (
-      tester,
-    ) async {
-      await _pump(tester);
-      await _openProfile(tester);
-      await tester.tap(find.byType(BackButton));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-
-      expect(find.byType(ProfileView), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text('Create Room'), findsOneWidget);
-    });
-  });
-  testWidgets('works in Arabic at 2x text without overflow', (tester) async {
-    await _pump(
-      tester,
-      user: guestUser,
-      locale: const Locale('ar'),
-      textScale: 2,
-      store: FakeBadgeSummaryStore(initial: {'u1': _cachedTwo}),
+  for (final (user, summary, dot) in [
+    (guestUser, _played, true),
+    (needsPasswordUser, _played, true),
+    (fullUser, _played, false),
+    (guestUser, _nonePlayed, false),
+    (guestUser, null, false),
+  ]) {
+    testWidgets(
+      'Me dot for ${user.email}/${user.needsPassword}/${summary?.gamesPlayed}',
+      (tester) async {
+        await _pump(
+          tester,
+          user: user,
+          store: FakeBadgeSummaryStore(
+            initial: {if (summary != null) user.id: summary},
+          ),
+        );
+        expect(_key('player-avatar-dot'), dot ? findsOneWidget : findsNothing);
+      },
     );
-    expect(find.text('مين الإمبوستر؟'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  }
+
+  for (final locale in const [Locale('ar'), Locale('en')]) {
+    for (final light in [false, true]) {
+      testWidgets(
+        'Play fits 320 × 640 at 1.3 in ${locale.languageCode}, light=$light',
+        (tester) async {
+          await _pump(
+            tester,
+            size: const Size(320, 640),
+            textScale: 1.3,
+            locale: locale,
+            light: light,
+            user: guestUser,
+          );
+          expect(find.byType(GameButton).hitTestable(), findsNWidgets(2));
+          final play = _key('home-tab-play');
+          final me = _key('home-profile-chip');
+          expect(tester.getSize(play).height, greaterThanOrEqualTo(48));
+          expect(tester.getSize(play).width, tester.getSize(me).width);
+          expect(
+            tester.getCenter(play).dx < tester.getCenter(me).dx,
+            locale.languageCode == 'en',
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
 }

@@ -360,7 +360,7 @@ void main() {
       isGuest: true,
     );
 
-    expect(find.text('الأصحاب'), findsWidgets);
+    expect(find.text('الشلة'), findsWidgets);
     expect(find.text('كود صداقتك'), findsOneWidget);
     final codeContext = tester.element(
       find.byKey(const Key('friend-code-text')),

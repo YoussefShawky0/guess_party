@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/config/app_config.dart';
@@ -17,13 +16,13 @@ import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
 import 'package:guess_party/features/home/presentation/views/profile_view.dart';
-import 'package:guess_party/features/home/presentation/views/widgets/profile/profile_scope.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/app_localizations_en.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
+import '../../../../helpers/home_shell_harness.dart';
 import '../../../../helpers/recording_analytics.dart';
 import '../../../../helpers/stats_fakes.dart';
 import '../../../store/fake_avatar_trial_service.dart';
@@ -115,53 +114,25 @@ Future<(_Repo, _Pushed)> _pump(
   addTearDown(summary.close);
   addTearDown(home.close);
   final pushed = _Pushed();
-  // A route builder runs again whenever the stack changes: load only once, as
-  // the app's create: does.
-  var started = false;
-  HomeCubit startOnce(HomeCubit cubit) {
-    if (!started) {
-      started = true;
-      unawaited(cubit.loadUserInfo());
-      unawaited(summary.load());
-    }
-    return cubit;
-  }
-
-  // A cubit that is already loaded when Home appears sends no new "loaded".
   if (preload) await home.loadUserInfo();
 
-  final router = GoRouter(
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (_, __) => MultiBlocProvider(
-          providers: [
-            BlocProvider.value(value: preload ? home : startOnce(home)),
-            BlocProvider.value(value: summary),
-          ],
-          child: HomeView(
-            config: _config,
-            bannerStore: fakeStore,
-            storeService: store,
-            trialService: trial,
-            analytics: analytics,
-          ),
-        ),
+  final router = testHomeShell(
+    home: home,
+    badges: summary,
+    tabs: {
+      AppRoutes.home: HomeView(
+        config: _config,
+        storeService: store,
+        trialService: trial,
+        analytics: analytics,
       ),
-      GoRoute(
-        path: AppRoutes.profile,
-        builder: (_, state) => ProfileScope(
-          shared: state.extra as ProfileCubits?,
-          createHome: () => throw UnimplementedError(),
-          createBadges: () => throw UnimplementedError(),
-          createFriends: () => throw UnimplementedError(),
-          child: ProfileView(
-            storeService: store,
-            trialService: trial,
-            analytics: analytics,
-          ),
-        ),
+      AppRoutes.profile: ProfileView(
+        storeService: store,
+        trialService: trial,
+        analytics: analytics,
       ),
+    },
+    pages: [
       GoRoute(
         path: AppRoutes.store,
         builder: (_, state) {
@@ -411,7 +382,7 @@ void main() {
       await _settle(tester);
       expect(repo.saved, isEmpty, reason: 'the page still covers Home');
 
-      _router.pop();
+      _router.go(AppRoutes.home);
       await _advance(tester);
       await _settle(tester);
       expect(repo.saved, [expected], reason: 'noticed when Home is back');
@@ -442,7 +413,7 @@ void main() {
       await _advance(tester);
       trial.emit(_trialOf('a30', active: false));
 
-      _router.pop();
+      _router.go(AppRoutes.home);
       await _advance(tester);
       await _settle(tester);
       expect(repo.saved, ['a40']);
@@ -543,7 +514,7 @@ void main() {
       await _settle(tester);
       expect(repo.saved, isEmpty, reason: 'covered by another screen');
 
-      _router.pop();
+      _router.go(AppRoutes.home);
       await _advance(tester);
       await _settle(tester);
       expect(repo.saved, [expected], reason: 'noticed when Home is back');

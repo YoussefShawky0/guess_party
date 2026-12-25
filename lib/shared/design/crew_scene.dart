@@ -22,13 +22,21 @@ const _imposterPoses = ['calm', 'watched', 'panic', 'hide'];
 /// text direction. The scene draws behind the status bar: pass its height as
 /// [topInset]. Pictures come from `tool/art`.
 class CrewScene extends StatefulWidget {
-  const CrewScene({super.key, this.trailing, this.topInset = 0});
+  const CrewScene({
+    super.key,
+    this.trailing,
+    this.topInset = 0,
+    this.maxHeight,
+  });
 
   /// Sits in the top end corner, under the status bar (Home's settings).
   final Widget? trailing;
 
   /// Height of the status bar: the scene grows by this much at the top.
   final double topInset;
+
+  /// Optional height cap including [topInset]. The backdrop still fills the width.
+  final double? maxHeight;
 
   @override
   State<CrewScene> createState() => _CrewSceneState();
@@ -244,7 +252,7 @@ class _CrewSceneState extends State<CrewScene>
               Center(
                 heightFactor: 1,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 600),
+                  constraints: BoxConstraints(maxWidth: _artWidth(600)),
                   child: const AspectRatio(
                     aspectRatio: crewSceneWidth / crewSceneHeight,
                   ),
@@ -263,8 +271,18 @@ class _CrewSceneState extends State<CrewScene>
     );
   }
 
+  double _artWidth(double width) {
+    final cap = widget.maxHeight;
+    final heightWidth = cap == null
+        ? width
+        : math.max(0.0, cap - widget.topInset) *
+              crewSceneWidth /
+              crewSceneHeight;
+    return math.min(600.0, math.min(width, heightWidth));
+  }
+
   Widget _scene(String title, double width) {
-    final scale = math.min(width, 600.0) / crewSceneWidth;
+    final scale = _artWidth(width) / crewSceneWidth;
     final dx = (width - crewSceneWidth * scale) / 2;
     final top = widget.topInset;
     final frame = _Frame(scale, dx, top);

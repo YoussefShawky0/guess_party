@@ -12,13 +12,27 @@
   `semanticLabel` when the label is missing or unclear.
 - **`GameIconButton`**: round 44 px icon button. `tooltip` is required and is
   also the semantic label.
+- **`HomeTabBar`**: four equal targets with drawn 28 px icons, the player's
+  avatar on Me, and game-font labels. A pill and a stronger label mark the
+  selected tab. Crew shows the count of incoming friend requests. Me shows a
+  gold dot when the account can be secured and the player has played a game.
+  Screen readers hear the tab name, position, selection and badge information.
 - **`PlayerAvatar`**: initial in a circle, color picked from a fixed palette by
   a stable hash of the name. `showDot` adds the warning dot.
 - **`AnimatedGameBackground`**: faint drifting glyphs behind a screen. One
   30 s `AmbientLoop` drives a `CustomPainter`; glyphs are laid out once.
 - **`AmbientLoop`**: one repeating controller for a decorative backdrop. It gives the builder the animation for a painter's `repaint:`. One still frame with reduce motion. It stops when the ticker mode is off, when the app is not resumed, and after 60 s without a pointer inside it. Any pointer resumes it.
 - **`WaveBackdrop`**: a slow wavy gradient in the colours of one avatar (`WavePalette.from`). The waves keep the avatar's hue and the dark side leans to navy, so pink never turns red. White text keeps contrast 4.5:1 on every pixel, and the avatar stays brighter than the backdrop. 12 s loop made of whole cycles, so it has no jump. Built on `AmbientLoop`.
-- **`CrewScene`**: the Home picture, 360 x 372 design units: the crew round a table, everyone with a word card, the red imposter with a "?" card. Scales to the width up to 600 px and stays centred when wider; draws behind the status bar (`topInset`); `trailing` sits in the top end corner (the only part that follows the text direction). The title (`homeTitle`) is on the table. Calm: one short act every 7 to 10 s (glance, stare, the imposter ducks); a tap makes a blue one hop, or the imposter duck. Reduce motion: still, a tap changes only the pose. Stops when the app is not resumed, when `TickerMode` is off and after 60 s without a pointer. One label for the scene, the characters are not in semantics. The pictures in `assets/images/crew/` are drawn by `tool/art` (`export.py`); do not edit the PNGs.
+- **`CrewScene`**: the Home picture, 360 x 372 design units. The crew sits
+  round a table with word cards and the red imposter holds a "?" card. The
+  art scales up to 600 px wide and can shrink further with `maxHeight`, with
+  a full-width backdrop. Pass the status bar height as `topInset` and put
+  settings in `trailing` at the top end. The title (`homeTitle`) is on the
+  table. One short act plays every 7 to 10 s. Tapping a character makes it
+  react. Reduce motion keeps the scene still and taps change the pose. It
+  pauses when the app is in the background, when `TickerMode` is off and after
+  60 s without a pointer. Screen readers get one label for the scene.
+  The artwork in `assets/images/crew/` comes from `tool/art/export.py`.
 - **`FlipCard`**: turns a card over in 3D (Y axis, 650 ms) from `front` to
   `back` when `isFlipped` becomes true; tapping the face-down card calls
   `onTap`. Only front → back animates; going back is instant so a secret on

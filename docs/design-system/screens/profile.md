@@ -2,8 +2,7 @@
 
 Route `/profile` (`AppRoutes.profile`), `ProfileView` in
 `lib/features/home/presentation/views/profile_view.dart`, parts in
-`views/widgets/profile/`. It replaced the profile bottom sheet. One scrolling
-page, content at most 600 wide.
+`views/widgets/profile/`. One scrolling tab, with content at most 600 px wide.
 
 | Part | What it shows |
 |---|---|
@@ -14,20 +13,17 @@ page, content at most 600 wide.
 | Log out | Apart from the rows, in red that reads on both themes, with the door icon. A guest first gets the warning dialog with two choices |
 
 - The friend code is always left to right. A tap copies it and says so, like
-  the Friends page. No pill while the code is missing or failed to load.
-- A back button shows only when the page can pop, so the page can become a tab
-  later.
+  Crew. The pill appears when the code loads successfully.
+- The tab bar shows a gold dot on Me for an account that can be secured once
+  the player has played a game.
 - Colour is never the only sign: every row has its icon and its words.
 
 ## Cubits
 
-`ProfileScope` gives the page its cubits. Opened from Home they are Home's own
-(`HomeCubit`, `BadgeSummaryCubit`, `FriendsCubit`, passed as the route `extra`):
-a new avatar or name shows on Home at once, no loading screen appears, and an
-avatar save is one save that Home's reset of an expired avatar can see. A deep
-link or a restart on `/profile` has no `extra`; the page then makes and closes
-its own cubits. A parent that holds the cubits (the later tab bar) uses
-`ProfileView` without the scope.
+Me reads the shell's `HomeCubit`, `BadgeSummaryCubit` and `FriendsCubit`,
+including when the app opens at `/profile`. A name or avatar change is shared
+immediately. Returning from another page quietly refreshes the account,
+badge summary and friends.
 
 ## Rules that stay
 
@@ -35,9 +31,9 @@ its own cubits. A parent that holds the cubits (the later tab bar) uses
   running 24 h trial, the locked avatar sheet, buying, the trial, and its
   guards (same account, avatar not changed meanwhile). Home's "trial over" line
   uses the same class.
-- Home resets an expired avatar only while it is the current route, so it
-  notices an expiry when the page is closed and Home is uncovered.
-- A failed avatar save is said once, by the screen the player is on.
+- Play repairs an expired avatar when it is visible. Returning to Play from
+  Me checks for any expiry that happened there.
+- The visible tab announces a failed avatar save once.
 - Signing out needs no navigation here: the app's auth coordinator takes the
   player to the sign-in screen. The page only clears the saved badge count.
 - Friends or stats failing never breaks the page.

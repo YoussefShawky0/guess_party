@@ -155,13 +155,5 @@ void main() {
       SharedPreferences.setMockInitialValues({'stats.summary.a': '{oops'});
       expect(await const SharedPrefsBadgeSummaryStore().read('a'), isNull);
     });
-
-    test('guest banner dismissal is per user', () async {
-      const store = SharedPrefsBadgeSummaryStore();
-      expect(await store.isDismissed('a'), isFalse);
-      await store.dismiss('a');
-      expect(await store.isDismissed('a'), isTrue);
-      expect(await store.isDismissed('b'), isFalse);
-    });
   });
 }

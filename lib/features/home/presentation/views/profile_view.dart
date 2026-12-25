@@ -15,6 +15,7 @@ import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/presentation/avatar_change_flow.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
+import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
@@ -30,7 +31,7 @@ import 'widgets/profile/profile_status.dart';
 
 /// "Me" (أنا): avatar, friend code, numbers and the account rows. It reads
 /// [HomeCubit], [BadgeSummaryCubit] and (optionally) [FriendsCubit] from the
-/// context: see `ProfileScope`.
+/// shell.
 class ProfileView extends StatefulWidget {
   const ProfileView({
     super.key,
@@ -89,11 +90,7 @@ class _ProfileViewState extends State<ProfileView> {
     }
   }
 
-  Future<void> _secureAccount(HomeCubit homeCubit) async {
-    final router = GoRouter.of(context);
-    await router.push<void>(AppRoutes.accountUpgrade);
-    if (mounted) unawaited(homeCubit.refreshUserInfo());
-  }
+  Future<void> _secureAccount() => context.push<void>(AppRoutes.accountUpgrade);
 
   /// Signing out takes the player to the sign-in screen by itself (the app's
   /// auth coordinator reacts to the session), from any page.
@@ -104,7 +101,7 @@ class _ProfileViewState extends State<ProfileView> {
       if (!mounted) return;
       switch (choice) {
         case GuestLogoutChoice.secure:
-          await _secureAccount(homeCubit);
+          await _secureAccount();
           return;
         case null:
           return;
@@ -124,32 +121,19 @@ class _ProfileViewState extends State<ProfileView> {
 
     return Scaffold(
       backgroundColor: colors.background,
-      body: BlocListener<HomeCubit, HomeState>(
-        listener: (context, state) {
-          // Home stays quiet while this page is open, so it is said once, on
-          // whatever screen is showing (the messenger belongs to the app).
-          if (state is HomeLoaded && state.avatarSaveFailed) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(content: Text(context.l10n.avatarSaveFailed)),
-              );
+      body: BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) {
+          if (state is HomeLoaded) {
+            return _buildPage(context, state.userInfo, homeCubit);
           }
+          return ProfileStatus(
+            message: state is HomeError
+                ? context.l10n.errorWithMessage(
+                    localizedErrorMessage(context.l10n, state.code),
+                  )
+                : null,
+          );
         },
-        child: BlocBuilder<HomeCubit, HomeState>(
-          builder: (context, state) {
-            if (state is HomeLoaded) {
-              return _buildPage(context, state.userInfo, homeCubit);
-            }
-            return ProfileStatus(
-              message: state is HomeError
-                  ? context.l10n.errorWithMessage(
-                      localizedErrorMessage(context.l10n, state.code),
-                    )
-                  : null,
-            );
-          },
-        ),
       ),
     );
   }
@@ -168,6 +152,7 @@ class _ProfileViewState extends State<ProfileView> {
     );
 
     return SingleChildScrollView(
+      controller: ShellTab.scrollOf(context, HomeTab.me),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -205,15 +190,18 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       if (user.canSecure) ...[
                         ProfileSecureCard(
-                          onTap: () => unawaited(_secureAccount(homeCubit)),
+                          onTap: () => unawaited(_secureAccount()),
                         ),
                         gap,
                       ],
-                      ProfileRow(
-                        key: const Key('profile-stats'),
-                        feature: GameFeature.stats,
-                        label: l10n.statsTitle,
-                        onTap: () => router.push<void>(AppRoutes.stats),
+                      KeyedSubtree(
+                        key: const Key('home-trophy-chip'),
+                        child: ProfileRow(
+                          key: const Key('profile-stats'),
+                          feature: GameFeature.stats,
+                          label: l10n.statsTitle,
+                          onTap: () => router.push<void>(AppRoutes.stats),
+                        ),
                       ),
                       if (_storeVisible) ...[
                         SizedBox(height: tokens.spacing.sm),

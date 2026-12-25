@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,10 +13,14 @@ import 'package:guess_party/features/challenges/presentation/cubit/challenges_cu
 import 'package:guess_party/features/cups/domain/entities/cup_summary.dart';
 import 'package:guess_party/features/cups/presentation/cubit/cups_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
+import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
+import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import '../../helpers/game_ui_helpers.dart';
+import '../../helpers/home_shell_harness.dart';
+import '../../helpers/stats_fakes.dart';
 import '../../helpers/recording_analytics.dart';
 import '../challenges/challenges_test_data.dart' hide failed;
 import '../cups/cups_test_data.dart';
@@ -31,7 +33,6 @@ Future<GoRouter> _pump(
   required FakeChallengesCubit challenges,
   required FakeCupsRepository repository,
   RecordingAnalytics? analytics,
-  bool pushed = false,
   bool light = false,
   Locale locale = const Locale('en'),
   double scale = 1,
@@ -42,20 +43,22 @@ Future<GoRouter> _pump(
     repository: repository,
     analytics: analytics ?? RecordingAnalytics(),
   );
-  final router = GoRouter(
-    initialLocation: pushed ? AppRoutes.home : AppRoutes.arena,
-    routes: [
-      GoRoute(path: AppRoutes.home, builder: (_, _) => marker('Home')),
-      GoRoute(
-        path: AppRoutes.arena,
-        builder: (_, _) => MultiBlocProvider(
-          providers: [
-            BlocProvider<ChallengesCubit>.value(value: challenges),
-            BlocProvider<CupsCubit>.value(value: cups),
-          ],
-          child: const ArenaView(),
-        ),
-      ),
+  final home = HomeCubit(repository: FakeHomeRepository(fullUser));
+  final badges = BadgeSummaryCubit(
+    repository: FakeStatsRepository(statsFailure),
+    store: FakeBadgeSummaryStore(),
+    userId: fullUser.id,
+  );
+  addTearDown(home.close);
+  addTearDown(badges.close);
+  final router = testHomeShell(
+    initialLocation: AppRoutes.arena,
+    challenges: challenges,
+    cups: cups,
+    home: home,
+    badges: badges,
+    tabs: {AppRoutes.arena: const ArenaView()},
+    pages: [
       GoRoute(
         path: AppRoutes.cupTemplate,
         builder: (_, state) => marker('cup:${state.pathParameters['cupId']}'),
@@ -83,8 +86,6 @@ Future<GoRouter> _pump(
       ),
     ),
   );
-  if (pushed) unawaited(router.push<void>(AppRoutes.arena));
-  unawaited(cups.load());
   await settle(tester);
   return router;
 }
@@ -153,7 +154,7 @@ void main() {
         );
         await settle(tester);
         expect(error, findsNothing);
-        expect(challenges.loads, cupsFail ? 0 : 1);
+        expect(challenges.loads, cupsFail ? 1 : 2);
         expect(repository.myCups.calls, cupsFail ? 2 : 1);
       },
     );
@@ -298,9 +299,9 @@ void main() {
       ChallengesState(data: data, announcement: announcement, isLoading: true),
     );
     await tester.pump();
-    tester
-        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-        .hideCurrentSnackBar();
+    ScaffoldMessenger.of(
+      tester.element(find.byType(ArenaView)),
+    ).hideCurrentSnackBar();
     await settle(tester);
     expect(find.byType(SnackBar), findsNothing);
   });
@@ -320,7 +321,13 @@ void main() {
           scale: 1.3,
         );
         final arabic = locale.languageCode == 'ar';
-        expect(find.text(arabic ? 'الساحة' : 'Arena'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text(arabic ? 'الساحة' : 'Arena'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text(arabic ? '4 من 5' : '4 of 5'), findsOneWidget);
         expect(
           tester
@@ -353,22 +360,10 @@ void main() {
     }
   }
 
-  for (final pushed in [false, true]) {
-    testWidgets('back button only when Arena can pop: $pushed', (tester) async {
-      await _pump(
-        tester,
-        challenges: _weekly(),
-        repository: _cups(),
-        pushed: pushed,
-      );
-      expect(find.byType(BackButton), pushed ? findsOneWidget : findsNothing);
-      if (pushed) {
-        await tester.tap(find.byType(BackButton));
-        await settle(tester);
-        expect(find.text('Home'), findsOneWidget);
-      }
-    });
-  }
+  testWidgets('Arena has no back button in the shell', (tester) async {
+    await _pump(tester, challenges: _weekly(), repository: _cups());
+    expect(find.byType(BackButton), findsNothing);
+  });
 
   testWidgets(
     'pull to refresh preserves both sections and reports two failures once',
@@ -386,7 +381,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
-      expect(challenges.loads, 1);
+      expect(challenges.loads, 2);
       expect(repository.myCups.calls, 2);
       expect(byKey('challenge-card-play_rounds'), findsOneWidget);
       expect(byKey('cup-card-cup-1'), findsOneWidget);

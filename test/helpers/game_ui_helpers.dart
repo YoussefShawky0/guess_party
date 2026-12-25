@@ -72,12 +72,11 @@ class GateStatsRepository implements StatsRepository {
   }
 }
 
-class FakeBadgeSummaryStore implements BadgeSummaryStore, GuestBannerStore {
+class FakeBadgeSummaryStore implements BadgeSummaryStore {
   FakeBadgeSummaryStore({Map<String, BadgeSummary>? initial})
     : summaries = {...?initial};
 
   final Map<String, BadgeSummary> summaries;
-  final dismissed = <String>{};
   final cleared = <String>[];
 
   @override
@@ -92,12 +91,6 @@ class FakeBadgeSummaryStore implements BadgeSummaryStore, GuestBannerStore {
     cleared.add(userId);
     summaries.remove(userId);
   }
-
-  @override
-  Future<bool> isDismissed(String userId) async => dismissed.contains(userId);
-
-  @override
-  Future<void> dismiss(String userId) async => dismissed.add(userId);
 }
 
 class FakeHomeRepository implements HomeRepository {

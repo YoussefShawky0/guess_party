@@ -24,7 +24,7 @@ class FriendInvitesState extends Equatable {
   List<Object?> get props => [invites, joiningInviteId];
 }
 
-/// Home: live invites from friends. Provide it once, on Home only.
+/// Live room invites from friends. The tab shell owns the subscription.
 class FriendInvitesCubit extends Cubit<FriendInvitesState> {
   FriendInvitesCubit({
     required FriendsRepository repository,

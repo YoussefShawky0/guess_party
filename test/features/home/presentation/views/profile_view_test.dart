@@ -20,7 +20,6 @@ import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/home/presentation/views/profile_view.dart';
-import 'package:guess_party/features/home/presentation/views/widgets/profile/profile_scope.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
@@ -28,6 +27,7 @@ import 'package:guess_party/l10n/app_localizations_ar.dart';
 import 'package:guess_party/l10n/app_localizations_en.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
+import '../../../../helpers/home_shell_harness.dart';
 import '../../../../helpers/recording_analytics.dart';
 import '../../../../helpers/stats_fakes.dart';
 import '../../../friends/cubit/friends_fakes.dart' show failed;
@@ -128,14 +128,11 @@ Future<_H> _pump(
   UserInfo? user,
   BadgeSummary? summary = _summary,
   Either<Failure, FriendsOverview>? friends,
-  bool withFriends = true,
   FakeStoreService? store,
   FakeAvatarTrialService? trial,
   RecordingAnalytics? analytics,
   bool failUpdate = false,
   Completer<void>? hold,
-  bool pushed = false,
-  bool shared = true,
   Locale locale = const Locale('en'),
   double textScale = 1,
   Size size = const Size(800, 1600),
@@ -171,38 +168,19 @@ Future<_H> _pump(
 
   final record = _Pushed();
   Widget stub(String name) => Scaffold(body: Text('page:$name'));
-  final router = GoRouter(
-    initialLocation: pushed ? '/' : AppRoutes.profile,
-    routes: [
-      GoRoute(path: '/', builder: (_, __) => stub('root')),
-      GoRoute(
-        path: AppRoutes.profile,
-        builder: (_, __) => ProfileScope(
-          shared: shared
-              ? ProfileCubits(
-                  home: home,
-                  badges: badges,
-                  friends: withFriends ? friendsCubit : null,
-                )
-              : null,
-          createHome: () => HomeCubit(repository: repo)..loadUserInfo(),
-          createBadges: () => BadgeSummaryCubit(
-            repository: FakeStatsRepository(statsFailure),
-            store: badgeStore,
-            userId: u.id,
-          )..load(),
-          createFriends: () => FriendsCubit(
-            repository: _FriendsRepo(
-              friends ?? const Right(FriendsOverview(myFriendCode: 'ABCD2345')),
-            ),
-          )..load(),
-          child: ProfileView(
-            storeService: store ?? FakeStoreService(availableSnapshot()),
-            trialService: trial ?? FakeAvatarTrialService(),
-            analytics: analytics ?? RecordingAnalytics(),
-          ),
-        ),
+  final router = testHomeShell(
+    initialLocation: AppRoutes.profile,
+    home: home,
+    badges: badges,
+    friends: friendsCubit,
+    tabs: {
+      AppRoutes.profile: ProfileView(
+        storeService: store ?? FakeStoreService(availableSnapshot()),
+        trialService: trial ?? FakeAvatarTrialService(),
+        analytics: analytics ?? RecordingAnalytics(),
       ),
+    },
+    pages: [
       GoRoute(
         path: AppRoutes.store,
         builder: (_, state) {
@@ -236,10 +214,7 @@ Future<_H> _pump(
     ),
   );
   await tester.pumpAndSettle();
-  if (pushed) {
-    unawaited(router.push<void>(AppRoutes.profile));
-    await tester.pumpAndSettle();
-  }
+  repo.loads = 0;
   return _H(repo, home, badges, badgeStore, router, record);
 }
 
@@ -443,12 +418,6 @@ void main() {
       expect(find.text('Sam'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
-
-    testWidgets('no friends cubit at all: no code, page works', (tester) async {
-      await _pump(tester, withFriends: false, shared: true);
-      expect(find.byKey(const Key('profile-friend-code')), findsNothing);
-      expect(find.byKey(const Key('profile-logout')), findsOneWidget);
-    });
   });
 
   group('avatar', () {
@@ -638,6 +607,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(h.repo.saved, ['a05']);
+      expect(find.text(_en.avatarSaveFailed), findsNothing);
+      h.router.pop();
+      await _pumpShort(tester);
       expect(find.text(_en.avatarSaveFailed), findsOneWidget);
     });
     testWidgets('a new name and avatar from the shared cubit show at once', (
@@ -713,26 +685,8 @@ void main() {
       expect(find.byType(BackButton), findsNothing);
     });
 
-    testWidgets('pushed on top of another page it has a back button', (
-      tester,
-    ) async {
-      final h = await _pump(tester, pushed: true);
-      expect(find.byType(BackButton), findsOneWidget);
-
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(find.text('page:root'), findsOneWidget);
-      expect(
-        h.home.isClosed,
-        isFalse,
-        reason: 'the page leaves Home its cubits',
-      );
-    });
-
-    testWidgets('a deep link makes its own cubits and does not crash', (
-      tester,
-    ) async {
-      await _pump(tester, shared: false, user: guestUser);
+    testWidgets('a deep link reads the shared cubits', (tester) async {
+      await _pump(tester, user: guestUser);
       expect(find.byKey(const Key('profile-stats')), findsOneWidget);
       expect(find.byKey(const Key('profile-secure')), findsOneWidget);
       expect(find.text('ABCD-2345'), findsOneWidget);
@@ -812,7 +766,6 @@ void main() {
             theme: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
             textScale: 1.3,
             size: const Size(320, 640),
-            pushed: true,
             store: FakeStoreService(availableSnapshot()),
           );
           expect(find.byKey(const Key('profile-friend-code')), findsOneWidget);

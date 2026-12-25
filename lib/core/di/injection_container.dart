@@ -373,9 +373,6 @@ Future<void> init({required AppConfig config}) async {
   sl.registerLazySingleton<BadgeSummaryStore>(
     () => sl<SharedPrefsBadgeSummaryStore>(),
   );
-  sl.registerLazySingleton<GuestBannerStore>(
-    () => sl<SharedPrefsBadgeSummaryStore>(),
-  );
 
   sl.registerFactoryParam<BadgeSummaryCubit, String, void>(
     (userId, _) =>

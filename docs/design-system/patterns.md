@@ -8,6 +8,22 @@
 
 Anything risky or rare is a small text button that asks first.
 
+## Navigation
+
+- Play (`/home`), Arena (`/arena`), Crew (`/friends`) and Me (`/profile`)
+  share an indexed tab shell. Each path can open directly. System back from
+  Arena, Crew or Me returns to Play. Tapping the current tab scrolls it to
+  the top.
+- Push feature pages such as settings and cup details over the shell. Going to
+  a room or game replaces the shell. Game exits go to `/home`.
+- `ShellTab` reports visibility when the tab is selected, the app is in the
+  foreground and the root navigator has no covering page. Dialogs leave the
+  tab visible.
+- The shell owns the account cubits. It loads once when opened, then refreshes
+  the visible tab at most once every 15 seconds. Returning from a covering
+  page refreshes immediately. App resume checks the same window and refreshes
+  invites.
+
 ## Hidden information
 
 - Before the result, a screen never shows a vote or a count per player. Showing

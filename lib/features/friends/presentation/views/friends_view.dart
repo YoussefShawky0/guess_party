@@ -14,6 +14,7 @@ import 'package:guess_party/features/friends/presentation/views/widgets/add_by_c
 import 'package:guess_party/features/friends/presentation/views/widgets/friend_code_card.dart';
 import 'package:guess_party/features/friends/presentation/views/widgets/friend_rows.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
 import 'package:guess_party/shared/design/animated_game_background.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
@@ -31,7 +32,8 @@ class FriendsView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.of(context).background,
       appBar: AppBar(
-        title: Text(context.l10n.friendsTitle),
+        automaticallyImplyLeading: false,
+        title: Text(context.l10n.tabCrew),
         backgroundColor: AppColors.of(context).background,
         foregroundColor: AppColors.of(context).textPrimary,
         elevation: 0,
@@ -145,14 +147,8 @@ class _FriendsBodyState extends State<_FriendsBody> {
     );
   }
 
-  /// Whatever way the player comes back (arrow, gesture, button), the list is
-  /// reloaded: the history may have found out the friend is gone.
-  Future<void> _openHistory(FriendPerson person) async {
-    final cubit = _cubit;
-    await context.push<void>(AppRoutes.friendHistory(person.userId));
-    if (!mounted) return;
-    unawaited(cubit.load());
-  }
+  void _openHistory(FriendPerson person) =>
+      context.push<void>(AppRoutes.friendHistory(person.userId));
 
   Future<void> _blockIncoming(FriendPerson person) async {
     final l10n = context.l10n;
@@ -232,6 +228,7 @@ class _FriendsBodyState extends State<_FriendsBody> {
     return RefreshIndicator(
       onRefresh: _refresh,
       child: ListView(
+        controller: ShellTab.scrollOf(context, HomeTab.crew),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32),
         children: [
