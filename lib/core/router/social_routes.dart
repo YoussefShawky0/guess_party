@@ -18,6 +18,7 @@ import 'package:guess_party/features/friends/presentation/views/friend_history_v
 import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
 import 'package:guess_party/features/home/presentation/views/settings_view.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
+import 'package:guess_party/features/stats/presentation/views/stats_player.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
 import 'package:guess_party/features/store/presentation/views/store_view.dart';
@@ -60,17 +61,13 @@ List<RouteBase> socialRoutes() => [
     path: AppRoutes.friendHistoryTemplate,
     builder: (context, state) {
       final friendId = state.pathParameters['userId']!;
-      final myAvatar =
-          sl<SupabaseClient>().auth.currentUser?.userMetadata?['avatar_id'];
       return BlocProvider(
         create: (_) => sl<FriendHistoryCubit>(param1: friendId)
           ..trackOpened()
           ..load(),
         child: FriendHistoryView(
           myUserId: sl<AuthSessionService>().currentUserId ?? '',
-          myAvatarId: myAvatar is String && AvatarCatalog.isValid(myAvatar)
-              ? myAvatar
-              : null,
+          myAvatarId: _savedAvatarId(),
         ),
       );
     },
@@ -84,6 +81,7 @@ List<RouteBase> socialRoutes() => [
       homeRepository: sl<HomeRepository>(),
       storeService: sl<StoreService>(),
       adConsent: sl<AdConsentService>(),
+      avatarId: _savedAvatarId(),
     ),
   ),
   GoRoute(
@@ -94,8 +92,24 @@ List<RouteBase> socialRoutes() => [
         ..load(),
       child: StatsView(
         isGuest: sl<AuthSessionService>().isAnonymous,
+        player: _statsPlayer(),
         startAtBadges: state.uri.queryParameters['show'] == 'badges',
       ),
     ),
   ),
 ];
+
+/// The avatar saved on the account, or null when missing or unknown.
+String? _savedAvatarId() {
+  final id = sl<SupabaseClient>().auth.currentUser?.userMetadata?['avatar_id'];
+  return id is String && AvatarCatalog.isValid(id) ? id : null;
+}
+
+StatsPlayer _statsPlayer() {
+  final session = sl<AuthSessionService>();
+  return StatsPlayer(
+    name: session.currentUsername,
+    id: session.currentUserId,
+    avatarId: _savedAvatarId(),
+  );
+}
