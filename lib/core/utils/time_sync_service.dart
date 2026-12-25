@@ -10,7 +10,6 @@ class TimeSyncService {
   TimeSyncService(this.clock);
 
   Duration? _timeOffset;
-  DateTime? _lastSyncTime;
 
   /// Get the current server time (synchronized)
   /// Falls back to local time if sync hasn't happened yet
@@ -43,7 +42,6 @@ class TimeSyncService {
 
         // Calculate offset: server time - local time
         _timeOffset = serverTime.difference(avgLocal);
-        _lastSyncTime = DateTime.now().toUtc();
 
         developer.log(
           'TimeSyncService: synced on attempt $attempt, '
@@ -73,18 +71,5 @@ class TimeSyncService {
       level: 1000, // SEVERE level
     );
     return false;
-  }
-
-  /// Check if we need to resync (every 5 minutes)
-  bool get needsResync {
-    if (_lastSyncTime == null) return true;
-    final now = DateTime.now().toUtc();
-    return now.difference(_lastSyncTime!).inMinutes >= 5;
-  }
-
-  /// Reset sync (useful for testing or when switching games)
-  void reset() {
-    _timeOffset = null;
-    _lastSyncTime = null;
   }
 }

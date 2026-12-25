@@ -122,12 +122,6 @@ abstract class AppLocalizations {
   /// **'Guest account'**
   String get settingsGuestAccount;
 
-  /// No description provided for @settingsMoreGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get settingsMoreGroup;
-
   /// No description provided for @howToPlay.
   ///
   /// In en, this message translates to:
