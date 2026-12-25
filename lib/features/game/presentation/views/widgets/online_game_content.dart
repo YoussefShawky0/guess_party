@@ -30,6 +30,13 @@ class OnlineGameContent extends StatefulWidget {
   final ValueChanged<String> onVote;
   final VoidCallback onLeave;
 
+  /// Set by the game screen when the app lost focus before this widget
+  /// existed (for example while the game was loading).
+  final bool coverWord;
+
+  /// Called when the player opens the word again.
+  final VoidCallback? onWordRevealed;
+
   const OnlineGameContent({
     super.key,
     required this.state,
@@ -43,6 +50,8 @@ class OnlineGameContent extends StatefulWidget {
     required this.onGameEnd,
     required this.onVote,
     required this.onLeave,
+    this.coverWord = false,
+    this.onWordRevealed,
   });
 
   @override
@@ -57,6 +66,10 @@ class _OnlineGameContentState extends State<OnlineGameContent>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // A card that first appears while the app is away starts covered.
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _needsRevealAfterBackground =
+        lifecycle != null && lifecycle != AppLifecycleState.resumed;
   }
 
   @override
@@ -179,6 +192,7 @@ class _OnlineGameContentState extends State<OnlineGameContent>
     final isImposter =
         !identityUnresolved && round.isImposter(widget.currentPlayer!.id);
     final character = round.character;
+    final covered = widget.coverWord || _needsRevealAfterBackground;
     // Never guess a role: without an identity, or without the word for
     // someone who is not the imposter, keep syncing.
     if (identityUnresolved || (!isImposter && character == null)) {
@@ -192,17 +206,17 @@ class _OnlineGameContentState extends State<OnlineGameContent>
           ) ??
           '',
       compact: compact,
-      hidden: _needsRevealAfterBackground || _hiddenRoundId == round.id,
+      hidden: covered || _hiddenRoundId == round.id,
       onToggle: () {
         final lifecycle = WidgetsBinding.instance.lifecycleState;
         if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
         setState(() {
-          _hiddenRoundId =
-              _needsRevealAfterBackground || _hiddenRoundId == round.id
+          _hiddenRoundId = covered || _hiddenRoundId == round.id
               ? null
               : round.id;
           _needsRevealAfterBackground = false;
         });
+        if (covered) widget.onWordRevealed?.call();
       },
     );
   }

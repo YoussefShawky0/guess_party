@@ -88,6 +88,85 @@ void main() {
     expect((cubit.state as GameLoaded).gameState.currentRound, newer);
   });
 
+  test('a late unversioned advance reply cannot erase a newer vote', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    await Future<void>.delayed(Duration.zero);
+    repository.advanceGate = Completer<void>();
+    final advancing = cubit.progressPhase('round-1');
+    final voted = phase2Round(phase: GamePhase.voting).copyWith(
+      revision: 7,
+      playerVotes: const {'host-player': 'guest-player'},
+      submittedVoteCount: 1,
+    );
+    repository.roundsController.add(voted);
+    await Future<void>.delayed(Duration.zero);
+    repository.advanceGate!.complete();
+    await advancing;
+
+    expect((cubit.state as GameLoaded).gameState.currentRound, voted);
+  });
+
+  test('the advance reply moves the phase when realtime is silent', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    await cubit.progressPhase('round-1');
+
+    expect(
+      (cubit.state as GameLoaded).gameState.currentRound.phase,
+      GamePhase.voting,
+    );
+  });
+
+  test('resume keeps a newer same-phase round but applies the host '
+      'migration and restores the streams', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'guest-user');
+    await Future<void>.delayed(Duration.zero);
+    final watchesBefore = repository.regressionWatchedRoundIds.length;
+    final gate = repository.resumeSnapshotGate = Completer<entity.GameState>();
+    final refreshing = cubit.refreshGameStateOnResume(roomId: 'room-1');
+    final newer = phase2Round().copyWith(
+      revision: 7,
+      playerHints: const {'host-player': 'striped'},
+    );
+    repository.roundsController.add(newer);
+    await Future<void>.delayed(Duration.zero);
+    gate.complete(
+      phase2GameState().copyWith(
+        players: const [
+          Player(
+            id: 'host-player',
+            roomId: 'room-1',
+            userId: 'host-user',
+            username: 'Host',
+            score: 0,
+            isHost: false,
+            isOnline: false,
+          ),
+          Player(
+            id: 'guest-player',
+            roomId: 'room-1',
+            userId: 'guest-user',
+            username: 'Guest',
+            score: 0,
+            isHost: true,
+            isOnline: true,
+          ),
+        ],
+      ),
+    );
+    await refreshing;
+    await Future<void>.delayed(Duration.zero);
+
+    final current = cubit.state as GameLoaded;
+    expect(current.gameState.currentRound, newer);
+    expect(current.isReconnecting, isFalse);
+    expect(
+      current.gameState.players.singleWhere((p) => p.isHost).id,
+      'guest-player',
+    );
+    expect(repository.regressionWatchedRoundIds.length, watchesBefore + 1);
+    expect(repository.regressionWatchedRoundIds.last, 'round-1');
+  });
+
   test('account switch discards the former account resume answer', () async {
     await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
     final gate = repository.resumeSnapshotGate = Completer<entity.GameState>();
@@ -549,10 +628,16 @@ class CharacterizationGameRepository implements GameRepository {
     return const Right(null);
   }
 
+  Completer<void>? advanceGate;
+
   @override
   Future<Either<Failure, RoundInfo>> advanceToVoting({
     required String roundId,
-  }) async => Right(phase2Round(phase: GamePhase.voting));
+  }) async {
+    await advanceGate?.future;
+    return Right(phase2Round(phase: GamePhase.voting));
+  }
+
   @override
   Future<Either<Failure, void>> extendLocalRoleReveal({
     required String roundId,

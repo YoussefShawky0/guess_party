@@ -23,6 +23,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
   int _watchGeneration = 0;
   int _pollRequest = 0;
   int _appliedPoll = 0;
+  int _appliedRosterPoll = 0;
   int _roomEvents = 0;
   int _rosterEvents = 0;
   String? _watchedRoomId;
@@ -285,21 +286,21 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
         _repository.getRoomPlayers(roomId: roomId),
       ]);
 
-      if (isClosed ||
-          !identical(timer, _roomDetailsPollTimer) ||
-          request < _appliedPoll) {
-        return;
-      }
-      _appliedPoll = request;
+      if (isClosed || !identical(timer, _roomDetailsPollTimer)) return;
 
-      if (roomEvents == _roomEvents) {
-        results[0].fold((_) {}, (room) => _emitWatchedRoom(room as Room));
+      // Each part only gives way to a newer poll that delivered that part,
+      // so a failed newer read never hides an older good answer.
+      if (roomEvents == _roomEvents && request > _appliedPoll) {
+        results[0].fold((_) {}, (room) {
+          _appliedPoll = request;
+          _emitWatchedRoom(room as Room);
+        });
       }
-      if (rosterEvents == _rosterEvents) {
-        results[1].fold(
-          (_) {},
-          (players) => _emitWatchedPlayers(players as List<Player>),
-        );
+      if (rosterEvents == _rosterEvents && request > _appliedRosterPoll) {
+        results[1].fold((_) {}, (players) {
+          _appliedRosterPoll = request;
+          _emitWatchedPlayers(players as List<Player>);
+        });
       }
     });
   }

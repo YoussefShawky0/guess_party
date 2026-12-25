@@ -151,6 +151,31 @@ void main() {
     });
   });
 
+  test('a failed newer poll cannot block an older active answer', () async {
+    final clock = ManualPeriodicClock();
+    await clock.run(() async {
+      final slowRoster = Completer<List<Player>>();
+      repository.detailsAnswers.addAll([
+        Future.value(roomWithStatus('active')),
+        Future<Room>.error(const ServerFailure('room read failed'))..ignore(),
+      ]);
+      repository.playersAnswers.add(slowRoster.future);
+      cubit.emit(RoomDetailsLoaded(roomWithStatus('waiting')));
+      await cubit.watchRoomStatus(roomId: 'room-1');
+      repository.emitRoomError();
+      await Future<void>.delayed(Duration.zero);
+      clock.tick();
+      clock.tick();
+      await Future<void>.delayed(Duration.zero);
+      expect(repository.detailsCalls, 2);
+      expect((cubit.state as RoomDetailsLoaded).room.status, 'waiting');
+
+      slowRoster.complete([player()]);
+      await Future<void>.delayed(Duration.zero);
+      expect((cubit.state as RoomDetailsLoaded).room.status, 'active');
+    });
+  });
+
   test('initial room read cannot undo a realtime active transition', () async {
     final waiting = Completer<Room>();
     repository.detailsAnswers.add(waiting.future);
@@ -577,15 +602,24 @@ class FakeRoomRepository implements RoomRepository {
   @override
   ResultFuture<Room> getRoomDetails({required String roomId}) async {
     detailsCalls++;
-    return Right(
-      detailsAnswers.isEmpty ? currentRoom : await detailsAnswers.removeAt(0),
-    );
+    try {
+      return Right(
+        detailsAnswers.isEmpty ? currentRoom : await detailsAnswers.removeAt(0),
+      );
+    } on Failure catch (failure) {
+      return Left(failure);
+    }
   }
+
+  /// Answers for successive `getRoomPlayers` calls, then an empty roster.
+  final playersAnswers = <Future<List<Player>>>[];
 
   @override
   ResultFuture<List<Player>> getRoomPlayers({required String roomId}) async {
     playersCalls++;
-    return const Right([]);
+    return Right(
+      playersAnswers.isEmpty ? const [] : await playersAnswers.removeAt(0),
+    );
   }
 
   @override
