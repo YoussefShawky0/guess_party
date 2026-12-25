@@ -25,6 +25,9 @@
 - **`AnimatedGameBackground`**: faint drifting glyphs behind a screen. One
   30 s `AmbientLoop` drives a `CustomPainter`; glyphs are laid out once.
 - **`AmbientLoop`**: one repeating controller for a decorative backdrop. It gives the builder the animation for a painter's `repaint:`. One still frame with reduce motion. It stops when the ticker mode is off, when the app is not resumed, and after 60 s without a pointer inside it. Any pointer resumes it.
+- **`Shimmer`**: groups `ShimmerBlock` placeholders under one live loading
+  label. One light band sweeps across the group in reading order. Reduced motion
+  keeps the blocks still and uses their plain surface colour.
 - **`WaveBackdrop`**: a slow wavy gradient in the colours of one avatar (`WavePalette.from`). The waves keep the avatar's hue and the dark side leans to navy, so pink never turns red. White text keeps contrast 4.5:1 on every pixel, and the avatar stays brighter than the backdrop. 12 s loop made of whole cycles, so it has no jump. Built on `AmbientLoop`.
 - **`CrewScene`**: the Home picture, 360 x 372 design units. The crew sits
   round a table with word cards and the red imposter holds a "?" card. The
