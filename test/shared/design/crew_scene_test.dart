@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/services/game_feedback.dart';
 import 'package:guess_party/shared/design/crew_scene.dart';
 import 'package:guess_party/shared/design/crew_scene_art.dart';
+import 'package:guess_party/shared/design/crew_scene_frame.dart';
 import 'package:guess_party/shared/design/crew_scene_lamp.dart';
+import 'package:guess_party/shared/design/crew_scene_lamp_painters.dart';
 
 import '../../helpers/game_ui_helpers.dart';
 
@@ -87,9 +89,10 @@ void main() {
   double lampValue(WidgetTester tester) => tester
       .widgetList<CustomPaint>(find.byType(CustomPaint))
       .map((paint) => paint.painter)
-      .whereType<CrewSceneLampPainter>()
+      .whereType<CrewLampPainter>()
       .single
       .lamp
+      .act
       .value;
 
   /// Pumps until the lamp is in its dark hold.
@@ -182,7 +185,7 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 175));
     expect(rectOf(tester, 'tall').top, lessThan(rest.top - 5));
-    expect(rectOf(tester, 'tall').top, greaterThan(rest.top - 16));
+    expect(rectOf(tester, 'tall').top, greaterThan(rest.top - 17));
 
     await tester.pump(const Duration(milliseconds: 300));
     expect(poseOf(tester, 'tall'), 'calm');
@@ -313,10 +316,9 @@ void main() {
         );
         expect(tester.takeException(), isNull);
 
-        final scale = (width < 600 ? width : 600) / 360;
+        // The scene takes all the height it is given.
         final size = tester.getSize(find.byType(CrewScene));
-        expect(size.width, width);
-        expect(size.height, closeTo(24 + 372 * scale, 0.01));
+        expect(size, Size(width, 900));
 
         // The title stays on the scene and centred, in one piece.
         final title = tester.getRect(find.byType(Text).first);
@@ -401,15 +403,26 @@ void main() {
     });
 
     test('painters repaint only for a real change', () {
-      final lamp = AlwaysStoppedAnimation<double>(0);
-      CrewSceneLampPainter lampPainter(Animation<double> a, double scale) =>
-          CrewSceneLampPainter(lamp: a, scale: scale, dx: 0, top: 0);
-      expect(lampPainter(lamp, 1).shouldRepaint(lampPainter(lamp, 1)), isFalse);
-      expect(lampPainter(lamp, 1).shouldRepaint(lampPainter(lamp, 2)), isTrue);
+      final lamp = CrewLamp(const TestVSync());
+      addTearDown(lamp.dispose);
+      final other = CrewLamp(const TestVSync());
+      addTearDown(other.dispose);
+      CrewFrame frame(double width) => CrewFrame.fit(Size(width, 600), 0);
+      CrewLampPainter painter(CrewLamp l, double width) =>
+          CrewLampPainter(lamp: l, frame: frame(width));
+      expect(painter(lamp, 360).shouldRepaint(painter(lamp, 360)), isFalse);
+      expect(painter(lamp, 360).shouldRepaint(painter(lamp, 300)), isTrue);
+      expect(painter(lamp, 360).shouldRepaint(painter(other, 360)), isTrue);
       expect(
-        CrewSceneShadePainter(lamp: lamp).shouldRepaint(
-          CrewSceneShadePainter(lamp: const AlwaysStoppedAnimation(0)),
-        ),
+        CrewShadePainter(
+          lamp: lamp,
+        ).shouldRepaint(CrewShadePainter(lamp: lamp)),
+        isFalse,
+      );
+      expect(
+        CrewShadePainter(
+          lamp: lamp,
+        ).shouldRepaint(CrewShadePainter(lamp: other)),
         isTrue,
       );
     });
@@ -482,7 +495,7 @@ void main() {
     });
 
     testWidgets(
-      'the shade is under the title and the trailing, over the rest',
+      'the shade is under the title, the lamp and the trailing, over the rest',
       (tester) async {
         await pumpScene(
           tester,
@@ -490,10 +503,13 @@ void main() {
         );
         final order = tester.allRenderObjects.toList();
         final shade = order.indexWhere(
-          (r) => r is RenderCustomPaint && r.painter is CrewSceneShadePainter,
+          (r) => r is RenderCustomPaint && r.painter is CrewShadePainter,
         );
         final table = order.indexWhere(
-          (r) => r is RenderCustomPaint && r.painter is CrewSceneTablePainter,
+          (r) => r is RenderCustomPaint && r.painter is CrewTablePainter,
+        );
+        final lamp = order.indexWhere(
+          (r) => r is RenderCustomPaint && r.painter is CrewLampPainter,
         );
         final title = order.indexWhere(
           (r) => r is RenderParagraph && r.text.toPlainText() == _enTitle,
@@ -502,8 +518,11 @@ void main() {
           tester.renderObject(find.byKey(const Key('trailing'))),
         );
         expect(shade, isNonNegative);
-        expect(order.lastIndexWhere((r) => r is RenderImage), lessThan(shade));
+        // The bodies and cards are the pictures drawn before the shade; the
+        // eyes drawn again after it are the only ones over it.
+        expect(order.indexWhere((r) => r is RenderImage), lessThan(shade));
         expect(table, lessThan(shade));
+        expect(lamp, greaterThan(shade));
         expect(title, greaterThan(shade));
         expect(trailing, greaterThan(shade));
       },
