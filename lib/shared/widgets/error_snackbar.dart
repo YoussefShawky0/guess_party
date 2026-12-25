@@ -86,25 +86,4 @@ class ErrorSnackBar {
         ),
       );
   }
-
-  static void showWarning(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: _line(
-            context,
-            Icons.priority_high_rounded,
-            AppColors.of(context).textPrimary,
-            message,
-          ),
-        ),
-        backgroundColor: AppColors.warning,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        duration: const Duration(seconds: 3),
-      ),
-    );
-  }
 }

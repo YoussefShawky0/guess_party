@@ -10,13 +10,14 @@ import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.da
 import 'package:guess_party/features/friends/presentation/views/widgets/add_by_code_card.dart';
 import 'package:guess_party/features/friends/presentation/views/widgets/friend_code_card.dart';
 import 'package:guess_party/features/friends/presentation/views/widgets/friend_rows.dart';
-import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
+import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/design/tab_title.dart';
-import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 
 part 'widgets/crew_body.dart';
 part 'widgets/crew_sections.dart';

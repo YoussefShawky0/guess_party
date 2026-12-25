@@ -12,14 +12,14 @@ import 'package:guess_party/features/cups/presentation/cubit/cup_cubit.dart';
 import 'package:guess_party/features/cups/presentation/cup_text.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/cup_code_card.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/cup_standing_row.dart';
-import 'package:guess_party/features/friends/presentation/views/widgets/friend_code_card.dart'
-    show formatFriendCode;
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/page_header.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/cup_stage.dart';
 import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/presentation/code_actions.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 
 part 'widgets/cup_detail_body.dart';
 
@@ -65,28 +65,23 @@ class _CupViewState extends State<CupView> {
     final cubit = _cubit;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.of(dialogContext).surface,
-        title: Text(
-          l10n.cupLeaveTitle(isolate(cup.name)),
-          style: Theme.of(dialogContext).textTheme.titleLarge!.copyWith(
-            color: AppColors.of(dialogContext).textPrimary,
-          ),
-        ),
-        content: Text(
-          l10n.cupLeaveBody,
-          style: softText(dialogContext, size: 13),
-        ),
+      builder: (dialogContext) => GameDialog(
+        title: l10n.cupLeaveTitle(isolate(cup.name)),
+        message: l10n.cupLeaveBody,
+        messageSize: 14,
         actions: [
           TextButton(
             key: const Key('cup-leave-cancel'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.of(dialogContext).textMuted,
+            ),
             child: Text(dialogContext.l10n.cancel),
           ),
-          TextButton(
+          ElevatedButton(
             key: const Key('cup-leave-confirm'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
             child: Text(dialogContext.l10n.leave),
           ),
         ],

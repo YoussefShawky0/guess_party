@@ -6,13 +6,11 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
-import 'package:guess_party/features/friends/presentation/views/widgets/friend_code_card.dart'
-    show formatFriendCode;
 import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
-import 'package:guess_party/shared/widgets/error_snackbar.dart';
+import 'package:guess_party/shared/presentation/code_actions.dart';
 
 // The white ring is part of the 108, as in the drawing.
 const double _avatarSize = 108;
@@ -190,13 +188,6 @@ class _CodePill extends StatelessWidget {
 
   final String code;
 
-  Future<void> _copy(BuildContext context) async {
-    final message = context.l10n.friendCodeCopied;
-    await Clipboard.setData(ClipboardData(text: formatFriendCode(code)));
-    if (!context.mounted) return;
-    ErrorSnackBar.showSuccess(context, message);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -211,13 +202,13 @@ class _CodePill extends StatelessWidget {
       label: '${l10n.profileFriendCode}: $formatted',
       hint: l10n.friendCodeCopy,
       excludeSemantics: true,
-      onTap: () => _copy(context),
+      onTap: () => copyFriendCode(context, code),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           key: const Key('profile-friend-code'),
           customBorder: const StadiumBorder(),
-          onTap: () => _copy(context),
+          onTap: () => copyFriendCode(context, code),
           // The pill is small; the tap area is 44 high.
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),

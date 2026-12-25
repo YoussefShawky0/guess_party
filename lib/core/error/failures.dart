@@ -23,7 +23,3 @@ class ServerFailure extends Failure {
 class EmailVerificationRequiredFailure extends Failure {
   const EmailVerificationRequiredFailure(super.message, {super.code});
 }
-
-class CacheFailure extends Failure {
-  const CacheFailure(super.message, {super.code});
-}

@@ -262,7 +262,7 @@ void main() {
       expect(cubit.finalizeCalls, isEmpty);
       await tester.tap(skip);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, l10n.skip));
+      await tester.tap(find.widgetWithText(ElevatedButton, l10n.skip));
       await tester.pumpAndSettle();
       expect(cubit.finalizeCalls, [('round-1', 'host_skip')]);
     },

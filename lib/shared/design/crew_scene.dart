@@ -2,9 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:guess_party/features/game/presentation/feedback/game_feedback_listener.dart'
-    show gameFeedbackOf;
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/presentation/game_feedback.dart';
 
 import 'crew_scene_art.dart';
 

@@ -11,13 +11,6 @@ class TimeSyncService {
 
   Duration? _timeOffset;
   DateTime? _lastSyncTime;
-  bool _syncFailed = false;
-
-  /// Whether the service has successfully synced at least once
-  bool get hasSynced => _lastSyncTime != null && !_syncFailed;
-
-  /// Whether the last sync attempt failed (using local time as fallback)
-  bool get syncFailed => _syncFailed;
 
   /// Get the current server time (synchronized)
   /// Falls back to local time if sync hasn't happened yet
@@ -51,7 +44,6 @@ class TimeSyncService {
         // Calculate offset: server time - local time
         _timeOffset = serverTime.difference(avgLocal);
         _lastSyncTime = DateTime.now().toUtc();
-        _syncFailed = false;
 
         developer.log(
           'TimeSyncService: synced on attempt $attempt, '
@@ -74,7 +66,6 @@ class TimeSyncService {
 
     // All retries exhausted — fall back to local time
     _timeOffset = Duration.zero;
-    _syncFailed = true;
     developer.log(
       'TimeSyncService: all $maxRetries attempts failed, '
       'falling back to local time',
@@ -95,6 +86,5 @@ class TimeSyncService {
   void reset() {
     _timeOffset = null;
     _lastSyncTime = null;
-    _syncFailed = false;
   }
 }

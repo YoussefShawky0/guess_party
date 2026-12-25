@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/utils/validators.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 
 /// Asks for the account email. Returns it once it is valid, null when
 /// cancelled.
@@ -34,21 +36,28 @@ class _PasswordResetDialogState extends State<_PasswordResetDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.resetPassword),
-      content: TextField(
+    return GameDialog(
+      title: l10n.resetPassword,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.of(context).textMuted,
+          ),
+          child: Text(l10n.cancel),
+        ),
+        ElevatedButton(
+          onPressed: _send,
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+          child: Text(l10n.sendLink),
+        ),
+      ],
+      child: TextField(
         controller: _controller,
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
         decoration: InputDecoration(labelText: l10n.email),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(onPressed: _send, child: Text(l10n.sendLink)),
-      ],
     );
   }
 }

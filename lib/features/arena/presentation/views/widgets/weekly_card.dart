@@ -5,7 +5,9 @@ import 'package:guess_party/features/challenges/domain/entities/weekly_challenge
 import 'package:guess_party/features/challenges/presentation/challenge_text.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 
 class WeeklyCard extends StatelessWidget {
   const WeeklyCard({super.key, required this.data});
@@ -134,16 +136,17 @@ class _BottomLine extends StatelessWidget {
           icon: const Icon(Icons.info_outline, color: Colors.white, size: 22),
           onPressed: () => showDialog<void>(
             context: context,
-            builder: (dialogContext) => AlertDialog(
-              title: Text(l10n.challengesTitle),
-              content: Text(
-                key: const Key('challenges-rule'),
-                l10n.challengesRule,
-              ),
+            builder: (dialogContext) => GameDialog(
+              title: l10n.challengesTitle,
+              message: l10n.challengesRule,
+              messageKey: const Key('challenges-rule'),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: Text(l10n.gotIt),
+                SizedBox(
+                  width: double.maxFinite,
+                  child: GameButton(
+                    label: l10n.gotIt,
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                  ),
                 ),
               ],
             ),
