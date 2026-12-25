@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/category_catalog.dart';
 
@@ -52,24 +54,19 @@ void main() {
     });
   });
 
-  test('every known category has its emoji, others a fallback', () {
-    const expected = {
-      'football_players': '⚽',
-      'animals': '🐾',
-      'foods': '🍔',
-      'places': '🗺️',
-      'clothes': '👕',
-      'islamic_figures': '🕌',
-      'daily_products': '🧴',
-      'professions': '👷',
-      'sports': '🏅',
-      'transport': '🚌',
-      'fruits_vegetables': '🍉',
-      'countries': '🌍',
-      'other': '🎯',
-      'brand_new': '🎯',
-    };
-    expected.forEach((key, emoji) => expect(categoryEmoji(key), emoji));
-    expect(surpriseEmoji, '🎲');
+  test('every drawing in the app can be named by the server', () {
+    final files = Directory('assets/icons/category').listSync().toList();
+    expect(files, hasLength(14));
+    for (final file in files) {
+      final name = file.uri.pathSegments.last.replaceAll('.png', '');
+      expect(categoryPicture(name), 'assets/icons/category/$name.png');
+    }
+    expect(surprisePicture, 'assets/icons/category/surprise.png');
+  });
+
+  test('an unknown icon gets the general drawing, never its own path', () {
+    for (final icon in ['brand_new', '', '../app_icon']) {
+      expect(categoryPicture(icon), 'assets/icons/category/other.png');
+    }
   });
 }

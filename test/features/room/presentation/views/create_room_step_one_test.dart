@@ -128,21 +128,17 @@ void main() {
         findsOneWidget,
         reason: 'a cue that is not only colour',
       );
-      for (final emoji in ['🎲', '⚽', '🐾', '🍔', '🗺️', '👕']) {
-        expect(find.text(emoji), findsOneWidget);
-      }
       expect(find.text('Surprise us'), findsOneWidget);
       expect(find.text('All categories (12)'), findsOneWidget);
     });
 
-    testSemantics('emoji are decorative and left out of semantics', (
+    testSemantics('drawings are decorative and left out of semantics', (
       tester,
     ) async {
       await pumpCreateRoom(tester);
 
       final data = tester.getSemantics(tile('animals')).getSemanticsData();
       expect(data.label, 'Animals');
-      expect(data.label.contains('🐾'), isFalse);
     });
 
     testWidgets('tapping a tile selects it and it is what is sent', (

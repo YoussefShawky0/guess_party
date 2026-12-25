@@ -49,9 +49,13 @@ class FakeQuery implements RoomQueryService {
   Future<String?> getRoomStatus(String roomId) async => null;
 
   @override
-  Future<Map<String, String>> getActiveCategories() {
+  Future<List<RoomCategory>> getActiveCategories() async {
     loads++;
-    return loader?.call() ?? Future.value(serverCategories);
+    final names = await (loader?.call() ?? Future.value(serverCategories));
+    return [
+      for (final MapEntry(:key, :value) in names.entries)
+        RoomCategory(key: key, name: value, icon: key),
+    ];
   }
 }
 

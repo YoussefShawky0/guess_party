@@ -8,13 +8,15 @@ import 'category_catalog.dart';
 class CategoryTileData {
   const CategoryTileData({
     required this.key,
-    required this.emoji,
+    required this.picture,
     required this.label,
   });
 
   /// Null is "Surprise us".
   final String? key;
-  final String emoji;
+
+  /// Asset of its drawing.
+  final String picture;
   final String label;
 }
 
@@ -117,15 +119,13 @@ class _TileRows extends StatelessWidget {
       return height;
     }
 
-    final emojiHeight = measure(surpriseEmoji, 28, TextScaler.noScaling);
     final labelHeight = measure('0\n0', 13, MediaQuery.textScalerOf(context));
-    return (2 * _tilePadding + _tileLabelGap + emojiHeight + labelHeight).clamp(
-      86.0,
-      double.infinity,
-    );
+    return (2 * _tilePadding + _tileLabelGap + _pictureSize + labelHeight)
+        .clamp(86.0, double.infinity);
   }
 }
 
+const _pictureSize = 44.0;
 const _tilePadding = 10.0;
 const _tileLabelGap = 4.0;
 
@@ -186,14 +186,12 @@ class CategoryTile extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // The emoji is data from the server, not decoration
-                        // we drew, so it stays.
-                        ExcludeSemantics(
-                          child: Text(
-                            data.emoji,
-                            textScaler: TextScaler.noScaling,
-                            style: _tileStyle(context, 28),
-                          ),
+                        Image.asset(
+                          data.picture,
+                          width: _pictureSize,
+                          height: _pictureSize,
+                          cacheWidth: 192,
+                          excludeFromSemantics: true,
                         ),
                         const SizedBox(height: _tileLabelGap),
                         Text(

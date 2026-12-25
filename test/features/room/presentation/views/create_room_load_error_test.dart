@@ -13,7 +13,7 @@ class _FailingQuery implements RoomQueryService {
   Future<String?> getRoomStatus(String roomId) async => null;
 
   @override
-  Future<Map<String, String>> getActiveCategories() async =>
+  Future<List<RoomCategory>> getActiveCategories() async =>
       throw Exception('down');
 }
 

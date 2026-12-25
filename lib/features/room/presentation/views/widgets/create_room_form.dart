@@ -77,7 +77,7 @@ class CreateRoomForm extends ChangeNotifier {
   bool _groupHidden = false;
 
   CategoriesStatus _categoriesStatus = CategoriesStatus.loading;
-  Map<String, String> _categories = {};
+  Map<String, RoomCategory> _categories = {};
   AppErrorCode? _categoriesFailure;
 
   CreateRoomSubmission? _submitted;
@@ -93,7 +93,7 @@ class CreateRoomForm extends ChangeNotifier {
   SavedRoomSetup get saved => _saved;
   bool get groupHidden => _groupHidden;
   CategoriesStatus get categoriesStatus => _categoriesStatus;
-  Map<String, String> get categories => _categories;
+  Map<String, RoomCategory> get categories => _categories;
 
   /// Why the last category load failed. Stays until a load works.
   AppErrorCode? get categoriesFailure => _categoriesFailure;
@@ -165,7 +165,7 @@ class CreateRoomForm extends ChangeNotifier {
     try {
       final fetched = await roomQueryService.getActiveCategories();
       if (_disposed) return null;
-      _categories = fetched;
+      _categories = {for (final category in fetched) category.key: category};
       _categoriesFailure = null;
       _categoriesStatus = fetched.isEmpty
           ? CategoriesStatus.empty

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
+import 'package:guess_party/core/services/room_query_service.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/shimmer.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
@@ -29,8 +30,8 @@ class CategoryPicker extends StatelessWidget {
 
   final CategoriesStatus status;
 
-  /// Server key to server name, in server order.
-  final Map<String, String> categories;
+  /// By server key, in server order.
+  final Map<String, RoomCategory> categories;
   final String? selected;
   final ValueChanged<String?> onSelected;
   final VoidCallback onRetry;
@@ -131,14 +132,14 @@ class CategoryPicker extends StatelessWidget {
     return [
       CategoryTileData(
         key: null,
-        emoji: surpriseEmoji,
+        picture: surprisePicture,
         label: l10n.createSurpriseUs,
       ),
       for (final key in keys)
         CategoryTileData(
           key: key,
-          emoji: categoryEmoji(key),
-          label: l10n.categoryName(key, categories[key] ?? key),
+          picture: categoryPicture(categories[key]!.icon),
+          label: l10n.categoryName(key, categories[key]!.name),
         ),
     ];
   }

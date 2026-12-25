@@ -1,22 +1,27 @@
-/// Decorative emoji of a category. Never the only carrier of meaning: every
-/// tile also has a text label.
-const surpriseEmoji = '🎲';
-
-String categoryEmoji(String key) => switch (key) {
-  'football_players' => '⚽',
-  'animals' => '🐾',
-  'foods' => '🍔',
-  'places' => '🗺️',
-  'clothes' => '👕',
-  'islamic_figures' => '🕌',
-  'daily_products' => '🧴',
-  'professions' => '👷',
-  'sports' => '🏅',
-  'transport' => '🚌',
-  'fruits_vegetables' => '🍉',
-  'countries' => '🌍',
-  _ => '🎯',
+const _pictures = {
+  'surprise',
+  'football_players',
+  'animals',
+  'foods',
+  'places',
+  'clothes',
+  'islamic_figures',
+  'daily_products',
+  'professions',
+  'sports',
+  'transport',
+  'fruits_vegetables',
+  'countries',
 };
+
+/// The drawing of "Surprise us", which is not a category on the server.
+final surprisePicture = categoryPicture('surprise');
+
+/// The asset of a category drawing. [icon] comes from the server and may be
+/// newer than this app: an unknown one gets the general drawing. Never the
+/// only carrier of meaning, every picture has a text label.
+String categoryPicture(String icon) =>
+    'assets/icons/category/${_pictures.contains(icon) ? icon : 'other'}.png';
 
 /// The categories offered first, in this order.
 const _preferredCategories = [

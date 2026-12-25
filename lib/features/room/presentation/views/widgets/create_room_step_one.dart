@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
+import 'package:guess_party/core/services/room_query_service.dart';
 import 'package:guess_party/features/room/domain/room_setup.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
@@ -41,7 +42,7 @@ class CreateRoomStepOne extends StatelessWidget {
   final ValueChanged<String> onModeChanged;
 
   final CategoriesStatus categoriesStatus;
-  final Map<String, String> categories;
+  final Map<String, RoomCategory> categories;
   final String? category;
   final ValueChanged<String?> onCategory;
   final VoidCallback onRetryCategories;

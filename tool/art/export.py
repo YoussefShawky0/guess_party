@@ -1,4 +1,4 @@
-"""Draws the game art from crew.js and icons.js into assets/.
+"""Draws the game art from crew.js, icons.js and categories.js into assets/.
 
 Usage: python tool/art/export.py <chrome-or-edge.exe>
 Needs Pillow. After a change to the app icon or the splash also run
@@ -22,6 +22,11 @@ POSES = [
 ICONS = (
     "stats cup target friends store words medal shield clock mask settings door "
     "sound vibration moon globe gamepad lock noads flag search update"
+).split()
+# The names public.categories.icon may hold, plus "surprise"; same order as CAT.
+CATEGORIES = (
+    "surprise football_players animals foods places clothes islamic_figures daily_products "
+    "professions sports transport fruits_vegetables countries other"
 ).split()
 
 
@@ -62,6 +67,8 @@ def main() -> None:
     save(shoot(browser, "group", 625, 311, 2), ASSETS / "images/crew/group.png")
     for name, cell in cells(shoot(browser, "icons", 1152, 768, 1), ICONS, 6, 192, 192):
         save(cell, ASSETS / "icons/feature" / f"{name}.png")
+    for name, cell in cells(shoot(browser, "categories", 1920, 1152, 1), CATEGORIES, 5, 384, 384):
+        save(cell, ASSETS / "icons/category" / f"{name}.png")
     for name, target in {
         "icon": "icons/app_icon.png",
         "icon_back": "icons/app_icon_background.png",
