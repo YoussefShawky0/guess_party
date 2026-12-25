@@ -52,7 +52,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Who is playing?'), findsOneWidget);
-      expect(find.text('Create Room'), findsNothing);
+      expect(
+        find.byKey(const Key('mode-online')),
+        findsNothing,
+        reason: 'step 1 is gone',
+      );
       expect(_fields(), findsNWidgets(4));
       expect(find.text('Start game'), findsOneWidget);
       expect(find.text('Player 1 name'), findsOneWidget);
@@ -68,7 +72,11 @@ void main() {
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Create Room'), findsOneWidget);
+      expect(
+        find.byKey(const Key('mode-online')),
+        findsOneWidget,
+        reason: 'step 1',
+      );
       expect(find.text('Next: who is playing?'), findsWidgets);
       expect(_fields(), findsNothing);
       expect(rig.router.state.matchedLocation, '/', reason: 'same route');
@@ -86,7 +94,11 @@ void main() {
 
       await tester.tap(rosterBackButton());
       await tester.pumpAndSettle();
-      expect(find.text('Create Room'), findsOneWidget);
+      expect(
+        find.byKey(const Key('mode-online')),
+        findsOneWidget,
+        reason: 'step 1',
+      );
 
       await tapPrimary(tester);
       await tester.pumpAndSettle();

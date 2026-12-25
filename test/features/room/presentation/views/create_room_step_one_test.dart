@@ -1,16 +1,30 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guess_party/features/room/presentation/views/widgets/category_catalog.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import 'create_room_test_support.dart';
 
-Finder _tiles() => find.byWidgetPredicate((widget) {
-  final key = widget.key;
-  return key is ValueKey<String> && key.value.startsWith('category-tile-');
-});
+/// The keys of the grid in the sheet, in the order they are drawn.
+List<String> _sheetKeys(WidgetTester tester) => [
+  for (final element
+      in find
+          .descendant(
+            of: find.byKey(const Key('all-categories-grid')),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>).value.startsWith(
+                    'category-tile-',
+                  ),
+            ),
+          )
+          .evaluate())
+    (element.widget.key! as ValueKey<String>).value.substring(14),
+];
 
 void main() {
   group('mode', () {
@@ -93,69 +107,57 @@ void main() {
   });
 
   group('category', () {
-    testSemantics('Surprise us leads and is selected by default', (
-      tester,
-    ) async {
+    testWidgets('the scene and the strip get the same choices, Surprise us '
+        'first and selected', (tester) async {
       await pumpCreateRoom(tester);
 
-      expect(_tiles(), findsNWidgets(6));
-      const order = [
-        'surprise',
+      const expected = <String?>[
+        null,
         'football_players',
         'animals',
         'foods',
         'places',
         'clothes',
+        'islamic_figures',
+        'daily_products',
+        'professions',
+        'sports',
+        'transport',
+        'fruits_vegetables',
+        'countries',
       ];
-      final rects = [for (final k in order) tester.getRect(tile(k))];
-      expect(rects[0].top, rects[1].top);
-      expect(rects[1].top, rects[2].top);
-      expect(rects[3].top, rects[4].top);
-      expect(rects[3].top, greaterThan(rects[0].bottom - 1));
-      expect(rects[0].left, lessThan(rects[1].left));
-      expect(rects[1].left, lessThan(rects[2].left));
-      expect(rects[0].width, closeTo(rects[5].width, 0.01));
-
-      expect(isSelected(tester, tile('surprise')), isTrue);
-      for (final key in order.skip(1)) {
-        expect(isSelected(tester, tile(key)), isFalse);
-      }
-      expect(
-        find.descendant(
-          of: tile('surprise'),
-          matching: find.byKey(const Key('category-selected-check')),
-        ),
-        findsOneWidget,
-        reason: 'a cue that is not only colour',
-      );
-      expect(find.text('Surprise us'), findsOneWidget);
-      expect(find.text('All categories (12)'), findsOneWidget);
+      expect(offered(tester), expected);
+      expect(theScene(tester).choices.map((c) => c.key), expected);
+      expect(theStrip(tester).status, CategoriesStatus.ready);
+      expect(theScene(tester).status, CategoriesStatus.ready);
+      expect(chosen(tester), isNull);
+      expect(theScene(tester).selected, isNull);
+      expect(theStrip(tester).choices.first.label, 'Surprise us');
+      expect(theStrip(tester).enabled, isTrue);
     });
 
-    testSemantics('drawings are decorative and left out of semantics', (
-      tester,
-    ) async {
-      await pumpCreateRoom(tester);
-
-      final data = tester.getSemantics(tile('animals')).getSemanticsData();
-      expect(data.label, 'Animals');
-    });
-
-    testWidgets('tapping a tile selects it and it is what is sent', (
+    testWidgets('a pick is selected everywhere and is what is sent', (
       tester,
     ) async {
       final rig = await pumpCreateRoom(tester);
-      await tester.tap(tile('animals'));
-      await tester.pump();
-      await tapPrimary(tester);
+      await choose(tester, 'animals');
+      expect(chosen(tester), 'animals');
+      expect(theScene(tester).selected, 'animals');
 
+      await tapPrimary(tester);
       expect(rig.cubit.created.single['category'], 'animals');
       expect(rig.surprise.calls, 0);
     });
 
-    testWidgets('categories missing on the server are skipped and refilled', (
-      tester,
-    ) async {
+    testWidgets('the scene picks too', (tester) async {
+      await pumpCreateRoom(tester);
+      theScene(tester).onSelected('foods');
+      await tester.pump();
+      expect(chosen(tester), 'foods');
+    });
+
+    testWidgets('categories missing on the server are skipped and the rest '
+        'follow in server order', (tester) async {
       await pumpCreateRoom(
         tester,
         query: FakeQuery(
@@ -170,93 +172,94 @@ void main() {
         ),
       );
 
-      expect(_tiles(), findsNWidgets(6));
-      for (final key in [
-        'surprise',
+      expect(offered(tester), [
+        null,
         'animals',
         'foods',
         'sports',
         'transport',
         'islamic_figures',
-      ]) {
-        expect(tile(key), findsOneWidget, reason: key);
-      }
-      expect(tile('countries'), findsNothing);
-      expect(find.text('All categories (6)'), findsOneWidget);
+        'countries',
+      ]);
     });
 
-    testSemantics(
-      'All categories opens every one; a hidden pick takes the last '
-      'tile',
-      (tester) async {
-        await pumpCreateRoom(tester);
-        expect(tile('islamic_figures'), findsNothing);
-
-        await tester.tap(find.byKey(const Key('all-categories-button')));
-        await tester.pumpAndSettle();
-        final sheet = find.byKey(const Key('all-categories-grid'));
-        expect(sheet, findsOneWidget);
-        expect(
-          find.descendant(
-            of: sheet,
-            matching: find.byWidgetPredicate(
-              (w) =>
-                  w.key is ValueKey<String> &&
-                  (w.key! as ValueKey<String>).value.startsWith(
-                    'category-tile-',
-                  ),
-            ),
-          ),
-          findsNWidgets(13),
-          reason: 'Surprise us and all twelve',
-        );
-
-        await tester.tap(
-          find.descendant(
-            of: sheet,
-            matching: find.byKey(const Key('category-tile-islamic_figures')),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(sheet, findsNothing);
-        expect(_tiles(), findsNWidgets(6));
-        expect(
-          tile('clothes'),
-          findsNothing,
-          reason: 'the last tile was taken',
-        );
-        expect(isSelected(tester, tile('islamic_figures')), isTrue);
-        final last = tester.getRect(tile('islamic_figures'));
-        final others = [
-          for (final k in ['places', 'foods']) tester.getRect(tile(k)),
-        ];
-        expect(last.left, greaterThan(others[0].left));
-        expect(last.top, others[0].top);
-      },
-    );
-
-    testSemantics('choosing Surprise us in the sheet works too', (
+    testSemantics('All categories lists every one in the strip order', (
       tester,
     ) async {
       await pumpCreateRoom(tester);
-      await tester.tap(tile('animals'));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('all-categories-button')));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const Key('all-categories-grid')),
-          matching: tile('surprise'),
-        ),
+      await openAllCategories(tester);
+
+      final sheet = find.byKey(const Key('all-categories-grid'));
+      expect(sheet, findsOneWidget);
+      expect(_sheetKeys(tester), [
+        for (final key in offered(tester)) key ?? 'surprise',
+      ]);
+      expect(_sheetKeys(tester), hasLength(13));
+      expect(
+        tester.getSemantics(sheetTile('animals')).getSemanticsData().label,
+        'Animals',
+        reason: 'the drawing is decorative: the label is the text',
       );
+      expect(isSelected(tester, sheetTile('surprise')), isTrue);
+      expect(
+        find.descendant(
+          of: sheetTile('surprise'),
+          matching: find.byKey(const Key('category-selected-check')),
+        ),
+        findsOneWidget,
+        reason: 'a cue that is not only colour',
+      );
+      final picture = tester.widget<Image>(
+        find.descendant(of: sheetTile('animals'), matching: find.byType(Image)),
+      );
+      expect(picture.width, 56);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a pick in the sheet closes it and selects the category', (
+      tester,
+    ) async {
+      await pumpCreateRoom(tester);
+      await openAllCategories(tester);
+      await tester.ensureVisible(sheetTile('islamic_figures'));
+      await tester.tap(sheetTile('islamic_figures'));
       await tester.pumpAndSettle();
-      expect(isSelected(tester, tile('surprise')), isTrue);
+
+      expect(find.byKey(const Key('all-categories-grid')), findsNothing);
+      expect(chosen(tester), 'islamic_figures');
+    });
+
+    testWidgets('choosing Surprise us in the sheet works too', (tester) async {
+      await pumpCreateRoom(tester);
+      await choose(tester, 'animals');
+      await openAllCategories(tester);
+      await tester.tap(sheetTile('surprise'));
+      await tester.pumpAndSettle();
+      expect(chosen(tester), isNull);
+    });
+
+    testWidgets('closing the sheet without a pick keeps the category', (
+      tester,
+    ) async {
+      await pumpCreateRoom(tester);
+      await choose(tester, 'animals');
+
+      await openAllCategories(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('all-categories-grid')), findsNothing);
+      expect(chosen(tester), 'animals');
+
+      await openAllCategories(tester);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('all-categories-grid')), findsNothing);
+      expect(chosen(tester), 'animals');
     });
   });
 
   group('categories loading', () {
-    testWidgets('the grid area spins and Create waits', (tester) async {
+    testWidgets('both show loading and Create waits', (tester) async {
       final gate = Completer<Map<String, String>>();
       await pumpCreateRoom(
         tester,
@@ -264,57 +267,70 @@ void main() {
         settle: false,
       );
 
-      expect(find.byKey(const Key('categories-loading')), findsOneWidget);
+      expect(theStrip(tester).status, CategoriesStatus.loading);
+      expect(theScene(tester).status, CategoriesStatus.loading);
+      expect(theStrip(tester).choices, isEmpty);
+      theScene(tester).onShowAll();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.byKey(const Key('all-categories-grid')),
+        findsNothing,
+        reason: 'nothing to list yet',
+      );
       expect(tester.widget<GameButton>(primaryButton()).onPressed, isNull);
       expect(find.text('Categories are not loaded yet'), findsOneWidget);
 
       gate.complete(serverCategories);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('categories-loading')), findsNothing);
-      expect(_tiles(), findsNWidgets(6));
+      expect(theStrip(tester).status, CategoriesStatus.ready);
+      expect(theStrip(tester).choices, hasLength(13));
       expect(tester.widget<GameButton>(primaryButton()).onPressed, isNotNull);
     });
 
-    testWidgets('a failure keeps the snack bar and adds an inline Retry', (
-      tester,
-    ) async {
+    testWidgets('a failure says why in the card, with no snack bar, and Retry '
+        'loads again', (tester) async {
       var fail = true;
+      final retry = Completer<Map<String, String>>();
       final query = FakeQuery(() async {
         if (fail) throw Exception('down');
-        return serverCategories;
+        return retry.future;
       });
       await pumpCreateRoom(tester, query: query);
 
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.byKey(const Key('categories-problem')), findsOneWidget);
-      expect(find.byKey(const Key('categories-loading')), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(theScene(tester).status, CategoriesStatus.failed);
+      expect(theStrip(tester).status, CategoriesStatus.failed);
+      expect(
+        theScene(tester).failureMessage,
+        'Failed to load categories. Please try again.',
+      );
       expect(tester.widget<GameButton>(primaryButton()).onPressed, isNull);
 
       fail = false;
-      await tester.tap(find.byKey(const Key('categories-retry')));
+      theScene(tester).onRetry();
+      await tester.pump();
+      expect(theScene(tester).status, CategoriesStatus.loading);
+      retry.complete(serverCategories);
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('categories-problem')), findsNothing);
-      expect(_tiles(), findsNWidgets(6));
+      expect(theScene(tester).status, CategoriesStatus.ready);
+      expect(theScene(tester).failureMessage, isNull);
       expect(find.byType(SnackBar), findsNothing);
       expect(query.loads, 2);
     });
 
-    testWidgets('the snack bar Retry still works', (tester) async {
-      var fail = true;
+    testWidgets('being offline is said as such', (tester) async {
       await pumpCreateRoom(
         tester,
-        query: FakeQuery(() async {
-          if (fail) throw Exception('down');
-          return serverCategories;
-        }),
+        query: FakeQuery(() async => throw const SocketException('offline')),
       );
-      fail = false;
-      await tester.tap(find.widgetWithText(SnackBarAction, 'Retry'));
-      await tester.pumpAndSettle();
-      expect(_tiles(), findsNWidgets(6));
+      expect(theScene(tester).status, CategoriesStatus.failed);
+      expect(
+        theScene(tester).failureMessage,
+        'No internet connection. Check your network and try again.',
+      );
     });
 
-    testWidgets('an empty list says so instead of spinning for ever', (
+    testWidgets('an empty list is its own status and Retry loads again', (
       tester,
     ) async {
       var empty = true;
@@ -323,201 +339,17 @@ void main() {
         query: FakeQuery(() async => empty ? {} : serverCategories),
       );
 
-      expect(find.byKey(const Key('categories-loading')), findsNothing);
-      expect(
-        find.text('No categories are available right now.'),
-        findsOneWidget,
-      );
+      expect(theScene(tester).status, CategoriesStatus.empty);
+      expect(theStrip(tester).status, CategoriesStatus.empty);
+      expect(theScene(tester).choices, isEmpty);
       expect(find.byType(SnackBar), findsNothing);
       expect(tester.widget<GameButton>(primaryButton()).onPressed, isNull);
 
       empty = false;
-      await tester.tap(find.byKey(const Key('categories-retry')));
+      theScene(tester).onRetry();
       await tester.pumpAndSettle();
-      expect(_tiles(), findsNWidgets(6));
+      expect(theScene(tester).status, CategoriesStatus.ready);
       expect(rig.query.loads, 2);
-    });
-  });
-
-  group('rounds', () {
-    testWidgets('step from 3 to 10 and stop at both ends', (tester) async {
-      await pumpCreateRoom(tester);
-      String value() =>
-          tester.widget<Text>(find.byKey(const Key('rounds-value'))).data!;
-      bool enabled(String key) =>
-          tester
-              .widget<InkWell>(
-                find.descendant(
-                  of: find.byKey(Key(key)),
-                  matching: find.byType(InkWell),
-                ),
-              )
-              .onTap !=
-          null;
-
-      expect(value(), '5');
-      expect(
-        tester.getSize(find.byKey(const Key('rounds-increase'))),
-        const Size(48, 48),
-      );
-      for (var i = 0; i < 5; i++) {
-        await tester.tap(find.byKey(const Key('rounds-increase')));
-        await tester.pump();
-      }
-      expect(value(), '10');
-      expect(enabled('rounds-increase'), isFalse);
-      expect(enabled('rounds-decrease'), isTrue);
-
-      for (var i = 0; i < 9; i++) {
-        await tester.tap(find.byKey(const Key('rounds-decrease')));
-        await tester.pump();
-      }
-      expect(value(), '3');
-      expect(enabled('rounds-decrease'), isFalse);
-      expect(enabled('rounds-increase'), isTrue);
-    });
-
-    testSemantics('screen readers hear the value and can adjust it', (
-      tester,
-    ) async {
-      final rig = await pumpCreateRoom(tester);
-      final target = find.byKey(const Key('rounds-value'));
-      final rounds = find.semantics.byLabel('Number of Rounds');
-
-      var data = tester.getSemantics(target).getSemanticsData();
-      expect(data.label, 'Number of Rounds');
-      expect(data.value, '5 rounds');
-      expect(data.hasAction(SemanticsAction.increase), isTrue);
-      expect(data.hasAction(SemanticsAction.decrease), isTrue);
-
-      tester.semantics.performAction(rounds, SemanticsAction.increase);
-      await tester.pump();
-      tester.semantics.performAction(rounds, SemanticsAction.increase);
-      await tester.pump();
-      data = tester.getSemantics(target).getSemanticsData();
-      expect(data.value, '7 rounds');
-      tester.semantics.performAction(rounds, SemanticsAction.decrease);
-      await tester.pump();
-      await tapPrimary(tester);
-      expect(rig.cubit.created.single['rounds'], 6);
-    });
-
-    testSemantics('no increase is offered at the limit', (tester) async {
-      await pumpCreateRoom(tester);
-      for (var i = 0; i < 5; i++) {
-        await tester.tap(find.byKey(const Key('rounds-increase')));
-        await tester.pump();
-      }
-      final data = tester
-          .getSemantics(find.byKey(const Key('rounds-value')))
-          .getSemanticsData();
-      expect(data.hasAction(SemanticsAction.increase), isFalse);
-      expect(data.hasAction(SemanticsAction.decrease), isTrue);
-    });
-  });
-
-  group('hint time', () {
-    testSemantics('four equal chips of 5, 7, 10 and 15 minutes', (
-      tester,
-    ) async {
-      final rig = await pumpCreateRoom(tester);
-
-      expect(find.text('Hint time per round'), findsOneWidget);
-      final sizes = [
-        for (final s in [300, 420, 600, 900])
-          tester.getSize(find.byKey(Key('hint-chip-$s'))),
-      ];
-      expect(sizes.map((s) => s.width).toSet(), hasLength(1));
-      expect(sizes.every((s) => s.height >= 48), isTrue);
-      expect(find.text('5 min'), findsOneWidget);
-      expect(find.text('15 min'), findsOneWidget);
-
-      final seven = tester
-          .getSemantics(find.byKey(const Key('hint-chip-420')))
-          .getSemanticsData();
-      expect(seven.label, '7 minutes');
-      expect(
-        isSelected(tester, find.byKey(const Key('hint-chip-300'))),
-        isTrue,
-      );
-
-      await tester.tap(find.byKey(const Key('hint-chip-420')));
-      await tester.pump();
-      expect(
-        isSelected(tester, find.byKey(const Key('hint-chip-420'))),
-        isTrue,
-      );
-      expect(
-        isSelected(tester, find.byKey(const Key('hint-chip-300'))),
-        isFalse,
-      );
-      await tapPrimary(tester);
-      expect(rig.cubit.created.single['duration'], 420);
-    });
-  });
-
-  group('more settings', () {
-    testWidgets('are online only and start closed with 10 players', (
-      tester,
-    ) async {
-      final rig = await pumpCreateRoom(tester);
-      expect(find.text('More settings'), findsOneWidget);
-      expect(find.byKey(const Key('max-players-value')), findsNothing);
-
-      await tester.tap(find.byKey(const Key('more-settings-toggle')));
-      await tester.pump();
-      expect(
-        tester.widget<Text>(find.byKey(const Key('max-players-value'))).data,
-        '10',
-      );
-      expect(find.text('Maximum players'), findsOneWidget);
-
-      for (var i = 0; i < 4; i++) {
-        await tester.tap(find.byKey(const Key('max-players-decrease')));
-        await tester.pump();
-      }
-      expect(
-        tester.widget<Text>(find.byKey(const Key('max-players-value'))).data,
-        '6',
-      );
-      await tapPrimary(tester);
-      expect(rig.cubit.created.single['players'], 6);
-    });
-
-    testWidgets('the default sends 10 players', (tester) async {
-      final rig = await pumpCreateRoom(tester);
-      await tapPrimary(tester);
-      expect(rig.cubit.created.single['players'], 10);
-    });
-
-    testWidgets('stop at 4 and 10', (tester) async {
-      await pumpCreateRoom(tester);
-      await tester.tap(find.byKey(const Key('more-settings-toggle')));
-      await tester.pump();
-      for (var i = 0; i < 9; i++) {
-        await tester.tap(find.byKey(const Key('max-players-decrease')));
-        await tester.pump();
-      }
-      expect(
-        tester.widget<Text>(find.byKey(const Key('max-players-value'))).data,
-        '4',
-      );
-      for (var i = 0; i < 9; i++) {
-        await tester.tap(find.byKey(const Key('max-players-increase')));
-        await tester.pump();
-      }
-      expect(
-        tester.widget<Text>(find.byKey(const Key('max-players-value'))).data,
-        '10',
-      );
-    });
-
-    testWidgets('do not exist in Shared mode', (tester) async {
-      await pumpCreateRoom(tester);
-      await tester.tap(find.byKey(const Key('mode-local')));
-      await tester.pump();
-      expect(find.text('More settings'), findsNothing);
-      expect(find.byKey(const Key('more-settings-toggle')), findsNothing);
     });
   });
 

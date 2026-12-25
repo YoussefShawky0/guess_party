@@ -500,12 +500,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
   String hintTimeFull(int count);
 
-  /// No description provided for @moreSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'More settings'**
-  String get moreSettings;
-
   /// No description provided for @createNextWhoPlays.
   ///
   /// In en, this message translates to:

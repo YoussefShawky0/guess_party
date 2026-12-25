@@ -20,6 +20,8 @@ import 'package:guess_party/features/room/domain/repositories/room_repository.da
 import 'package:guess_party/features/room/domain/room_setup.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/features/room/presentation/views/create_room_view.dart';
+import 'package:guess_party/features/room/presentation/views/widgets/category_strip.dart';
+import 'package:guess_party/features/room/presentation/views/widgets/category_table_scene.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 
 /// Twelve categories in the order the server lists them.
@@ -399,7 +401,63 @@ Finder rosterBackButton() => find.descendant(
   matching: find.byType(IconButton),
 );
 
+/// A tile of the strip. Only exists once the real strip is joined in.
 Finder tile(String key) => find.byKey(Key('category-tile-$key'));
+
+/// A tile of the "All categories" sheet.
+Finder sheetTile(String key) => find.descendant(
+  of: find.byKey(const Key('all-categories-grid')),
+  matching: tile(key),
+);
+
+/// What the page hands to the strip and to the scene. The tests read these
+/// and call their callbacks, so they hold with the shells and the real thing.
+CategoryStrip theStrip(WidgetTester tester) =>
+    tester.widget<CategoryStrip>(find.byType(CategoryStrip));
+
+CategoryTableScene theScene(WidgetTester tester) =>
+    tester.widget<CategoryTableScene>(find.byType(CategoryTableScene));
+
+/// The keys offered, "Surprise us" (null) first.
+List<String?> offered(WidgetTester tester) => [
+  for (final choice in theStrip(tester).choices) choice.key,
+];
+
+/// Picks like a tap on the strip does.
+Future<void> choose(WidgetTester tester, String? key) async {
+  theStrip(tester).onSelected(key);
+  await tester.pump();
+}
+
+/// Opens "All categories" like its button on the scene does.
+Future<void> openAllCategories(WidgetTester tester) async {
+  theScene(tester).onShowAll();
+  await tester.pumpAndSettle();
+}
+
+String? chosen(WidgetTester tester) => theStrip(tester).selected;
+
+/// The big number of a setup tile.
+String tileValue(WidgetTester tester, String id) => tester
+    .widget<Text>(
+      find
+          .descendant(of: find.byKey(Key(id)), matching: find.byType(Text))
+          .last,
+    )
+    .data!;
+
+/// Opens the sheet behind a setup tile.
+Future<void> openTile(WidgetTester tester, String id) async {
+  await tester.ensureVisible(find.byKey(Key(id)));
+  await tester.pump();
+  await tester.tap(find.byKey(Key(id)));
+  await tester.pumpAndSettle();
+}
+
+Future<void> closeSheet(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('setup-sheet-ok')));
+  await tester.pumpAndSettle();
+}
 
 Future<void> tapPrimary(WidgetTester tester) async {
   await tester.tap(primaryButton());

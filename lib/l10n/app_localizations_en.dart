@@ -226,9 +226,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moreSettings => 'More settings';
-
-  @override
   String get createNextWhoPlays => 'Next: who is playing?';
 
   @override
