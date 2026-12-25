@@ -23,6 +23,7 @@ import 'package:guess_party/features/game/presentation/views/widgets/game_snackb
 import 'package:guess_party/features/game/presentation/views/widgets/leave_game_dialog.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 
 class LocalModeGameScreen extends StatefulWidget {
   final String roomId;
@@ -117,16 +118,20 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.skipVoting),
-        content: Text(l10n.skipPhaseConfirmation(l10n.resultsPhase)),
+      builder: (dialogContext) => GameDialog(
+        title: l10n.skipVoting,
+        message: l10n.skipPhaseConfirmation(l10n.resultsPhase),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.of(dialogContext).textMuted,
+            ),
             child: Text(l10n.cancel),
           ),
-          TextButton(
+          ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
             child: Text(l10n.skip),
           ),
         ],

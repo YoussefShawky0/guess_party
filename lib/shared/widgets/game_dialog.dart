@@ -11,36 +11,79 @@ import 'package:guess_party/shared/design/soft_text.dart';
 class GameDialog extends StatelessWidget {
   const GameDialog({
     super.key,
-    required this.title,
-    required this.message,
+    this.title,
+    this.message,
     this.actions,
     this.icon,
     this.messageSize = 16,
-  });
+    this.messageKey,
+    this.child,
+  }) : assert(
+         title != null || message != null || child != null,
+         'A GameDialog needs something to show.',
+       );
 
-  final String title;
-  final String message;
+  /// Null: no heading (the message or [child] speaks for itself).
+  final String? title;
+
+  /// Null: no message line (the [child] carries the content).
+  final String? message;
 
   /// Null: the dialog only tells something, so one wide OK button closes it.
+  /// Empty: the buttons are in [child].
   final List<Widget>? actions;
 
   /// Small decoration in front of the title; screen readers skip it.
   final Widget? icon;
   final double messageSize;
 
+  /// Key of the message text, for callers that need to find it.
+  final Key? messageKey;
+
+  /// Extra content under the message (a text field, a list of choices). When
+  /// set, the whole content scrolls so a keyboard or large text never
+  /// overflows.
+  final Widget? child;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final titleText = Text(
-      title,
-      style: Theme.of(
-        context,
-      ).textTheme.headlineSmall?.copyWith(color: colors.textPrimary),
-    );
+    final titleText = title == null
+        ? null
+        : Text(
+            title!,
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(color: colors.textPrimary),
+          );
+    final messageText = message == null
+        ? null
+        : Text(
+            message!,
+            key: messageKey,
+            style: softText(
+              context,
+              size: messageSize,
+              color: colors.textSecondary,
+            ),
+          );
+    final Widget? content = child == null
+        ? messageText
+        : SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ?messageText,
+                if (messageText != null) const SizedBox(height: 16),
+                child!,
+              ],
+            ),
+          );
     return AlertDialog(
       backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: icon == null
+      title: titleText == null || icon == null
           ? titleText
           : Row(
               children: [
@@ -49,26 +92,20 @@ class GameDialog extends StatelessWidget {
                 Expanded(child: titleText),
               ],
             ),
-      content: Text(
-        message,
-        style: softText(
-          context,
-          size: messageSize,
-          color: colors.textSecondary,
-        ),
-      ),
+      content: content,
       actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-      actions:
-          actions ??
-          [
-            SizedBox(
-              width: double.maxFinite,
-              child: GameButton(
-                label: context.l10n.ok,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-          ],
+      actions: (actions?.isEmpty ?? false)
+          ? null
+          : actions ??
+                [
+                  SizedBox(
+                    width: double.maxFinite,
+                    child: GameButton(
+                      label: context.l10n.ok,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ],
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 
 /// Asks what to do with a message: `'mute'` (others only) or `'report'`.
 /// Null when the sheet is dismissed.
@@ -56,9 +58,23 @@ class _ReportReasonDialogState extends State<_ReportReasonDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.reportMessage),
-      content: TextField(
+    return GameDialog(
+      title: l10n.reportMessage,
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.of(context).textMuted,
+          ),
+          child: Text(l10n.cancel),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(context).pop(_reason.text),
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+          child: Text(l10n.submit),
+        ),
+      ],
+      child: TextField(
         controller: _reason,
         autofocus: true,
         maxLength: 500,
@@ -66,16 +82,6 @@ class _ReportReasonDialogState extends State<_ReportReasonDialog> {
         maxLines: 4,
         decoration: InputDecoration(hintText: l10n.reportReasonHint),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.of(context).pop(_reason.text),
-          child: Text(l10n.submit),
-        ),
-      ],
     );
   }
 }
