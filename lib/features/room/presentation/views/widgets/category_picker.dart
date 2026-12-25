@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/shimmer.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 
 import 'category_catalog.dart';
@@ -43,6 +44,7 @@ class CategoryPicker extends StatelessWidget {
     final l10n = context.l10n;
     final colors = AppColors.of(context);
     final tokens = GameTokens.of(context);
+    final ready = status == CategoriesStatus.ready;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,30 +62,51 @@ class CategoryPicker extends StatelessWidget {
                 color: colors.textPrimary,
               ),
             ),
-            if (status == CategoriesStatus.ready)
-              TextButton(
-                key: const Key('all-categories-button'),
-                onPressed: enabled ? () => _openAll(context) : null,
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  foregroundColor: colors.textMuted,
-                  textStyle: Theme.of(
-                    context,
-                  ).textTheme.labelLarge!.copyWith(fontSize: 14),
+            if (ready || status == CategoriesStatus.loading)
+              Opacity(
+                opacity: ready ? 1 : 0,
+                child: TextButton(
+                  key: ready ? const Key('all-categories-button') : null,
+                  onPressed: ready && enabled ? () => _openAll(context) : null,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    foregroundColor: colors.textMuted,
+                    textStyle: Theme.of(
+                      context,
+                    ).textTheme.labelLarge!.copyWith(fontSize: 14),
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Keep the wrap point independent of the catalog size.
+                      Opacity(
+                        opacity: 0,
+                        child: Text(l10n.createAllCategories(999)),
+                      ),
+                      Positioned.fill(
+                        child: Center(
+                          child: Text(
+                            l10n.createAllCategories(categories.length),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Text(l10n.createAllCategories(categories.length)),
               ),
           ],
         ),
         SizedBox(height: tokens.spacing.sm),
         switch (status) {
-          CategoriesStatus.loading => const Padding(
-            padding: EdgeInsets.symmetric(vertical: 32),
-            child: Center(
-              child: CircularProgressIndicator(key: Key('categories-loading')),
-            ),
+          CategoriesStatus.loading => Shimmer(
+            key: const Key('categories-loading'),
+            label: l10n.createBlockedCategories,
+            child: const CategoryLoadingGrid(),
           ),
           CategoriesStatus.ready => CategoryTileGrid(
+            minimumTileCount: CategoryLoadingGrid.tileCount,
             tiles: _tiles(
               context,
               visibleCategoryKeys(categories.keys, selected: selected),

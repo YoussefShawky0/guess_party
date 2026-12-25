@@ -25,14 +25,21 @@
 - **`AnimatedGameBackground`**: faint drifting glyphs behind a screen. One
   30 s `AmbientLoop` drives a `CustomPainter`; glyphs are laid out once.
 - **`AmbientLoop`**: one repeating controller for a decorative backdrop. It gives the builder the animation for a painter's `repaint:`. One still frame with reduce motion. It stops when the ticker mode is off, when the app is not resumed, and after 60 s without a pointer inside it. Any pointer resumes it.
+- **`Shimmer`**: groups `ShimmerBlock` placeholders under one live loading
+  label. One light band sweeps across the group in reading order. Reduced motion
+  keeps the blocks still and uses their plain surface colour.
 - **`WaveBackdrop`**: a slow wavy gradient in the colours of one avatar (`WavePalette.from`). The waves keep the avatar's hue and the dark side leans to navy, so pink never turns red. White text keeps contrast 4.5:1 on every pixel, and the avatar stays brighter than the backdrop. 12 s loop made of whole cycles, so it has no jump. Built on `AmbientLoop`.
 - **`CrewScene`**: the Home picture, 360 x 372 design units. The crew sits
   round a table with word cards and the red imposter holds a "?" card. The
   art scales up to 600 px wide and can shrink further with `maxHeight`, with
   a full-width backdrop. Pass the status bar height as `topInset` and put
   settings in `trailing` at the top end. The title (`homeTitle`) is on the
-  table. One short act plays every 7 to 10 s. Tapping a character makes it
-  react. Reduce motion keeps the scene still and taps change the pose. It
+  table. One short act plays every 7 to 10 s, the first after 4 s, in the order
+  stare, glance, duck. The stare always starts with the lamp: it trembles, goes
+  out for a moment and comes back (1.8 s, a swing of at most 2 degrees), and the
+  faces turn to the imposter while it is dark. The picture darkens once; only
+  the bulb and cone carry the flicker (WCAG 2.3.1). Tapping a character makes
+  it react. Reduce motion keeps the scene still and taps change the pose. It
   pauses when the app is in the background, when `TickerMode` is off and after
   60 s without a pointer. Screen readers get one label for the scene.
   The artwork in `assets/images/crew/` comes from `tool/art/export.py`.

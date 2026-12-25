@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/services/game_feedback.dart';
 import 'package:guess_party/shared/design/crew_scene.dart';
 import 'package:guess_party/shared/design/crew_scene_art.dart';
+import 'package:guess_party/shared/design/crew_scene_lamp.dart';
 
 import '../../helpers/game_ui_helpers.dart';
 
@@ -81,6 +83,21 @@ void main() {
     }
   }
 
+  /// Where the lamp act is, 0..1, read from the lamp painter.
+  double lampValue(WidgetTester tester) => tester
+      .widgetList<CustomPaint>(find.byType(CustomPaint))
+      .map((paint) => paint.painter)
+      .whereType<CrewSceneLampPainter>()
+      .single
+      .lamp
+      .value;
+
+  /// Pumps until the lamp is in its dark hold.
+  Future<void> waitForDark(WidgetTester tester) => waitFor(
+    tester,
+    () => lampValue(tester) > .4 && lampLight(lampValue(tester)) == 0,
+  );
+
   Future<void> waitForCalm(WidgetTester tester) => waitFor(
     tester,
     () =>
@@ -96,36 +113,50 @@ void main() {
     expect(crewSceneAssets, hasLength(18));
   });
 
-  testWidgets('is calm at first and stays so for 7 seconds', (tester) async {
+  testWidgets('is calm at first and stays so for 3.9 seconds', (tester) async {
     await pumpScene(tester);
     expect(poseOf(tester, 'imposter'), 'calm');
     expect(poseOf(tester, 'tall'), 'calm');
     expect(poseOf(tester, 'pear'), 'calm');
-    await tester.pump(const Duration(milliseconds: 6900));
+    await tester.pump(const Duration(milliseconds: 3900));
     expect(poseOf(tester, 'imposter'), 'calm');
     expect(tester.hasRunningAnimations, isFalse);
+    expect(lampLight(lampValue(tester)), 1);
   });
 
-  testWidgets('plays glance, stare and duck, one after the other', (
+  testWidgets('the first act starts after 4 seconds, with the lamp', (
+    tester,
+  ) async {
+    await pumpScene(tester);
+    await tester.pump(const Duration(milliseconds: 3900));
+    expect(lampValue(tester), 0);
+    // The first frame after the timer starts the clock of the lamp.
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(lampValue(tester), greaterThan(0));
+  });
+
+  testWidgets('plays stare, glance and duck, one after the other', (
     tester,
   ) async {
     await pumpScene(tester);
     final calmRect = rectOf(tester, 'imposter');
 
-    // 1. The crew glance at the imposter, who starts to sweat.
+    // 1. The lamp goes out, then all stare, the imposter panics, the round
+    // and the pear are shocked.
+    await waitFor(tester, () => poseOf(tester, 'imposter') == 'panic');
+    expect(poseOf(tester, 'pear'), 'shock');
+    expect(poseOf(tester, 'round'), 'shock');
+    expect(poseOf(tester, 'tall'), 'look');
+    await waitForCalm(tester);
+
+    // 2. The crew glance at the imposter, who starts to sweat.
     await waitFor(tester, () => poseOf(tester, 'imposter') == 'watched');
     expect(poseOf(tester, 'tall'), 'look');
     expect(poseOf(tester, 'box'), 'look');
     expect(poseOf(tester, 'pear'), 'look');
     await waitForCalm(tester);
     expect(poseOf(tester, 'pear'), 'calm');
-
-    // 2. All stare, the imposter panics, the round and the pear are shocked.
-    await waitFor(tester, () => poseOf(tester, 'imposter') == 'panic');
-    expect(poseOf(tester, 'pear'), 'shock');
-    expect(poseOf(tester, 'round'), 'shock');
-    expect(poseOf(tester, 'tall'), 'look');
-    await waitForCalm(tester);
 
     // 3. The imposter ducks behind its card and comes back.
     await waitFor(tester, () => poseOf(tester, 'imposter') == 'hide');
@@ -220,7 +251,7 @@ void main() {
     tester,
   ) async {
     await pumpScene(tester);
-    await waitFor(tester, () => poseOf(tester, 'imposter') == 'watched');
+    await waitFor(tester, () => poseOf(tester, 'imposter') == 'panic');
     // Not the paused state: frames stop there and the faces cannot change.
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
@@ -304,6 +335,180 @@ void main() {
       });
     }
   }
+
+  group('the lamp', () {
+    const length = 1800;
+    double at(int ms) => ms / length;
+
+    test('light has its key values and is full at both ends', () {
+      expect(lampLight(0), 1);
+      expect(lampLight(1), 1);
+      for (final (ms, light) in [
+        (150, .70),
+        (300, 1.0),
+        (475, .45),
+        (650, .85),
+        (850, 0.0),
+        (1000, 0.0),
+        (1200, 0.0),
+        (1320, .25),
+        (1450, 0.0),
+      ]) {
+        expect(lampLight(at(ms)), closeTo(light, 1e-9), reason: '$ms ms');
+      }
+    });
+
+    test('shade dims once and is clear at both ends', () {
+      expect(lampShade(0), 0);
+      expect(lampShade(1), 0);
+      expect(lampShade(at(650)), 0);
+      expect(lampShade(at(750)), inExclusiveRange(0, 1));
+      for (final ms in [850, 1000, 1320, 1450]) {
+        expect(lampShade(at(ms)), 1, reason: '$ms ms');
+      }
+      expect(lampShade(at(1600)), inExclusiveRange(0, 1));
+    });
+
+    test('swing stays within 2 degrees and is 0 at both ends', () {
+      expect(lampSwing(0), 0);
+      expect(lampSwing(1), 0);
+      for (var ms = 0; ms <= length; ms++) {
+        expect(lampSwing(at(ms)).abs(), lessThanOrEqualTo(2));
+      }
+    });
+
+    test('has at most 3 dark dips within any second', () {
+      final dips = <int>[];
+      var falling = false;
+      var fallEnd = 0;
+      var last = lampLight(0);
+      for (var ms = 1; ms <= length; ms++) {
+        final now = lampLight(at(ms));
+        if (now < last - 1e-12) {
+          falling = true;
+          fallEnd = ms;
+        } else if (now > last + 1e-12 && falling) {
+          dips.add(fallEnd);
+          falling = false;
+        }
+        last = now;
+      }
+      expect(dips, isNotEmpty);
+      for (final start in dips) {
+        final inWindow = dips.where((d) => d >= start && d <= start + 1000);
+        expect(inWindow.length, lessThanOrEqualTo(3), reason: 'from $start');
+      }
+    });
+
+    test('painters repaint only for a real change', () {
+      final lamp = AlwaysStoppedAnimation<double>(0);
+      CrewSceneLampPainter lampPainter(Animation<double> a, double scale) =>
+          CrewSceneLampPainter(lamp: a, scale: scale, dx: 0, top: 0);
+      expect(lampPainter(lamp, 1).shouldRepaint(lampPainter(lamp, 1)), isFalse);
+      expect(lampPainter(lamp, 1).shouldRepaint(lampPainter(lamp, 2)), isTrue);
+      expect(
+        CrewSceneShadePainter(lamp: lamp).shouldRepaint(
+          CrewSceneShadePainter(lamp: const AlwaysStoppedAnimation(0)),
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('the faces turn to the stare only while dark', (tester) async {
+      await pumpScene(tester);
+      var flickered = false;
+      await waitFor(tester, () {
+        final value = lampValue(tester);
+        if (value > 0) flickered = true;
+        // Until the dark hold (1000 ms, a little over half) the faces stay calm.
+        if (value < .5) expect(poseOf(tester, 'tall'), 'calm');
+        return poseOf(tester, 'imposter') != 'calm';
+      });
+      expect(flickered, isTrue);
+      expect(poseOf(tester, 'imposter'), 'panic');
+      expect(lampLight(lampValue(tester)), 0);
+
+      // The stare lasts 900 ms from the moment the light is back.
+      var spent = 0;
+      await waitFor(tester, () => lampValue(tester) == 1);
+      while (poseOf(tester, 'imposter') != 'calm') {
+        await tester.pump(const Duration(milliseconds: 50));
+        spent += 50;
+      }
+      expect(spent, inInclusiveRange(800, 1000));
+    });
+
+    testWidgets('a tap during the dark still works', (tester) async {
+      await pumpScene(tester);
+      await waitForDark(tester);
+      await tester.tap(find.byKey(const Key('crew-tall')));
+      await tester.pump();
+      expect(poseOf(tester, 'tall'), 'shock');
+      await tester.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('the ticker mode going off in the dark brings the light', (
+      tester,
+    ) async {
+      await pumpScene(tester);
+      await waitForDark(tester);
+      await pumpScene(tester, tickers: false);
+      expect(lampLight(lampValue(tester)), 1);
+      expect(lampShade(lampValue(tester)), 0);
+      expect(poseOf(tester, 'imposter'), 'calm');
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('the app going inactive in the dark brings the light', (
+      tester,
+    ) async {
+      await pumpScene(tester);
+      await waitForDark(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(lampLight(lampValue(tester)), 1);
+      expect(lampShade(lampValue(tester)), 0);
+      expect(poseOf(tester, 'imposter'), 'calm');
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
+
+    testWidgets('with reduced motion it never dims', (tester) async {
+      await pumpScene(tester, disableAnimations: true);
+      for (var i = 0; i < 300; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(lampLight(lampValue(tester)), 1);
+        expect(lampShade(lampValue(tester)), 0);
+      }
+    });
+
+    testWidgets(
+      'the shade is under the title and the trailing, over the rest',
+      (tester) async {
+        await pumpScene(
+          tester,
+          trailing: const SizedBox(key: Key('trailing'), width: 44, height: 44),
+        );
+        final order = tester.allRenderObjects.toList();
+        final shade = order.indexWhere(
+          (r) => r is RenderCustomPaint && r.painter is CrewSceneShadePainter,
+        );
+        final table = order.indexWhere(
+          (r) => r is RenderCustomPaint && r.painter is CrewSceneTablePainter,
+        );
+        final title = order.indexWhere(
+          (r) => r is RenderParagraph && r.text.toPlainText() == _enTitle,
+        );
+        final trailing = order.indexOf(
+          tester.renderObject(find.byKey(const Key('trailing'))),
+        );
+        expect(shade, isNonNegative);
+        expect(order.lastIndexWhere((r) => r is RenderImage), lessThan(shade));
+        expect(table, lessThan(shade));
+        expect(title, greaterThan(shade));
+        expect(trailing, greaterThan(shade));
+      },
+    );
+  });
 
   testWidgets('the scene has one semantic label, the title', (tester) async {
     final semantics = tester.ensureSemantics();
