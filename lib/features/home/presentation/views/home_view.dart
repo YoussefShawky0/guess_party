@@ -18,19 +18,17 @@ import 'package:guess_party/features/friends/domain/entities/friend_room_invite.
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/features/home/domain/entities/user_info.dart';
+import 'package:guess_party/features/home/presentation/avatar_change_flow.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/stats/data/shared_prefs_badge_summary_store.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
-import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_sheet.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/animated_game_background.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
-import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
-import 'package:guess_party/shared/design/game_button.dart';
 
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 
@@ -39,9 +37,7 @@ import 'widgets/guest_banner.dart';
 import 'widgets/home_action_buttons.dart';
 import 'widgets/home_hero.dart';
 import 'widgets/home_top_bar.dart';
-import 'widgets/profile_sheet.dart';
-
-enum _GuestLogoutChoice { secure, logOut }
+import 'widgets/profile/profile_scope.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({
@@ -79,6 +75,11 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
       widget.trialService ?? resolveAvatarTrialService();
   late final AnalyticsService _analytics =
       widget.analytics ?? resolveAnalyticsService();
+  late final AvatarChangeFlow _avatarFlow = AvatarChangeFlow(
+    storeService: widget.storeService,
+    trial: _trial,
+    analytics: _analytics,
+  );
 
   /// One avatar reset runs at a time.
   bool _reconciling = false;
@@ -146,12 +147,6 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     }
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-  }
-
-  bool get _storeVisible {
-    final snapshot = widget.storeService.current;
-    return snapshot.availability != StoreAvailability.unavailable ||
-        snapshot.owned.isNotEmpty;
   }
 
   /// Keeps the saved avatar honest. Runs on Home load, store change, trial
@@ -235,7 +230,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
           onPressed: () {
             // Never on top of another screen, least of all a game.
             if (mounted && (ModalRoute.of(context)?.isCurrent ?? true)) {
-              unawaited(_openLockedSheet(avatarId));
+              _openLockedSheet(avatarId);
             }
           },
         ),
@@ -360,7 +355,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     Widget bar(int pending, VoidCallback? onFriends) => HomeTopBar(
       userInfo: user,
       summary: summary,
-      onProfile: () => _openProfile(user!, summary),
+      onProfile: () => unawaited(_openProfile()),
       onTrophy: () => context.push(AppRoutes.stats),
       onSettings: () => context.push(AppRoutes.settings),
       onFriends: onFriends,
@@ -437,166 +432,35 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _openProfile(UserInfo user, BadgeSummary? summary) async {
-    await _handleProfile(user, summary);
-    // Sheets do not tell Home it is uncovered: a trial that ran out while one
-    // was open is noticed now.
-    if (mounted) _reconcileAvatar();
-  }
-
-  Future<void> _handleProfile(UserInfo user, BadgeSummary? summary) async {
-    // Capture everything we need from this context before the first await.
-    final homeCubit = context.read<HomeCubit>();
+  /// The Me page, on top of Home. It works on Home's own cubits, so a new
+  /// avatar or name shows here at once and a save is never raced by
+  /// [_reconcileAvatar] (which waits until Home is uncovered).
+  Future<void> _openProfile() async {
     final router = GoRouter.of(context);
-
-    final action = await showProfileSheet(
-      context: context,
-      userInfo: user,
-      summary: summary,
-      showStore: _storeVisible,
+    final cubits = ProfileCubits(
+      home: context.read<HomeCubit>(),
+      badges: context.read<BadgeSummaryCubit>(),
+      friends: _optional<FriendsCubit>(),
     );
-    if (!mounted || action == null) return;
-
-    switch (action) {
-      case ProfileAction.secureAccount:
-        await router.push(AppRoutes.accountUpgrade);
-        if (mounted) unawaited(homeCubit.refreshUserInfo());
-      case ProfileAction.stats:
-        router.push(AppRoutes.stats);
-      case ProfileAction.store:
-        router.push(AppRoutes.store, extra: StoreSource.profile);
-      case ProfileAction.logout:
-        await _logout(user, homeCubit, router);
-      case ProfileAction.changeAvatar:
-        // Read now, so a pack bought a minute ago is usable.
-        final snapshot = widget.storeService.current;
-        final trial = _trial.current;
-        final trialId = trial.active?.avatarId;
-        final picked = await showAvatarPicker(
-          context,
-          selectedId: AvatarCatalog.resolve(user.avatarId, seed: user.id),
-          // Owned avatars and the running trial are usable.
-          canUse: (id) => snapshot.canUseAvatar(id) || trial.isActive(id),
-          storeAvailable:
-              snapshot.availability != StoreAvailability.unavailable,
-          trialId: trialId != null && !snapshot.canUseAvatar(trialId)
-              ? trialId
-              : null,
-        );
-        if (!mounted || picked == null) return;
-        switch (picked) {
-          case AvatarPickerLocked(:final id):
-            await _openLockedSheet(id);
-          case AvatarPicked(:final id):
-            if (id == user.avatarId) return;
-            await homeCubit.changeAvatar(id);
-        }
+    _profileOpen = true;
+    try {
+      await router.push<void>(AppRoutes.profile, extra: cubits);
+    } finally {
+      _profileOpen = false;
     }
   }
 
-  /// The sheet for a locked avatar, after the picker (or the "trial over"
-  /// line) asked for it. Afterwards: the store, or the avatar if it became
-  /// usable and nothing changed meanwhile.
-  Future<void> _openLockedSheet(String avatarId) async {
+  bool _profileOpen = false;
+
+  /// The "trial over" line leads to the sheet of that avatar.
+  void _openLockedSheet(String avatarId) {
     final homeCubit = _optional<HomeCubit>();
-    final router = GoRouter.of(context);
-    final opened = homeCubit?.state;
-    if (homeCubit == null || opened is! HomeLoaded) return;
-    final accountId = opened.userInfo.id;
-    final avatarAtOpen = opened.userInfo.avatarId;
-
-    final outcome = await showLockedAvatarSheet(
-      context,
-      avatarId: avatarId,
-      storeService: widget.storeService,
-      analytics: _analytics,
-      trialService: _trial,
-    );
-    if (!mounted || outcome == null) return;
-
-    switch (outcome) {
-      case LockedAvatarOutcome.openStore:
-        unawaited(
-          router.push<void>(AppRoutes.store, extra: StoreSource.avatarPicker),
-        );
-      case LockedAvatarOutcome.usable:
-        final state = homeCubit.state;
-        // Same account, and the profile avatar is still what it was.
-        if (state is! HomeLoaded ||
-            state.userInfo.id != accountId ||
-            state.userInfo.avatarId != avatarAtOpen) {
-          return;
-        }
-        if (!widget.storeService.current.canUseAvatar(avatarId) &&
-            !_trial.current.isActive(avatarId)) {
-          return;
-        }
-        await homeCubit.changeAvatar(avatarId);
-    }
+    if (homeCubit == null) return;
+    unawaited(_avatarFlow.openLocked(context, homeCubit, avatarId));
   }
 
   void _refreshUserInfo() {
     if (mounted) unawaited(_optional<HomeCubit>()?.refreshUserInfo());
-  }
-
-  Future<void> _logout(
-    UserInfo user,
-    HomeCubit homeCubit,
-    GoRouter router,
-  ) async {
-    if (!user.isAnonymous) {
-      await homeCubit.signOutUser();
-      return;
-    }
-
-    // A guest cannot get this account back: confirm first. Barrier tap and
-    // back both cancel.
-    final choice = await showDialog<_GuestLogoutChoice>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.of(dialogContext).surface,
-        // Both choices live in the content column (not `actions`), so they
-        // stack centered and full width instead of an end-aligned bar.
-        contentPadding: const EdgeInsetsDirectional.fromSTEB(24, 24, 24, 12),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              dialogContext.l10n.guestLogoutWarning,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.of(dialogContext).textPrimary),
-            ),
-            const SizedBox(height: 20),
-            GameButton(
-              key: const Key('guest-logout-secure'),
-              label: dialogContext.l10n.secureAccount,
-              size: GameButtonSize.md,
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(_GuestLogoutChoice.secure),
-            ),
-            const SizedBox(height: 4),
-            TextButton(
-              key: const Key('guest-logout-anyway'),
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(_GuestLogoutChoice.logOut),
-              child: Text(dialogContext.l10n.logoutAnyway),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted) return;
-
-    switch (choice) {
-      case _GuestLogoutChoice.secure:
-        await router.push(AppRoutes.accountUpgrade);
-        if (mounted) unawaited(homeCubit.refreshUserInfo());
-      case _GuestLogoutChoice.logOut:
-        await homeCubit.signOutUser();
-      case null:
-        break;
-    }
   }
 
   @override
@@ -613,12 +477,9 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
   Widget _buildScreen(Size size, bool isTablet) {
     return BlocListener<HomeCubit, HomeState>(
       listener: (context, state) {
-        // Forget the cached trophy count of the user who just left.
-        if (state is HomeSignedOut) {
-          context.read<BadgeSummaryCubit>().clear();
-        }
         if (state is HomeLoaded) _reconcileAvatar();
-        if (state is HomeLoaded && state.avatarSaveFailed) {
+        // The Me page says it itself while it is open: once, not twice.
+        if (state is HomeLoaded && state.avatarSaveFailed && !_profileOpen) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(

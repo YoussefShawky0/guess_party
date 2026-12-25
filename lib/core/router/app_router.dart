@@ -48,6 +48,8 @@ import 'package:guess_party/core/theme/theme_cubit.dart';
 import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
+import 'package:guess_party/features/home/presentation/views/profile_view.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/profile/profile_scope.dart';
 import 'package:guess_party/features/home/presentation/views/settings_view.dart';
 import 'package:guess_party/features/chat/domain/repositories/chat_repository.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
@@ -173,6 +175,22 @@ class AppRouter {
               bannerStore: sl<GuestBannerStore>(),
               storeService: sl<StoreService>(),
             ),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        builder: (context, state) {
+          final userId = sl<AuthSessionService>().currentUserId;
+          final extra = state.extra;
+          return ProfileScope(
+            // Opened from Home: Home's own cubits. A deep link has none.
+            shared: extra is ProfileCubits ? extra : null,
+            createHome: () => sl<HomeCubit>()..loadUserInfo(),
+            createBadges: () =>
+                sl<BadgeSummaryCubit>(param1: userId ?? '')..load(),
+            createFriends: () => sl<FriendsCubit>()..load(),
+            child: ProfileView(storeService: sl<StoreService>()),
           );
         },
       ),

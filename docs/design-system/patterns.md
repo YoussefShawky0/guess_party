@@ -35,7 +35,7 @@ Anything risky or rare is a small text button that asks first.
 - Do not use `GameButton` for per-row actions in lists (the vote buttons) or
   in a dialog's `actions` bar; it fills the width. Keep those as Material
   buttons. A dialog that needs one big choice puts it in its content column
-  (see the guest logout dialog on Home).
+  (see the guest logout dialog on the Me page).
 - Do not change logic in a visual swap. Every `onPressed` condition, loading
   state and navigation call must stay exactly as it was; the existing tests
   for the screen must pass unchanged.
