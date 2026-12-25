@@ -10,9 +10,10 @@ import 'package:guess_party/features/store/presentation/avatar_sheet_dependencie
 import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_sheet.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
-import 'package:guess_party/shared/design/player_avatar.dart';
 
+import 'roster_add_player_button.dart';
 import 'roster_controller.dart';
+import 'roster_row_tile.dart';
 
 /// Step 2 of a Shared-Device room: who is playing. The rows live in
 /// [roster]; this widget only shows them.
@@ -137,7 +138,7 @@ class _RosterStepState extends State<RosterStep> {
           Padding(
             key: ValueKey('roster-row-${rows[i].id}'),
             padding: EdgeInsets.only(bottom: tokens.spacing.sm + 1),
-            child: _RosterRowTile(
+            child: RosterRowTile(
               index: i,
               row: rows[i],
               isLast: i == rows.length - 1,
@@ -150,246 +151,8 @@ class _RosterStepState extends State<RosterStep> {
             ),
           ),
         if (_roster.canAdd)
-          _AddPlayerButton(onPressed: widget.enabled ? _addPlayer : null),
+          RosterAddPlayerButton(onPressed: widget.enabled ? _addPlayer : null),
       ],
-    );
-  }
-}
-
-class _RosterRowTile extends StatelessWidget {
-  const _RosterRowTile({
-    required this.index,
-    required this.row,
-    required this.isLast,
-    required this.issue,
-    required this.enabled,
-    required this.canRemove,
-    required this.onAvatar,
-    required this.onRemove,
-    required this.onSubmitted,
-  });
-
-  final int index;
-  final RosterRow row;
-  final bool isLast;
-  final LocalNameIssue? issue;
-  final bool enabled;
-  final bool canRemove;
-  final VoidCallback onAvatar;
-  final VoidCallback onRemove;
-  final VoidCallback onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = AppColors.of(context);
-    final tokens = GameTokens.of(context);
-    final number = index + 1;
-    final error = Theme.of(context).colorScheme.error;
-    final message = switch (issue) {
-      LocalNameIssue.tooShort => l10n.rosterNameTooShort,
-      LocalNameIssue.tooLong => l10n.rosterNameTooLong,
-      LocalNameIssue.duplicate => l10n.rosterNameDuplicate,
-      null => null,
-    };
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListenableBuilder(
-          listenable: Listenable.merge([row.focusNode, row.controller]),
-          builder: (context, _) {
-            final focused = row.focusNode.hasFocus;
-            return Container(
-              padding: EdgeInsetsDirectional.only(
-                start: tokens.spacing.sm,
-                end: tokens.spacing.xs,
-              ),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(tokens.radius.md),
-                border: Border.all(
-                  color: message != null
-                      ? error
-                      : focused
-                      ? tokens.reward.gold
-                      : Colors.transparent,
-                  width: 2,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Semantics(
-                    button: true,
-                    label: l10n.changeAvatar,
-                    excludeSemantics: true,
-                    onTap: enabled ? onAvatar : null,
-                    child: GestureDetector(
-                      key: Key('local-avatar-$index'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: enabled ? onAvatar : null,
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: PlayerAvatar(
-                          name: row.name,
-                          size: 40,
-                          avatarId: row.avatarId,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: tokens.spacing.sm),
-                  Expanded(
-                    child: TextField(
-                      key: Key('roster-field-$index'),
-                      controller: row.controller,
-                      focusNode: row.focusNode,
-                      enabled: enabled,
-                      textInputAction: isLast
-                          ? TextInputAction.done
-                          : TextInputAction.next,
-                      onEditingComplete: onSubmitted,
-                      textCapitalization: TextCapitalization.words,
-                      scrollPadding: const EdgeInsets.only(bottom: 24),
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: colors.textPrimary,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: l10n.rosterNameHint(number),
-                        hintStyle: TextStyle(
-                          color: colors.textSecondary.withValues(alpha: 0.7),
-                        ),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        disabledBorder: InputBorder.none,
-                        filled: false,
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                  _RemoveButton(
-                    key: Key('roster-remove-$index'),
-                    tooltip: canRemove
-                        ? l10n.rosterRemovePlayer(number)
-                        : l10n.rosterClearPlayer(number),
-                    onPressed: enabled && (canRemove || row.name.isNotEmpty)
-                        ? onRemove
-                        : null,
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-        if (message != null)
-          Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: tokens.spacing.md,
-              top: tokens.spacing.xs,
-            ),
-            child: Text(
-              message,
-              key: Key('roster-error-$index'),
-              style: TextStyle(color: error, fontSize: 13),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _RemoveButton extends StatelessWidget {
-  const _RemoveButton({
-    super.key,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Tooltip(
-      message: tooltip,
-      child: Semantics(
-        button: true,
-        enabled: onPressed != null,
-        label: tooltip,
-        excludeSemantics: true,
-        onTap: onPressed,
-        child: InkResponse(
-          onTap: onPressed,
-          radius: 24,
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Icon(
-              Icons.close_rounded,
-              size: 22,
-              color: onPressed == null
-                  ? colors.textSecondary.withValues(alpha: 0.35)
-                  : colors.textSecondary,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AddPlayerButton extends StatelessWidget {
-  const _AddPlayerButton({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = GameTokens.of(context);
-    final colors = AppColors.of(context);
-    final color = colors.textMuted;
-    return Semantics(
-      button: true,
-      enabled: onPressed != null,
-      label: context.l10n.rosterAddPlayer,
-      excludeSemantics: true,
-      onTap: onPressed,
-      child: InkWell(
-        key: const Key('roster-add-player'),
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(tokens.radius.md),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(tokens.radius.md),
-            border: Border.all(color: color.withValues(alpha: 0.6), width: 2),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.add_rounded, color: color),
-              SizedBox(width: tokens.spacing.xs),
-              Flexible(
-                child: Text(
-                  context.l10n.rosterAddPlayer,
-                  style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

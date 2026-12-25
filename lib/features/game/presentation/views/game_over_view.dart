@@ -11,11 +11,8 @@ import 'package:guess_party/core/services/analytics_service.dart'
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
-import 'package:guess_party/features/challenges/domain/entities/weekly_challenges.dart';
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
-import 'package:guess_party/features/challenges/presentation/views/widgets/new_challenges_card.dart';
 import 'package:guess_party/features/cups/presentation/cubit/game_over_cup_cubit.dart';
-import 'package:guess_party/features/cups/presentation/cup_text.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/game_over_cup_card.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
@@ -23,15 +20,16 @@ import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 import 'package:guess_party/features/room/presentation/cubit/rematch_invite_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
-import 'package:guess_party/features/stats/presentation/views/widgets/new_badges_card.dart';
 import 'package:guess_party/shared/design/animated_game_background.dart';
-import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
-import 'widgets/friend_add_control.dart';
+import 'widgets/game_over_badges_card.dart';
+import 'widgets/game_over_challenges_card.dart';
+import 'widgets/game_over_footer.dart';
+import 'widgets/game_over_friend_control.dart';
+import 'widgets/game_over_header.dart';
+import 'widgets/game_over_invite_card.dart';
 import 'widgets/game_over_ranking.dart';
-import 'widgets/game_over_remove_ads_line.dart';
 import 'widgets/leaderboard_list_widget.dart';
-import 'widgets/rematch_invite_card.dart';
 import 'widgets/podium_widget.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
@@ -270,44 +268,16 @@ class _GameOverViewState extends State<GameOverView> {
     }
   }
 
-  Widget _buildInviteCard() {
-    return BlocBuilder<RematchInviteCubit, RematchInviteState>(
-      bloc: _inviteCubit,
-      builder: (context, state) {
-        if (state is! RematchInvited && state is! RematchJoining) {
-          return const SizedBox.shrink();
-        }
-        return Padding(
-          padding: const EdgeInsetsDirectional.only(bottom: 16),
-          child: RematchInviteCard(
-            hostName: _hostPlayer?.username ?? '',
-            isJoining: state is RematchJoining,
-            onJoin: () => _inviteCubit?.accept(),
-            onDecline: () => _inviteCubit?.decline(),
-          ),
-        );
-      },
-    );
-  }
-
   /// The control for [player], or null when friends are off. Relations are
   /// keyed by the players row id, not the account id. Nothing is shown for
   /// me: my own id is never in the map.
   Widget Function(Player)? get _friendControlBuilder {
     final cubit = _friendsCubit;
     if (cubit == null) return null;
-    return (player) => BlocBuilder<RoomFriendsCubit, RoomFriendsState>(
-      bloc: cubit,
-      buildWhen: (a, b) =>
-          a.relations[player.id] != b.relations[player.id] ||
-          a.busyPlayerIds.contains(player.id) !=
-              b.busyPlayerIds.contains(player.id),
-      builder: (context, state) => FriendAddControl(
-        name: player.username,
-        relation: state.relations[player.id],
-        busy: state.busyPlayerIds.contains(player.id),
-        onPressed: () => _addFriend(cubit, player),
-      ),
+    return (player) => GameOverFriendControl(
+      cubit: cubit,
+      player: player,
+      onAdd: () => _addFriend(cubit, player),
     );
   }
 
@@ -331,41 +301,6 @@ class _GameOverViewState extends State<GameOverView> {
             ),
           ),
         ),
-    );
-  }
-
-  Widget _buildNewBadgesCard() {
-    return BlocBuilder<PlayerStatsCubit, PlayerStatsState>(
-      bloc: _statsCubit,
-      builder: (context, state) {
-        if (state is! StatsLoaded || state.newBadges.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        return Padding(
-          padding: const EdgeInsetsDirectional.only(bottom: 16),
-          child: NewBadgesCard(badges: state.newBadges),
-        );
-      },
-    );
-  }
-
-  Widget _buildNewChallengesCard() {
-    return BlocBuilder<ChallengesCubit, ChallengesState>(
-      bloc: _challengesCubit,
-      builder: (context, state) {
-        final data = state.data;
-        final announced = state.announcement?.keys ?? const [];
-        final earned = <WeeklyChallenge>[
-          for (final key in announced)
-            if (data?.challenge(key) case final WeeklyChallenge challenge)
-              challenge,
-        ];
-        if (earned.isEmpty) return const SizedBox.shrink();
-        return Padding(
-          padding: const EdgeInsetsDirectional.only(bottom: 16),
-          child: NewChallengesCard(challenges: earned),
-        );
-      },
     );
   }
 
@@ -393,15 +328,12 @@ class _GameOverViewState extends State<GameOverView> {
     final rest = standings.skip(top3.length).toList();
     final online = widget.gameMode == GameConstants.gameModeOnline;
     final currentUserId = online ? widget.currentUserId : null;
-    final l10n = context.l10n;
     final colors = AppColors.of(context);
-    final headline = switch (standings) {
-      _ when !hasWinner => l10n.gameOverNoWinner,
-      [_, final second, ...] when second.place == 1 => l10n.gameOverTie,
-      [final first, ...] => l10n.gameOverWinner(isolate(first.player.username)),
-      [] => l10n.gameOverNoWinner,
-    };
-
+    final headline = gameOverHeadline(
+      context.l10n,
+      standings,
+      hasWinner: hasWinner,
+    );
     final content = PopScope(
       canPop: false,
       onPopInvokedWithResult: (_, __) => _goHome(),
@@ -413,37 +345,7 @@ class _GameOverViewState extends State<GameOverView> {
           child: SafeArea(
             child: CustomScrollView(
               slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      24,
-                      24,
-                      24,
-                      8,
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          l10n.gameOver,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.textMuted),
-                        ),
-                        const SizedBox(height: 4),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            headline,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(color: colors.textPrimary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                SliverToBoxAdapter(child: GameOverHeader(headline: headline)),
                 if (top3.isNotEmpty)
                   SliverToBoxAdapter(
                     child: Padding(
@@ -487,56 +389,33 @@ class _GameOverViewState extends State<GameOverView> {
                     alignment: Alignment.bottomCenter,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (_statsCubit != null) _buildNewBadgesCard(),
+                      child: GameOverFooter(
+                        cards: [
+                          if (_statsCubit != null)
+                            GameOverBadgesCard(cubit: _statsCubit!),
                           if (_challengesCubit != null)
-                            _buildNewChallengesCard(),
+                            GameOverChallengesCard(cubit: _challengesCubit!),
                           if (_cupCubit != null)
                             GameOverCupCard(
                               cubit: _cupCubit!,
                               onOpen: (cupId) =>
                                   context.push(AppRoutes.cup(cupId)),
                             ),
-                          if (_inviteCubit != null) _buildInviteCard(),
-                          if (_canPlayAgain) ...[
-                            GameButton(
-                              key: const Key('game-over-play-again'),
-                              label: context.l10n.playAgain,
-                              // The spinner replaces the icon (not the
-                              // label), as before the redesign.
-                              icon: _preparingRematch
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.replay_rounded),
-                              onPressed: _leaving ? null : _playAgain,
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          // One primary per screen: Home is secondary when the
-                          // host has Play Again.
-                          GameButton(
-                            key: const Key('game-over-home'),
-                            label: context.l10n.backToHome,
-                            icon: const Icon(Icons.home_rounded),
-                            variant: _canPlayAgain
-                                ? GameButtonVariant.secondary
-                                : GameButtonVariant.primary,
-                            onPressed: _goHome,
-                          ),
-                          if (widget.storeService != null && _adWasShown)
-                            GameOverRemoveAdsLine(
-                              store: widget.storeService!,
-                              onOpen: _openStore,
+                          if (_inviteCubit != null)
+                            GameOverInviteCard(
+                              cubit: _inviteCubit!,
+                              hostName: _hostPlayer?.username ?? '',
                             ),
                         ],
+                        canPlayAgain: _canPlayAgain,
+                        preparingRematch: _preparingRematch,
+                        leaving: _leaving,
+                        onPlayAgain: _playAgain,
+                        onHome: _goHome,
+                        removeAdsStore: _adWasShown
+                            ? widget.storeService
+                            : null,
+                        onOpenStore: _openStore,
                       ),
                     ),
                   ),
