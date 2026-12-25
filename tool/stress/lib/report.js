@@ -60,7 +60,7 @@ export function renderMarkdown(res) {
   const g = res.numbers?.codeGuessing;
   if (g?.codeSpace) {
     out.push('## Room code guessing');
-    out.push(`Codes: ${g.codeSpace.length} digits ${g.codeSpace.first}-${g.codeSpace.last} (${g.codeSpace.size} codes), ${g.codeSpace.source}. ` +
+    out.push(`${g.codeSpace} possible codes (6 digits, no rate limit on join_room). ` +
       `One client made ${g.guesses} guesses in ${n(g.seconds)} s (${n(g.guessesPerSecondOneClient)}/s) and found ${g.roomsFound} rooms ` +
       `(measured hit rate ${g.hitRateMeasured ?? '-'}, expected ${g.hitRateExpected}).`);
     out.push(table(['live online rooms', 'waiting', 'expected s to any room', 'expected s to a waiting room', 'if 100 waiting', 'if 1000 waiting', 'formula'],

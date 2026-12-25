@@ -4,8 +4,6 @@ import { dbStats } from '../lib/db.js';
 import { rngFor } from '../lib/rng.js';
 import { freePlanCapacity, realisticGameMinutes } from '../lib/capacity.js';
 
-const LIMIT_RE = /limit|too many|max|rate|exceed|tenant/i;
-
 function callBytes(metrics, labels) {
   let bytes = 0;
   let n = 0;
@@ -113,10 +111,10 @@ async function runStep(ctx, rooms, stepIndex) {
     step: at, echoes: hbDeliveries, heartbeatsSent: step.heartbeatsSent,
   }, { key: `hb-echo-${rooms}` });
   if (canaryMissing) {
-    const limitHit = Object.keys(metrics.channels.failures).some((k) => LIMIT_RE.test(k));
-    const evidence = { step: `${rooms} rooms`, canaryMissing, channelFailures: metrics.channels.failures };
-    if (limitHit) f.warn(`Realtime limit reached at ${rooms} rooms / ${players} players (leak scan incomplete for ${canaryMissing} clients)`, evidence);
-    else f.fail(`Realtime delivered nothing to ${canaryMissing} clients (leak scan would be vacuous)`, evidence, { key: `canary-${rooms}` });
+    // The workflow lifts the throwaway stack's Realtime limits, so silence is always a failure.
+    f.fail(`Realtime delivered nothing to ${canaryMissing} clients (leak scan would be vacuous)`, {
+      step: at, canaryMissing, channelFailures: metrics.channels.failures,
+    }, { key: `canary-${rooms}` });
   }
   return step;
 }
