@@ -318,10 +318,22 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.joinRoom,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<RoomCubit>(),
-          child: JoinRoomView(session: sl<AuthSessionService>()),
-        ),
+        builder: (context, state) {
+          final session = sl<AuthSessionService>();
+          final userId = session.currentUserId;
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => sl<RoomCubit>()),
+              // Loaded once: the tab shell below keeps the live subscription.
+              if (userId != null)
+                BlocProvider(
+                  create: (_) =>
+                      sl<FriendInvitesCubit>(param1: userId)..refresh(),
+                ),
+            ],
+            child: JoinRoomView(session: session),
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.roomWaitingTemplate,
