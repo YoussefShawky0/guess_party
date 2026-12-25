@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
+import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/features/friends/presentation/views/widgets/friend_code_card.dart'
     show formatFriendCode;
@@ -42,7 +43,7 @@ class ProfileStage extends StatelessWidget {
 
     // White status bar icons on the blue, in both themes.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: AppTheme.systemBars(Theme.of(context), onColour: true),
       child: DecoratedBox(
         decoration: BoxDecoration(
           // CSS 200deg: down and a little away from the start corner, so the

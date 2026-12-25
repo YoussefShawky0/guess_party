@@ -1321,10 +1321,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsRounds => 'Rounds played';
 
   @override
-  String get statsAsImposter => 'Times as impostor';
+  String get statsAsImposter => 'Times as imposter';
 
   @override
-  String get statsEscapes => 'Impostor escapes';
+  String get statsEscapes => 'Imposter escapes';
 
   @override
   String get statsCorrectVotes => 'Correct votes';
@@ -1368,17 +1368,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgeMasterOfDisguiseDescription =>
-      'Escape as the impostor 5 times';
+      'Escape as the imposter 5 times';
 
   @override
   String get badgeDetectiveName => 'Detective';
 
   @override
   String get badgeDetectiveDescription =>
-      'Vote for the impostor correctly 20 times';
+      'Vote for the imposter correctly 20 times';
 
   @override
-  String get homeTitle => 'Who\'s the Impostor?';
+  String get homeTitle => 'Who\'s the Imposter?';
 
   @override
   String get profileTitle => 'Profile';
@@ -1628,8 +1628,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'You spotted $name as the impostor $count of $total times',
-      one: 'You spotted $name as the impostor $count of $total time',
+      other: 'You spotted $name as the imposter $count of $total times',
+      one: 'You spotted $name as the imposter $count of $total time',
     );
     return '$_temp0';
   }
@@ -1745,8 +1745,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Spot the impostor $count times',
-      one: 'Spot the impostor 1 time',
+      other: 'Spot the imposter $count times',
+      one: 'Spot the imposter 1 time',
     );
     return '$_temp0';
   }
@@ -2644,8 +2644,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count impostors to go!',
-      one: 'One impostor to go!',
+      other: '$count imposters to go!',
+      one: 'One imposter to go!',
     );
     return '$_temp0';
   }

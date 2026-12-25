@@ -174,7 +174,18 @@ class _ChallengeRow extends StatelessWidget {
       child: Row(
         children: [
           FeatureIcon(
-            earned ? GameFeature.shield : GameFeature.target,
+            earned
+                ? GameFeature.shield
+                : switch (challenge.key) {
+                    ChallengeKey.playRounds => GameFeature.mask,
+                    ChallengeKey.playGames => GameFeature.gamepad,
+                    ChallengeKey.playCategories => GameFeature.words,
+                    ChallengeKey.spotImpostor => GameFeature.search,
+                    ChallengeKey.scorePoints => GameFeature.target,
+                    ChallengeKey.gamesWithFriend ||
+                    ChallengeKey.differentPlayers ||
+                    ChallengeKey.differentFriends => GameFeature.friends,
+                  },
             size: 30,
           ),
           const SizedBox(width: 12),

@@ -101,7 +101,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(_card),
-        matching: find.text('Spot the impostor 2 times'),
+        matching: find.text('Spot the imposter 2 times'),
       ),
       findsOneWidget,
     );
@@ -127,7 +127,7 @@ void main() {
 
     expect(find.text('2 challenges complete!'), findsOneWidget);
     expect(find.text('Play 5 rounds'), findsOneWidget);
-    expect(find.text('Spot the impostor 2 times'), findsOneWidget);
+    expect(find.text('Spot the imposter 2 times'), findsOneWidget);
   });
 
   testWidgets('nothing new shows no card', (tester) async {

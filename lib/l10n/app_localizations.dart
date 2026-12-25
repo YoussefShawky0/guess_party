@@ -2447,13 +2447,13 @@ abstract class AppLocalizations {
   /// No description provided for @statsAsImposter.
   ///
   /// In en, this message translates to:
-  /// **'Times as impostor'**
+  /// **'Times as imposter'**
   String get statsAsImposter;
 
   /// No description provided for @statsEscapes.
   ///
   /// In en, this message translates to:
-  /// **'Impostor escapes'**
+  /// **'Imposter escapes'**
   String get statsEscapes;
 
   /// No description provided for @statsCorrectVotes.
@@ -2537,7 +2537,7 @@ abstract class AppLocalizations {
   /// No description provided for @badgeMasterOfDisguiseDescription.
   ///
   /// In en, this message translates to:
-  /// **'Escape as the impostor 5 times'**
+  /// **'Escape as the imposter 5 times'**
   String get badgeMasterOfDisguiseDescription;
 
   /// No description provided for @badgeDetectiveName.
@@ -2549,13 +2549,13 @@ abstract class AppLocalizations {
   /// No description provided for @badgeDetectiveDescription.
   ///
   /// In en, this message translates to:
-  /// **'Vote for the impostor correctly 20 times'**
+  /// **'Vote for the imposter correctly 20 times'**
   String get badgeDetectiveDescription;
 
   /// No description provided for @homeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Who\'s the Impostor?'**
+  /// **'Who\'s the Imposter?'**
   String get homeTitle;
 
   /// No description provided for @profileTitle.
@@ -2969,7 +2969,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendHistoryIdentified.
   ///
   /// In en, this message translates to:
-  /// **'{total, plural, =1{You spotted {name} as the impostor {count} of {total} time} other{You spotted {name} as the impostor {count} of {total} times}}'**
+  /// **'{total, plural, =1{You spotted {name} as the imposter {count} of {total} time} other{You spotted {name} as the imposter {count} of {total} times}}'**
   String friendHistoryIdentified(String name, int count, int total);
 
   /// No description provided for @friendHistoryGamesTogether.
@@ -3083,7 +3083,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeSpotImpostor.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Spot the impostor 1 time} other{Spot the impostor {count} times}}'**
+  /// **'{count, plural, =1{Spot the imposter 1 time} other{Spot the imposter {count} times}}'**
   String challengeSpotImpostor(int count);
 
   /// No description provided for @challengeScorePoints.
@@ -4421,7 +4421,7 @@ abstract class AppLocalizations {
   /// No description provided for @challengeLeftImpostors.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{One impostor to go!} other{{count} impostors to go!}}'**
+  /// **'{count, plural, =1{One imposter to go!} other{{count} imposters to go!}}'**
   String challengeLeftImpostors(int count);
 
   /// No description provided for @challengeLeftPoints.

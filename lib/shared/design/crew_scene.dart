@@ -456,10 +456,14 @@ class _CrewSceneState extends State<CrewScene>
           crewCardSize / 2,
           crewCardSize / 2,
         ),
-        child: _picture(
-          'assets/images/crew/$name.png',
-          crewCardSize,
-          crewCardSize,
+        // The "?" is drawn the Arabic way round.
+        child: Transform.flip(
+          flipX: Directionality.of(context) == TextDirection.ltr,
+          child: _picture(
+            'assets/images/crew/$name.png',
+            crewCardSize,
+            crewCardSize,
+          ),
         ),
       ),
     );
