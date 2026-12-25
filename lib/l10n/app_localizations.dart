@@ -2675,7 +2675,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendCodeShare.
   ///
   /// In en, this message translates to:
-  /// **'Share friend code'**
+  /// **'Share your code'**
   String get friendCodeShare;
 
   /// No description provided for @friendCodeShareMessage.
@@ -2737,6 +2737,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friends'**
   String get friendsListTitle;
+
+  /// No description provided for @friendsListCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends ({count})'**
+  String friendsListCount(int count);
+
+  /// No description provided for @friendHistoryRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Your record'**
+  String get friendHistoryRecord;
 
   /// No description provided for @friendsSentTitle.
   ///
@@ -3283,6 +3295,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Champion} other{Champions}}'**
   String cupChampionsTitle(int count);
+
+  /// No description provided for @cupMetadataComma.
+  ///
+  /// In en, this message translates to:
+  /// **','**
+  String get cupMetadataComma;
+
+  /// No description provided for @cupPodiumNeedsMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'The podium appears when the cup has at least 3 members.'**
+  String get cupPodiumNeedsMembers;
+
+  /// No description provided for @cupPodiumWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The podium appears when 3 players have a place and points are on the board.'**
+  String get cupPodiumWaiting;
 
   /// No description provided for @cupNoChampion.
   ///

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/cups/presentation/cubit/cup_cubit.dart';
 import 'package:guess_party/features/cups/presentation/views/cup_view.dart';
 
@@ -32,6 +33,7 @@ Future<_Built> _pump(
   bool pushed = true,
   Locale locale = const Locale('en'),
   double textScale = 1,
+  ThemeData? theme,
   Size size = const Size(800, 2600),
 }) async {
   useSize(tester, size);
@@ -69,7 +71,10 @@ Future<_Built> _pump(
         path: AppRoutes.cupTemplate,
         builder: (_, __) => BlocProvider<CupCubit>.value(
           value: cubit,
-          child: CupView(share: shared.add),
+          child: Theme(
+            data: theme ?? AppTheme.darkTheme,
+            child: CupView(share: shared.add),
+          ),
         ),
       ),
     ],
@@ -111,22 +116,29 @@ void main() {
     expect(find.text('3 games'), findsWidgets);
     expect(find.text('Standings'), findsOneWidget);
 
-    // By place, in the server's order.
-    final ys = [
-      for (final id in ['m1', 'm2', 'm3', 'm4'])
-        tester.getTopLeft(find.byKey(Key('cup-member-$id'))).dy,
-    ];
-    expect(ys, [...ys]..sort());
+    final podium = find.byKey(const Key('cup-podium'));
+    expect(podium, findsOneWidget);
+    final centre = tester.getCenter(podium).dx;
+    expect(tester.getCenter(find.byKey(const Key('cup-member-m1'))).dx, centre);
+    expect(
+      tester.getCenter(find.byKey(const Key('cup-member-m2'))).dx,
+      lessThan(centre),
+    );
+    expect(
+      tester.getCenter(find.byKey(const Key('cup-member-m3'))).dx,
+      greaterThan(centre),
+    );
 
     expect(find.text('Omar'), findsOneWidget);
-    expect(find.text('7 points'), findsOneWidget);
-    expect(find.byKey(const Key('cup-member-place-m1')), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.byKey(const Key('cup-member-place-m2'))).data,
-      '2',
-    );
-    expect(find.text('5 points'), findsOneWidget);
-    expect(find.text('1 point'), findsOneWidget);
+    for (final (id, points) in [('m1', '7'), ('m2', '5'), ('m3', '1')]) {
+      final name = find.byKey(Key('cup-member-name-$id'));
+      final score = find.byKey(Key('cup-member-points-$id'));
+      expect(tester.widget<Text>(score).data, points);
+      expect(
+        tester.getBottomLeft(name).dy,
+        lessThan(tester.getTopLeft(score).dy),
+      );
+    }
     expect(find.text('0 points'), findsOneWidget);
     // Not finished: no champion, no "finished".
     expect(find.byKey(const Key('cup-champions')), findsNothing);
@@ -134,35 +146,54 @@ void main() {
     expect(find.text('Finished'), findsNothing);
   });
 
-  testWidgets('each member\'s points sit in the same row as their name', (
+  testWidgets('remaining members keep their name and points together', (
     tester,
   ) async {
     await _pump(tester, repository: _answering());
+    const id = 'm4';
+    expectSameRow(
+      tester,
+      find.byKey(const Key('cup-member-name-$id')),
+      find.byKey(const Key('cup-member-points-$id')),
+      find.byKey(const Key('cup-member-$id')),
+    );
+    expect(find.text('0 points'), findsOneWidget);
+  });
 
-    for (final id in ['m1', 'm2', 'm3', 'm4']) {
-      expectSameRow(
-        tester,
-        find.byKey(Key('cup-member-name-$id')),
-        find.byKey(Key('cup-member-points-$id')),
-        find.byKey(Key('cup-member-$id')),
-      );
-    }
-    // And it is the right number for the right name.
-    for (final (id, points) in [
-      ('m1', '7 points'),
-      ('m2', '5 points'),
-      ('m3', '1 point'),
-      ('m4', '0 points'),
-    ]) {
-      expect(
-        find.descendant(
-          of: find.byKey(Key('cup-member-$id')),
-          matching: find.text(points),
-        ),
-        findsOneWidget,
-        reason: id,
-      );
-    }
+  testWidgets('fewer than three members show only the real standings', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      repository: _answering(
+        json: {
+          'members': [memberJson('a'), memberJson('b', place: 2, points: 5)],
+        },
+      ),
+    );
+    expect(find.byKey(const Key('cup-podium')), findsNothing);
+    expect(
+      find.text('The podium appears when the cup has at least 3 members.'),
+      findsOneWidget,
+    );
+    expect(find.text('5 points'), findsOneWidget);
+  });
+
+  testWidgets('three ranked members with zero points have no podium', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      repository: _answering(
+        json: {
+          'members': [
+            for (final id in ['a', 'b', 'c']) memberJson(id, points: 0),
+          ],
+        },
+      ),
+    );
+    expect(find.byKey(const Key('cup-podium')), findsNothing);
+    expect(find.text('0 points'), findsNWidgets(3));
   });
 
   testWidgets('me, the one who left and the deleted account are marked', (
@@ -635,6 +666,26 @@ void main() {
     });
   });
 
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    for (final theme in [AppTheme.darkTheme, AppTheme.lightTheme]) {
+      testWidgets(
+        'podium fits at 320 × 640, ${locale.languageCode} ${theme.brightness.name}',
+        (tester) async {
+          await _pump(
+            tester,
+            repository: _answering(),
+            locale: locale,
+            theme: theme,
+            size: const Size(320, 640),
+            textScale: 1.3,
+          );
+          expect(find.byKey(const Key('cup-podium')), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+
   group('no overflow', () {
     final longName = 'N' * 24;
     final json = {
@@ -664,7 +715,7 @@ void main() {
             ),
             locale: locale,
             textScale: 1.3,
-            size: const Size(320, 700),
+            size: const Size(320, 640),
           );
 
           expect(tester.takeException(), isNull);

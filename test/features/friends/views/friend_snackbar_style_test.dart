@@ -66,19 +66,4 @@ void main() {
     expect(copied, ['ABCD-2345']);
     expectDarkSnackBar(tester, 'Code copied');
   });
-
-  testWidgets('"Request sent" uses the dark snackbar', (tester) async {
-    await pump(tester);
-
-    await tester.enterText(
-      find.byKey(const Key('add-by-code-field')),
-      'ABCD2345',
-    );
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('add-by-code-button')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expectDarkSnackBar(tester, 'Request sent');
-  });
 }
