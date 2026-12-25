@@ -20,9 +20,9 @@ class _Query implements RoomQueryService {
   Future<String?> getRoomStatus(String roomId) async => 'finished';
 
   @override
-  Future<Map<String, String>> getActiveCategories() async => {
-    'movies': 'Movies',
-  };
+  Future<List<RoomCategory>> getActiveCategories() async => const [
+    RoomCategory(key: 'movies', name: 'Movies'),
+  ];
 }
 
 class _Repository implements RoomRepository {

@@ -7,7 +7,7 @@ import 'package:guess_party/core/services/room_query_service.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
 import 'package:guess_party/features/room/domain/room_setup.dart';
 
-import 'category_picker.dart';
+import 'category_catalog.dart';
 import 'create_room_draft.dart';
 
 /// Picks the category of "Surprise us" out of the active ones.
@@ -35,7 +35,6 @@ class CreateRoomForm extends ChangeNotifier {
       _drafts[_mode] = CreateRoomDraft.fromSeed(seed);
       _category = seed.category;
       _exceptCategory = seed.category;
-      _moreOpen = draft.maxPlayers != RoomSetupLimits.maxPlayers;
       _setupReady = true;
     } else if (userId == null) {
       _setupReady = true;
@@ -69,7 +68,6 @@ class CreateRoomForm extends ChangeNotifier {
   /// The category played last: "Surprise us" avoids it.
   String? _exceptCategory;
 
-  bool _moreOpen = false;
   int _step = 1;
 
   bool _setupReady = false;
@@ -77,7 +75,7 @@ class CreateRoomForm extends ChangeNotifier {
   bool _groupHidden = false;
 
   CategoriesStatus _categoriesStatus = CategoriesStatus.loading;
-  Map<String, String> _categories = {};
+  Map<String, RoomCategory> _categories = {};
   AppErrorCode? _categoriesFailure;
 
   CreateRoomSubmission? _submitted;
@@ -87,13 +85,12 @@ class CreateRoomForm extends ChangeNotifier {
   bool get isShared => _mode == GameConstants.gameModeLocal;
   CreateRoomDraft get draft => _drafts[_mode]!;
   String? get category => _category;
-  bool get moreOpen => _moreOpen;
   int get step => _step;
   bool get setupReady => _setupReady;
   SavedRoomSetup get saved => _saved;
   bool get groupHidden => _groupHidden;
   CategoriesStatus get categoriesStatus => _categoriesStatus;
-  Map<String, String> get categories => _categories;
+  Map<String, RoomCategory> get categories => _categories;
 
   /// Why the last category load failed. Stays until a load works.
   AppErrorCode? get categoriesFailure => _categoriesFailure;
@@ -136,7 +133,6 @@ class CreateRoomForm extends ChangeNotifier {
     }
     _exceptCategory = saved.lastCategory;
     _category = draft.category;
-    _moreOpen = draft.maxPlayers != RoomSetupLimits.maxPlayers;
     _setupReady = true;
     _reconcileCategories();
     _changed();
@@ -165,7 +161,7 @@ class CreateRoomForm extends ChangeNotifier {
     try {
       final fetched = await roomQueryService.getActiveCategories();
       if (_disposed) return null;
-      _categories = fetched;
+      _categories = {for (final category in fetched) category.key: category};
       _categoriesFailure = null;
       _categoriesStatus = fetched.isEmpty
           ? CategoriesStatus.empty
@@ -193,7 +189,6 @@ class CreateRoomForm extends ChangeNotifier {
     if (mode == _mode) return;
     _mode = mode;
     if (!_categoryTouched) _category = draft.category;
-    if (draft.maxPlayers != RoomSetupLimits.maxPlayers) _moreOpen = true;
     _changed();
   }
 
@@ -216,11 +211,6 @@ class CreateRoomForm extends ChangeNotifier {
 
   void setMaxPlayers(int value) {
     draft.maxPlayers = value;
-    _changed();
-  }
-
-  void toggleMore() {
-    _moreOpen = !_moreOpen;
     _changed();
   }
 

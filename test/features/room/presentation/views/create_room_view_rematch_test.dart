@@ -16,10 +16,10 @@ class _FakeQuery implements RoomQueryService {
   Future<String?> getRoomStatus(String roomId) async => 'finished';
 
   @override
-  Future<Map<String, String>> getActiveCategories() async => {
-    'animals': 'Animals',
-    'movies': 'Movies',
-  };
+  Future<List<RoomCategory>> getActiveCategories() async => const [
+    RoomCategory(key: 'animals', name: 'Animals'),
+    RoomCategory(key: 'movies', name: 'Movies'),
+  ];
 }
 
 class _FakeRepo implements RoomRepository {

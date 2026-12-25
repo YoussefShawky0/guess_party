@@ -2,19 +2,20 @@
 -- Source: Supabase production project Guess Party game (read-only SELECT export).
 -- Exact identifiers and values are preserved for referential integrity.
 
-INSERT INTO public.categories (id, key, name, is_active, created_at, sort_order) VALUES
-('5c746134-4e73-42ba-bf59-712dd2508c90'::uuid, 'places', 'Places', true, '2026-05-14 19:12:45.737054+00'::timestamptz, 40),
-('7eddff8f-a800-4fb6-b22b-75112475f2f5'::uuid, 'animals', 'Animals', true, '2026-05-14 19:12:45.737054+00'::timestamptz, 60),
-('954fa627-0c0c-409d-af79-3747521b190f'::uuid, 'football_players', 'Football Players', true, '2026-04-11 13:01:54.44311+00'::timestamptz, 10),
-('d552a5fe-8dcc-42ab-a233-cd495a0bf977'::uuid, 'islamic_figures', 'Islamic Figures', true, '2026-04-11 13:01:54.44311+00'::timestamptz, 20),
-('e01bc3ef-c254-4fc9-96fc-e3944b459030'::uuid, 'daily_products', 'Daily Products', true, '2026-04-11 13:01:54.44311+00'::timestamptz, 30),
-('f7e4edcd-1675-4f65-bdea-1f9524cd66ca'::uuid, 'foods', 'Foods', true, '2026-05-14 19:12:45.737054+00'::timestamptz, 50)
+INSERT INTO public.categories (id, key, name, is_active, created_at, sort_order, icon) VALUES
+('5c746134-4e73-42ba-bf59-712dd2508c90'::uuid, 'places', 'Places', true, '2026-05-14 19:12:45.737054+00'::timestamptz, 40, 'places'),
+('7eddff8f-a800-4fb6-b22b-75112475f2f5'::uuid, 'animals', 'Animals', true, '2026-05-14 19:12:45.737054+00'::timestamptz, 60, 'animals'),
+('954fa627-0c0c-409d-af79-3747521b190f'::uuid, 'football_players', 'Football Players', true, '2026-04-11 13:01:54.44311+00'::timestamptz, 10, 'football_players'),
+('d552a5fe-8dcc-42ab-a233-cd495a0bf977'::uuid, 'islamic_figures', 'Islamic Figures', true, '2026-04-11 13:01:54.44311+00'::timestamptz, 20, 'islamic_figures'),
+('e01bc3ef-c254-4fc9-96fc-e3944b459030'::uuid, 'daily_products', 'Daily Products', true, '2026-04-11 13:01:54.44311+00'::timestamptz, 30, 'daily_products'),
+('f7e4edcd-1675-4f65-bdea-1f9524cd66ca'::uuid, 'foods', 'Foods', true, '2026-05-14 19:12:45.737054+00'::timestamptz, 50, 'foods')
 ON CONFLICT (id) DO UPDATE SET
   key = EXCLUDED.key,
   name = EXCLUDED.name,
   is_active = EXCLUDED.is_active,
   created_at = EXCLUDED.created_at,
-  sort_order = EXCLUDED.sort_order;
+  sort_order = EXCLUDED.sort_order,
+  icon = EXCLUDED.icon;
 
 INSERT INTO public.characters (id, name, emoji, category, is_active, created_at, difficulty) VALUES
 ('01eb31d9-3805-492c-a2a2-d1956d66ddfa'::uuid, 'ورق تواليت', '🧻', 'daily_products', true, '2025-12-19 21:44:26.269559'::timestamp, 'easy'),

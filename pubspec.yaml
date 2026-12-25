@@ -48,6 +48,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/icons/feature/
+    - assets/icons/category/
     - assets/images/
     - assets/images/crew/
     - assets/sounds/

@@ -16,6 +16,7 @@ class CountStepper extends StatelessWidget {
     required this.onChanged,
     required this.semanticValue,
     this.enabled = true,
+    this.showLabel = true,
   });
 
   /// Keys of the parts: `$keyPrefix-decrease`, `-increase` and `-value`.
@@ -29,6 +30,9 @@ class CountStepper extends StatelessWidget {
   /// What the value means for a screen reader, for example "5 rounds".
   final String semanticValue;
   final bool enabled;
+
+  /// False where a title above already says it. Screen readers still hear it.
+  final bool showLabel;
 
   static const double buttonSize = 48;
 
@@ -57,18 +61,20 @@ class CountStepper extends StatelessWidget {
           borderRadius: BorderRadius.circular(tokens.radius.md),
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Expanded(
-              child: ExcludeSemantics(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                    fontSize: 16,
-                    color: colors.textPrimary,
+            if (showLabel)
+              Expanded(
+                child: ExcludeSemantics(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                      fontSize: 16,
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
               ),
-            ),
             _StepButton(
               key: Key('$keyPrefix-decrease'),
               icon: Icons.remove_rounded,

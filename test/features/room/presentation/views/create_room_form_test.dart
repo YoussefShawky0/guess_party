@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
-import 'package:guess_party/features/room/presentation/views/widgets/category_picker.dart';
+import 'package:guess_party/features/room/presentation/views/widgets/category_catalog.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/create_room_form.dart';
 
 import 'create_room_test_support.dart';

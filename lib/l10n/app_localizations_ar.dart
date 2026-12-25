@@ -140,25 +140,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get game => 'اللعبة';
 
   @override
-  String get sharedDeviceGame => 'لعبة الجهاز المشترك';
+  String get sharedDeviceGame => 'لعبة على موبايل واحد';
 
   @override
   String get preparing => 'بنجهّز...';
 
   @override
-  String get createRoom => 'افتح غرفة';
+  String get createRoom => 'افتح الغرفة';
 
   @override
   String get modeOnlineLabel => 'أونلاين';
 
   @override
-  String get modeSharedLabel => 'جهاز مشترك';
+  String get modeSharedLabel => 'موبايل واحد';
 
   @override
   String get modeOnlineHint => 'كل واحد من موبايله. من 4 لـ 10 لاعيبة.';
 
   @override
-  String get modeSharedHint => 'موبايل واحد بيلف عليكم. لازم نت.';
+  String get modeSharedHint => 'موبايل واحد بيلف عليكم. محتاج نت.';
 
   @override
   String get createCategoryQuestion => 'هتلعبوا على إيه؟';
@@ -166,6 +166,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String createAllCategories(int count) {
     return 'كل الفئات ($count)';
+  }
+
+  @override
+  String get createPreviousCategory => 'الفئة اللي قبلها';
+
+  @override
+  String get createNextCategory => 'الفئة اللي بعدها';
+
+  @override
+  String get createRoundsTile => 'جولات';
+
+  @override
+  String get createHintTile => 'وقت التلميح';
+
+  @override
+  String get createPlayersTile => 'لاعيبة';
+
+  @override
+  String createUpTo(int count) {
+    return 'لحد $count';
   }
 
   @override
@@ -187,11 +207,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stepperDecrease => 'قلّل';
 
   @override
-  String get hintTimeTitle => 'وقت التلميحات في الجولة';
+  String get hintTimeTitle => 'وقت التلميح في الجولة';
 
   @override
   String hintTimeChip(int count) {
-    return '$count د';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقايق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -207,9 +236,6 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get moreSettings => 'إعدادات أكتر';
 
   @override
   String get createNextWhoPlays => 'التالي: مين هيلعب؟';
@@ -500,10 +526,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get howPlayOnlineBody => 'كل واحد من موبايله';
 
   @override
-  String get howPlayShared => 'جهاز مشترك';
+  String get howPlayShared => 'موبايل واحد';
 
   @override
-  String get howPlaySharedBody => 'موبايل واحد بيلف';
+  String get howPlaySharedBody => 'بيلف عليكم كلكم';
 
   @override
   String get howPlayAction => 'يلا نلعب';
@@ -794,7 +820,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exitRoleRevealMessage => 'متأكد إنك عايز تخرج؟ اللعبة هتتلغي.';
 
   @override
-  String get loadingSharedSession => 'بنفتح لعبة الجهاز المشترك...';
+  String get loadingSharedSession => 'بنفتح اللعبة على موبايل واحد...';
 
   @override
   String playerProgress(int current, int total) {

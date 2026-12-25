@@ -38,6 +38,7 @@ corrected in the canonical schema:
 | `20261223000000_friend_history.sql` | 007 Shared history. Adds the read-only `get_friend_history(uuid)` RPC for accepted friends, with shared finalized Online rounds in finished rooms, head-to-head scores when both played every finalized round, the caller's impostor identifications, and five recent games. Reuses `private.friend_person` for live names and avatars. Idempotent. |
 | `20261224000000_weekly_challenges.sql` | 008 Weekly challenges. Adds the RLS-protected `weekly_challenge_results` table with no client access or Realtime publication, postgres-only Cairo calendar, rotation and metrics helpers, and `sync_my_weekly_challenges()` to award qualifying Online play up to four weeks back and report current progress and streaks. Awards cascade only with the owner. Idempotent. |
 | `20261225000000_group_cup.sql` | 009 Group Cup. Adds `cups`, `cup_members`, `cup_rooms`, `cup_games`, and `cup_results` with RLS and RPC-only client access. Seven authenticated RPCs manage membership, waiting Online room choice, standings, and settlement. Results use finalized gameplay and are recorded on reads. Indexed deletion actions preserve recorded standings when rooms or accounts are deleted. Idempotent. |
+| `20261226000000_category_icons.sql` | 010 Category icons. Adds `categories.icon`, the name of the drawing the app shows for a category (`other` by default, a plain lowercase name by check constraint), and names the twelve existing categories. Read-only for clients like the rest of the table. Apply before releasing an app that reads it. Idempotent. |
 
 ## Legacy SQL Mapping
 
@@ -88,6 +89,7 @@ applied after the canonical chain.
 - `supabase/tests/friend_history_contracts.test.sql` exercises the history RPC ACLs, authentication and friendship checks, exact empty response, shared attendance and room eligibility, score comparisons, caller-only impostor identifications, recent ordering and limits, and live friend metadata without email.
 - `supabase/tests/weekly_challenges_contracts.test.sql` exercises RPC and result table ACLs, Cairo week boundaries and rotation, qualifying Online round and game metrics, friendship and scoring rules, one-time awards and backfill, streaks, and account deletion.
 - `supabase/tests/group_cup_contracts.test.sql` exercises cup RPC JSON and errors, ACLs and Realtime exclusion, membership and host limits, game eligibility, podium and standings ties, best-five scoring, immutable results, settlement and champions, deletion, and cup list ordering.
+- `supabase/tests/category_icons_contracts.test.sql` checks that every active category names a drawing, that the name cannot be a path, and that players can read but not change it.
 - Production table ACLs (before the P0 hardening migration) grant the Data API roles access to the exposed tables;
   RLS policies remain the row-authorization boundary. `round_participants` and
   `round_revisions` deliberately expose only `SELECT` to `authenticated` and no
