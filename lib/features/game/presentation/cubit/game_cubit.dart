@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' show max;
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,7 +13,8 @@ import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
 import 'package:guess_party/features/game/domain/usecases/submit_hint.dart';
 import 'package:guess_party/features/game/domain/usecases/submit_vote.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:guess_party/features/game/presentation/cubit/game_tracker.dart';
+import 'package:guess_party/features/game/presentation/cubit/round_progress.dart';
 import 'package:guess_party/features/game/presentation/coordinators/online_game_coordinator.dart';
 
 part 'game_state.dart';
@@ -75,12 +75,11 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   String _currentPlayerId = '';
   String get currentPlayerId => _currentPlayerId;
 
-  final AnalyticsService _analytics;
+  final GameTracker _tracker;
 
   /// Waits between `loadGameState` attempts after a network failure; its
   /// length is the number of retries.
   final List<Duration> _loadRetryDelays;
-  bool _gameStartedLogged = false;
 
   GameCubit({
     required this.gameRepository,
@@ -91,57 +90,15 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       Duration(seconds: 2),
       Duration(seconds: 4),
     ],
-  }) : _analytics = analytics,
+  }) : _tracker = GameTracker(analytics),
        _loadRetryDelays = loadRetryDelays,
        super(GameInitial());
-
-  /// Logged once per cubit, when the first round of a game is loaded.
-  void _trackGameStarted(GameStateEntity game) {
-    if (_gameStartedLogged || game.currentRound.roundNumber != 1) return;
-    _gameStartedLogged = true;
-    _analytics.track(
-      GameStartedEvent(
-        mode: game.gameMode,
-        category: game.category,
-        players: game.players.length,
-        rounds: game.totalRounds,
-      ),
-    );
-  }
-
-  void _trackGameFinished(GameState snapshot) {
-    if (snapshot is! GameLoaded) return;
-    final game = snapshot.gameState;
-    _analytics.track(
-      GameFinishedEvent(
-        mode: game.gameMode,
-        category: game.category,
-        rounds: game.totalRounds,
-      ),
-    );
-  }
 
   /// Call after the player confirmed the leave-game dialog mid-game.
   void trackLeftEarly() {
     final current = state;
     if (current is! GameLoaded) return;
-    _analytics.track(
-      GameLeftEarlyEvent(
-        mode: current.gameState.gameMode,
-        phase: current.gameState.currentRound.phase.name,
-      ),
-    );
-  }
-
-  void _addBreadcrumb(String message, {Map<String, Object?> data = const {}}) {
-    Sentry.addBreadcrumb(
-      Breadcrumb(
-        category: 'game',
-        message: message,
-        level: SentryLevel.info,
-        data: data,
-      ),
-    );
+    _tracker.leftEarly(current.gameState);
   }
 
   // Load initial game state for a room
@@ -151,14 +108,14 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     Map<String, int>? preservedScores,
   }) async {
     if (isClosed) return;
-    _addBreadcrumb('loadGameState:start', data: {'roomId': roomId});
+    _tracker.addBreadcrumb('loadGameState:start', data: {'roomId': roomId});
     _currentPlayerId = currentPlayerId;
     emit(GameLoading());
 
     // Sync time with server for accurate timer calculations
     final synced = await timeSyncService.syncWithServer();
     if (!synced) {
-      _addBreadcrumb(
+      _tracker.addBreadcrumb(
         'loadGameState:timeSyncFailed',
         data: {'roomId': roomId, 'fallback': 'local_time'},
       );
@@ -177,7 +134,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
 
       final failure = result.fold<Failure?>((f) => f, (_) => null);
       if (failure != null) {
-        _addBreadcrumb(
+        _tracker.addBreadcrumb(
           'loadGameState:failure',
           data: {
             'roomId': roomId,
@@ -200,12 +157,12 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       final stateToEmit = result.getOrElse(
         () => throw StateError('unreachable'),
       );
-      _addBreadcrumb(
+      _tracker.addBreadcrumb(
         'loadGameState:success',
         data: {'roomId': roomId, 'roundId': stateToEmit.currentRound.id},
       );
       emit(GameLoaded(stateToEmit));
-      _trackGameStarted(stateToEmit);
+      _tracker.gameStarted(stateToEmit);
       _subscribeToGameUpdates(
         stateToEmit.currentRound.id,
         roomId: stateToEmit.roomId,
@@ -228,7 +185,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       emit(GameLoaded(previousState.gameState, isReconnecting: true));
     }
 
-    _addBreadcrumb(
+    _tracker.addBreadcrumb(
       'resumeRefresh:start',
       data: {'roomId': roomId, 'maxRetries': maxRetries},
     );
@@ -247,7 +204,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
         if (refreshed != null) {
           final mergedState = refreshed;
 
-          _addBreadcrumb(
+          _tracker.addBreadcrumb(
             'resumeRefresh:success',
             data: {
               'roomId': roomId,
@@ -266,7 +223,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       }
 
       final failure = result.fold((value) => value, (_) => null);
-      _addBreadcrumb(
+      _tracker.addBreadcrumb(
         'resumeRefresh:failure',
         data: {
           'roomId': roomId,
@@ -301,7 +258,10 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     String roundId, {
     required String roomId,
   }) async {
-    _addBreadcrumb('subscribeToGameUpdates', data: {'roundId': roundId});
+    _tracker.addBreadcrumb(
+      'subscribeToGameUpdates',
+      data: {'roundId': roundId},
+    );
     final generation = ++_subscriptionGeneration;
     final previous = <StreamSubscription?>[
       _roundSubscription,
@@ -344,7 +304,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
             final game = loadedState.gameState;
             final updatedGameState = game.copyWith(
               players: players,
-              playerScores: _higherScores(game.playerScores, {
+              playerScores: higherScores(game.playerScores, {
                 for (final player in players) player.id: player.score,
               }),
             );
@@ -364,7 +324,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
             _requestRoundFollow();
           } else if (!isClosed && state is GameLoaded) {
             final loaded = state as GameLoaded;
-            _trackGameFinished(loaded);
+            _tracker.gameFinished(loaded.gameState);
             emit(
               GameEnded(
                 players: loaded.gameState.players,
@@ -420,7 +380,10 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     for (var attempt = 0; ; attempt++) {
       if (await _tryFollowCurrentRound()) return;
       if (attempt >= _loadRetryDelays.length) {
-        _addBreadcrumb('followRound:gaveUp', data: {'attempts': attempt + 1});
+        _tracker.addBreadcrumb(
+          'followRound:gaveUp',
+          data: {'attempts': attempt + 1},
+        );
         return;
       }
       await Future<void>.delayed(_loadRetryDelays[attempt]);
@@ -437,7 +400,10 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     final round = latest.fold((_) => null, (round) => round);
     if (round == null) return false;
     final afterRound = _followableState();
-    if (afterRound == null || !_isAhead(round, afterRound)) return true;
+    if (afterRound == null ||
+        !isRoundAhead(round, afterRound.gameState.currentRound)) {
+      return true;
+    }
 
     final snapshot = await gameRepository.getGameState(
       roomId: roomId,
@@ -447,16 +413,19 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     if (fresh == null) return false;
     // Compare with the state as it is now: a resume refresh may have won.
     final current = _followableState();
-    if (current == null || !_isAhead(fresh.currentRound, current)) return true;
+    if (current == null ||
+        !isRoundAhead(fresh.currentRound, current.gameState.currentRound)) {
+      return true;
+    }
 
-    _addBreadcrumb(
+    _tracker.addBreadcrumb(
       'followRound:loaded',
       data: {'roundId': fresh.currentRound.id},
     );
     emit(
       GameLoaded(
         fresh.copyWith(
-          playerScores: _higherScores(
+          playerScores: higherScores(
             current.gameState.playerScores,
             fresh.playerScores,
           ),
@@ -467,23 +436,6 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     await _replaceGameSubscriptions(fresh.currentRound.id, roomId: roomId);
     return true;
   }
-
-  static bool _isAhead(RoundInfo round, GameLoaded loaded) {
-    final shown = loaded.gameState.currentRound;
-    return round.id != shown.id && round.roundNumber > shown.roundNumber;
-  }
-
-  /// Scores only grow inside a game (`finalize_voting` adds 0/10/20), so the
-  /// higher value is the newer one; this keeps a players event sent before
-  /// finalizing from undoing the host's scores. Missing players keep theirs.
-  static Map<String, int> _higherScores(
-    Map<String, int> current,
-    Map<String, int> incoming,
-  ) => {
-    ...current,
-    for (final entry in incoming.entries)
-      entry.key: max(current[entry.key] ?? 0, entry.value),
-  };
 
   /// Realtime may drop the event showing an accepted vote, which would leave
   /// the voter waiting; read the round once (twice on failure) to confirm it.
@@ -527,7 +479,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       );
       return;
     }
-    _addBreadcrumb('confirmVote:gaveUp', data: {'roundId': roundId});
+    _tracker.addBreadcrumb('confirmVote:gaveUp', data: {'roundId': roundId});
   }
 
   /// The loaded state while it still waits for [voterId]'s vote in [roundId].
@@ -563,7 +515,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     required String hint,
   }) async {
     if (isClosed) return;
-    _addBreadcrumb(
+    _tracker.addBreadcrumb(
       'sendHint:start',
       data: {'roundId': roundId, 'playerId': playerId},
     );
@@ -577,7 +529,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     if (isClosed) return;
     result.fold(
       (failure) {
-        _addBreadcrumb(
+        _tracker.addBreadcrumb(
           'sendHint:failure',
           data: {
             'roundId': roundId,
@@ -601,7 +553,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   }) async {
     if (isClosed) return false;
     if (voterId == votedPlayerId) {
-      _addBreadcrumb(
+      _tracker.addBreadcrumb(
         'sendVote:blockedSelfVote',
         data: {'roundId': roundId, 'voterId': voterId},
       );
@@ -612,7 +564,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       return false;
     }
 
-    _addBreadcrumb(
+    _tracker.addBreadcrumb(
       'sendVote:start',
       data: {'roundId': roundId, 'voterId': voterId},
     );
@@ -627,7 +579,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     return result.fold(
       (failure) {
         if (failure.code == AppErrorCode.selfVote) {
-          _addBreadcrumb(
+          _tracker.addBreadcrumb(
             'sendVote:selfVoteValidation',
             data: {'roundId': roundId, 'voterId': voterId},
           );
@@ -638,7 +590,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
           return false;
         }
 
-        _addBreadcrumb(
+        _tracker.addBreadcrumb(
           'sendVote:failure',
           data: {
             'roundId': roundId,
@@ -662,13 +614,13 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   // Advance to next phase (Host only)
   Future<void> progressPhase(String roundId) async {
     if (isClosed) return;
-    _addBreadcrumb('progressPhase:start', data: {'roundId': roundId});
+    _tracker.addBreadcrumb('progressPhase:start', data: {'roundId': roundId});
 
     // Non-fatal guard: skip/advance is allowed only with >= 2 connected players
     final currentState = state;
     if (currentState is GameLoaded) {
-      final connectedPlayers = _connectedPlayersForCurrentRound(
-        gameLoaded: currentState,
+      final connectedPlayers = connectedPlayersForRound(
+        game: currentState.gameState,
         roundId: roundId,
       );
       if (connectedPlayers < _minConnectedPlayersForPhaseAdvance) {
@@ -691,7 +643,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     if (isClosed) return;
     result.fold(
       (failure) {
-        _addBreadcrumb(
+        _tracker.addBreadcrumb(
           'progressPhase:failure',
           data: {'roundId': roundId, 'error': failure.message},
         );
@@ -718,7 +670,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
 
   Future<void> finalizeVoting(String roundId, String reason) async {
     if (isClosed || !_finalizingRoundIds.add(roundId)) return;
-    _addBreadcrumb(
+    _tracker.addBreadcrumb(
       'finalizeVoting:start',
       data: {'roundId': roundId, 'reason': reason},
     );
@@ -732,7 +684,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
 
       result.fold(
         (failure) {
-          _addBreadcrumb(
+          _tracker.addBreadcrumb(
             'finalizeVoting:failure',
             data: {'roundId': roundId, 'error': failure.message},
           );
@@ -768,7 +720,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   }) async {
     if (isClosed || _isCreatingRound) return false;
     _isCreatingRound = true;
-    _addBreadcrumb(
+    _tracker.addBreadcrumb(
       'createNewRound:start',
       data: {'roomId': roomId, 'roundNumber': roundNumber},
     );
@@ -783,7 +735,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       var succeeded = false;
       await result.fold(
         (failure) {
-          _addBreadcrumb(
+          _tracker.addBreadcrumb(
             'createNewRound:failure',
             data: {
               'roomId': roomId,
@@ -825,7 +777,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     required int additionalSeconds,
   }) async {
     if (isClosed) return;
-    _addBreadcrumb(
+    _tracker.addBreadcrumb(
       'adjustRoundTimer:start',
       data: {'roundId': roundId, 'additionalSeconds': additionalSeconds},
     );
@@ -838,13 +790,13 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     if (isClosed) return;
     result.fold(
       (failure) {
-        _addBreadcrumb(
+        _tracker.addBreadcrumb(
           'adjustRoundTimer:failure',
           data: {'roundId': roundId, 'error': failure.message},
         );
       },
       (_) {
-        _addBreadcrumb(
+        _tracker.addBreadcrumb(
           'adjustRoundTimer:success',
           data: {'roundId': roundId, 'seconds': additionalSeconds},
         );
@@ -855,7 +807,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   // End the game (Host only)
   Future<void> finishGame(String roomId) async {
     if (isClosed) return;
-    _addBreadcrumb('finishGame:start', data: {'roomId': roomId});
+    _tracker.addBreadcrumb('finishGame:start', data: {'roomId': roomId});
 
     final snapshot = state;
     final result = await gameRepository.finishGame(roomId: roomId);
@@ -863,7 +815,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     if (isClosed) return;
     result.fold(
       (failure) {
-        _addBreadcrumb(
+        _tracker.addBreadcrumb(
           'finishGame:failure',
           data: {'roomId': roomId, 'error': failure.message},
         );
@@ -876,28 +828,10 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
         final scores = snapshot is GameLoaded
             ? snapshot.gameState.playerScores
             : <String, int>{};
-        _trackGameFinished(snapshot);
+        if (snapshot is GameLoaded) _tracker.gameFinished(snapshot.gameState);
         emit(GameEnded(players: players, playerScores: scores));
       },
     );
-  }
-
-  int _connectedPlayersForCurrentRound({
-    required GameLoaded gameLoaded,
-    required String roundId,
-  }) {
-    final currentRound = gameLoaded.gameState.currentRound;
-    final roundPlayerIds = currentRound.id == roundId
-        ? currentRound.playerIds.toSet()
-        : <String>{};
-
-    return gameLoaded.gameState.players
-        .where(
-          (player) =>
-              player.isOnline &&
-              (roundPlayerIds.isEmpty || roundPlayerIds.contains(player.id)),
-        )
-        .length;
   }
 
   /// Recoverable action failures keep the visible game (snackbar via
