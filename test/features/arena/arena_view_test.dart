@@ -16,6 +16,7 @@ import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/tab_title.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import '../../helpers/game_ui_helpers.dart';
@@ -323,7 +324,7 @@ void main() {
         final arabic = locale.languageCode == 'ar';
         expect(
           find.descendant(
-            of: find.byType(AppBar),
+            of: find.byType(TabTitle),
             matching: find.text(arabic ? 'الساحة' : 'Arena'),
           ),
           findsOneWidget,

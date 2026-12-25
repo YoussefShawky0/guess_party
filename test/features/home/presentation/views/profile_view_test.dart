@@ -266,6 +266,7 @@ void main() {
         'profile-mini-stats',
         'profile-secure',
         'profile-stats',
+        'profile-badges',
         'profile-store',
         'profile-logout',
       ]) {
@@ -282,7 +283,13 @@ void main() {
       expect(find.text('3/9'), findsOneWidget);
       expect(find.text(_en.profileGames), findsOneWidget);
       expect(find.text(_en.profileWins), findsOneWidget);
-      expect(find.text(_en.badgesTitle), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('profile-mini-stats')),
+          matching: find.text(_en.badgesTitle),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a secured account has no card; numbers wait for the data', (

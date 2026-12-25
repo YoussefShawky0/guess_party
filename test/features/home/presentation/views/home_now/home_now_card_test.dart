@@ -287,14 +287,13 @@ void main() {
         challenges: _FakeChallengesCubit(_challenges(_closeChallenge)),
       );
 
-      final goal = challengeTitle(l10n, ChallengeKey.playRounds, 5);
       final time = timeLeftText(
         l10n,
         TimeLeft.of(const Duration(days: 2, hours: 3)),
       );
       expect(find.text(l10n.challengeLeftRounds(1)), findsOneWidget);
       expect(
-        find.text(l10n.homeChallengeGoal(goal, '\u2068$time\u2069')),
+        find.text(l10n.homeChallengeGoal('\u2068$time\u2069')),
         findsOneWidget,
       );
       expect(

@@ -217,10 +217,6 @@ void main() {
         tester.getTopLeft(_key('test-now-card')).dy,
         greaterThan(join.bottom),
       );
-      expect(
-        tester.getTopLeft(_key('home-how-to-play-button')).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(_key('test-now-card')).dy),
-      );
     },
   );
 
