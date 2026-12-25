@@ -30,6 +30,7 @@ import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/animated_game_background.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
+import 'package:guess_party/shared/design/crew_scene.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
@@ -37,7 +38,6 @@ import 'package:guess_party/shared/widgets/error_snackbar.dart';
 import 'widgets/friend_invite_card.dart';
 import 'widgets/guest_banner.dart';
 import 'widgets/home_action_buttons.dart';
-import 'widgets/home_hero.dart';
 import 'widgets/home_top_bar.dart';
 import 'widgets/profile_sheet.dart';
 
@@ -709,7 +709,7 @@ class _HomeViewState extends State<HomeView> with WidgetsBindingObserver {
                       // than to the top bar on tall phones.
                       const Spacer(flex: 3),
                       SizedBox(height: isTablet ? 24 : 16),
-                      HomeHero(isTablet: isTablet),
+                      const CrewScene(),
                       SizedBox(height: isTablet ? 24 : 16),
                       const Spacer(flex: 2),
                       HomeActionButtons(

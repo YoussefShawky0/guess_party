@@ -50,6 +50,7 @@ flutter:
     - assets/icons/
     - assets/icons/feature/
     - assets/images/
+    - assets/images/crew/
     - assets/sounds/
     - assets/avatars/
   fonts:

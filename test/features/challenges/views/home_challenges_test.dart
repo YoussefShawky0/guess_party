@@ -285,8 +285,6 @@ void main() {
     testWidgets('the row fits 320 px at 1.3 text in ${locale.languageCode}', (
       tester,
     ) async {
-      // The Home hero overflows by itself at this size (also without the
-      // row), so that is the only error tolerated: anything else fails.
       final errors = <String>[];
       await _pumpHome(
         tester,
@@ -301,11 +299,7 @@ void main() {
       final rect = tester.getRect(find.byKey(_row));
       expect(rect.left, greaterThanOrEqualTo(0));
       expect(rect.right, lessThanOrEqualTo(320));
-      expect(
-        errors.where((e) => !e.contains('home_hero.dart')),
-        isEmpty,
-        reason: errors.join('\n---\n'),
-      );
+      expect(errors, isEmpty, reason: errors.join('\n---\n'));
     });
   }
 

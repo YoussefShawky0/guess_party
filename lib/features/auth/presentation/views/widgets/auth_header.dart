@@ -11,7 +11,7 @@ class AuthHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final isTablet = MediaQuery.sizeOf(context).width >= 600;
     final artworkWidth = isTablet ? 360.0 : 280.0;
-    final artworkHeight = artworkWidth * 281 / 614;
+    final artworkHeight = artworkWidth * 311 / 625;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -40,7 +40,7 @@ class AuthHeader extends StatelessWidget {
                 ),
               ),
               Image.asset(
-                'assets/images/Figures.png',
+                'assets/images/crew/group.png',
                 key: const Key('auth-figures'),
                 width: artworkWidth,
                 height: artworkHeight,
