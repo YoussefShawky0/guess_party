@@ -656,6 +656,21 @@ void main() {
       expect(h.repo.signOutCalls, 1);
     });
 
+    testWidgets('a slow avatar save does not block logging out', (
+      tester,
+    ) async {
+      final h = await _pump(tester);
+      final hold = h.repo.hold = Completer<void>();
+      final save = h.home.changeAvatar('a03');
+      await tester.pump();
+      await _tap(tester, 'profile-logout', settle: false);
+
+      expect(h.repo.signOutCalls, 1);
+      hold.complete();
+      await save;
+      await _pumpShort(tester);
+    });
+
     testWidgets('a guest sees the warning; a barrier tap cancels', (
       tester,
     ) async {

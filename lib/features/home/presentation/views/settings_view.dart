@@ -170,9 +170,6 @@ class _SettingsViewState extends State<SettingsView> {
       builder: (context, snapshot) {
         final l10n = context.l10n;
         final store = snapshot.data ?? widget.storeService.current;
-        final showStore =
-            store.availability != StoreAvailability.unavailable ||
-            store.owned.isNotEmpty;
 
         return SettingsGroup(
           title: l10n.settingsMoreGroup,
@@ -182,7 +179,7 @@ class _SettingsViewState extends State<SettingsView> {
               icon: GameFeature.gamepad,
               onTap: () => showHowToPlayDialog(context: context),
             ),
-            if (showStore)
+            if (store.isStoreVisible)
               SettingsRow(
                 key: const Key('settings-store'),
                 title: l10n.storeTitle,

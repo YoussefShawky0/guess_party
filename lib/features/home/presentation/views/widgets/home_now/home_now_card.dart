@@ -142,12 +142,7 @@ class _Watch<C extends StateStreamable<S>, S> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    C? cubit;
-    try {
-      cubit = context.read<C>();
-    } catch (_) {
-      cubit = null;
-    }
+    final cubit = context.read<C?>();
     if (cubit == null) return builder(context, null, null);
     return BlocBuilder<C, S>(
       bloc: cubit,

@@ -75,32 +75,16 @@ class _ProfileViewState extends State<ProfileView> {
     super.dispose();
   }
 
-  bool get _storeVisible {
-    final snapshot = widget.storeService.current;
-    return snapshot.availability != StoreAvailability.unavailable ||
-        snapshot.owned.isNotEmpty;
-  }
+  bool _loggingOut = false;
 
-  /// Friends are an extra: no provider or a failing load means no code.
-  FriendsCubit? _friendsCubit() {
+  /// Signing out waits for the network: a second tap must not start it again.
+  Future<void> _logoutOnce(UserInfo user, HomeCubit homeCubit) async {
+    if (_loggingOut) return;
+    _loggingOut = true;
     try {
-      return context.read<FriendsCubit>();
-    } catch (_) {
-      return null;
-    }
-  }
-
-  bool _busy = false;
-
-  /// One action at a time: signing out waits for the network, and a second tap
-  /// must not start it again.
-  Future<void> _once(Future<void> Function() action) async {
-    if (_busy) return;
-    _busy = true;
-    try {
-      await action();
+      await _logout(user, homeCubit);
     } finally {
-      _busy = false;
+      _loggingOut = false;
     }
   }
 
@@ -159,13 +143,13 @@ class _ProfileViewState extends State<ProfileView> {
     final tokens = GameTokens.of(context);
     final gap = SizedBox(height: tokens.spacing.lg);
     final router = GoRouter.of(context);
-    final friends = _friendsCubit();
+    // Friends are an extra: no provider or a failing load means no code.
+    final friends = context.read<FriendsCubit?>();
 
     Widget stage(String? code) => ProfileStage(
       userInfo: user,
       friendCode: code,
-      onEditAvatar: () =>
-          unawaited(_once(() => _avatarFlow.pick(context, homeCubit, user))),
+      onEditAvatar: () => unawaited(_avatarFlow.pick(context, homeCubit, user)),
     );
 
     return SingleChildScrollView(
@@ -225,7 +209,7 @@ class _ProfileViewState extends State<ProfileView> {
                         label: l10n.statsTitle,
                         onTap: () => router.push<void>(AppRoutes.stats),
                       ),
-                      if (_storeVisible) ...[
+                      if (widget.storeService.current.isStoreVisible) ...[
                         ProfileRow(
                           key: const Key('profile-store'),
                           feature: GameFeature.store,
@@ -247,8 +231,7 @@ class _ProfileViewState extends State<ProfileView> {
                         feature: GameFeature.door,
                         label: l10n.logout,
                         danger: true,
-                        onTap: () =>
-                            unawaited(_once(() => _logout(user, homeCubit))),
+                        onTap: () => unawaited(_logoutOnce(user, homeCubit)),
                       ),
                     ],
                   ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
@@ -510,21 +511,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the X declines without a swipe', (tester) async {
+    testWidgets('a screen reader can decline with a custom action', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final l10n = _l10n(const Locale('en'));
       final cubit = FakeFriendInvitesCubit(invites: [_invite()]);
       await _pump(tester, invites: cubit);
 
-      final decline = find.byKey(const Key('friend-invite-decline'));
-      expect(tester.getSize(decline).shortestSide, greaterThanOrEqualTo(44));
+      final node = tester.getSemantics(find.text(l10n.homeInviteBody));
+      final action = CustomSemanticsAction(label: l10n.friendInviteNotNow);
       expect(
-        tester.widget<IconButton>(decline).tooltip,
-        _l10n(const Locale('en')).friendInviteNotNow,
+        node.getSemanticsData().customSemanticsActionIds,
+        contains(CustomSemanticsAction.getIdentifier(action)),
       );
-      await tester.tap(decline);
+      tester.semantics.performAction(
+        find.semantics.byAction(SemanticsAction.customAction),
+        SemanticsAction.customAction,
+        args: CustomSemanticsAction.getIdentifier(action),
+      );
       await tester.pumpAndSettle();
 
       expect(cubit.declined, ['i1']);
       expect(find.byKey(_card), findsNothing);
+      handle.dispose();
     });
 
     testWidgets('while joining the card cannot be swiped away', (tester) async {
