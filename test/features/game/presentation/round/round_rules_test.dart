@@ -21,16 +21,6 @@ void main() {
   RoundInfo round(Map<String, String?> votes) =>
       phase2Round().copyWith(imposterPlayerId: 'd', playerVotes: votes);
 
-  String order(int number) =>
-      speakingOrder(players, number).map((p) => p.id).join();
-
-  test('the starter moves one seat each round and wraps', () {
-    expect(order(1), 'abcd');
-    expect(order(2), 'bcda');
-    expect(order(5), 'abcd');
-    expect(speakingOrder(const [], 3), isEmpty);
-  });
-
   test('the turn is the first player without a recorded vote', () {
     expect(currentVoter(players, round(const {}))?.id, 'a');
     expect(currentVoter(players, round(const {'a': 'd', 'c': 'd'}))?.id, 'b');

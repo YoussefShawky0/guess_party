@@ -97,59 +97,6 @@ class _RoundCountdownState extends State<RoundCountdown> {
 String formatRoundTime(int seconds) =>
     '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
-/// The big clock of the shared phone, readable from across the table.
-class RoundTimerRing extends StatelessWidget {
-  const RoundTimerRing({
-    super.key,
-    required this.remainingSeconds,
-    required this.totalSeconds,
-    this.size = 190,
-  });
-
-  final int remainingSeconds;
-  final int totalSeconds;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = totalSeconds <= 0
-        ? 0.0
-        : (remainingSeconds / totalSeconds).clamp(0.0, 1.0);
-    return SizedBox.square(
-      dimension: size,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CircularProgressIndicator(
-            value: progress,
-            strokeWidth: 10,
-            strokeCap: StrokeCap.round,
-            backgroundColor: Colors.black26,
-            color: remainingSeconds <= 10
-                ? AppColors.rewardGold
-                : AppColors.stageRing,
-          ),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: FittedBox(
-                child: Text(
-                  formatRoundTime(remainingSeconds),
-                  textDirection: TextDirection.ltr,
-                  style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                    color: Colors.white,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// The small clock, for screens where time is not the main thing.
 class RoundTimerPill extends StatelessWidget {
   const RoundTimerPill({super.key, required this.remainingSeconds});
