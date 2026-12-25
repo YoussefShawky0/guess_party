@@ -2200,17 +2200,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get roundTalkTitle => 'Talk and find them';
+  String get roundTalkTitle => 'Talk it out';
 
   @override
   String get roundTalkHelp =>
-      'Everyone gives a hint without giving the word away';
-
-  @override
-  String get roundSpeakingOrder => 'Speaking order';
-
-  @override
-  String get roundStarts => 'Starts';
+      'The Imposter is sitting with you. Listen closely.';
 
   @override
   String get roundFinishTalking => 'We\'re done, let\'s vote';

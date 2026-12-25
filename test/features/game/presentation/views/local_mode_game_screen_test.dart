@@ -20,6 +20,7 @@ import 'package:guess_party/features/game/domain/repositories/game_repository.da
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
 import 'package:guess_party/features/game/presentation/round/suspect_grid.dart';
+import 'package:guess_party/features/game/presentation/round/talk_table/talk_lamp.dart';
 import 'package:guess_party/features/game/presentation/views/local_mode_game_screen.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/game_loading_indicator.dart';
 import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
@@ -76,7 +77,7 @@ void main() {
   AppLocalizations strings(WidgetTester tester) => tester.element(_leave).l10n;
   GameButton action(WidgetTester tester) => tester.widget<GameButton>(_primary);
 
-  testWidgets('hints rotate the speaker order and keep secrets off screen', (
+  testWidgets('hints seat everyone in order and keep secrets off screen', (
     tester,
   ) async {
     cubit.show(_round(GamePhase.hints).copyWith(roundNumber: 2));
@@ -84,7 +85,7 @@ void main() {
     final l10n = strings(tester);
     expect(find.text(l10n.roundOf(2, 3)), findsOneWidget);
     expect(find.text(l10n.roundTalkTitle), findsOneWidget);
-    expect(find.text(l10n.roundStarts), findsOneWidget);
+    expect(find.byType(TalkLamp), findsOneWidget);
     expect(
       tester.getCenter(find.text('Player 2')).dx,
       lessThan(tester.getCenter(find.text('Player 3')).dx),
@@ -401,10 +402,7 @@ void main() {
               await mount(tester, language: language, scale: scale, dark: dark);
               final l10n = strings(tester);
               expect(find.byType(RoundCountdown), findsOneWidget);
-              expect(
-                tester.widget<RoundTimerRing>(find.byType(RoundTimerRing)).size,
-                count > 5 ? 160 : 190,
-              );
+              expect(find.byType(TalkLamp), findsOneWidget);
               expect(tester.takeException(), isNull);
               final first = tester.getCenter(find.text('Player 1'));
               final second = tester.getCenter(find.text('Player 2'));
@@ -413,7 +411,11 @@ void main() {
                 isTrue,
               );
               if (count == 10) {
-                expect(tester.getCenter(find.text('Player 5')).dy, first.dy);
+                // The cards tilt, so the centres match only to rounding.
+                expect(
+                  tester.getCenter(find.text('Player 5')).dy,
+                  closeTo(first.dy, 0.01),
+                );
                 expect(
                   tester.getCenter(find.text('Player 6')).dy,
                   greaterThan(first.dy),

@@ -2256,16 +2256,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get roundTalkTitle => 'اتكلموا واكشفوه';
+  String get roundTalkTitle => 'اتكلموا براحتكم';
 
   @override
-  String get roundTalkHelp => 'كل واحد يقول تلميح من غير ما يفضح الكلمة';
-
-  @override
-  String get roundSpeakingOrder => 'دور الكلام';
-
-  @override
-  String get roundStarts => 'يبدأ';
+  String get roundTalkHelp => 'الإمبوستر قاعد وسطكم، خلّي بالك من كلامه';
 
   @override
   String get roundFinishTalking => 'خلّصنا، نصوّت';
