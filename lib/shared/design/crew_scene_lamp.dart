@@ -8,7 +8,7 @@ import 'crew_scene_art.dart';
 const lampLength = Duration(milliseconds: 1800);
 
 /// Darkest the picture gets, with [lampShade] at 1.
-const lampShadeOpacity = .45;
+const lampShadeOpacity = .62;
 
 /// The bulb when it is out: a dim grey amber.
 const _bulbOff = Color(0xFF6B5F45);
