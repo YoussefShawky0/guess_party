@@ -165,6 +165,8 @@ const _button = Key('waiting-room-cup-button');
 const _section = Key('waiting-room-cup');
 
 Future<void> _openPicker(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(_button));
+  await tester.pump();
   await tester.tap(find.byKey(_button));
   await settle(tester);
 }
@@ -256,7 +258,7 @@ void main() {
       await _pump(tester, repository: repository);
 
       // No list of choices, but a cup is set: the row stays.
-      expect(find.text('Playing for: \u2068Friday\u2069'), findsOneWidget);
+      expect(find.text('\u2068Friday\u2069'), findsOneWidget);
     });
 
     testWidgets('only the first state starts the calls', (tester) async {
@@ -285,7 +287,7 @@ void main() {
       final harness = await _pump(tester, repository: repository, userId: 'u2');
 
       expect(find.byKey(const Key('waiting-room-cup-name')), findsOneWidget);
-      expect(find.text('Playing for: \u2068Friday\u2069'), findsOneWidget);
+      expect(find.text('\u2068Friday\u2069'), findsOneWidget);
       expect(find.byKey(_button), findsNothing);
       // A guest never asks for the host's cups.
       expect(harness.repository.log, ['getRoom:room-1']);
@@ -440,7 +442,7 @@ void main() {
 
       expect(harness.repository.log, contains('setRoom:room-1:cup-2'));
       expect(find.byKey(const Key('cup-picker-none')), findsNothing);
-      expect(find.text('Playing for: \u2068Saturday\u2069'), findsOneWidget);
+      expect(find.text('\u2068Saturday\u2069'), findsOneWidget);
       expect(harness.analytics.names, ['cup_room_chosen']);
     });
 
@@ -716,7 +718,7 @@ void main() {
       );
 
       expect(harness.repository.log, ['setRoom:room-1:cup-1', 'myCups']);
-      expect(find.text('Playing for: \u2068Friday\u2069'), findsOneWidget);
+      expect(find.text('\u2068Friday\u2069'), findsOneWidget);
 
       // More players later: only a read, never a second set.
       harness.room.setRoom(

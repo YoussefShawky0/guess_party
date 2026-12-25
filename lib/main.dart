@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/observability/telemetry_scrubber.dart';
 import 'package:guess_party/core/router/app_router.dart';
@@ -181,6 +182,15 @@ class _GuessPartyState extends State<GuessParty> {
                 supportedLocales: AppLocalizations.supportedLocales,
                 routerConfig: AppRouter.router,
                 debugShowCheckedModeBanner: false,
+                // Pages without an AppBar still need readable status bar icons.
+                // A page with a coloured stage sets its own.
+                builder: (context, child) =>
+                    AnnotatedRegion<SystemUiOverlayStyle>(
+                      value: Theme.of(context).brightness == Brightness.dark
+                          ? SystemUiOverlayStyle.light
+                          : SystemUiOverlayStyle.dark,
+                      child: child!,
+                    ),
               ),
             );
           },

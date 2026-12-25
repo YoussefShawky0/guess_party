@@ -148,13 +148,19 @@ void main() {
     }
   });
 
-  testWidgets('How to Play opens the existing dialog', (tester) async {
+  testWidgets('How to Play opens a full page from Home', (tester) async {
     await _pump(tester);
-    await tester.ensureVisible(_key('home-how-to-play-button'));
-    await tester.tap(_key('home-how-to-play-button'));
-    await _settle(tester);
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(_key('home-tab-bar'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-how-to-play-button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final play = find.text('Let’s play');
+    expect(play, findsOneWidget);
+    expect(ModalRoute.of(tester.element(play)), isA<MaterialPageRoute<void>>());
+
+    await tester.tap(play);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('home-how-to-play-button')), findsOneWidget);
   });
 
   testWidgets('the card callbacks open Arena, a cup and a waiting room', (
