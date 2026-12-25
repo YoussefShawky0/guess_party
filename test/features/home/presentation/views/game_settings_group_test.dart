@@ -85,7 +85,7 @@ void main() {
   ) async {
     await pump(tester);
 
-    expect(find.text('Look'), findsOneWidget);
+    expect(find.text('Theme'), findsOneWidget);
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('System Default'), findsWidgets);
   });
