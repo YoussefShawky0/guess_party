@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guess_party/core/localization/locale_cubit.dart';
 import 'package:guess_party/core/services/game_feedback.dart';
+import 'package:guess_party/core/theme/theme_cubit.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
-import 'package:guess_party/features/home/presentation/views/widgets/settings/feedback_settings_section.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/settings/game_settings_group.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 
 class RecordingFeedback extends SilentGameFeedback {
@@ -24,6 +26,8 @@ class RecordingFeedback extends SilentGameFeedback {
 
 void main() {
   late RecordingFeedback feedback;
+  late ThemeCubit themeCubit;
+  late LocaleCubit localeCubit;
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
     RepositoryProvider<GameFeedback>.value(
@@ -32,16 +36,28 @@ void main() {
         theme: AppTheme.darkTheme,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(
+        home: Scaffold(
           body: SingleChildScrollView(
-            child: FeedbackSettingsSection(isTablet: false),
+            child: GameSettingsGroup(
+              themeCubit: themeCubit,
+              localeCubit: localeCubit,
+            ),
           ),
         ),
       ),
     ),
   );
 
-  setUp(() => feedback = RecordingFeedback());
+  setUp(() {
+    feedback = RecordingFeedback();
+    themeCubit = ThemeCubit();
+    localeCubit = LocaleCubit();
+  });
+
+  tearDown(() async {
+    await themeCubit.close();
+    await localeCubit.close();
+  });
 
   testWidgets('shows both switches reflecting the service', (tester) async {
     await feedback.setHapticsEnabled(false);
@@ -62,6 +78,16 @@ void main() {
           .value,
       isFalse,
     );
+  });
+
+  testWidgets('shows the current theme and language at the end', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    expect(find.text('Theme'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('System Default'), findsWidgets);
   });
 
   testWidgets('toggling a switch calls the service', (tester) async {

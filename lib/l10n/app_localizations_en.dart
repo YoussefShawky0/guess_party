@@ -18,31 +18,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get settingsGuestAccount => 'Guest account';
+
+  @override
+  String get settingsMoreGroup => 'More';
+
+  @override
   String get howToPlay => 'How to Play';
-
-  @override
-  String get gameRules => 'Game Rules';
-
-  @override
-  String get learnHowToPlay => 'Learn how to play Guess Party';
-
-  @override
-  String get appearance => 'Appearance';
-
-  @override
-  String get soundAndHaptics => 'Sound and vibration';
 
   @override
   String get soundEffects => 'Sound effects';
 
   @override
-  String get soundEffectsSubtitle => 'Play short sounds during the game';
-
-  @override
   String get vibration => 'Vibration';
-
-  @override
-  String get vibrationSubtitle => 'Vibrate at key moments in the game';
 
   @override
   String get language => 'Language';
@@ -78,17 +66,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get systemDefault => 'System Default';
 
   @override
-  String get about => 'About';
-
-  @override
-  String get account => 'Account';
-
-  @override
   String get deleteAccount => 'Delete Account';
-
-  @override
-  String get deleteAccountSubtitle =>
-      'Permanently remove this account and its data';
 
   @override
   String get deleteAccountTitle => 'Delete your account?';
@@ -110,13 +88,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkForUpdates => 'Check for Updates';
 
   @override
-  String get managedByGooglePlay => 'Managed by Google Play';
-
-  @override
   String get privacyPolicy => 'Privacy Policy';
-
-  @override
-  String get viewPrivacyPolicy => 'View our privacy policy';
 
   @override
   String get updateAvailable => 'Update Available';
@@ -598,9 +570,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorWithMessage(String message) {
     return 'Error: $message';
   }
-
-  @override
-  String get secureGuestAccount => 'Secure this guest account';
 
   @override
   String get linkRecoveryEmail => 'Link a real recovery email';
@@ -1186,22 +1155,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsTitle => 'My Stats';
 
   @override
-  String get statsGames => 'Games played';
-
-  @override
   String get statsWins => 'Wins';
 
   @override
-  String get statsRounds => 'Rounds played';
+  String get statsEscapes => 'Escapes';
 
   @override
-  String get statsAsImposter => 'Times as impostor';
+  String get statsCorrectVotes => 'Impostor spotted';
 
   @override
-  String get statsEscapes => 'Impostor escapes';
+  String statsGamesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games',
+      one: '1 game',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get statsCorrectVotes => 'Correct votes';
+  String statsRoundsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds',
+      one: '1 round',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsPlayedLine(String games, String rounds) {
+    return 'Played $games and $rounds';
+  }
+
+  @override
+  String statsImposterLine(String rounds) {
+    return 'You were the impostor in $rounds';
+  }
+
+  @override
+  String badgeUnlockedCount(int unlocked, int total) {
+    return '$unlocked of $total';
+  }
+
+  @override
+  String badgeProgress(int current, int target) {
+    return '$current of $target';
+  }
+
+  @override
+  String get badgeYours => 'Yours';
+
+  @override
+  String get badgeLockedSemantics => 'Locked';
+
+  @override
+  String get badgeUnlockedSemantics => 'Unlocked';
+
+  @override
+  String get statsSecureAction => 'Go';
 
   @override
   String get badgesTitle => 'Badges';
@@ -1979,13 +1993,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeTitle => 'Store';
 
   @override
-  String get storeTileSubtitle => 'Avatars and no ad after a game';
-
-  @override
   String get adPrivacyChoices => 'Ad privacy choices';
-
-  @override
-  String get adPrivacyChoicesSubtitle => 'Change what ads may use';
 
   @override
   String get storePassTitle => 'Party Pass';

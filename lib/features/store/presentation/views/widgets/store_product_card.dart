@@ -1,112 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
-import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
-/// One product: what it gives, the avatars it unlocks, and its state (price
-/// button, Owned, Pending or a spinner). Only the Party Pass is primary.
-class StoreProductCard extends StatelessWidget {
-  const StoreProductCard({
-    super.key,
-    required this.product,
-    required this.title,
-    required this.body,
-    required this.avatarIds,
-    required this.extraLines,
-    required this.snapshot,
-    required this.onBuy,
-  });
-
-  final StoreProduct product;
-  final String title;
-  final String body;
-
-  /// Shown in full so nobody buys blind.
-  final List<String> avatarIds;
-
-  /// Short plain lines under [body], each on its own line.
-  final List<String> extraLines;
-  final StoreSnapshot snapshot;
-  final VoidCallback onBuy;
-
-  /// Store prices are shown as the store wrote them. Latin prices stay left to
-  /// right inside Arabic text; a price in Arabic script keeps the inherited
-  /// direction.
-  static TextDirection? priceDirection(String price) =>
-      RegExp(r'[֐-ࣿ]').hasMatch(price) ? null : TextDirection.ltr;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final tokens = GameTokens.of(context);
-    final isPass = product == StoreProduct.partyPass;
-
-    return Padding(
-      padding: EdgeInsetsDirectional.only(bottom: tokens.spacing.md),
-      child: Container(
-        padding: EdgeInsets.all(tokens.spacing.lg),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(tokens.radius.md),
-          border: Border.all(
-            color: isPass ? AppColors.primary : colors.cardBorder,
-            width: isPass ? 2 : 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              title,
-              style: TextStyle(
-                color: colors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: tokens.spacing.xs),
-            Text(
-              body,
-              style: TextStyle(color: colors.textSecondary, fontSize: 14),
-            ),
-            if (avatarIds.isNotEmpty) ...[
-              SizedBox(height: tokens.spacing.md),
-              Wrap(
-                key: Key('store-avatars-${product.id}'),
-                spacing: tokens.spacing.sm,
-                runSpacing: tokens.spacing.sm,
-                children: [
-                  for (final id in avatarIds)
-                    PlayerAvatar(name: '', size: 36, avatarId: id),
-                ],
-              ),
-            ],
-            // One line each: a number never shares a string with a price.
-            for (final line in extraLines) ...[
-              SizedBox(height: tokens.spacing.sm),
-              Text(
-                line,
-                style: TextStyle(color: colors.textMuted, fontSize: 13),
-              ),
-            ],
-            SizedBox(height: tokens.spacing.md),
-            StoreProductAction(
-              product: product,
-              snapshot: snapshot,
-              onBuy: onBuy,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+/// Store prices are shown as the store wrote them. Latin prices stay left to
+/// right inside Arabic text; a price in Arabic script keeps the inherited
+/// direction.
+TextDirection? _priceDirection(String price) =>
+    RegExp(r'[֐-ࣿ]').hasMatch(price) ? null : TextDirection.ltr;
 
 /// What a product offers right now: its price button, Owned, Pending or a
-/// spinner. Shared by the store cards and the locked-avatar sheet.
+/// spinner. Shared by the store and the locked-avatar sheet.
+///
+/// With [compact] it fits at the end of a store row: a fixed-width button,
+/// and Owned or Pending as a short label (the Pending explanation goes in the
+/// row itself).
 class StoreProductAction extends StatelessWidget {
   const StoreProductAction({
     super.key,
@@ -114,8 +24,10 @@ class StoreProductAction extends StatelessWidget {
     required this.snapshot,
     required this.onBuy,
     this.variant,
+    this.size = GameButtonSize.md,
     this.semanticHint,
     this.enabled = true,
+    this.compact = false,
   });
 
   final StoreProduct product;
@@ -127,60 +39,66 @@ class StoreProductAction extends StatelessWidget {
 
   /// Defaults to primary for the Party Pass and secondary for the rest.
   final GameButtonVariant? variant;
+  final GameButtonSize size;
   final String? semanticHint;
+  final bool compact;
+
+  /// Width of the price button in a row.
+  static const double compactWidth = 128;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = AppColors.of(context);
+    final textStyle = Theme.of(
+      context,
+    ).textTheme.labelLarge?.copyWith(color: AppColors.of(context).textPrimary);
 
     if (snapshot.has(product)) {
       return Row(
         key: Key('store-owned-${product.id}'),
+        mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
         children: [
           const Icon(Icons.check_circle, color: AppColors.success, size: 20),
           const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.storeOwned,
-              style: TextStyle(
-                color: colors.textPrimary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
+          if (compact)
+            Text(l10n.storeOwned, style: textStyle)
+          else
+            Expanded(child: Text(l10n.storeOwned, style: textStyle)),
         ],
       );
     }
 
     if (snapshot.pending.contains(product)) {
+      final label = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.hourglass_bottom,
+            color: AppColors.warning,
+            size: 20,
+          ),
+          const SizedBox(width: 8),
+          Flexible(child: Text(l10n.storePending, style: textStyle)),
+        ],
+      );
+      if (compact) {
+        return KeyedSubtree(
+          key: Key('store-pending-${product.id}'),
+          child: label,
+        );
+      }
       return Column(
         key: Key('store-pending-${product.id}'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.hourglass_bottom,
-                color: AppColors.warning,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.storePending,
-                  style: TextStyle(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          label,
           const SizedBox(height: 4),
           Text(
             l10n.storePendingBody,
-            style: TextStyle(color: colors.textSecondary, fontSize: 13),
+            style: softText(
+              context,
+              color: AppColors.of(context).textSecondary,
+            ),
           ),
         ],
       );
@@ -188,23 +106,23 @@ class StoreProductAction extends StatelessWidget {
 
     final offer = snapshot.offers[product];
     if (offer == null) return const SizedBox.shrink();
-    final buyingThis = snapshot.buying == product;
     final button = GameButton(
       key: Key('store-buy-${product.id}'),
       label: offer.price,
-      size: GameButtonSize.md,
+      size: size,
       variant:
           variant ??
           (product == StoreProduct.partyPass
               ? GameButtonVariant.primary
               : GameButtonVariant.secondary),
       semanticHint: semanticHint,
-      isLoading: buyingThis,
+      isLoading: snapshot.buying == product,
       onPressed: snapshot.buying == null && enabled ? onBuy : null,
     );
-    final direction = StoreProductCard.priceDirection(offer.price);
-    return direction == null
+    final direction = _priceDirection(offer.price);
+    final priced = direction == null
         ? button
         : Directionality(textDirection: direction, child: button);
+    return compact ? SizedBox(width: compactWidth, child: priced) : priced;
   }
 }

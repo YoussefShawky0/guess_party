@@ -18,31 +18,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings => 'الإعدادات';
 
   @override
+  String get settingsGuestAccount => 'حساب ضيف';
+
+  @override
+  String get settingsMoreGroup => 'أكتر';
+
+  @override
   String get howToPlay => 'طريقة اللعب';
-
-  @override
-  String get gameRules => 'قواعد اللعبة';
-
-  @override
-  String get learnHowToPlay => 'تعرّف على طريقة لعب جيس بارتي';
-
-  @override
-  String get appearance => 'المظهر';
-
-  @override
-  String get soundAndHaptics => 'الصوت والاهتزاز';
 
   @override
   String get soundEffects => 'المؤثرات الصوتية';
 
   @override
-  String get soundEffectsSubtitle => 'تشغيل أصوات قصيرة أثناء اللعبة';
-
-  @override
   String get vibration => 'الاهتزاز';
-
-  @override
-  String get vibrationSubtitle => 'اهتزاز الجهاز في اللحظات المهمة من اللعبة';
 
   @override
   String get language => 'اللغة';
@@ -78,16 +66,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get systemDefault => 'إعداد النظام';
 
   @override
-  String get about => 'حول التطبيق';
-
-  @override
-  String get account => 'الحساب';
-
-  @override
   String get deleteAccount => 'حذف الحساب';
-
-  @override
-  String get deleteAccountSubtitle => 'إزالة هذا الحساب وبياناته نهائيًا';
 
   @override
   String get deleteAccountTitle => 'حذف حسابك؟';
@@ -109,13 +88,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkForUpdates => 'البحث عن تحديثات';
 
   @override
-  String get managedByGooglePlay => 'تتم إدارته عبر Google Play';
-
-  @override
   String get privacyPolicy => 'سياسة الخصوصية';
-
-  @override
-  String get viewPrivacyPolicy => 'عرض سياسة الخصوصية';
 
   @override
   String get updateAvailable => 'يتوفر تحديث';
@@ -603,9 +576,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String errorWithMessage(String message) {
     return 'خطأ: $message';
   }
-
-  @override
-  String get secureGuestAccount => 'تأمين حساب الضيف';
 
   @override
   String get linkRecoveryEmail => 'ربط بريد استرداد حقيقي';
@@ -1179,22 +1149,75 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statsTitle => 'إحصائياتي';
 
   @override
-  String get statsGames => 'الجيمات اللي لعبتها';
+  String get statsWins => 'فوز';
 
   @override
-  String get statsWins => 'مرات الفوز';
+  String get statsEscapes => 'هربت';
 
   @override
-  String get statsRounds => 'الجولات اللي لعبتها';
+  String get statsCorrectVotes => 'كشفت الإمبوستر';
 
   @override
-  String get statsAsImposter => 'مرات كنت الإمبوستر';
+  String statsGamesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جيم',
+      many: '$count جيم',
+      few: '$count جيمات',
+      two: 'جيمين',
+      one: 'جيم واحد',
+      zero: '0 جيم',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get statsEscapes => 'مرات نجاة الإمبوستر';
+  String statsRoundsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جولة',
+      many: '$count جولة',
+      few: '$count جولات',
+      two: 'جولتين',
+      one: 'جولة واحدة',
+      zero: '0 جولة',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get statsCorrectVotes => 'تصويتات صح';
+  String statsPlayedLine(String games, String rounds) {
+    return 'لعبت $games و$rounds';
+  }
+
+  @override
+  String statsImposterLine(String rounds) {
+    return 'كنت الإمبوستر في $rounds';
+  }
+
+  @override
+  String badgeUnlockedCount(int unlocked, int total) {
+    return '$unlocked من $total';
+  }
+
+  @override
+  String badgeProgress(int current, int target) {
+    return '$current من $target';
+  }
+
+  @override
+  String get badgeYours => 'معاك';
+
+  @override
+  String get badgeLockedSemantics => 'لسه مقفول';
+
+  @override
+  String get badgeUnlockedSemantics => 'اتفتح';
+
+  @override
+  String get statsSecureAction => 'يلا';
 
   @override
   String get badgesTitle => 'الأوسمة';
@@ -2024,13 +2047,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storeTitle => 'المتجر';
 
   @override
-  String get storeTileSubtitle => 'أفاتارات وبدون إعلان بعد الجيم';
-
-  @override
   String get adPrivacyChoices => 'خيارات خصوصية الإعلانات';
-
-  @override
-  String get adPrivacyChoicesSubtitle => 'غيّر اللي الإعلانات تقدر تستخدمه';
 
   @override
   String get storePassTitle => 'بارتي باس';

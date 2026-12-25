@@ -204,47 +204,47 @@ void main() {
       expect(find.text(_en.storePassFaces(24)), findsOneWidget);
     });
 
-    testWidgets('each pack shows all 12 avatars, the pass a few', (
+    testWidgets('the pass shows five real avatars, a pack shows its face', (
       tester,
     ) async {
       await _pump(tester, FakeStoreService(availableSnapshot()));
 
-      int shown(StoreProduct p) => tester
-          .widgetList<PlayerAvatar>(
-            find.descendant(
-              of: find.byKey(Key('store-avatars-${p.id}')),
-              matching: find.byType(PlayerAvatar),
-            ),
-          )
-          .length;
-      expect(shown(StoreProduct.avatarPack01), 12);
-      expect(shown(StoreProduct.avatarPack02), 12);
-      expect(shown(StoreProduct.partyPass), 6);
+      final pass = tester.widgetList<PlayerAvatar>(
+        find.descendant(
+          of: find.byKey(Key('store-avatars-${StoreProduct.partyPass.id}')),
+          matching: find.byType(PlayerAvatar),
+        ),
+      );
+      expect(pass, hasLength(5));
+      expect(pass.every((a) => AvatarCatalog.isValid(a.avatarId)), isTrue);
 
-      final ids = tester
-          .widgetList<PlayerAvatar>(
-            find.descendant(
-              of: find.byKey(
-                Key('store-avatars-${StoreProduct.avatarPack01.id}'),
-              ),
-              matching: find.byType(PlayerAvatar),
-            ),
-          )
-          .map((a) => a.avatarId);
-      expect(ids, AvatarCatalog.disguiseIds);
+      PlayerAvatar face(StoreProduct p) =>
+          tester.widget<PlayerAvatar>(find.byKey(Key('store-avatars-${p.id}')));
+      expect(
+        face(StoreProduct.avatarPack01).avatarId,
+        AvatarCatalog.disguiseIds.first,
+      );
+      expect(
+        face(StoreProduct.avatarPack02).avatarId,
+        AvatarCatalog.animalIds.first,
+      );
+      // Remove ads has no picture.
+      expect(
+        find.byKey(Key('store-avatars-${StoreProduct.removeAds.id}')),
+        findsNothing,
+      );
     });
 
-    testWidgets('only the Party Pass price is the primary button', (
+    testWidgets('the pass is the gold button, the rows are secondary', (
       tester,
     ) async {
       await _pump(tester, FakeStoreService(availableSnapshot()));
       GameButtonVariant variant(StoreProduct p) =>
           tester.widget<GameButton>(_buy(p)).variant;
-      expect(variant(StoreProduct.partyPass), GameButtonVariant.primary);
+      expect(variant(StoreProduct.partyPass), GameButtonVariant.reward);
       expect(variant(StoreProduct.removeAds), GameButtonVariant.secondary);
       expect(variant(StoreProduct.avatarPack01), GameButtonVariant.secondary);
     });
-
     testWidgets('no saving line for different currencies', (tester) async {
       final offers = allOffers()
         ..[StoreProduct.removeAds] = offerOf(

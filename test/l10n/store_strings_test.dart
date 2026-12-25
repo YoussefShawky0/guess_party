@@ -5,9 +5,7 @@ import 'package:guess_party/l10n/app_localizations_en.dart';
 
 Map<String, String> _strings(AppLocalizations l) => {
   'storeTitle': l.storeTitle,
-  'storeTileSubtitle': l.storeTileSubtitle,
   'adPrivacyChoices': l.adPrivacyChoices,
-  'adPrivacyChoicesSubtitle': l.adPrivacyChoicesSubtitle,
   'storePassTitle': l.storePassTitle,
   'storePassBody': l.storePassBody,
   'storePassOnePayment': l.storePassOnePayment,
@@ -103,12 +101,7 @@ void main() {
     // The optional ad for an avatar must not contradict them.
     expect(en['storeRemoveAdsBody'], startsWith('No ad after a game'));
     expect(en['storePassBody'], contains('after a game'));
-    expect(en['storeTileSubtitle'], contains('after a game'));
-    for (final key in [
-      'storeRemoveAdsBody',
-      'storePassBody',
-      'storeTileSubtitle',
-    ]) {
+    for (final key in ['storeRemoveAdsBody', 'storePassBody']) {
       expect(ar[key], contains('بعد الجيم'), reason: key);
       expect(en[key]!.toLowerCase(), isNot(contains('no ads')), reason: key);
       expect(ar[key], isNot(contains('إعلانات')), reason: key);

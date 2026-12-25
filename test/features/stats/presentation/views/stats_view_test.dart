@@ -7,6 +7,7 @@ import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
+import 'package:guess_party/features/stats/presentation/views/stats_player.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 
@@ -25,6 +26,8 @@ Future<(PlayerStatsCubit, FakeStatsRepository)> _pump(
   WidgetTester tester, {
   required FakeStatsRepository repo,
   bool isGuest = false,
+  bool startAtBadges = false,
+  StatsPlayer? player,
 }) async {
   tester.view.physicalSize = const Size(800, 2000);
   tester.view.devicePixelRatio = 1;
@@ -40,7 +43,11 @@ Future<(PlayerStatsCubit, FakeStatsRepository)> _pump(
         path: '/',
         builder: (_, __) => BlocProvider.value(
           value: cubit..load(),
-          child: StatsView(isGuest: isGuest),
+          child: StatsView(
+            isGuest: isGuest,
+            startAtBadges: startAtBadges,
+            player: player,
+          ),
         ),
       ),
       GoRoute(
@@ -64,25 +71,79 @@ Future<(PlayerStatsCubit, FakeStatsRepository)> _pump(
 }
 
 void main() {
-  testWidgets('shows stats, unlocked and locked badges', (tester) async {
-    await _pump(tester, repo: FakeStatsRepository(const Right(_veteranish)));
+  testWidgets('shows the numbers, the stage line and the medals', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      repo: FakeStatsRepository(const Right(_veteranish)),
+      player: const StatsPlayer(name: 'Shawky', id: 'u1'),
+    );
 
     expect(find.text('My Stats'), findsOneWidget);
-    expect(find.text('Games played'), findsOneWidget);
-    expect(find.text('12'), findsOneWidget);
-    expect(find.text('Correct votes'), findsOneWidget);
-    expect(find.text('Badges'), findsOneWidget);
+    expect(find.text('Shawky'), findsOneWidget);
+    expect(find.text('Played 12 games and 40 rounds'), findsOneWidget);
+    // Wins, impostor spotted, escapes.
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('15'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('Impostor spotted'), findsOneWidget);
+    // Nothing is lost: the rounds as impostor stay on the page.
+    expect(find.text('You were the impostor in 9 rounds'), findsOneWidget);
 
-    // Unlocked: no progress bar. Locked: current/target.
+    expect(find.text('Badges'), findsOneWidget);
+    expect(find.text('2 of 6'), findsOneWidget);
     expect(find.text('First Game'), findsOneWidget);
-    expect(find.text('3/5'), findsOneWidget);
-    expect(find.text('12/50'), findsOneWidget);
-    expect(find.text('15/20'), findsOneWidget);
-    expect(find.text('4/10'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsNWidgets(4));
+    expect(find.text('Yours'), findsNWidgets(2));
+    expect(find.text('3 of 5'), findsOneWidget);
+    expect(find.text('12 of 50'), findsOneWidget);
+    expect(find.text('15 of 20'), findsOneWidget);
+    expect(find.text('4 of 10'), findsOneWidget);
     expect(find.byKey(const Key('stats-guest-card')), findsNothing);
   });
 
+  testWidgets('without a player the stage keeps only title and line', (
+    tester,
+  ) async {
+    await _pump(tester, repo: FakeStatsRepository(const Right(_veteranish)));
+
+    expect(find.text('My Stats'), findsOneWidget);
+    expect(find.text('Played 12 games and 40 rounds'), findsOneWidget);
+  });
+
+  testWidgets('a badge opens a sheet with what it is for', (tester) async {
+    await _pump(tester, repo: FakeStatsRepository(const Right(_veteranish)));
+
+    expect(
+      tester.getSemantics(find.byKey(const Key('badge-detective'))).label,
+      contains('Vote for the impostor correctly 20 times'),
+    );
+    await tester.tap(find.byKey(const Key('badge-detective')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('badge-sheet')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('badge-sheet')),
+        matching: find.text('Vote for the impostor correctly 20 times'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('startAtBadges scrolls the badges into view', (tester) async {
+    tester.view.physicalSize = const Size(360, 400);
+    await _pump(
+      tester,
+      repo: FakeStatsRepository(const Right(_veteranish)),
+      startAtBadges: true,
+    );
+    tester.view.physicalSize = const Size(360, 400);
+    await tester.pumpAndSettle();
+
+    final top = tester.getTopLeft(find.byKey(const Key('badge-firstGame'))).dy;
+    expect(top, lessThan(400));
+  });
   testWidgets('guest card opens the account upgrade page', (tester) async {
     await _pump(
       tester,
@@ -111,7 +172,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.calls, 2);
-    expect(find.text('Games played'), findsOneWidget);
+    expect(find.text('Impostor spotted'), findsOneWidget);
     expect(find.text('Retry'), findsNothing);
   });
 
