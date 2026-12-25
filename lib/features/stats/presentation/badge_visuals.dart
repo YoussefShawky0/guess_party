@@ -1,17 +1,7 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/features/stats/domain/badges.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 
 extension BadgeVisuals on BadgeId {
-  FaIconData get icon => switch (this) {
-    BadgeId.firstGame => FontAwesomeIcons.flag,
-    BadgeId.regular => FontAwesomeIcons.gamepad,
-    BadgeId.veteran => FontAwesomeIcons.medal,
-    BadgeId.champion => FontAwesomeIcons.trophy,
-    BadgeId.masterOfDisguise => FontAwesomeIcons.userSecret,
-    BadgeId.detective => FontAwesomeIcons.magnifyingGlass,
-  };
-
   String localizedName(AppLocalizations l10n) => switch (this) {
     BadgeId.firstGame => l10n.badgeFirstGameName,
     BadgeId.regular => l10n.badgeRegularName,

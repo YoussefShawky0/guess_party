@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/shared/widgets/notice_card.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/stats/domain/badges.dart';
 import 'package:guess_party/features/stats/presentation/badge_visuals.dart';
+import 'package:guess_party/features/stats/presentation/views/widgets/badge_feature.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/feature_icon.dart';
 
 /// "New badge unlocked!" card shown on Game Over.
 class NewBadgesCard extends StatelessWidget {
@@ -33,7 +34,7 @@ class NewBadgesCard extends StatelessWidget {
             children: [
               for (final id in ordered)
                 NoticeLine(
-                  icon: FaIcon(id.icon, size: 18, color: AppColors.goldMedal),
+                  icon: FeatureIcon(id.feature, size: 24),
                   text: id.localizedName(context.l10n),
                 ),
             ],
