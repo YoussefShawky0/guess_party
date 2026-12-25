@@ -33,7 +33,28 @@ class LocalRoleRevealScreen extends StatefulWidget {
   State<LocalRoleRevealScreen> createState() => _LocalRoleRevealScreenState();
 }
 
-class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
+class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen>
+    with WidgetsBindingObserver {
+  int _coverGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed || !_isRoleRevealed) return;
+    setState(() {
+      _isRoleRevealed = false;
+      _isRoleScratched = false;
+      // Replace the flip and scratch surfaces so no closing animation
+      // paints the revealed face while the app is losing focus.
+      _coverGeneration++;
+    });
+  }
+
   int _currentPlayerIndex = 0;
   bool _isRoleRevealed = false;
   bool _isRoleScratched = false;
@@ -149,7 +170,7 @@ class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
                     child: AspectRatio(
                       aspectRatio: 5 / 7,
                       child: FlipCard(
-                        key: ValueKey('role-card-${currentPlayer.id}'),
+                        key: ValueKey((currentPlayer.id, _coverGeneration)),
                         isFlipped: _isRoleRevealed,
                         onTap: _handleAction,
                         front: PassPhoneCard(
@@ -190,6 +211,11 @@ class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
   }
 
   Future<void> _handleAction() async {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (_isStarting ||
+        (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
+      return;
+    }
     if (!_isRoleRevealed) {
       // Reveal the role
       setState(() {
@@ -250,6 +276,7 @@ class _LocalRoleRevealScreenState extends State<LocalRoleRevealScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _clearSecretFields();
     super.dispose();
   }

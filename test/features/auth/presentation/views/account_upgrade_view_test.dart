@@ -1,3 +1,5 @@
+import '../../../../helpers/critical_layout.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -221,6 +223,28 @@ Future<void> _toPasswordStep(
 }
 
 void main() {
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets('critical layout $size at $scale in ${locale.languageCode}', (
+      tester,
+    ) async {
+      _size(tester, size.width, size.height);
+      final cubit = _FakeAuthCubit();
+      await _pump(tester, cubit: cubit, locale: locale, textScale: scale);
+      await _type(tester, 'account-upgrade-name', wideName);
+      await expectReachableAction(
+        tester,
+        find.byKey(const Key('account-upgrade-send')),
+        size,
+      );
+      await _toPasswordStep(tester, cubit);
+      await expectReachableAction(
+        tester,
+        find.byKey(const Key('account-upgrade-finish')),
+        size,
+      );
+    });
+  }
+
   setUpAll(() async {
     await loadGameFonts();
     await _loadBodyFont();

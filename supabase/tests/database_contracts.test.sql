@@ -142,10 +142,9 @@ select is(
       and ppt.schemaname = 'public'
   ),
   array[
-    'characters', 'friend_room_invites', 'hints', 'messages', 'players', 'room_invites', 'rooms',
-    'round_revisions', 'rounds', 'votes'
+    'friend_room_invites', 'messages', 'players', 'room_invites', 'rooms', 'round_revisions'
   ]::name[],
-  'Realtime publication membership matches production exactly'
+  'Realtime publication holds exactly the tables the app listens to'
 );
 
 select * from finish();

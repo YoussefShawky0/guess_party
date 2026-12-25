@@ -4,6 +4,7 @@ import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
 import 'package:guess_party/features/chat/presentation/widgets/talk_word_card.dart';
+import 'package:guess_party/features/game/presentation/views/widgets/character_card.dart';
 import 'package:guess_party/features/game/presentation/views/widgets/online_game_content.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 
@@ -81,6 +82,34 @@ void main() {
     expect(find.byType(AppBar), findsNothing);
     expect(find.byKey(const Key('round-leave')), findsOneWidget);
   });
+
+  for (final phase in [GamePhase.hints, GamePhase.voting]) {
+    testWidgets('online ${phase.name} covers the word on inactive', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _content(onlineLoaded(round: onlineRound(phase: phase)), _Calls()),
+      );
+      await _load(tester);
+      expect(find.text('Cat'), findsOneWidget);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Cat'), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text('Cat'), findsNothing);
+      await tester.tap(
+        find.byType(phase == GamePhase.hints ? TalkWordCard : CharacterCard),
+      );
+      await tester.pump();
+      expect(find.text('Cat'), findsOneWidget);
+    });
+  }
 
   testWidgets('only the host can vote now, after confirming', (tester) async {
     final calls = _Calls();

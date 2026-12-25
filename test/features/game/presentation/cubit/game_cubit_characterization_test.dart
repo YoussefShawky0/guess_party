@@ -36,6 +36,107 @@ void main() {
     await repository.dispose();
   });
 
+  test('late resume cannot restore an old round or its subscription', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    repository.resumeSnapshotGate = Completer<entity.GameState>();
+    final refreshing = cubit.refreshGameStateOnResume(roomId: 'room-1');
+    await cubit.createNewRound(roomId: 'room-1', roundNumber: 2);
+    repository.resumeSnapshotGate!.complete(phase2GameState());
+    await refreshing;
+    await Future<void>.delayed(Duration.zero);
+
+    final current = cubit.state as GameLoaded;
+    expect(current.gameState.currentRound.id, 'round-2');
+    expect(current.isReconnecting, isFalse);
+    expect(repository.regressionWatchedRoundIds.last, 'round-2');
+  });
+
+  test('delayed hints cannot undo voting or results', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    await Future<void>.delayed(Duration.zero);
+    final phases = <GamePhase>[];
+    final listener = cubit.stream.listen((state) {
+      if (state is GameLoaded) phases.add(state.gameState.currentRound.phase);
+    });
+    addTearDown(listener.cancel);
+
+    for (final phase in [
+      GamePhase.voting,
+      GamePhase.hints,
+      GamePhase.results,
+      GamePhase.hints,
+    ]) {
+      repository.roundsController.add(phase2Round(phase: phase));
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(phases, [GamePhase.voting, GamePhase.results]);
+  });
+
+  test('lower revisions cannot replace same-phase round data', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    await Future<void>.delayed(Duration.zero);
+    final voting = phase2Round(phase: GamePhase.voting);
+    final newer = voting.copyWith(
+      revision: 7,
+      playerVotes: const {'host-player': 'guest-player'},
+    );
+    repository.roundsController.add(newer);
+    await Future<void>.delayed(Duration.zero);
+    repository.roundsController.add(voting.copyWith(revision: 6));
+    await Future<void>.delayed(Duration.zero);
+
+    expect((cubit.state as GameLoaded).gameState.currentRound, newer);
+  });
+
+  test('account switch discards the former account resume answer', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    final gate = repository.resumeSnapshotGate = Completer<entity.GameState>();
+    final stale = cubit.refreshGameStateOnResume(roomId: 'room-1');
+    repository.resumeSnapshotGate = Completer<entity.GameState>()
+      ..complete(
+        phase2GameState(
+          round: phase2Round().copyWith(imposterPlayerId: null),
+        ).copyWith(currentPlayerId: 'guest-player'),
+      );
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'guest-user');
+    gate.complete(phase2GameState());
+    await stale;
+    expect(
+      (cubit.state as GameLoaded).gameState.currentPlayerId,
+      'guest-player',
+    );
+    expect(
+      (cubit.state as GameLoaded).gameState.currentRound.imposterPlayerId,
+      isNull,
+    );
+  });
+
+  test('late finalize cannot overwrite the next round scores', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    repository.finalizeGate = Completer<void>();
+    final finalizing = cubit.finalizeVoting('round-1', 'all_votes');
+    await cubit.createNewRound(roomId: 'room-1', roundNumber: 2);
+    repository.playersController.add([
+      const Player(
+        id: 'host-player',
+        roomId: 'room-1',
+        userId: 'host-user',
+        username: 'Host',
+        score: 20,
+        isHost: true,
+        isOnline: true,
+      ),
+      phase2Players.last,
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    repository.finalizeGate!.complete();
+    await finalizing;
+
+    final current = (cubit.state as GameLoaded).gameState;
+    expect(current.currentRound.id, 'round-2');
+    expect(current.playerScores['host-player'], 20);
+  });
+
   test('hint command delegates once and preserves loaded state', () async {
     await cubit.sendHint(
       roundId: 'round-1',
@@ -57,6 +158,30 @@ void main() {
     expect(accepted, isTrue);
     expect(repository.voteCalls, 1);
     expect(cubit.state, isA<GameLoaded>());
+  });
+
+  test(
+    'double vote tap sends one write while the response is pending',
+    () async {
+      final gate = repository.voteGate = Completer<void>();
+      Future<bool> vote() => cubit.sendVote(
+        roundId: 'round-1',
+        voterId: 'host-player',
+        votedPlayerId: 'guest-player',
+      );
+      final first = vote();
+      final second = vote();
+      gate.complete();
+      await Future.wait([first, second]);
+      expect(repository.voteCalls, 1);
+    },
+  );
+
+  test('double next-round tap sends one round creation', () async {
+    final first = cubit.createNewRound(roomId: 'room-1', roundNumber: 2);
+    final second = cubit.createNewRound(roomId: 'room-1', roundNumber: 2);
+    expect(await Future.wait([first, second]), [true, false]);
+    expect(repository.nextRoundCalls, 1);
   });
 
   test('concurrent finalization requests are coalesced by round id', () async {
@@ -347,6 +472,9 @@ class CharacterizationGameRepository implements GameRepository {
   /// Failures returned by successive `getGameState` calls, then success.
   final List<Failure> getGameStateFailures = [];
   Completer<void>? finalizeGate;
+  Completer<void>? voteGate;
+  Completer<entity.GameState>? resumeSnapshotGate;
+  final regressionWatchedRoundIds = <String>[];
   Failure? hintFailure;
   Failure? voteFailure;
   Failure? nextRoundFailure;
@@ -382,6 +510,7 @@ class CharacterizationGameRepository implements GameRepository {
     required String votedPlayerId,
   }) async {
     voteCalls++;
+    await voteGate?.future;
     if (voteFailure case final failure?) return Left(failure);
     return const Right(null);
   }
@@ -438,7 +567,7 @@ class CharacterizationGameRepository implements GameRepository {
     if (getGameStateFailures.isNotEmpty) {
       return Left(getGameStateFailures.removeAt(0));
     }
-    return Right(phase2GameState());
+    return Right(await resumeSnapshotGate?.future ?? phase2GameState());
   }
 
   @override
@@ -459,10 +588,13 @@ class CharacterizationGameRepository implements GameRepository {
         activePlayersListeners--;
       });
   @override
-  Stream<RoundInfo> watchRoundUpdates({required String roundId}) =>
-      _counted(roundsController, () => activeRoundListeners++, () {
-        activeRoundListeners--;
-      });
+  Stream<RoundInfo> watchRoundUpdates({required String roundId}) {
+    regressionWatchedRoundIds.add(roundId);
+    return _counted(roundsController, () => activeRoundListeners++, () {
+      activeRoundListeners--;
+    });
+  }
+
   @override
   Stream<String> watchRoomStatus({required String roomId}) =>
       _counted(roomStatusController, () => activeStatusListeners++, () {

@@ -1,4 +1,13 @@
+import '../../../../helpers/critical_layout.dart';
+
 import 'dart:async';
+
+import 'package:dartz/dartz.dart' show Either, Right;
+import 'package:guess_party/core/error/failures.dart';
+import 'package:guess_party/features/game/domain/entities/local_role_reveal_data.dart';
+import 'package:guess_party/features/game/presentation/cubit/local_role_reveal_cubit.dart';
+import 'package:guess_party/features/game/presentation/views/local_role_reveal_view.dart';
+import 'package:guess_party/features/game/presentation/views/widgets/local_role_reveal/role_reveal_action_button.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -77,6 +86,181 @@ void main() {
   AppLocalizations strings(WidgetTester tester) => tester.element(_leave).l10n;
   GameButton action(WidgetTester tester) => tester.widget<GameButton>(_primary);
 
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets('critical layout $size at $scale in ${locale.languageCode}', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      for (final phase in GamePhase.values) {
+        final round = _round(phase, count: 10);
+        cubit.emit(
+          GameLoaded(
+            _game(round, count: 10).copyWith(
+              players: [
+                for (final player in _players(10))
+                  Player(
+                    id: player.id,
+                    roomId: player.roomId,
+                    userId: player.userId,
+                    username: wideName,
+                    score: 0,
+                    isHost: player.isHost,
+                    isOnline: true,
+                  ),
+              ],
+            ),
+          ),
+        );
+        await mount(tester, language: locale.languageCode, scale: scale);
+        await tester.pump();
+        await expectReachableAction(tester, _primary, size);
+        if (phase == GamePhase.voting) {
+          final suspect = find.byKey(const Key('suspect-p2'));
+          await expectReachableAction(tester, suspect, size);
+          await tester.tap(suspect);
+          await tester.pump();
+          await expectReachableAction(tester, _primary, size);
+        }
+      }
+    });
+  }
+
+  for (final count in [4, 10]) {
+    for (final outcome in ['no ballots', 'tie', 'same suspect']) {
+      testWidgets('shared flow with $count players and $outcome', (
+        tester,
+      ) async {
+        final repository = _SharedRevealRepository(count);
+        final reveal = LocalRoleRevealCubit(repository: repository);
+        addTearDown(reveal.close);
+        final router = GoRouter(
+          initialLocation: AppRoutes.roomRoleReveal('room-1'),
+          routes: [
+            GoRoute(
+              path: AppRoutes.roomRoleRevealTemplate,
+              builder: (_, _) => BlocProvider.value(
+                value: reveal,
+                child: const LocalRoleRevealScreen(roomId: 'room-1'),
+              ),
+            ),
+            GoRoute(
+              path: AppRoutes.roomLocalGameTemplate,
+              builder: (_, _) => screen,
+            ),
+            GoRoute(
+              path: AppRoutes.roomGameOverTemplate,
+              builder: (_, state) {
+                final data = state.extra! as Map<String, Object>;
+                final players = data['players']! as List<Player>;
+                return Scaffold(
+                  body: Text('Final scores for ${players.length}'),
+                );
+              },
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        final round = _round(
+          GamePhase.hints,
+          count: count,
+        ).copyWith(id: 'round-3', roundNumber: 3);
+        cubit.show(round, count: count);
+        await tester.pumpWidget(
+          MaterialApp.router(
+            routerConfig: router,
+            theme: AppTheme.darkTheme,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) =>
+                BlocProvider<GameCubit>.value(value: cubit, child: child!),
+          ),
+        );
+        await reveal.load('room-1');
+        await tester.pumpAndSettle();
+        final revealAction = find.byType(RoleRevealActionButton);
+        final semantics = tester.ensureSemantics();
+        try {
+          for (var i = 0; i < count; i++) {
+            await tester.tap(revealAction);
+            await tester.pumpAndSettle();
+            final label = tester.element(revealAction).l10n.scratchToReveal;
+            tester.semantics.tap(find.semantics.byLabel(label));
+            await tester.pumpAndSettle();
+            await tester.tap(revealAction);
+            await tester.pumpAndSettle();
+          }
+        } finally {
+          semantics.dispose();
+        }
+        expect(repository.extensions, 1);
+        expect(find.byType(LocalModeGameScreen), findsOneWidget);
+        expect(find.text(_secret.name), findsNothing);
+        await tester.tap(_primary);
+        expect(cubit.progressCalls, ['round-3']);
+
+        final voting = round.copyWith(phase: GamePhase.voting);
+        final ballot = <String, String?>{};
+        cubit.show(voting, count: count);
+        await tester.pump();
+        if (outcome != 'no ballots') {
+          for (var i = 1; i <= count; i++) {
+            final target = outcome == 'tie'
+                ? (i.isOdd ? 4 : 1)
+                : (i == 4 ? 1 : 4);
+            final suspect = find.byKey(Key('suspect-p$target'));
+            await tester.ensureVisible(suspect);
+            await tester.pump();
+            await tester.tap(suspect);
+            await tester.pump();
+            final confirm = action(tester).onPressed!;
+            confirm();
+            confirm();
+            expect(cubit.votes.length, i);
+            expect(cubit.votes.last, ('round-3', 'p$i', 'p$target'));
+            ballot['p$i'] = 'p$target';
+            cubit.show(
+              voting.copyWith(
+                playerVotes: Map.of(ballot),
+                submittedVoteCount: ballot.length,
+              ),
+              count: count,
+            );
+            await tester.pump();
+          }
+          await tester.tap(_primary);
+          expect(cubit.finalizeCalls, [('round-3', 'all_votes')]);
+        } else {
+          cubit.now = voting.phaseEndTime;
+          await tester.pump(const Duration(seconds: 1));
+          expect(cubit.finalizeCalls, [('round-3', 'timer')]);
+        }
+        cubit.show(
+          voting.copyWith(
+            phase: GamePhase.results,
+            playerVotes: Map.of(ballot),
+            submittedVoteCount: ballot.length,
+          ),
+          count: count,
+        );
+        await tester.pump();
+        final l10n = strings(tester);
+        expect(
+          find.text(
+            outcome == 'same suspect'
+                ? l10n.roundImposterCaught
+                : l10n.roundImposterEscaped,
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(l10n.roundWordWas(_secret.name)), findsOneWidget);
+        await tester.tap(_primary);
+        await tester.pumpAndSettle();
+        expect(find.text('Final scores for $count'), findsOneWidget);
+      });
+    }
+  }
+
   testWidgets('hints seat everyone in order and keep secrets off screen', (
     tester,
   ) async {
@@ -94,6 +278,24 @@ void main() {
     expect(_grid, findsNothing);
     expect(find.byType(RoundCountdown), findsOneWidget);
     expect(find.byType(AppBar), findsNothing);
+  });
+
+  testWidgets('shared vote selection is cleared on inactive', (tester) async {
+    cubit.show(_round(GamePhase.voting));
+    await mount(tester);
+    await tester.tap(find.byKey(const Key('suspect-p2')));
+    await tester.pump();
+    expect(tester.widget<SuspectGrid>(_grid).selectedId, 'p2');
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await tester.pump();
+    expect(tester.widget<SuspectGrid>(_grid).selectedId, isNull);
+    expect(action(tester).onPressed, isNull);
   });
 
   testWidgets('slow hints advance coalesces the button, double tap and timer', (
@@ -238,6 +440,29 @@ void main() {
     expect(cubit.finalizeCalls, [('round-1', 'all_votes')]);
   });
 
+  for (final count in [4, 10]) {
+    testWidgets(
+      'shared vote deadline fires once on resume with $count players',
+      (tester) async {
+        final voting = _round(GamePhase.voting, count: count);
+        cubit.show(voting, count: count);
+        await mount(tester);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.inactive,
+        );
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+        cubit.now = voting.phaseEndTime.add(const Duration(seconds: 1));
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pump();
+        expect(cubit.finalizeCalls, [('round-1', 'timer')]);
+        await tester.pump(const Duration(seconds: 5));
+        expect(cubit.finalizeCalls, [('round-1', 'timer')]);
+      },
+    );
+  }
+
   testWidgets('voting expiry still auto-finalizes once', (tester) async {
     cubit.show(_round(GamePhase.voting).copyWith(phaseEndTime: cubit.now));
     await mount(tester);
@@ -297,6 +522,27 @@ void main() {
     expect(find.byType(SnackBar), findsOneWidget);
     messenger.removeCurrentSnackBar();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('shared result stays open when the app loses focus', (
+    tester,
+  ) async {
+    cubit.show(_round(GamePhase.results));
+    await mount(tester);
+    final verdict = find.byKey(const Key('result-imposter-face'));
+    expect(verdict, findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await tester.pump();
+    expect(verdict, findsOneWidget);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(verdict, findsOneWidget);
   });
 
   testWidgets('results require both pieces of reveal data', (tester) async {
@@ -501,6 +747,34 @@ class _Session extends Fake implements AuthSessionService {
 
 class _Repository extends Fake implements GameRepository {}
 
+class _SharedRevealRepository extends Fake implements GameRepository {
+  _SharedRevealRepository(this.count);
+
+  final int count;
+  int extensions = 0;
+
+  @override
+  Future<Either<Failure, LocalRoleRevealData>> getLocalRoleRevealData({
+    required String roomId,
+  }) async => Right(
+    LocalRoleRevealData(
+      roundId: 'round-3',
+      imposterPlayerId: 'p4',
+      character: _secret,
+      players: _players(count),
+    ),
+  );
+
+  @override
+  Future<Either<Failure, void>> extendLocalRoleReveal({
+    required String roundId,
+    required int seconds,
+  }) async {
+    extensions++;
+    return const Right(null);
+  }
+}
+
 class _Clock extends Fake implements ServerClock {}
 
 class _RoundCubit extends GameCubit {
@@ -553,6 +827,12 @@ class _RoundCubit extends GameCubit {
     Map<String, int>? preservedScores,
   }) async {
     loads.add((roomId, currentPlayerId));
+  }
+
+  @override
+  Future<void> finishGame(String roomId) async {
+    final game = (state as GameLoaded).gameState;
+    emit(GameEnded(players: game.players, playerScores: game.playerScores));
   }
 
   @override

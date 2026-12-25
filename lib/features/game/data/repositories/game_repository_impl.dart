@@ -396,9 +396,9 @@ class GameRepositoryImpl implements GameRepository {
     return _watchWithRetry<Map<String, dynamic>, RoundInfo>(
       streamFactory: () =>
           remoteDataSource.watchRoundRevision(roundId: roundId),
-      eventMapper: (_) async => (await remoteDataSource.getRoundSnapshot(
+      eventMapper: (event) async => (await remoteDataSource.getRoundSnapshot(
         roundId: roundId,
-      )).toEntity(),
+      )).toEntity().copyWith(revision: event['revision'] as int?),
       operationName: 'watchRoundUpdates',
       logData: {'roundId': roundId},
     );

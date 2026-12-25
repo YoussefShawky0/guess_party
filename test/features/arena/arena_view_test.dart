@@ -1,3 +1,5 @@
+import '../../helpers/critical_layout.dart';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -114,6 +116,23 @@ MyCups _mixed() => sampleMyCups(
 );
 
 void main() {
+  for (final (:size, :scale, :locale) in criticalLayouts) {
+    testWidgets('critical layout $size at $scale in ${locale.languageCode}', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        challenges: _weekly(),
+        repository: _cups(_mixed()),
+        locale: locale,
+        scale: scale,
+        size: size,
+      );
+      await expectReachableAction(tester, byKey('cups-create'), size);
+      await expectReachableAction(tester, byKey('cups-join'), size);
+    });
+  }
+
   setUpAll(loadGameFonts);
 
   testWidgets('each half shows its own loading state', (tester) async {
