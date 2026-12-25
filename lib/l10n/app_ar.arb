@@ -692,13 +692,15 @@
   "homeCupLastDay": "آخر يوم في {name}!",
   "homeCupSoon": "{name} قرّب يخلص!",
   "homeCupFirst": "إنت الأول! حافظ على مكانك",
-  "homeCupPlace": "إنت في المركز {place}",
-  "homeChallengeGoal": "{goal}، {timeLeft}",
+  "homeCupPlace": "{place, plural, =2{إنت في المركز التاني} =3{إنت في المركز التالت} =4{إنت في المركز الرابع} =5{إنت في المركز الخامس} few{إنت في المركز {place}} many{إنت في المركز {place}} other{إنت في المركز {place}}}",
+  "homeChallengeGoal": "كمّل التحدي، {timeLeft}",
   "challengeLeftRounds": "{count, plural, =1{فاضل جولة واحدة!} =2{فاضل جولتين!} few{فاضل {count} جولات!} many{فاضل {count} جولة!} other{فاضل {count} جولة!}}",
   "challengeLeftGames": "{count, plural, =1{فاضل جيم واحد!} =2{فاضل جيمين!} few{فاضل {count} جيمات!} many{فاضل {count} جيم!} other{فاضل {count} جيم!}}",
   "challengeLeftCategories": "{count, plural, =1{فاضل فئة واحدة!} =2{فاضل فئتين!} few{فاضل {count} فئات!} many{فاضل {count} فئة!} other{فاضل {count} فئة!}}",
   "challengeLeftImpostors": "{count, plural, =1{فاضل إمبوستر واحد!} =2{فاضل اتنين إمبوستر!} few{فاضل {count} إمبوستر!} many{فاضل {count} إمبوستر!} other{فاضل {count} إمبوستر!}}",
   "challengeLeftPoints": "{count, plural, =1{فاضل نقطة واحدة!} =2{فاضل نقطتين!} few{فاضل {count} نقط!} many{فاضل {count} نقطة!} other{فاضل {count} نقطة!}}",
   "challengeLeftPlayers": "{count, plural, =1{فاضل لاعب واحد!} =2{فاضل لاعبين اتنين!} few{فاضل {count} لاعيبة!} many{فاضل {count} لاعب!} other{فاضل {count} لاعب!}}",
-  "challengeLeftFriends": "{count, plural, =1{فاضل صاحب واحد!} =2{فاضل صاحبين!} few{فاضل {count} أصحاب!} many{فاضل {count} صاحب!} other{فاضل {count} صاحب!}}"
+  "challengeLeftFriends": "{count, plural, =1{فاضل صاحب واحد!} =2{فاضل صاحبين!} few{فاضل {count} أصحاب!} many{فاضل {count} صاحب!} other{فاضل {count} صاحب!}}",
+  "homeChallengeSpotOne": "اكشفه وكمّل التحدي، {timeLeft}",
+  "profileBadges": "أوسمة"
 }

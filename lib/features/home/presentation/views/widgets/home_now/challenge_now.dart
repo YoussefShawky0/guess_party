@@ -33,7 +33,7 @@ class ChallengeNow extends StatelessWidget {
     // sentence around them.
     final time = '\u2068${timeLeftText(l10n, timeLeft)}\u2069';
     final goal = challengeTitle(l10n, challenge.key, challenge.target);
-    final body = l10n.homeChallengeGoal(goal, time);
+    final body = l10n.homeChallengeGoal(time);
 
     return NowFrame(
       key: const Key('home-now-challenge'),
