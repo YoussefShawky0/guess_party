@@ -194,6 +194,14 @@ class _ProfileViewState extends State<ProfileView> {
                         ),
                         gap,
                       ],
+                      ProfileRow(
+                        key: const Key('profile-badges'),
+                        feature: GameFeature.medal,
+                        showDivider: false,
+                        label: l10n.profileBadges,
+                        onTap: () =>
+                            router.push<void>('${AppRoutes.stats}?show=badges'),
+                      ),
                       KeyedSubtree(
                         key: const Key('home-trophy-chip'),
                         child: ProfileRow(
@@ -202,13 +210,6 @@ class _ProfileViewState extends State<ProfileView> {
                           label: l10n.statsTitle,
                           onTap: () => router.push<void>(AppRoutes.stats),
                         ),
-                      ),
-                      ProfileRow(
-                        key: const Key('profile-badges'),
-                        feature: GameFeature.medal,
-                        label: l10n.profileBadges,
-                        onTap: () =>
-                            router.push<void>('${AppRoutes.stats}?show=badges'),
                       ),
                       if (_storeVisible) ...[
                         ProfileRow(

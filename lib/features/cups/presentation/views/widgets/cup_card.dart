@@ -6,6 +6,7 @@ import 'package:guess_party/features/challenges/presentation/challenge_text.dart
 import 'package:guess_party/features/cups/domain/entities/cup_summary.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// "Time left" or "Finished" for a cup. Shared by the list, the screen and the
 /// picker.
@@ -28,21 +29,22 @@ class CupCard extends StatelessWidget {
     final colors = AppColors.of(context);
     final tokens = GameTokens.of(context);
     final theme = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(tokens.radius.md);
+    final radius = BorderRadius.circular(20);
     final place = cup.place;
-    final detailStyle = theme.labelLarge!.copyWith(
-      color: colors.textSecondary,
-      fontSize: 14,
-    );
+    // One line of text; the comma is the one of the language. The time is
+    // isolated so its digits cannot reorder the sentence.
+    final comma = Localizations.localeOf(context).languageCode == 'ar'
+        ? '، '
+        : ', ';
+    final detail =
+        '${l10n.cupMembersCount(cup.members)}$comma'
+        '\u2068${cupTimeText(context, cup.endsIn)}\u2069';
 
     return Padding(
-      padding: EdgeInsetsDirectional.only(bottom: tokens.spacing.sm),
+      padding: const EdgeInsetsDirectional.only(bottom: 10),
       child: Material(
         color: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: colors.cardBorder),
-        ),
+        borderRadius: radius,
         child: Semantics(
           button: true,
           child: InkWell(
@@ -50,7 +52,7 @@ class CupCard extends StatelessWidget {
             borderRadius: radius,
             onTap: onOpen,
             child: Padding(
-              padding: EdgeInsets.all(tokens.spacing.md),
+              padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
               child: Row(
                 children: [
                   const FeatureIcon(GameFeature.cup, size: 46),
@@ -61,23 +63,23 @@ class CupCard extends StatelessWidget {
                       children: [
                         Text(
                           cup.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: theme.titleLarge!.copyWith(
                             color: colors.textPrimary,
-                            fontSize: 18,
+                            fontSize: 17,
+                            height: 1.3,
                           ),
                         ),
-                        Wrap(
-                          spacing: tokens.spacing.sm,
-                          children: [
-                            Text(
-                              l10n.cupMembersCount(cup.members),
-                              style: detailStyle,
-                            ),
-                            Text(
-                              cupTimeText(context, cup.endsIn),
-                              style: detailStyle,
-                            ),
-                          ],
+                        Text(
+                          detail,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: softText(
+                            context,
+                            size: 13,
+                            color: colors.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -111,49 +113,39 @@ class _CupStanding extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
     final gold = tokens.reward.gold;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(tokens.radius.sm),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.sm,
-          vertical: tokens.spacing.xs,
-        ),
-        child: cup.champion
-            ? Text(
-                key: Key('cup-card-champion-${cup.id}'),
-                l10n.cupChampion,
-                textAlign: TextAlign.center,
-                style: theme.labelLarge!.copyWith(color: gold, fontSize: 14),
-              )
-            : Semantics(
-                label: '${l10n.cupYourPlace}: ${cup.place}',
-                excludeSemantics: true,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      key: Key('cup-card-place-${cup.id}'),
-                      '${cup.place}',
-                      style: theme.headlineMedium!.copyWith(
-                        color: gold,
-                        fontSize: 28,
-                        height: 1,
-                      ),
-                    ),
-                    Text(
-                      l10n.cupYourPlace,
-                      textAlign: TextAlign.center,
-                      style: theme.labelLarge!.copyWith(
-                        color: Colors.white,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    if (cup.champion) {
+      return Text(
+        key: Key('cup-card-champion-${cup.id}'),
+        l10n.cupChampion,
+        textAlign: TextAlign.center,
+        style: theme.labelLarge!.copyWith(color: gold, fontSize: 14),
+      );
+    }
+    return Semantics(
+      label: '${l10n.cupYourPlace}: ${cup.place}',
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            key: Key('cup-card-place-${cup.id}'),
+            '${cup.place}',
+            style: theme.headlineMedium!.copyWith(
+              color: gold,
+              fontSize: 24,
+              height: 1,
+            ),
+          ),
+          Text(
+            l10n.cupYourPlace,
+            textAlign: TextAlign.center,
+            style: softText(
+              context,
+              size: 12,
+              color: AppColors.of(context).textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// Games played, wins and badges unlocked: three equal boxes.
 class ProfileMiniStats extends StatelessWidget {
@@ -13,7 +14,7 @@ class ProfileMiniStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final gap = SizedBox(width: GameTokens.of(context).spacing.sm);
+    const gap = SizedBox(width: 10);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -32,7 +33,7 @@ class ProfileMiniStats extends StatelessWidget {
           Expanded(
             child: _Box(
               value: '${summary.unlocked}/${summary.total}',
-              label: l10n.badgesTitle,
+              label: l10n.profileBadges,
               semanticLabel: l10n.badgeCountSemantics(
                 summary.unlocked,
                 summary.total,
@@ -63,14 +64,10 @@ class _Box extends StatelessWidget {
       label: semanticLabel ?? '$label: $value',
       excludeSemantics: true,
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.spacing.sm,
-          vertical: tokens.spacing.md,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(tokens.radius.md),
-          border: Border.all(color: colors.cardBorder),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -83,6 +80,8 @@ class _Box extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 style: textTheme.headlineSmall?.copyWith(
                   color: colors.textPrimary,
+                  fontSize: 23,
+                  height: 1.2,
                 ),
               ),
             ),
@@ -91,10 +90,7 @@ class _Box extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: textTheme.labelLarge?.copyWith(
-                fontSize: 13,
-                color: colors.textSecondary,
-              ),
+              style: softText(context, size: 13, color: colors.textSecondary),
             ),
           ],
         ),

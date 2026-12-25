@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
@@ -41,6 +43,18 @@ class _HomeNowCardState extends State<HomeNowCard> {
   /// tap in the same frame cannot join twice.
   String? _joiningId;
 
+  /// Invites the player swiped away. Hidden here at once, whatever the cubit
+  /// does, so a dismissed card can never stay in the tree.
+  final _declinedIds = <String>{};
+
+  void _decline(FriendInvitesCubit cubit, FriendRoomInvite invite) {
+    setState(() => _declinedIds.add(invite.id));
+    // Telling the server is best effort; Home looks the same without it.
+    try {
+      unawaited(cubit.decline(invite).catchError((_) {}));
+    } catch (_) {}
+  }
+
   /// Waits here, not in the invite's card: the server's live update can take
   /// that card away before the answer arrives, and the player must still get
   /// to the room.
@@ -65,7 +79,11 @@ class _HomeNowCardState extends State<HomeNowCard> {
       builder: (context, invitesCubit, invites) => _Watch<CupsCubit, CupsState>(
         builder: (context, _, cups) => _Watch<ChallengesCubit, ChallengesState>(
           builder: (context, _, challenges) {
-            final inviteList = invites?.invites ?? const [];
+            final inviteList = [
+              for (final invite
+                  in invites?.invites ?? const <FriendRoomInvite>[])
+                if (!_declinedIds.contains(invite.id)) invite,
+            ];
             // An invite that is being joined stays on screen, even if
             // something else would now outrank it.
             final joiningId = invites?.joiningInviteId ?? _joiningId;
@@ -94,10 +112,10 @@ class _HomeNowCardState extends State<HomeNowCard> {
     return switch (pick) {
       NowInvite(:final invite) when invitesCubit != null => InviteNow(
         key: ValueKey('invite-${invite.id}'),
-        cubit: invitesCubit,
         invite: invite,
         isJoining: joiningId == invite.id,
         onJoin: () => _join(invitesCubit, invite),
+        onDecline: () => _decline(invitesCubit, invite),
       ),
       NowInvite() || null => const SizedBox.shrink(key: ValueKey('none')),
       NowCup(:final cup) => CupNow(
