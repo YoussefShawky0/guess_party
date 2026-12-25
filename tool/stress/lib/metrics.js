@@ -78,7 +78,7 @@ export class Metrics {
     this.refusals5xx = {}; // 'P0002->500' -> {n, byMessage, first}
     this.heartbeatEchoes = 0; // realtime players UPDATEs where only last_seen_at changed
     this.egressBytes = 0;
-    this.rt = { total: 0, bytes: 0, byTable: {}, byRoom: new Map(), delays: [], dropped: 0 };
+    this.rt = { total: 0, bytes: 0, byTable: {}, byRoom: new Map(), delays: [], stepDelays: [], dropped: 0 };
     this.channels = { subscribed: 0, failed: 0, failures: {} };
     this.samples = {}; // free-form gauges: name -> [values]
     this.stepMarks = [];
@@ -120,6 +120,8 @@ export class Metrics {
     room.byTable[table] = (room.byTable[table] ?? 0) + 1;
     room.last = Date.now();
     if (Number.isFinite(delayMs) && rt.delays.length < MAX_SAMPLES) rt.delays.push(delayMs);
+    // One in five, over the whole step: the capped list above only sees its start.
+    if (Number.isFinite(delayMs) && rt.total % 5 === 0) rt.stepDelays.push(delayMs);
   }
 
   channel(ok, reason) {

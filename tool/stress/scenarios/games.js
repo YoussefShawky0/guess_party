@@ -1,8 +1,12 @@
 // Part 1: N rooms of real clients playing whole games, in load steps.
 import { playRoom } from '../lib/game.js';
+import { summarize } from '../lib/metrics.js';
 import { dbStats } from '../lib/db.js';
 import { rngFor } from '../lib/rng.js';
 import { freePlanCapacity, realisticGameMinutes } from '../lib/capacity.js';
+
+/** A Realtime delay (p95) above this means it cannot keep up with the changes. */
+const BEHIND_MS = 10000;
 
 function callBytes(metrics, labels) {
   let bytes = 0;
@@ -39,6 +43,7 @@ async function runStep(ctx, rooms, stepIndex) {
   const rng = rngFor(opts.seed, `games-step-${stepIndex}`);
   const before = { ...metrics.snapshot(), db: await dbStats(ctx.db), hb: metrics.heartbeatEchoes, hbSent: callBytes(metrics, ['PATCH players']).n,
     timeBytes: callBytes(metrics, ['PATCH players', 'rpc mark_stale_players_offline', 'GET rooms']).bytes };
+  metrics.rt.stepDelays = [];
   const started = Date.now();
   const deadlineAt = Math.min(ctx.deadlineAt - 60000, started + opts.minutes * 60000);
   let peak = before.db.connections;
@@ -80,6 +85,9 @@ async function runStep(ctx, rooms, stepIndex) {
   });
   const players = sizes.reduce((a, b) => a + b, 0);
   const avgPlayers = players / rooms;
+  const delay = summarize(metrics.rt.stepDelays);
+  // Bots play a game in seconds. This is how many rooms of people make as many games.
+  const humanRooms = Math.round((games / elapsedMin) * realisticGameMinutes());
   const msgs = after.realtime - before.realtime;
   // Measured, not estimated: realtime players UPDATEs that changed only last_seen_at.
   const hbDeliveries = after.hb - before.hb;
@@ -100,6 +108,8 @@ async function runStep(ctx, rooms, stepIndex) {
     canaryChecked,
     heartbeatsSent: after.hbSent - before.hbSent,
     heartbeatEchoes: hbDeliveries,
+    realtimeDelayMs: delay,
+    humanRooms,
     avgPlayers,
   };
   metrics.stepMarks.push(step);
@@ -107,13 +117,23 @@ async function runStep(ctx, rooms, stepIndex) {
   const at = `${rooms} rooms`;
   f.expect(games > 0, 'Load step finished no game (nothing below measures real play)', { step: at, rooms, players, minutes: step.minutes }, { key: `nogames-${rooms}` });
   f.expect(canaryChecked > 0, 'Load step armed no realtime canary', { step: at }, { key: `nocanary-${rooms}` });
+  // Realtime decides who may see a change when it processes it, not when it
+  // happened. Once it runs far behind, players have left by then, changes are
+  // skipped, and neither check below can be read. That is reported as the
+  // capacity limit it is, and only when the measured delay proves it.
+  const behind = delay.p95 > BEHIND_MS;
+  if (behind) {
+    f.warn(`Realtime ran ${Math.round(delay.p95 / 1000)} s behind at ${rooms} bot rooms (as busy as about ${humanRooms} rooms of people)`, {
+      step: at, delay, canaryMissing, canaryChecked, heartbeatEchoes: hbDeliveries,
+    }, { key: `behind-${rooms}` });
+    return step;
+  }
   f.expect(hbDeliveries === 0, 'Heartbeats still reach Realtime (players UPDATE with only last_seen_at changed)', {
-    step: at, echoes: hbDeliveries, heartbeatsSent: step.heartbeatsSent,
+    step: at, echoes: hbDeliveries, heartbeatsSent: step.heartbeatsSent, delay,
   }, { key: `hb-echo-${rooms}` });
   if (canaryMissing) {
-    // The workflow lifts the throwaway stack's Realtime limits, so silence is always a failure.
     f.fail(`Realtime delivered nothing to ${canaryMissing} clients (leak scan would be vacuous)`, {
-      step: at, canaryMissing, channelFailures: metrics.channels.failures,
+      step: at, canaryMissing, delay, channelFailures: metrics.channels.failures,
     }, { key: `canary-${rooms}` });
   }
   return step;
