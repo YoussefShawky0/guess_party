@@ -692,7 +692,7 @@
   "homeCupLastDay": "آخر يوم في {name}!",
   "homeCupSoon": "{name} قرّب يخلص!",
   "homeCupFirst": "إنت الأول! حافظ على مكانك",
-  "homeCupPlace": "{place, plural, =2{إنت في المركز التاني} =3{إنت في المركز التالت} =4{إنت في المركز الرابع} =5{إنت في المركز الخامس} few{إنت في المركز {place}} many{إنت في المركز {place}} other{إنت في المركز {place}}}",
+  "homeCupPlace": "{place, plural, =2{إنت في المركز التاني} other{إنت في المركز {place}}}",
   "homeChallengeGoal": "كمّل التحدي، {timeLeft}",
   "challengeLeftRounds": "{count, plural, =1{فاضل جولة واحدة!} =2{فاضل جولتين!} few{فاضل {count} جولات!} many{فاضل {count} جولة!} other{فاضل {count} جولة!}}",
   "challengeLeftGames": "{count, plural, =1{فاضل جيم واحد!} =2{فاضل جيمين!} few{فاضل {count} جيمات!} many{فاضل {count} جيم!} other{فاضل {count} جيم!}}",

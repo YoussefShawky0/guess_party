@@ -33,7 +33,9 @@ class ChallengeNow extends StatelessWidget {
     // sentence around them.
     final time = '\u2068${timeLeftText(l10n, timeLeft)}\u2069';
     final goal = challengeTitle(l10n, challenge.key, challenge.target);
-    final body = l10n.homeChallengeGoal(time);
+    final body = challenge.key == ChallengeKey.spotImpostor && left == 1
+        ? l10n.homeChallengeSpotOne(time)
+        : l10n.homeChallengeGoal(time);
 
     return NowFrame(
       key: const Key('home-now-challenge'),
@@ -44,7 +46,7 @@ class ChallengeNow extends StatelessWidget {
       title: title,
       body: body,
       semanticLabel:
-          '$title. $body. '
+          '$title. $goal. $body. '
           '${l10n.challengeProgressOf(challenge.progress, challenge.target)}',
       footer: ExcludeSemantics(
         child: LinearProgressIndicator(

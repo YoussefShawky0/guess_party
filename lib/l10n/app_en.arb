@@ -764,7 +764,7 @@
   "homeCupSoon": "{name} ends soon!",
   "@homeCupSoon": {"placeholders": {"name": {"type": "String"}}},
   "homeCupFirst": "You are first! Hold your place",
-  "homeCupPlace": "{place, plural, =2{You are in 2nd place} =3{You are in 3rd place} other{You are in place {place}}}",
+  "homeCupPlace": "{place, plural, =2{You are in 2nd place} other{You are in place {place}}}",
   "@homeCupPlace": {"placeholders": {"place": {"type": "int"}}},
   "homeChallengeGoal": "Finish the challenge, {timeLeft}",
   "@homeChallengeGoal": {"placeholders": {"timeLeft": {"type": "String"}}},

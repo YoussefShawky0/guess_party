@@ -2447,12 +2447,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeCupPlace(int place) {
-    return 'You are in place $place';
+    String _temp0 = intl.Intl.pluralLogic(
+      place,
+      locale: localeName,
+      other: 'You are in place $place',
+      two: 'You are in 2nd place',
+    );
+    return '$_temp0';
   }
 
   @override
-  String homeChallengeGoal(String goal, String timeLeft) {
-    return '$goal, $timeLeft';
+  String homeChallengeGoal(String timeLeft) {
+    return 'Finish the challenge, $timeLeft';
   }
 
   @override
@@ -2531,4 +2537,12 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String homeChallengeSpotOne(String timeLeft) {
+    return 'Spot them to finish, $timeLeft';
+  }
+
+  @override
+  String get profileBadges => 'Badges';
 }
