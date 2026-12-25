@@ -36,8 +36,8 @@ class ChallengeNow extends StatelessWidget {
 
     return NowFrame(
       key: const Key('home-now-challenge'),
-      leadingSize: 44,
-      leading: const FeatureIcon(GameFeature.target, size: 44),
+      leadingSize: 32,
+      leading: const FeatureIcon(GameFeature.target, size: 32),
       title: title,
       body: body,
       semanticLabel:

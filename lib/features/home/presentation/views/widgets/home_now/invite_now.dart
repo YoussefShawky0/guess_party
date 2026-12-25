@@ -6,6 +6,8 @@ import 'package:guess_party/features/friends/domain/entities/friend_room_invite.
 import 'package:guess_party/features/friends/presentation/views/widgets/friend_person_avatar.dart';
 import 'package:guess_party/features/home/presentation/views/widgets/home_now/now_frame.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/crew_scene_art.dart';
+import 'package:guess_party/shared/design/press_area.dart';
 
 /// A friend's invite in one row: avatar, text and a gold "Enter" pill.
 ///
@@ -51,7 +53,7 @@ class InviteNow extends StatelessWidget {
       onDismissed: (_) => onDecline(),
       child: NowFrame(
         key: const Key('home-friend-invite-card'),
-        leading: FriendPersonAvatar(person: invite.inviter, size: 46),
+        leading: FriendPersonAvatar(person: invite.inviter, size: 34),
         title: title,
         body: body,
         semanticLabel: '$title. $body',
@@ -67,7 +69,7 @@ class InviteNow extends StatelessWidget {
   }
 }
 
-/// Small gold pill with a 44 px tap area. The label keeps its room while the
+/// Small gold pill with a 48 px tap area. The label keeps its room while the
 /// spinner shows, so the card does not jump.
 class _EnterPill extends StatelessWidget {
   const _EnterPill({required this.isJoining, required this.onJoin});
@@ -91,42 +93,46 @@ class _EnterPill extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: isJoining ? null : onJoin,
-      child: InkWell(
+      child: PressArea(
         key: const Key('friend-invite-join'),
-        borderRadius: BorderRadius.circular(14),
         onTap: isJoining ? null : onJoin,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        focusColor: CrewSceneColors.onGlass,
+        focusRadius: 14,
+        builder: (context, pressed) => ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Center(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: tokens.reward.gold,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 5,
+            child: PressScale(
+              pressed: pressed,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tokens.reward.gold,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Visibility(
-                      visible: !isJoining,
-                      maintainSize: true,
-                      maintainAnimation: true,
-                      maintainState: true,
-                      child: Text(label, style: style),
-                    ),
-                    if (isJoining)
-                      const SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: AppColors.textDark,
-                        ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 5,
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Visibility(
+                        visible: !isJoining,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: Text(label, style: style),
                       ),
-                  ],
+                      if (isJoining)
+                        const SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: AppColors.textDark,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

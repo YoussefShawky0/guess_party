@@ -122,14 +122,18 @@ void main() {
     final hero = find.byType(CrewScene);
     expect(tester.getTopLeft(hero), Offset.zero);
     expect(tester.widget<CrewScene>(hero).topInset, 24);
-    expect(tester.getSize(hero).height, lessThanOrEqualTo(288));
+    // The picture fills Home down to the tab bar.
+    expect(
+      tester.getBottomLeft(hero).dy,
+      tester.getTopLeft(_key('home-tab-bar')).dy,
+    );
     final buttons = find.byType(GameButton);
     expect(buttons, findsNWidgets(2));
     expect(find.text('Open a room').hitTestable(), findsOneWidget);
     expect(find.text('Enter a code').hitTestable(), findsOneWidget);
     expect(_key('home-guest-banner'), findsNothing);
     expect(_key('home-settings-button').hitTestable(), findsOneWidget);
-    expect(tester.getSize(_key('home-settings-button')), const Size.square(44));
+    expect(tester.getSize(_key('home-settings-button')), const Size.square(48));
   });
 
   testWidgets('buttons and settings push pages over the bar', (tester) async {
@@ -190,7 +194,7 @@ void main() {
   });
 
   testWidgets(
-    'a card arriving below the buttons leaves their positions fixed',
+    'a card arriving above the buttons leaves their positions fixed',
     (tester) async {
       final card = ValueNotifier(false);
       addTearDown(card.dispose);
@@ -201,13 +205,18 @@ void main() {
           locale: const Locale('en'),
           theme: AppTheme.darkTheme,
           home: Scaffold(
-            body: HomeActionButtons(
-              card: ValueListenableBuilder<bool>(
-                valueListenable: card,
-                builder: (_, visible, _) => visible
-                    ? const SizedBox(key: Key('test-now-card'), height: 80)
-                    : const SizedBox.shrink(),
-              ),
+            body: Column(
+              children: [
+                const Spacer(),
+                HomeActionButtons(
+                  card: ValueListenableBuilder<bool>(
+                    valueListenable: card,
+                    builder: (_, visible, _) => visible
+                        ? const SizedBox(key: Key('test-now-card'), height: 80)
+                        : const SizedBox.shrink(),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -220,8 +229,8 @@ void main() {
       expect(tester.getRect(buttons.at(0)), open);
       expect(tester.getRect(buttons.at(1)), join);
       expect(
-        tester.getTopLeft(_key('test-now-card')).dy,
-        greaterThan(join.bottom),
+        tester.getBottomLeft(_key('test-now-card')).dy,
+        lessThan(open.top),
       );
     },
   );

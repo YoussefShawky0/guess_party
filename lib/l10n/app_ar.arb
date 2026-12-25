@@ -657,6 +657,8 @@
   "homeInviteTitle": "جولة جديدة مع {name}!",
   "homeInviteBody": "هتقفش ولا هتتقفش؟",
   "homeInviteEnter": "ادخل",
+  "lampTurnOff": "اطفي اللمبة",
+  "lampTurnOn": "نوّر اللمبة",
   "homeCupLastDay": "آخر يوم في {name}!",
   "homeCupSoon": "{name} قرّب يخلص!",
   "homeCupFirst": "إنت الأول! حافظ على مكانك",

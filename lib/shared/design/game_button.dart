@@ -27,9 +27,15 @@ class GameButton extends StatefulWidget {
     this.size = GameButtonSize.lg,
     this.isLoading = false,
     this.semanticHint,
+    this.fontSize,
+    this.minHeight,
   });
 
   final String label;
+
+  /// Override the size's label size and least face height (Home's buttons).
+  final double? fontSize;
+  final double? minHeight;
   final VoidCallback? onPressed;
   final Widget? icon;
   final GameButtonVariant variant;
@@ -98,7 +104,7 @@ class _GameButtonState extends State<GameButton> {
     final textStyle =
         (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
           color: on,
-          fontSize: isLg ? 20 : 16,
+          fontSize: widget.fontSize ?? (isLg ? 20 : 16),
           height: 1.15,
         );
 
@@ -165,9 +171,11 @@ class _GameButtonState extends State<GameButton> {
               curve: Curves.easeOut,
               transform: Matrix4.translationValues(0, depth - shown, 0),
               constraints: BoxConstraints(
-                minHeight: isLg
-                    ? tokens.button.minHeightLg
-                    : tokens.button.minHeightMd,
+                minHeight:
+                    widget.minHeight ??
+                    (isLg
+                        ? tokens.button.minHeightLg
+                        : tokens.button.minHeightMd),
               ),
               padding: EdgeInsetsDirectional.symmetric(
                 horizontal: tokens.spacing.xl,

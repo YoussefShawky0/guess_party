@@ -10,6 +10,23 @@ class CrewSceneColors {
   static const table = Color(0xFF0F2854);
   static const lamp = Color(0xFFF5B83D);
   static const bulb = Color(0xFFFFF3C4);
+
+  /// The lamp fixture when the light is out.
+  static const lampOff = Color(0xFF6B5A2F);
+  static const bulbOff = Color(0xFF2C2A22);
+
+  /// The navy that covers the picture while the lamp is out.
+  static const night = Color(0xFF050D18);
+
+  /// Controls that sit on the picture: a dark glass, white text, a light
+  /// second line. A test keeps both texts above 4.5:1 on the glass.
+  static const glass = Color(0xD90A1929);
+  static const onGlass = Color(0xFFFFFFFF);
+  static const onGlassMuted = Color(0xFFBDE8F5);
+  static const chip = Color(0x45000000);
+
+  /// The empty part of a progress bar on the glass.
+  static const track = Color(0xFF0A1929);
 }
 
 /// Size of the drawing; everything below is in these units.
@@ -86,76 +103,3 @@ final List<String> crewSceneAssets = [
   '$_dir/card_word.png',
   '$_dir/card_imposter.png',
 ];
-
-/// The flat sky behind everything. The lamp and its cone are drawn on top by
-/// `CrewSceneLampPainter`, because they move.
-class CrewSceneBackdropPainter extends CustomPainter {
-  const CrewSceneBackdropPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = CrewSceneColors.sky);
-  }
-
-  @override
-  bool shouldRepaint(CrewSceneBackdropPainter old) => false;
-}
-
-/// The table in front of the bodies. Its top edge runs flat past the drawing
-/// so it fills a wide screen. [dx] centres the drawing, [top] leaves room for
-/// the status bar.
-class CrewSceneTablePainter extends CustomPainter {
-  const CrewSceneTablePainter({
-    required this.scale,
-    required this.dx,
-    required this.top,
-  });
-
-  final double scale;
-  final double dx;
-  final double top;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.translate(dx, top);
-    canvas.scale(scale);
-    final reach = dx / scale + 40;
-
-    final tableTop = Path()
-      ..moveTo(-reach, 268)
-      ..lineTo(-20, 268)
-      ..quadraticBezierTo(180, 224, 380, 268)
-      ..lineTo(360 + reach, 268)
-      ..lineTo(360 + reach, crewSceneHeight)
-      ..lineTo(-reach, crewSceneHeight)
-      ..close();
-    canvas.drawPath(tableTop, Paint()..color = CrewSceneColors.table);
-    canvas.drawPath(
-      tableTop,
-      Paint()
-        ..color = CrewSceneColors.ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 6
-        ..strokeJoin = StrokeJoin.round,
-    );
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(-reach, 280)
-        ..lineTo(0, 280)
-        ..quadraticBezierTo(180, 240, 360, 280)
-        ..lineTo(360 + reach, 280),
-      Paint()
-        ..color = CrewSceneColors.cone.withValues(alpha: .6)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 5
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(CrewSceneTablePainter old) =>
-      old.scale != scale || old.dx != dx || old.top != top;
-}

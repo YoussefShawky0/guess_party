@@ -736,6 +736,8 @@
   "@homeInviteTitle": {"placeholders": {"name": {"type": "String"}}},
   "homeInviteBody": "Catch or get caught?",
   "homeInviteEnter": "Enter",
+  "lampTurnOff": "Turn the lamp off",
+  "lampTurnOn": "Turn the lamp on",
   "homeCupLastDay": "Last day of {name}!",
   "@homeCupLastDay": {"placeholders": {"name": {"type": "String"}}},
   "homeCupSoon": "{name} ends soon!",
