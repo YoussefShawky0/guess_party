@@ -16,9 +16,10 @@ import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
+import 'package:guess_party/features/home/presentation/views/profile_view.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/profile/profile_scope.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
-import 'package:guess_party/l10n/app_localizations_ar.dart';
 import 'package:guess_party/l10n/app_localizations_en.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 
@@ -40,7 +41,6 @@ const _config = AppConfig(
 );
 
 final _en = AppLocalizationsEn();
-final _ar = AppLocalizationsAr();
 
 class _Repo extends FakeHomeRepository {
   _Repo(super.user, {this.failUpdate = false});
@@ -115,6 +115,18 @@ Future<(_Repo, _Pushed)> _pump(
   addTearDown(summary.close);
   addTearDown(home.close);
   final pushed = _Pushed();
+  // A route builder runs again whenever the stack changes: load only once, as
+  // the app's create: does.
+  var started = false;
+  HomeCubit startOnce(HomeCubit cubit) {
+    if (!started) {
+      started = true;
+      unawaited(cubit.loadUserInfo());
+      unawaited(summary.load());
+    }
+    return cubit;
+  }
+
   // A cubit that is already loaded when Home appears sends no new "loaded".
   if (preload) await home.loadUserInfo();
 
@@ -124,12 +136,26 @@ Future<(_Repo, _Pushed)> _pump(
         path: '/',
         builder: (_, __) => MultiBlocProvider(
           providers: [
-            BlocProvider.value(value: preload ? home : (home..loadUserInfo())),
-            BlocProvider.value(value: summary..load()),
+            BlocProvider.value(value: preload ? home : startOnce(home)),
+            BlocProvider.value(value: summary),
           ],
           child: HomeView(
             config: _config,
             bannerStore: fakeStore,
+            storeService: store,
+            trialService: trial,
+            analytics: analytics,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        builder: (_, state) => ProfileScope(
+          shared: state.extra as ProfileCubits?,
+          createHome: () => throw UnimplementedError(),
+          createBadges: () => throw UnimplementedError(),
+          createFriends: () => throw UnimplementedError(),
+          child: ProfileView(
             storeService: store,
             trialService: trial,
             analytics: analytics,
@@ -220,267 +246,8 @@ AvatarTrialSnapshot _trialOf(
   tried: {...tried, id},
 );
 
-StoreSnapshot _down({Set<StoreProduct> owned = const {}}) => StoreSnapshot(
-  availability: StoreAvailability.unavailable,
-  ownership: OwnershipStatus.cached,
-  owned: owned,
-);
-
 void main() {
   setUpAll(loadGameFonts);
-
-  group('profile sheet', () {
-    testWidgets('has a Store row that opens the store', (tester) async {
-      final (_, pushed) = await _pump(
-        tester,
-        FakeStoreService(availableSnapshot()),
-      );
-      await _openProfile(tester);
-
-      expect(find.byKey(const Key('profile-store')), findsOneWidget);
-      expect(find.text(_en.storeTitle), findsOneWidget);
-      await tester.tap(find.byKey(const Key('profile-store')));
-      await _advance(tester);
-
-      expect(find.text('page:store'), findsOneWidget);
-      expect(pushed.extra, StoreSource.profile);
-    });
-
-    testWidgets('hidden when the store is down and nothing is owned', (
-      tester,
-    ) async {
-      await _pump(tester, FakeStoreService(_down()));
-      await _openProfile(tester);
-      expect(find.byKey(const Key('profile-logout')), findsOneWidget);
-      expect(find.byKey(const Key('profile-store')), findsNothing);
-    });
-
-    testWidgets('shown when the store is down but something is owned', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        FakeStoreService(_down(owned: {StoreProduct.avatarPack01})),
-      );
-      await _openProfile(tester);
-      expect(find.byKey(const Key('profile-store')), findsOneWidget);
-    });
-
-    // Home's own top bar is 28 px too wide at 320x640 with text 1.3 (not part
-    // of this change; home_top_bar.dart is untouched). So the sheet with the
-    // Store row is compared with the sheet without it: same result.
-    for (final locale in ['en', 'ar']) {
-      for (final (size, scale) in [
-        (const Size(320, 640), 1.3),
-        (const Size(360, 640), 1.0),
-      ]) {
-        testWidgets(
-          'the Store row adds no overflow ($locale ${size.width.toInt()}x'
-          '${size.height.toInt()} @$scale)',
-          (tester) async {
-            await _pump(
-              tester,
-              FakeStoreService(_down()),
-              locale: Locale(locale),
-              textScale: scale,
-              size: size,
-            );
-            await _openProfile(tester);
-            expect(find.byKey(const Key('profile-store')), findsNothing);
-            final baseline = tester.takeException()?.toString();
-
-            await _pump(
-              tester,
-              FakeStoreService(availableSnapshot()),
-              locale: Locale(locale),
-              textScale: scale,
-              size: size,
-            );
-            await _openProfile(tester);
-            expect(find.byKey(const Key('profile-store')), findsOneWidget);
-            expect(
-              find.text(locale == 'en' ? _en.storeTitle : _ar.storeTitle),
-              findsOneWidget,
-            );
-            expect(tester.takeException()?.toString(), baseline);
-          },
-        );
-      }
-    }
-  });
-  group('avatar picker from Home', () {
-    testWidgets('a locked avatar opens its sheet; "See the store" goes on', (
-      tester,
-    ) async {
-      final (repo, pushed) = await _pump(
-        tester,
-        FakeStoreService(availableSnapshot()),
-        user: _user(avatarId: 'a02'),
-      );
-      await _tapLocked(tester, 'a25');
-
-      expect(find.byKey(const Key('locked-avatar-large')), findsOneWidget);
-      expect(find.text('page:store'), findsNothing);
-      await tester.tap(find.byKey(const Key('locked-see-store')));
-      await _advance(tester);
-
-      expect(find.text('page:store'), findsOneWidget);
-      expect(pushed.extra, StoreSource.avatarPicker);
-      expect(repo.saved, isEmpty);
-    });
-
-    testWidgets('an owned pack can be picked and is saved', (tester) async {
-      final (repo, _) = await _pump(
-        tester,
-        FakeStoreService(availableSnapshot(owned: {StoreProduct.avatarPack02})),
-        user: _user(avatarId: 'a02'),
-      );
-      await _openProfile(tester);
-      await tester.tap(find.byKey(const Key('profile-avatar-edit')));
-      await _advance(tester);
-
-      final animal = find.byKey(const Key('avatar-option-a40'));
-      await tester.scrollUntilVisible(
-        animal,
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.ensureVisible(animal);
-      await tester.pump();
-      await tester.tap(animal);
-      await _advance(tester);
-
-      expect(repo.saved, ['a40']);
-    });
-  });
-
-  group('locked avatar sheet from Home', () {
-    testWidgets('buying the pack saves the tapped avatar to the profile', (
-      tester,
-    ) async {
-      final store = FakeStoreService(availableSnapshot());
-      final (repo, _) = await _pump(
-        tester,
-        store,
-        user: _user(avatarId: 'a02'),
-      );
-      await _tapLocked(tester, 'a25');
-      expect(repo.saved, isEmpty);
-
-      store.emit(availableSnapshot(owned: {StoreProduct.avatarPack01}));
-      await _advance(tester);
-
-      expect(find.byKey(const Key('locked-avatar-large')), findsNothing);
-      expect(repo.saved, ['a25']);
-    });
-
-    testWidgets('earning the trial saves it and the avatar then stays', (
-      tester,
-    ) async {
-      final trial = FakeAvatarTrialService(offerable: {'a25'});
-      final analytics = RecordingAnalytics();
-      final (repo, _) = await _pump(
-        tester,
-        FakeStoreService(availableSnapshot()),
-        trial: trial,
-        analytics: analytics,
-        user: _user(avatarId: 'a02'),
-      );
-      await _tapLocked(tester, 'a25');
-      await tester.tap(find.byKey(const Key('locked-watch-ad')));
-      await tester.pump();
-      expect(find.byKey(const Key('locked-watch-ad')), findsOneWidget);
-
-      trial.finishWatch(AvatarTrialResult.earned);
-      await _advance(tester);
-      await _settle(tester);
-
-      // Saved once; the running trial keeps it, nothing puts a free one back.
-      expect(repo.saved, ['a25']);
-      expect((_home.state as HomeLoaded).userInfo.avatarId, 'a25');
-      expect(analytics.names, contains('avatar_trial_earned'));
-    });
-
-    testWidgets('a profile avatar changed meanwhile is not overwritten', (
-      tester,
-    ) async {
-      final trial = FakeAvatarTrialService(offerable: {'a25'});
-      final (repo, _) = await _pump(
-        tester,
-        FakeStoreService(availableSnapshot()),
-        trial: trial,
-        user: _user(avatarId: 'a02'),
-      );
-      await _tapLocked(tester, 'a25');
-      await tester.tap(find.byKey(const Key('locked-watch-ad')));
-      await tester.pump();
-
-      await _home.changeAvatar('a05');
-      trial.finishWatch(AvatarTrialResult.earned);
-      await _advance(tester);
-
-      expect(repo.saved, ['a05']);
-      expect((_home.state as HomeLoaded).userInfo.avatarId, 'a05');
-    });
-
-    testWidgets('another account signed in meanwhile gets nothing applied', (
-      tester,
-    ) async {
-      final trial = FakeAvatarTrialService(offerable: {'a25'});
-      final (repo, _) = await _pump(
-        tester,
-        FakeStoreService(availableSnapshot()),
-        trial: trial,
-        user: _user(avatarId: 'a02'),
-      );
-      await _tapLocked(tester, 'a25');
-      await tester.tap(find.byKey(const Key('locked-watch-ad')));
-      await tester.pump();
-
-      repo.next = const UserInfo(
-        id: 'u2',
-        username: 'Kim',
-        isAnonymous: false,
-        email: 'kim@example.com',
-        isLegacyAccount: false,
-        avatarId: 'a02',
-      );
-      await _home.loadUserInfo();
-      trial.finishWatch(AvatarTrialResult.earned);
-      await _advance(tester);
-
-      expect(repo.saved, isEmpty);
-      expect((_home.state as HomeLoaded).userInfo.id, 'u2');
-    });
-
-    testWidgets('the picker treats the running trial as usable, with a badge', (
-      tester,
-    ) async {
-      final (repo, _) = await _pump(
-        tester,
-        FakeStoreService(availableSnapshot()),
-        trial: FakeAvatarTrialService(initial: _trialOf('a25')),
-        user: _user(avatarId: 'a02'),
-      );
-      await _openProfile(tester);
-      await tester.tap(find.byKey(const Key('profile-avatar-edit')));
-      await _advance(tester);
-      final option = find.byKey(const Key('avatar-option-a25'));
-      await tester.scrollUntilVisible(
-        option,
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.ensureVisible(option);
-      await tester.pump();
-      expect(find.byKey(const Key('avatar-trial-badge')), findsOneWidget);
-      expect(find.text('24h'), findsOneWidget);
-
-      await tester.tap(option);
-      await _advance(tester);
-      expect(repo.saved, ['a25']);
-    });
-  });
 
   group('avatar reconciliation', () {
     final expected = AvatarCatalog.defaultFor('u1');
@@ -624,7 +391,7 @@ void main() {
       expect(find.text(_en.avatarTrialOver), findsNothing);
     });
 
-    testWidgets('an expiry during the picker or sheet is noticed after', (
+    testWidgets('an expiry while the profile page is open is noticed after', (
       tester,
     ) async {
       final trial = FakeAvatarTrialService(initial: _trialOf('a30'));
@@ -637,14 +404,50 @@ void main() {
       await _tapLocked(tester, 'a25');
       trial.emit(_trialOf('a30', active: false));
       await _settle(tester);
-      expect(repo.saved, isEmpty, reason: 'a sheet covers Home');
+      expect(repo.saved, isEmpty, reason: 'the page and a sheet cover Home');
 
       await tester.tap(find.byKey(const Key('locked-close')));
       await _advance(tester);
       await _settle(tester);
-      expect(repo.saved, [expected]);
+      expect(repo.saved, isEmpty, reason: 'the page still covers Home');
+
+      _router.pop();
+      await _advance(tester);
+      await _settle(tester);
+      expect(repo.saved, [expected], reason: 'noticed when Home is back');
     });
 
+    testWidgets('a save made on the page is not undone when Home is back', (
+      tester,
+    ) async {
+      final trial = FakeAvatarTrialService(initial: _trialOf('a30'));
+      final (repo, _) = await _pump(
+        tester,
+        FakeStoreService(availableSnapshot(owned: {StoreProduct.avatarPack02})),
+        trial: trial,
+        user: _user(avatarId: 'a30'),
+      );
+      await _openProfile(tester);
+      await tester.tap(find.byKey(const Key('profile-avatar-edit')));
+      await _advance(tester);
+      final animal = find.byKey(const Key('avatar-option-a40'));
+      await tester.scrollUntilVisible(
+        animal,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(animal);
+      await tester.pump();
+      await tester.tap(animal);
+      await _advance(tester);
+      trial.emit(_trialOf('a30', active: false));
+
+      _router.pop();
+      await _advance(tester);
+      await _settle(tester);
+      expect(repo.saved, ['a40']);
+      expect((_home.state as HomeLoaded).userInfo.avatarId, 'a40');
+    });
     testWidgets('a Home opened on an already loaded profile reconciles', (
       tester,
     ) async {

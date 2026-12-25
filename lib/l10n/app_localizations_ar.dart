@@ -2450,4 +2450,148 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cupYourPlace => 'ترتيبك';
+
+  @override
+  String get tabPlay => 'العب';
+
+  @override
+  String get tabCrew => 'الشلة';
+
+  @override
+  String get homeOpenRoom => 'افتح غرفة';
+
+  @override
+  String get homeEnterCode => 'ادخل بكود';
+
+  @override
+  String homeInviteTitle(String name) {
+    return 'جولة جديدة مع $name!';
+  }
+
+  @override
+  String get homeInviteBody => 'هتقفش ولا هتتقفش؟';
+
+  @override
+  String get homeInviteEnter => 'ادخل';
+
+  @override
+  String homeCupLastDay(String name) {
+    return 'آخر يوم في $name!';
+  }
+
+  @override
+  String homeCupSoon(String name) {
+    return '$name قرّب يخلص!';
+  }
+
+  @override
+  String get homeCupFirst => 'إنت الأول! حافظ على مكانك';
+
+  @override
+  String homeCupPlace(int place) {
+    return 'إنت في المركز $place';
+  }
+
+  @override
+  String homeChallengeGoal(String goal, String timeLeft) {
+    return '$goal، $timeLeft';
+  }
+
+  @override
+  String challengeLeftRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count جولة!',
+      many: 'فاضل $count جولة!',
+      few: 'فاضل $count جولات!',
+      two: 'فاضل جولتين!',
+      one: 'فاضل جولة واحدة!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftGames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count جيم!',
+      many: 'فاضل $count جيم!',
+      few: 'فاضل $count جيمات!',
+      two: 'فاضل جيمين!',
+      one: 'فاضل جيم واحد!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftCategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count فئة!',
+      many: 'فاضل $count فئة!',
+      few: 'فاضل $count فئات!',
+      two: 'فاضل فئتين!',
+      one: 'فاضل فئة واحدة!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftImpostors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count إمبوستر!',
+      many: 'فاضل $count إمبوستر!',
+      few: 'فاضل $count إمبوستر!',
+      two: 'فاضل اتنين إمبوستر!',
+      one: 'فاضل إمبوستر واحد!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftPoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count نقطة!',
+      many: 'فاضل $count نقطة!',
+      few: 'فاضل $count نقط!',
+      two: 'فاضل نقطتين!',
+      one: 'فاضل نقطة واحدة!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftPlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count لاعب!',
+      many: 'فاضل $count لاعب!',
+      few: 'فاضل $count لاعيبة!',
+      two: 'فاضل لاعبين اتنين!',
+      one: 'فاضل لاعب واحد!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftFriends(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count صاحب!',
+      many: 'فاضل $count صاحب!',
+      few: 'فاضل $count أصحاب!',
+      two: 'فاضل صاحبين!',
+      one: 'فاضل صاحب واحد!',
+    );
+    return '$_temp0';
+  }
 }

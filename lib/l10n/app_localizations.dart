@@ -4087,6 +4087,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your place'**
   String get cupYourPlace;
+
+  /// No description provided for @tabPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get tabPlay;
+
+  /// No description provided for @tabCrew.
+  ///
+  /// In en, this message translates to:
+  /// **'Crew'**
+  String get tabCrew;
+
+  /// No description provided for @homeOpenRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a room'**
+  String get homeOpenRoom;
+
+  /// No description provided for @homeEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a code'**
+  String get homeEnterCode;
+
+  /// No description provided for @homeInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New round with {name}!'**
+  String homeInviteTitle(String name);
+
+  /// No description provided for @homeInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Catch or get caught?'**
+  String get homeInviteBody;
+
+  /// No description provided for @homeInviteEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get homeInviteEnter;
+
+  /// No description provided for @homeCupLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day of {name}!'**
+  String homeCupLastDay(String name);
+
+  /// No description provided for @homeCupSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ends soon!'**
+  String homeCupSoon(String name);
+
+  /// No description provided for @homeCupFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'You are first! Hold your place'**
+  String get homeCupFirst;
+
+  /// No description provided for @homeCupPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'You are in place {place}'**
+  String homeCupPlace(int place);
+
+  /// No description provided for @homeChallengeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal}, {timeLeft}'**
+  String homeChallengeGoal(String goal, String timeLeft);
+
+  /// No description provided for @challengeLeftRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One round to go!} other{{count} rounds to go!}}'**
+  String challengeLeftRounds(int count);
+
+  /// No description provided for @challengeLeftGames.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One game to go!} other{{count} games to go!}}'**
+  String challengeLeftGames(int count);
+
+  /// No description provided for @challengeLeftCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One category to go!} other{{count} categories to go!}}'**
+  String challengeLeftCategories(int count);
+
+  /// No description provided for @challengeLeftImpostors.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One impostor to go!} other{{count} impostors to go!}}'**
+  String challengeLeftImpostors(int count);
+
+  /// No description provided for @challengeLeftPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One point to go!} other{{count} points to go!}}'**
+  String challengeLeftPoints(int count);
+
+  /// No description provided for @challengeLeftPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One player to go!} other{{count} players to go!}}'**
+  String challengeLeftPlayers(int count);
+
+  /// No description provided for @challengeLeftFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One friend to go!} other{{count} friends to go!}}'**
+  String challengeLeftFriends(int count);
 }
 
 class _AppLocalizationsDelegate

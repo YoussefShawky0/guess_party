@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +12,8 @@ import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
+import 'package:guess_party/features/home/presentation/views/profile_view.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/profile/profile_scope.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 import 'package:guess_party/features/stats/domain/repositories/stats_repository.dart';
@@ -79,6 +83,18 @@ Future<_Harness> _pump(
   addTearDown(summaryCubit.close);
   addTearDown(homeCubit.close);
 
+  // A route builder runs again whenever the stack changes: load only once, as
+  // the app's create: does.
+  var started = false;
+  HomeCubit startOnce() {
+    if (!started) {
+      started = true;
+      unawaited(homeCubit.loadUserInfo());
+      unawaited(summaryCubit.load());
+    }
+    return homeCubit;
+  }
+
   Widget page(String name) => Scaffold(body: Text(name));
   final router = GoRouter(
     routes: [
@@ -86,10 +102,20 @@ Future<_Harness> _pump(
         path: '/',
         builder: (_, __) => MultiBlocProvider(
           providers: [
-            BlocProvider.value(value: homeCubit..loadUserInfo()),
-            BlocProvider.value(value: summaryCubit..load()),
+            BlocProvider.value(value: startOnce()),
+            BlocProvider.value(value: summaryCubit),
           ],
           child: HomeView(config: _config, bannerStore: h.summaryStore),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        builder: (_, state) => ProfileScope(
+          shared: state.extra as ProfileCubits?,
+          createHome: () => throw UnimplementedError(),
+          createBadges: () => throw UnimplementedError(),
+          createFriends: () => throw UnimplementedError(),
+          child: const ProfileView(),
         ),
       ),
       for (final route in [
@@ -131,7 +157,7 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 500));
 }
 
-Future<void> _openSheet(WidgetTester tester) async {
+Future<void> _openProfile(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('home-profile-chip')));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
@@ -285,45 +311,29 @@ void main() {
     });
   });
 
-  group('profile sheet', () {
-    testWidgets('lists the rows and mini stats for a guest', (tester) async {
+  group('Me page from Home', () {
+    testWidgets('the profile chip opens it on Home\'s own data', (
+      tester,
+    ) async {
       await _pump(
         tester,
         user: guestUser,
         store: FakeBadgeSummaryStore(initial: {'u1': _cachedTwo}),
       );
-      await _openSheet(tester);
+      await _openProfile(tester);
 
+      expect(find.byType(ProfileView), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.byKey(const Key('profile-mini-stats')), findsOneWidget);
       expect(find.byKey(const Key('profile-secure')), findsOneWidget);
-      expect(find.byKey(const Key('profile-stats')), findsOneWidget);
-      expect(find.byKey(const Key('profile-logout')), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
     });
 
-    testWidgets('hides mini stats without data and the secure row for full '
-        'accounts', (tester) async {
-      await _pump(tester, user: fullUser);
-      await _openSheet(tester);
-
-      expect(find.byKey(const Key('profile-mini-stats')), findsNothing);
-      expect(find.byKey(const Key('profile-secure')), findsNothing);
-      expect(find.byKey(const Key('profile-logout')), findsOneWidget);
-    });
-
-    testWidgets('offers to finish when only the password is missing', (
+    testWidgets('the player who only lacks a password still has the dot', (
       tester,
     ) async {
       await _pump(tester, user: needsPasswordUser);
       expect(find.byKey(const Key('player-avatar-dot')), findsOneWidget);
-      await _openSheet(tester);
-
-      expect(
-        find.descendant(
-          of: find.byKey(const Key('profile-secure')),
-          matching: find.text('Finish securing your account'),
-        ),
-        findsOneWidget,
-      );
     });
 
     testWidgets('a fully secured account has no dot', (tester) async {
@@ -331,87 +341,34 @@ void main() {
       expect(find.byKey(const Key('player-avatar-dot')), findsNothing);
     });
 
-    testWidgets('My stats opens the stats page', (tester) async {
-      await _pump(tester);
-      await _openSheet(tester);
-      await tester.tap(find.byKey(const Key('profile-stats')));
-      await _settle(tester);
-      expect(find.text('page:${AppRoutes.stats}'), findsOneWidget);
-    });
-
-    testWidgets('a full account logs out directly and clears the cache', (
+    testWidgets('logging out from the page clears the cache once', (
       tester,
     ) async {
       final store = FakeBadgeSummaryStore(initial: {'u1': _cachedTwo});
       final h = await _pump(tester, user: fullUser, store: store);
-      await _openSheet(tester);
+      await _openProfile(tester);
 
       await tester.tap(find.byKey(const Key('profile-logout')));
-      await _settle(tester);
-
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(h.repo.signOutCalls, 1);
-      expect(store.cleared, ['u1']);
-    });
-
-    testWidgets('a guest sees the dialog; barrier tap cancels', (tester) async {
-      final h = await _pump(tester, user: guestUser);
-      await _openSheet(tester);
-
-      await tester.tap(find.byKey(const Key('profile-logout')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(
-        find.text(
-          "You're playing as a guest. If you log out, you can't get this "
-          'account or its stats back.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.byType(GameButton), findsNWidgets(3));
-      expect(find.text('Secure account'), findsOneWidget);
-      expect(find.text('Log out anyway'), findsOneWidget);
-
-      await tester.tapAt(const Offset(5, 5));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(h.repo.signOutCalls, 0);
-    });
-
-    testWidgets('a guest can log out anyway', (tester) async {
-      final store = FakeBadgeSummaryStore(initial: {'u1': _cachedTwo});
-      final h = await _pump(tester, user: guestUser, store: store);
-      await _openSheet(tester);
-      await tester.tap(find.byKey(const Key('profile-logout')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-
-      await tester.tap(find.byKey(const Key('guest-logout-anyway')));
       await _settle(tester);
 
       expect(h.repo.signOutCalls, 1);
       expect(store.cleared, ['u1']);
     });
 
-    testWidgets('Secure account in the dialog navigates and does not log out', (
+    testWidgets('back returns to Home without a loading screen', (
       tester,
     ) async {
-      final h = await _pump(tester, user: guestUser);
-      await _openSheet(tester);
-      await tester.tap(find.byKey(const Key('profile-logout')));
+      await _pump(tester);
+      await _openProfile(tester);
+      await tester.tap(find.byType(BackButton));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
 
-      await tester.tap(find.byKey(const Key('guest-logout-secure')));
-      await _settle(tester);
-
-      expect(find.text('page:${AppRoutes.accountUpgrade}'), findsOneWidget);
-      expect(h.repo.signOutCalls, 0);
+      expect(find.byType(ProfileView), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Create Room'), findsOneWidget);
     });
   });
-
   testWidgets('works in Arabic at 2x text without overflow', (tester) async {
     await _pump(
       tester,

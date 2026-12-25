@@ -2408,4 +2408,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cupYourPlace => 'Your place';
+
+  @override
+  String get tabPlay => 'Play';
+
+  @override
+  String get tabCrew => 'Crew';
+
+  @override
+  String get homeOpenRoom => 'Open a room';
+
+  @override
+  String get homeEnterCode => 'Enter a code';
+
+  @override
+  String homeInviteTitle(String name) {
+    return 'New round with $name!';
+  }
+
+  @override
+  String get homeInviteBody => 'Catch or get caught?';
+
+  @override
+  String get homeInviteEnter => 'Enter';
+
+  @override
+  String homeCupLastDay(String name) {
+    return 'Last day of $name!';
+  }
+
+  @override
+  String homeCupSoon(String name) {
+    return '$name ends soon!';
+  }
+
+  @override
+  String get homeCupFirst => 'You are first! Hold your place';
+
+  @override
+  String homeCupPlace(int place) {
+    return 'You are in place $place';
+  }
+
+  @override
+  String homeChallengeGoal(String goal, String timeLeft) {
+    return '$goal, $timeLeft';
+  }
+
+  @override
+  String challengeLeftRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds to go!',
+      one: 'One round to go!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftGames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games to go!',
+      one: 'One game to go!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftCategories(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categories to go!',
+      one: 'One category to go!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftImpostors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count impostors to go!',
+      one: 'One impostor to go!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftPoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points to go!',
+      one: 'One point to go!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftPlayers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count players to go!',
+      one: 'One player to go!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String challengeLeftFriends(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends to go!',
+      one: 'One friend to go!',
+    );
+    return '$_temp0';
+  }
 }
