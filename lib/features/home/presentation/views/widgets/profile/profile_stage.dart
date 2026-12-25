@@ -1,15 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
-import 'package:guess_party/core/theme/app_theme.dart';
-import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/blue_stage.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/presentation/code_actions.dart';
 
 // The white ring is part of the 108, as in the drawing.
@@ -37,74 +34,50 @@ class ProfileStage extends StatelessWidget {
     final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
     final top = MediaQuery.paddingOf(context).top;
     final code = friendCode;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-
-    // White status bar icons on the blue, in both themes.
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.systemBars(Theme.of(context), onColour: true),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          // CSS 200deg: down and a little away from the start corner, so the
-          // light corner is the top start one in both directions.
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            transform: GradientRotation(rtl ? math.pi / 9 : -math.pi / 9),
-            stops: const [0, .6, 1],
-            colors: const [
-              AppColors.primaryLight,
-              AppColors.stageTalk,
-              Color(0xFF133A6B),
-            ],
-          ),
-          borderRadius: const BorderRadius.vertical(
-            bottom: Radius.circular(34),
-          ),
-        ),
-        child: Stack(
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    18,
-                    top + (canPop ? 44 : 22),
-                    18,
-                    14,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _AvatarButton(userInfo: userInfo, onTap: onEditAvatar),
-                      const SizedBox(height: 4),
-                      Text(
-                        userInfo.username,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              color: Colors.white,
-                              fontSize: 30,
-                              height: 1.35,
-                            ),
-                      ),
-                      if (code != null && code.isNotEmpty)
-                        _CodePill(code: code),
-                    ],
-                  ),
+    return BlueStage(
+      bottomRadius: 34,
+      child: Stack(
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  18,
+                  top + (canPop ? 44 : 22),
+                  18,
+                  14,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _AvatarButton(userInfo: userInfo, onTap: onEditAvatar),
+                    const SizedBox(height: 4),
+                    Text(
+                      userInfo.username,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: Colors.white,
+                            fontSize: 30,
+                            height: 1.35,
+                          ),
+                    ),
+                    if (code != null && code.isNotEmpty) _CodePill(code: code),
+                  ],
                 ),
               ),
             ),
-            if (canPop)
-              PositionedDirectional(
-                top: top + 4,
-                start: 4,
-                child: const BackButton(color: Colors.white),
-              ),
-          ],
-        ),
+          ),
+          if (canPop)
+            PositionedDirectional(
+              top: top + 4,
+              start: 4,
+              child: const BackButton(color: Colors.white),
+            ),
+        ],
       ),
     );
   }

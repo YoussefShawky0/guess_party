@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// One line of a settings card: an optional drawn icon, the title, and at the
 /// end a current [value] or a [trailing] widget such as a switch.
@@ -20,13 +21,12 @@ class SettingsRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
 
-  static const double _iconSize = 28;
-
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final feature = icon;
+    final actionOnly = value == null && trailing == null;
 
     return MergeSemantics(
       child: Semantics(
@@ -35,22 +35,32 @@ class SettingsRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
+            constraints: BoxConstraints(minHeight: actionOnly ? 48 : 52),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              padding: EdgeInsets.symmetric(
+                horizontal: actionOnly ? 2 : 4,
+                vertical: 6,
+              ),
               child: Row(
                 children: [
                   if (feature != null) ...[
-                    FeatureIcon(feature, size: _iconSize),
-                    const SizedBox(width: 12),
+                    FeatureIcon(feature, size: actionOnly ? 30 : 28),
+                    SizedBox(width: actionOnly ? 14 : 12),
                   ],
                   Expanded(
                     child: Text(
                       title,
-                      style: textTheme.labelLarge?.copyWith(
-                        fontSize: 16,
-                        color: colors.textPrimary,
-                      ),
+                      style: actionOnly
+                          ? softText(
+                              context,
+                              size: 17,
+                              weight: 600,
+                              color: colors.textPrimary,
+                            )
+                          : textTheme.labelLarge?.copyWith(
+                              fontSize: 16,
+                              color: colors.textPrimary,
+                            ),
                     ),
                   ),
                   if (value != null) ...[

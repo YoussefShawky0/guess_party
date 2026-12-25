@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/config/app_config.dart';
@@ -13,19 +14,19 @@ import 'package:guess_party/core/services/analytics_service.dart'
 import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/services/update_service.dart';
+import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/core/theme/theme_cubit.dart';
 import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
 import 'package:guess_party/features/home/presentation/views/widgets/settings/account_deletion_dialog.dart';
 import 'package:guess_party/features/home/presentation/views/widgets/settings/game_settings_group.dart';
 import 'package:guess_party/features/home/presentation/views/widgets/settings/how_to_play_dialog.dart';
-import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_account_card.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_footer.dart';
 import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_group.dart';
 import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_row.dart';
+import 'package:guess_party/features/home/presentation/views/widgets/settings/settings_stage.dart';
 import 'package:guess_party/features/home/presentation/views/widgets/settings/update_dialogs.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
-import 'package:guess_party/shared/design/page_header.dart';
-import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -112,54 +113,64 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   Widget build(BuildContext context) {
-    final session = _session;
-    return Scaffold(
-      backgroundColor: AppColors.of(context).background,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(
-              children: [
-                PageHeader(title: context.l10n.settings),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-                    children: [
-                      if (session != null) ...[
-                        SettingsAccountCard(
-                          session: session,
-                          avatarId: widget.avatarId,
-                          onSecure: () => unawaited(_secureAccount()),
-                        ),
-                        const SizedBox(height: 18),
-                      ],
-                      GameSettingsGroup(
-                        themeCubit: widget.themeCubit,
-                        localeCubit: widget.localeCubit,
+    final theme = Theme.of(context);
+    final page = AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.systemBars(theme),
+      child: Scaffold(
+        backgroundColor: theme.brightness == Brightness.dark
+            ? AppColors.of(context).background
+            : AppColors.settingsBackgroundLight,
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SettingsStage(
+                session: _session,
+                avatarId: widget.avatarId,
+                onSecure: () => unawaited(_secureAccount()),
+              ),
+              SafeArea(
+                top: false,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 600),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          GameSettingsGroup(
+                            themeCubit: widget.themeCubit,
+                            localeCubit: widget.localeCubit,
+                          ),
+                          const SizedBox(height: 18),
+                          _buildMoreGroup(),
+                          const SizedBox(height: 4),
+                          SettingsFooter(
+                            version: _appVersion,
+                            onDeveloper: () => _open(_developerUri),
+                            onDelete: () => confirmAccountDeletion(
+                              context: context,
+                              deleteAccount:
+                                  widget.homeRepository.deleteAccount,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 18),
-                      _buildMoreGroup(),
-                      const SizedBox(height: 16),
-                      _DeleteAccountButton(
-                        onPressed: () => confirmAccountDeletion(
-                          context: context,
-                          deleteAccount: widget.homeRepository.deleteAccount,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      _Footer(
-                        version: _appVersion,
-                        onDeveloper: () => _open(_developerUri),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+    return Theme(
+      data: MediaQuery.disableAnimationsOf(context)
+          ? theme.copyWith(splashFactory: NoSplash.splashFactory)
+          : theme,
+      child: page,
     );
   }
 
@@ -172,7 +183,6 @@ class _SettingsViewState extends State<SettingsView> {
         final store = snapshot.data ?? widget.storeService.current;
 
         return SettingsGroup(
-          title: l10n.settingsMoreGroup,
           rows: [
             SettingsRow(
               title: l10n.howToPlay,
@@ -212,71 +222,6 @@ class _SettingsViewState extends State<SettingsView> {
           ],
         );
       },
-    );
-  }
-}
-
-/// Version and developer: two quiet lines under everything else.
-class _Footer extends StatelessWidget {
-  const _Footer({required this.version, required this.onDeveloper});
-
-  final String version;
-  final VoidCallback onDeveloper;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Column(
-      children: [
-        Text(
-          '${l10n.appVersion} $version',
-          textAlign: TextAlign.center,
-          style: softText(context),
-        ),
-        InkWell(
-          key: const Key('settings-developer'),
-          borderRadius: BorderRadius.circular(12),
-          onTap: onDeveloper,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44, minWidth: 88),
-            child: Center(
-              child: Text(
-                '${l10n.developer}: Youssef Shawky',
-                textAlign: TextAlign.center,
-                style: softText(context),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A quiet red text at the bottom: the risky action is never a loud button.
-class _DeleteAccountButton extends StatelessWidget {
-  const _DeleteAccountButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    // Red that reads on both backgrounds: lighter on dark, deeper on light.
-    final red = dark ? AppColors.imposterCardIcon : AppColors.errorDark;
-
-    return Center(
-      child: TextButton(
-        key: const Key('settings-delete-account'),
-        onPressed: onPressed,
-        style: TextButton.styleFrom(minimumSize: const Size(88, 48)),
-        child: Text(
-          context.l10n.deleteAccount,
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(fontSize: 15, color: red),
-        ),
-      ),
     );
   }
 }
