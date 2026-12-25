@@ -138,6 +138,13 @@ class AppColors {
   static const Color stageHidden = Color(0xFF334155);
   static const Color stageRing = Color(0xFFBDE8F5);
 
+  // The talk-table scene: drawn the same in both themes.
+  static const Color sceneInk = Color(0xFF0B1622);
+  static const Color sceneLampLight = Color(0xFFFFF3C4);
+  static const Color sceneShade = Color(0x2B000000);
+  // Red enough to read on the lamp light, where the ring's gold would not.
+  static const Color sceneUrgent = Color(0xFFB91C1C);
+
   static const Color settingsBackgroundLight = Color(0xFFF4F7FC);
   static const Color settingsTileOffLight = Color(0xFFE3EAF4);
   static const Color settingsDividerLight = Color(0xFFD5DEEB);
