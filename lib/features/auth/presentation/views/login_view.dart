@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:guess_party/l10n/l10n.dart';
-
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/router/app_routes.dart';
-import '../../../../core/utils/validators.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
-import '../../../../shared/widgets/error_snackbar.dart';
-import '../cubit/auth_cubit.dart';
-import '../cubit/auth_state.dart';
-import 'widgets/login_header.dart';
+import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:guess_party/features/auth/presentation/cubit/auth_state.dart';
+import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/design/page_header.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
+import 'package:guess_party/shared/widgets/error_snackbar.dart';
 
-enum _AuthFormMode { signIn, signUp, legacy }
+import 'widgets/auth_text_action.dart';
+import 'widgets/login_fields.dart';
+import 'widgets/password_reset_dialog.dart';
 
+/// Email sign-in, sign-up and the legacy username sign-in, one page with
+/// three modes. Opens from "I have an account".
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
@@ -22,21 +25,21 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  final _emailOrUsernameController = TextEditingController();
+  final _identifierController = TextEditingController();
   final _displayNameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  _AuthFormMode _mode = _AuthFormMode.signIn;
+  LoginMode _mode = LoginMode.signIn;
 
   @override
   void dispose() {
-    _emailOrUsernameController.dispose();
+    _identifierController.dispose();
     _displayNameController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
-  void _setMode(_AuthFormMode mode) {
+  void _setMode(LoginMode mode) {
     setState(() {
       _mode = mode;
       _formKey.currentState?.reset();
@@ -46,251 +49,161 @@ class _LoginViewState extends State<LoginView> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     final cubit = context.read<AuthCubit>();
-    final identifier = _emailOrUsernameController.text.trim();
+    final identifier = _identifierController.text.trim();
     final password = _passwordController.text;
     switch (_mode) {
-      case _AuthFormMode.signIn:
+      case LoginMode.signIn:
         cubit.signInWithPassword(identifier, password);
-      case _AuthFormMode.signUp:
+      case LoginMode.signUp:
         cubit.signUp(identifier, _displayNameController.text.trim(), password);
-      case _AuthFormMode.legacy:
+      case LoginMode.legacy:
         cubit.signInLegacyWithPassword(identifier, password);
     }
   }
 
-  Future<void> _showPasswordResetDialog() async {
-    final controller = TextEditingController();
-    final email = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.resetPassword),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          decoration: InputDecoration(labelText: dialogContext.l10n.email),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(dialogContext.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () {
-              final value = controller.text.trim();
-              if (Validators.email(value) == null) {
-                Navigator.of(dialogContext).pop(value);
-              }
-            },
-            child: Text(dialogContext.l10n.sendLink),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
+  Future<void> _resetPassword() async {
+    final email = await showPasswordResetDialog(context);
     if (!mounted || email == null) return;
     context.read<AuthCubit>().requestPasswordReset(email);
   }
 
+  void _back() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.auth);
+    }
+  }
+
+  void _onState(BuildContext context, AuthState state) {
+    if (state is AuthSuccess) {
+      context.go(AppRoutes.home);
+    } else if (state is AuthError) {
+      ErrorSnackBar.show(
+        context,
+        localizedErrorMessage(context.l10n, state.code),
+      );
+    } else if (state is AuthMessage) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(localizedErrorMessage(context.l10n, state.code)),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isTablet = size.width > 600;
-    final isSignUp = _mode == _AuthFormMode.signUp;
-    final isLegacy = _mode == _AuthFormMode.legacy;
+    final l10n = context.l10n;
+    final isSignUp = _mode == LoginMode.signUp;
+    final isLegacy = _mode == LoginMode.legacy;
+    final title = isSignUp
+        ? l10n.createAccount
+        : isLegacy
+        ? l10n.legacyAccount
+        : l10n.welcomeBack;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
-        ),
-      ),
-      body: BlocConsumer<AuthCubit, AuthState>(
-        listener: (context, state) {
-          if (state is AuthSuccess) {
-            context.go(AppRoutes.home);
-          } else if (state is AuthError) {
-            ErrorSnackBar.show(
-              context,
-              localizedErrorMessage(context.l10n, state.code),
-            );
-          } else if (state is AuthMessage) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(
-                  content: Text(
-                    localizedErrorMessage(context.l10n, state.code),
-                  ),
+      body: SafeArea(
+        child: BlocConsumer<AuthCubit, AuthState>(
+          listener: _onState,
+          builder: (context, state) {
+            final loading = state is AuthLoading;
+            return Column(
+              children: [
+                PageHeader(
+                  key: const Key('login-header-title'),
+                  title: title,
+                  onBack: _back,
                 ),
-              );
-          }
-        },
-        builder: (context, state) => SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: isTablet ? size.width * 0.2 : 24,
-                vertical: 24,
-              ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LoginHeader(
-                      title: isSignUp
-                          ? context.l10n.createAccount
-                          : isLegacy
-                          ? context.l10n.legacyAccount
-                          : context.l10n.welcomeBack,
-                      description: isLegacy
-                          ? context.l10n.legacyAccountHelp
-                          : null,
+                Expanded(
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      18,
+                      12,
+                      18,
+                      24,
                     ),
-                    SizedBox(height: isTablet ? 40 : 32),
-                    if (isSignUp) ...[
-                      _AuthTextField(
-                        controller: _displayNameController,
-                        label: context.l10n.displayName,
-                        icon: Icons.badge_outlined,
-                        validator: Validators.username,
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    _AuthTextField(
-                      controller: _emailOrUsernameController,
-                      label: isLegacy
-                          ? context.l10n.legacyUsername
-                          : context.l10n.email,
-                      icon: isLegacy
-                          ? Icons.person_outline
-                          : Icons.email_outlined,
-                      keyboardType: isLegacy
-                          ? TextInputType.text
-                          : TextInputType.emailAddress,
-                      autofillHints: isLegacy
-                          ? const [AutofillHints.username]
-                          : const [AutofillHints.email],
-                      validator: isLegacy
-                          ? Validators.username
-                          : Validators.email,
-                    ),
-                    const SizedBox(height: 16),
-                    _AuthTextField(
-                      controller: _passwordController,
-                      label: context.l10n.password,
-                      icon: Icons.lock_outline,
-                      obscureText: true,
-                      autofillHints: [
-                        isSignUp
-                            ? AutofillHints.newPassword
-                            : AutofillHints.password,
-                      ],
-                      validator: Validators.password,
-                    ),
-                    if (_mode == _AuthFormMode.signIn)
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton(
-                          onPressed: state is AuthLoading
-                              ? null
-                              : _showPasswordResetDialog,
-                          child: Text(context.l10n.forgotPassword),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 600),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (isLegacy) ...[
+                                Text(
+                                  l10n.legacyAccountHelp,
+                                  textAlign: TextAlign.center,
+                                  style: softText(context, size: 13),
+                                ),
+                                const SizedBox(height: 16),
+                              ],
+                              LoginFields(
+                                mode: _mode,
+                                enabled: !loading,
+                                nameController: _displayNameController,
+                                identifierController: _identifierController,
+                                passwordController: _passwordController,
+                                onSubmitted: _submit,
+                              ),
+                              if (_mode == LoginMode.signIn)
+                                AuthTextAction(
+                                  label: l10n.forgotPassword,
+                                  onPressed: loading ? null : _resetPassword,
+                                ),
+                              const SizedBox(height: 16),
+                              GameButton(
+                                label: isSignUp
+                                    ? l10n.createAccount
+                                    : isLegacy
+                                    ? l10n.legacyLogin
+                                    : l10n.login,
+                                isLoading: loading,
+                                onPressed: _submit,
+                              ),
+                              const SizedBox(height: 8),
+                              AuthTextAction(
+                                label: isSignUp
+                                    ? l10n.alreadyHaveAccount
+                                    : l10n.createVerifiedAccount,
+                                onPressed: loading
+                                    ? null
+                                    : () => _setMode(
+                                        isSignUp
+                                            ? LoginMode.signIn
+                                            : LoginMode.signUp,
+                                      ),
+                              ),
+                              AuthTextAction(
+                                label: isLegacy
+                                    ? l10n.backToEmailLogin
+                                    : l10n.useLegacyAccount,
+                                onPressed: loading
+                                    ? null
+                                    : () => _setMode(
+                                        isLegacy
+                                            ? LoginMode.signIn
+                                            : LoginMode.legacy,
+                                      ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: state is AuthLoading ? null : _submit,
-                      child: state is AuthLoading
-                          ? const SizedBox.square(
-                              dimension: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(
-                              isSignUp
-                                  ? context.l10n.createAccount
-                                  : isLegacy
-                                  ? context.l10n.legacyLogin
-                                  : context.l10n.login,
-                            ),
                     ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: state is AuthLoading
-                          ? null
-                          : () => _setMode(
-                              isSignUp
-                                  ? _AuthFormMode.signIn
-                                  : _AuthFormMode.signUp,
-                            ),
-                      child: Text(
-                        isSignUp
-                            ? context.l10n.alreadyHaveAccount
-                            : context.l10n.createVerifiedAccount,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: state is AuthLoading
-                          ? null
-                          : () => _setMode(
-                              isLegacy
-                                  ? _AuthFormMode.signIn
-                                  : _AuthFormMode.legacy,
-                            ),
-                      child: Text(
-                        isLegacy
-                            ? context.l10n.backToEmailLogin
-                            : context.l10n.useLegacyAccount,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
-}
-
-class _AuthTextField extends StatelessWidget {
-  const _AuthTextField({
-    required this.controller,
-    required this.label,
-    required this.icon,
-    required this.validator,
-    this.obscureText = false,
-    this.keyboardType,
-    this.autofillHints,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final IconData icon;
-  final FormFieldValidator<String> validator;
-  final bool obscureText;
-  final TextInputType? keyboardType;
-  final Iterable<String>? autofillHints;
-
-  @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: controller,
-    obscureText: obscureText,
-    keyboardType: keyboardType,
-    autofillHints: autofillHints,
-    validator: validator,
-    decoration: InputDecoration(
-      labelText: label,
-      prefixIcon: Icon(icon),
-      filled: true,
-      fillColor: AppColors.of(context).surface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-    ),
-  );
 }

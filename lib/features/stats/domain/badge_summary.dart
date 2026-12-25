@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:guess_party/features/stats/domain/badges.dart';
 import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 
-/// The few numbers Home shows (trophy chip, guest banner, profile sheet).
+/// The few numbers Home shows (the Me page).
 ///
 /// Read-only: computing it never marks badges as seen, so the Game Over
 /// "new badge" moment stays intact.
@@ -62,10 +62,4 @@ abstract class BadgeSummaryStore {
   Future<BadgeSummary?> read(String userId);
   Future<void> write(String userId, BadgeSummary summary);
   Future<void> clear(String userId);
-}
-
-/// Remembers that a user dismissed the "secure your account" banner.
-abstract class GuestBannerStore {
-  Future<bool> isDismissed(String userId);
-  Future<void> dismiss(String userId);
 }

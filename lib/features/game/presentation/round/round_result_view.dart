@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -117,25 +118,34 @@ class _Verdict extends StatelessWidget {
     return Column(
       children: [
         if (imposter != null) ...[
-          Container(
-            key: const Key('result-imposter-ring'),
-            padding: const EdgeInsets.all(6),
-            // Red: caught. Green: got away. The thin white line keeps the ring
-            // visible on a wave of its own colour. The words say it too.
-            decoration: BoxDecoration(
-              color: caught ? AppColors.error : AppColors.success,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
-            ),
-            child: PlayerAvatar(
-              key: const Key('result-imposter-face'),
-              name: imposter.username,
-              size: 112,
-              avatarId: AvatarCatalog.resolve(
-                imposter.avatarId,
-                seed: imposter.userId,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // Red crew figure: the imposter. Blue one: the group.
+              _Mood(caught ? 'imposter_panic' : 'imposter_calm'),
+              Container(
+                key: const Key('result-imposter-ring'),
+                padding: const EdgeInsets.all(6),
+                // Red: caught. Green: got away. The thin white line keeps the ring
+                // visible on a wave of its own colour. The words say it too.
+                decoration: BoxDecoration(
+                  color: caught ? AppColors.error : AppColors.success,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: PlayerAvatar(
+                  key: const Key('result-imposter-face'),
+                  name: imposter.username,
+                  size: 112,
+                  avatarId: AvatarCatalog.resolve(
+                    imposter.avatarId,
+                    seed: imposter.userId,
+                  ),
+                ),
               ),
-            ),
+              _Mood(caught ? 'tall_calm' : 'tall_shock'),
+            ],
           ),
           SizedBox(height: spacing.md),
         ],
@@ -155,7 +165,7 @@ class _Verdict extends StatelessWidget {
           Text(
             l10n.roundImposterVotes(imposterVotes, totalVotes),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white),
+            style: softText(context, size: 14, color: Colors.white),
           ),
         ],
         SizedBox(height: spacing.md),
@@ -182,6 +192,22 @@ class _Verdict extends StatelessWidget {
   }
 }
 
+/// A small crew figure beside the imposter's face. Decoration only.
+class _Mood extends StatelessWidget {
+  const _Mood(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Flexible(
+    child: Image.asset(
+      'assets/images/crew/$name.png',
+      height: 96,
+      excludeFromSemantics: true,
+    ),
+  );
+}
+
 class _Ranking extends StatelessWidget {
   const _Ranking({
     required this.round,
@@ -205,18 +231,29 @@ class _Ranking extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.roundRanking,
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(color: colors.textPrimary),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: spacing.md,
+          children: [
+            Text(
+              l10n.roundRanking,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(color: colors.textPrimary),
+            ),
+            Text(
+              l10n.roundAfterRounds(round.roundNumber, totalRounds),
+              style: softText(context, size: 14, color: colors.textSecondary),
+            ),
+          ],
         ),
-        Text(
-          l10n.roundAfterRounds(round.roundNumber, totalRounds),
-          style: TextStyle(color: colors.textSecondary),
-        ),
-        SizedBox(height: spacing.md),
-        for (final entry in rankGameOverPlayers(players, playerScores)) ...[
+        SizedBox(height: spacing.sm),
+        for (final (index, entry) in rankGameOverPlayers(
+          players,
+          playerScores,
+        ).indexed) ...[
+          if (index > 0) Divider(height: 1, color: colors.cardBorder),
           _RankRow(
             place: entry.place,
             player: entry.player,
@@ -224,7 +261,6 @@ class _Ranking extends StatelessWidget {
             gain: gains[entry.player.id] ?? 0,
             votes: votes[entry.player.id] ?? 0,
           ),
-          SizedBox(height: spacing.sm),
         ],
       ],
     );
@@ -254,16 +290,11 @@ class _RankRow extends StatelessWidget {
     final tokens = GameTokens.of(context);
     final colors = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: tokens.spacing.md,
-        vertical: tokens.spacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: colors.cardBg,
-        borderRadius: BorderRadius.circular(tokens.radius.md),
-        border: Border.all(color: colors.cardBorder),
-      ),
+    final gold = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.rewardGold
+        : AppColors.warningDark;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: tokens.spacing.md),
       child: Row(
         children: [
           SizedBox(
@@ -272,7 +303,9 @@ class _RankRow extends StatelessWidget {
               '$place',
               key: Key('rank-${player.id}'),
               textAlign: TextAlign.center,
-              style: textTheme.titleLarge?.copyWith(color: colors.textPrimary),
+              style: textTheme.titleLarge?.copyWith(
+                color: place == 1 ? gold : colors.textSecondary,
+              ),
             ),
           ),
           SizedBox(width: tokens.spacing.sm),
@@ -302,7 +335,11 @@ class _RankRow extends StatelessWidget {
                   Text(
                     l10n.voteCountPlural(votes),
                     key: Key('votes-${player.id}'),
-                    style: TextStyle(color: colors.textSecondary, fontSize: 12),
+                    style: softText(
+                      context,
+                      size: 12,
+                      color: colors.textSecondary,
+                    ),
                   ),
               ],
             ),

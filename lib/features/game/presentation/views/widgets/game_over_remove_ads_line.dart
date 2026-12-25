@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/l10n/l10n.dart';
@@ -72,12 +73,15 @@ class _GameOverRemoveAdsLineState extends State<GameOverRemoveAdsLine> {
                         Flexible(
                           child: Text(
                             context.l10n.removeAdsLine,
-                            style: TextStyle(
-                              color: colors.textSecondary,
-                              fontSize: 14,
-                              decoration: TextDecoration.underline,
-                              decorationColor: colors.textSecondary,
-                            ),
+                            style:
+                                softText(
+                                  context,
+                                  size: 14,
+                                  color: colors.textSecondary,
+                                ).copyWith(
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: colors.textSecondary,
+                                ),
                           ),
                         ),
                       ],

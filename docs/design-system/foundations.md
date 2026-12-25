@@ -2,11 +2,12 @@
 
 ## Typography
 
-- Heading and button text use **Baloo Bhaijaan 2** (`BalooBhaijaan2`, variable
-  font, weights 700 and 800).
-- It is applied only through `textTheme` slots in `app_theme.dart`:
+- All text uses **Baloo Bhaijaan 2** (`BalooBhaijaan2`, variable font): 700 and
+  800 for headings and buttons, normal weight for body text.
+- `fontFamily` is set once in `app_theme.dart`. The heavy weights sit on these
+  slots:
   `displayLarge/Medium/Small`, `headlineLarge/Medium/Small`, `titleLarge`,
-  `labelLarge`. Body styles keep the default font.
+  `labelLarge`. Soft second lines use `softText`.
 - Use `Theme.of(context).textTheme.headlineMedium` etc. Do not set
   `fontFamily` by hand.
 

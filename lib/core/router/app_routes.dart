@@ -11,13 +11,13 @@ class AppRoutes {
   static const String resetPassword = '/reset-password';
   static const String accountUpgrade = '/account-upgrade';
   static const String home = '/home';
+  static const String profile = '/profile';
+  static const String arena = '/arena';
   static const String settings = '/settings';
   static const String createRoom = '/create-room';
   static const String joinRoom = '/join-room';
   static const String stats = '/stats';
   static const String friends = '/friends';
-  static const String challenges = '/challenges';
-  static const String cups = '/cups';
   static const String store = '/store';
 
   // ── Route templates (GoRouter path: definitions — keep :roomId syntax) ──

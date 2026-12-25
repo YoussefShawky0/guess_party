@@ -144,7 +144,7 @@ void main() {
         find.byKey(const Key('waiting-room-invite-friends')),
         findsOneWidget,
       );
-      expect(find.text('Invite friends'), findsOneWidget);
+      expect(find.text('Invite a friend'), findsOneWidget);
     });
 
     testWidgets('never shows in a Shared-Device room', (tester) async {
@@ -313,7 +313,7 @@ void main() {
           players: [_member(1), _member(2), _member(3)],
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('Layla'), findsNothing);
     });
@@ -406,7 +406,7 @@ void main() {
       initial: _loaded(invited: const {'u4'}),
     );
     await _pump(tester, invite: invite, locale: const Locale('ar'));
-    expect(find.text('اعزم أصحابك'), findsOneWidget);
+    expect(find.text('ادعي صاحب'), findsOneWidget);
     await _openSheet(tester);
 
     expect(find.text('اعزم'), findsOneWidget);

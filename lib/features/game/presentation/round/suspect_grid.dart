@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/dashed_outline.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 
 /// Faces to choose a suspect from. Shows no vote counts: they are secret until
@@ -149,17 +151,19 @@ class _OwnSeat extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = GameTokens.of(context);
     final colors = AppColors.of(context);
-    return Container(
-      alignment: Alignment.center,
-      padding: EdgeInsets.all(tokens.spacing.md),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(tokens.radius.md),
-        border: Border.all(color: colors.cardBorder.withValues(alpha: 0.6)),
+    return CustomPaint(
+      painter: DashedOutline(
+        color: colors.cardBorder,
+        radius: tokens.radius.md,
       ),
-      child: Text(
-        context.l10n.cannotVoteForSelf,
-        textAlign: TextAlign.center,
-        style: TextStyle(color: colors.textSecondary, fontSize: 14),
+      child: Container(
+        alignment: Alignment.center,
+        padding: EdgeInsets.all(tokens.spacing.md),
+        child: Text(
+          context.l10n.cannotVoteForSelf,
+          textAlign: TextAlign.center,
+          style: softText(context, size: 14, color: colors.textSecondary),
+        ),
       ),
     );
   }

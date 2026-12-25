@@ -8,16 +8,34 @@
   height is a minimum, so the label wraps and the button grows with the text
   scale. Calls `GameFeedback.tapHaptic()` on tap. Has a focus ring and a
   button semantics role.
-- **`GameChip`**: pill with icon and label (profile, trophy count). Give it a
-  `semanticLabel` when the label is missing or unclear.
-- **`GameIconButton`**: round 44 px icon button. `tooltip` is required and is
-  also the semantic label.
+- **`PageHeader`**: title row of a pushed page: round back button (40 px, tap
+  area 44), centred title, optional `trailing`. `onBack` replaces the pop.
+- **`TabTitle`**: the big title at the start of a tab page. It scrolls away.
+- **`FeatureIcon`**: the drawn icons, one per feature. They replace emoji and
+  icon fonts. Drawings are in `tool/art/icons.js`; `tool/art/export.py` makes
+  the PNGs.
+- **`softText`**: style of second lines and captions.
+- **`HomeTabBar`**: four equal targets with drawn 28 px icons, the player's
+  avatar on Me, and game-font labels. A pill and a stronger label mark the
+  selected tab. Crew shows the count of incoming friend requests. Me shows a
+  gold dot when the account can be secured and the player has played a game.
+  Screen readers hear the tab name, position, selection and badge information.
 - **`PlayerAvatar`**: initial in a circle, color picked from a fixed palette by
   a stable hash of the name. `showDot` adds the warning dot.
 - **`AnimatedGameBackground`**: faint drifting glyphs behind a screen. One
   30 s `AmbientLoop` drives a `CustomPainter`; glyphs are laid out once.
 - **`AmbientLoop`**: one repeating controller for a decorative backdrop. It gives the builder the animation for a painter's `repaint:`. One still frame with reduce motion. It stops when the ticker mode is off, when the app is not resumed, and after 60 s without a pointer inside it. Any pointer resumes it.
 - **`WaveBackdrop`**: a slow wavy gradient in the colours of one avatar (`WavePalette.from`). The waves keep the avatar's hue and the dark side leans to navy, so pink never turns red. White text keeps contrast 4.5:1 on every pixel, and the avatar stays brighter than the backdrop. 12 s loop made of whole cycles, so it has no jump. Built on `AmbientLoop`.
+- **`CrewScene`**: the Home picture, 360 x 372 design units. The crew sits
+  round a table with word cards and the red imposter holds a "?" card. The
+  art scales up to 600 px wide and can shrink further with `maxHeight`, with
+  a full-width backdrop. Pass the status bar height as `topInset` and put
+  settings in `trailing` at the top end. The title (`homeTitle`) is on the
+  table. One short act plays every 7 to 10 s. Tapping a character makes it
+  react. Reduce motion keeps the scene still and taps change the pose. It
+  pauses when the app is in the background, when `TickerMode` is off and after
+  60 s without a pointer. Screen readers get one label for the scene.
+  The artwork in `assets/images/crew/` comes from `tool/art/export.py`.
 - **`FlipCard`**: turns a card over in 3D (Y axis, 650 ms) from `front` to
   `back` when `isFlipped` becomes true; tapping the face-down card calls
   `onTap`. Only front → back animates; going back is instant so a secret on
@@ -25,7 +43,7 @@
   (the role reveal keys it by player id). Reduce motion swaps faces with no
   turn.
 - **`showAvatarPicker`**: sections Free, Disguises, Animals; `canUse` (default free only) decides what is pickable, locked avatars stay visible with a lock badge and return `AvatarPickerLocked(id)` (the tapped avatar). `trialId` marks the one avatar that is usable only through a running trial: a small "24h" badge (clock icon + text, spoken label), no lock.
-- **`StoreProductCard`**, **`StoreProductAction`** and **`GameOverRemoveAdsLine`**: a product with its avatars and price/Owned/Pending state (only the Party Pass is primary), the price/Owned/Pending part on its own (shared with the locked-avatar sheet), and the small dismissible Game Over line.
+- **`StoreBundleCard`**, **`StoreProductRow`**, **`StoreProductAction`** and **`GameOverRemoveAdsLine`**: the purple Party pack card (gold price button), a flat store row (face or icon, name, one line, `SmallGameButton`), the price/Owned/Pending part on its own (shared with the locked-avatar sheet), and the small dismissible Game Over line. See `screens/store.md`.
 - **`showLockedAvatarSheet`** / **`LockedAvatarSheet`**: opened by the caller after the picker closed. The avatar large, its pack, the 12 avatars, Buy with the store's own price (primary), then, for the profile only and only when `AvatarTrialService.canOffer`, "Watch one ad to use this avatar for 24 hours" (secondary, with a video icon, so it is plainly an ad), then "See the store" as a text button. Messages (failed purchase, no ad) sit inside the sheet with an icon, never a snack bar. Pops `LockedAvatarOutcome.usable` after a purchase or an earned trial, `openStore`, or null. No countdown, no pre-selection; a seat on the Shared-Device screen passes no trial service.
 
 ## Round widgets

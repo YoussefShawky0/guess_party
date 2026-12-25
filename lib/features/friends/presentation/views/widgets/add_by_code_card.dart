@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
-import 'package:guess_party/shared/widgets/error_snackbar.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// Text field and button to add someone by friend code. The text stays when
 /// the request fails and is cleared when it works.
@@ -20,6 +19,8 @@ class AddByCodeCard extends StatefulWidget {
 
 class _AddByCodeCardState extends State<AddByCodeCard> {
   final _controller = TextEditingController();
+  String? _message;
+  bool _failed = false;
 
   @override
   void dispose() {
@@ -32,93 +33,140 @@ class _AddByCodeCardState extends State<AddByCodeCard> {
     final code = _controller.text.trim();
     if (code.isEmpty || cubit.state.isAddingByCode) return;
 
+    setState(() => _message = null);
     final result = await cubit.addByCode(code);
     if (!mounted) return;
 
     final l10n = context.l10n;
-    result.fold(
-      (failure) => _showError(localizedErrorMessage(l10n, failure.code)),
-      (outcome) {
-        _controller.clear();
-        ErrorSnackBar.showSuccess(
-          context,
-          outcome == FriendRequestOutcome.accepted
+    setState(() {
+      result.fold(
+        (failure) {
+          _failed = true;
+          _message = localizedErrorMessage(l10n, failure.code);
+        },
+        (outcome) {
+          _controller.clear();
+          _failed = false;
+          _message = outcome == FriendRequestOutcome.accepted
               ? l10n.friendRequestAcceptedNotice
-              : l10n.friendRequestSentNotice,
-        );
-      },
-    );
+              : l10n.friendRequestSentNotice;
+        },
+      );
+    });
   }
-
-  void _showError(String message) => ErrorSnackBar.show(context, message);
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = AppColors.of(context);
-    final tokens = GameTokens.of(context);
+    final theme = Theme.of(context);
     final adding = context.select<FriendsCubit, bool>(
       (c) => c.state.isAddingByCode,
     );
+    final shape = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide.none,
+    );
 
-    return Container(
+    return Column(
       key: const Key('add-by-code-card'),
-      padding: EdgeInsetsDirectional.all(tokens.spacing.lg),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(tokens.radius.md),
-        border: Border.all(color: colors.cardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.friendsAddByCodeTitle,
-            style: TextStyle(
-              color: colors.textPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: tokens.spacing.md),
-          // A code is Latin letters and digits: always left-to-right.
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: TextField(
-              key: const Key('add-by-code-field'),
-              controller: _controller,
-              enabled: !adding,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.done,
-              autocorrect: false,
-              enableSuggestions: false,
-              maxLength: 16,
-              onSubmitted: (_) => _submit(),
-              style: TextStyle(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 2, bottom: 9),
+          child: Semantics(
+            header: true,
+            child: Text(
+              l10n.friendsAddByCodeTitle,
+              style: theme.textTheme.titleLarge!.copyWith(
                 color: colors.textPrimary,
-                fontSize: 18,
-                letterSpacing: 2,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.friendCodeFieldLabel,
-                hintText: 'XXXX-XXXX',
-                counterText: '',
+                fontSize: 17,
               ),
             ),
           ),
-          SizedBox(height: tokens.spacing.md),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _controller,
-            builder: (context, value, _) => GameButton(
-              key: const Key('add-by-code-button'),
-              label: l10n.friendAddButton,
-              size: GameButtonSize.md,
-              isLoading: adding,
-              onPressed: value.text.trim().isEmpty ? null : _submit,
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                label: l10n.friendCodeFieldLabel,
+                child: TextField(
+                  key: const Key('add-by-code-field'),
+                  controller: _controller,
+                  textDirection: TextDirection.ltr,
+                  textAlign: Directionality.of(context) == TextDirection.rtl
+                      ? TextAlign.right
+                      : TextAlign.left,
+                  enabled: !adding,
+                  textCapitalization: TextCapitalization.characters,
+                  textInputAction: TextInputAction.done,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  maxLength: 16,
+                  onSubmitted: (_) => _submit(),
+                  style: theme.textTheme.titleLarge!.copyWith(
+                    color: colors.textPrimary,
+                    fontSize: 16,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: l10n.friendCodeFieldLabel,
+                    hintTextDirection: Directionality.of(context),
+                    hintStyle: softText(context, size: 16),
+                    counterText: '',
+                    filled: true,
+                    fillColor: colors.surface,
+                    border: shape,
+                    enabledBorder: shape,
+                    disabledBorder: shape,
+                    focusedBorder: shape.copyWith(
+                      borderSide: const BorderSide(
+                        color: AppColors.primaryLight,
+                      ),
+                    ),
+                    contentPadding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    constraints: const BoxConstraints(minHeight: 52),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 9),
+            SizedBox(
+              width: 88,
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _controller,
+                builder: (context, value, _) => GameButton(
+                  key: const Key('add-by-code-button'),
+                  label: l10n.friendAddButton,
+                  size: GameButtonSize.md,
+                  variant: GameButtonVariant.secondary,
+                  isLoading: adding,
+                  onPressed: value.text.trim().isEmpty ? null : _submit,
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (_message case final message?)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 6, start: 2),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                message,
+                style: softText(
+                  context,
+                  size: 13,
+                  color: _failed
+                      ? Theme.of(context).colorScheme.error
+                      : colors.textPrimary,
+                ),
+              ),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }

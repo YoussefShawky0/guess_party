@@ -8,6 +8,7 @@ import 'package:guess_party/features/cups/domain/entities/cup_summary.dart';
 import 'package:guess_party/features/cups/presentation/cubit/room_cup_cubit.dart';
 import 'package:guess_party/features/cups/presentation/views/widgets/cup_card.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 /// Opens the picker of the cup a waiting room plays for (host only).
@@ -83,17 +84,13 @@ class _CupPickerSheetState extends State<CupPickerSheet> {
           children: [
             Text(
               l10n.cupPickerTitle,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(
                 color: colors.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontSize: 19,
               ),
             ),
             SizedBox(height: tokens.spacing.xs),
-            Text(
-              l10n.cupPickerHelp,
-              style: TextStyle(color: colors.textMuted, fontSize: 14),
-            ),
+            Text(l10n.cupPickerHelp, style: softText(context, size: 13)),
             SizedBox(height: tokens.spacing.md),
             if (_error != null)
               Padding(
@@ -103,10 +100,10 @@ class _CupPickerSheetState extends State<CupPickerSheet> {
                   child: Text(
                     localizedErrorMessage(l10n, _error!),
                     key: const Key('cup-picker-action-error'),
-                    style: const TextStyle(
-                      color: AppColors.error,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                    style: softText(
+                      context,
+                      size: 13,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ),
@@ -136,7 +133,10 @@ class _CupPickerSheetState extends State<CupPickerSheet> {
               localizedErrorMessage(l10n, state.choicesError!),
               key: const Key('cup-picker-error'),
               textAlign: TextAlign.center,
-              style: TextStyle(color: colors.textPrimary, fontSize: 16),
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                color: colors.textPrimary,
+                fontSize: 16,
+              ),
             ),
             const SizedBox(height: 16),
             GameButton(
@@ -207,27 +207,34 @@ class _Option extends StatelessWidget {
     final colors = AppColors.of(context);
     return Semantics(
       selected: selected,
-      child: ListTile(
-        key: optionKey,
-        minTileHeight: 56,
-        enabled: enabled,
-        onTap: onTap,
-        contentPadding: EdgeInsets.zero,
-        title: Text(
-          title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: colors.textPrimary,
-            fontWeight: FontWeight.w600,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: colors.cardBorder.withValues(alpha: .5)),
           ),
         ),
-        subtitle: subtitle == null
-            ? null
-            : Text(subtitle!, style: TextStyle(color: colors.textSecondary)),
-        trailing: selected
-            ? const Icon(Icons.check_circle, color: AppColors.success)
-            : null,
+        child: ListTile(
+          key: optionKey,
+          minTileHeight: 56,
+          enabled: enabled,
+          onTap: onTap,
+          contentPadding: EdgeInsets.zero,
+          title: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleLarge!.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          subtitle: subtitle == null
+              ? null
+              : Text(subtitle!, style: softText(context, size: 13)),
+          trailing: selected
+              ? const Icon(Icons.check_circle, color: AppColors.success)
+              : null,
+        ),
       ),
     );
   }

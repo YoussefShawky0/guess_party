@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/router/app_routes.dart';
+import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/domain/entities/friends_overview.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
@@ -19,6 +20,7 @@ Future<void> _pump(
   bool isGuest = false,
   Locale locale = const Locale('en'),
   double textScale = 1,
+  ThemeData? theme,
   Size size = const Size(800, 2400),
 }) async {
   tester.view.physicalSize = size;
@@ -35,7 +37,7 @@ Future<void> _pump(
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    routerApp(router, locale: locale, textScale: textScale),
+    routerApp(router, locale: locale, textScale: textScale, theme: theme),
   );
   await tester.pump();
 }
@@ -53,12 +55,15 @@ void main() {
 
     double top(Finder f) => tester.getTopLeft(f).dy;
     final order = [
-      find.byKey(const Key('friend-code-card')),
-      find.byKey(const Key('add-by-code-card')),
+      find.text('Crew'),
       find.byKey(const Key('incoming-row-i1')),
+      find.text('Your friends (2)'),
       find.byKey(const Key('friend-row-f1')),
+      find.byKey(const Key('add-by-code-card')),
+      find.byKey(const Key('friend-code-card')),
       find.byKey(const Key('sent-row-o1')),
       find.byKey(const Key('friends-blocked-section')),
+      find.byKey(const Key('friend-code-share')),
     ];
     for (final f in order) {
       expect(f, findsOneWidget);
@@ -171,7 +176,14 @@ void main() {
             .text,
         isEmpty,
       );
-      expect(find.text('Request sent'), findsOneWidget);
+      final message = find.text('Request sent');
+      final field = find.byKey(const Key('add-by-code-field'));
+      expect(message, findsOneWidget);
+      expect(
+        tester.getTopLeft(message).dy,
+        greaterThan(tester.getBottomLeft(field).dy),
+      );
+      expect(find.byType(SnackBar), findsNothing);
     });
 
     testWidgets('an accepted outcome says you are friends', (tester) async {
@@ -360,8 +372,8 @@ void main() {
       isGuest: true,
     );
 
-    expect(find.text('الأصحاب'), findsWidgets);
-    expect(find.text('كود صداقتك'), findsOneWidget);
+    expect(find.text('الشلة'), findsWidgets);
+    expect(find.text('كودك إنت'), findsOneWidget);
     final codeContext = tester.element(
       find.byKey(const Key('friend-code-text')),
     );
@@ -373,25 +385,43 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('no overflow at 320 px wide and 1.3 text scale', (tester) async {
-    final overview = FriendsOverview(
-      myFriendCode: 'ABCD2345',
-      friends: [person('f1', 'A very long friend name that must be cut off')],
-      incoming: [person('i1', 'Another extremely long incoming name here')],
-      outgoing: [person('o1', 'Long sent request person name goes here')],
-      blocked: [person('b1', 'Long blocked person name goes here too')],
-    );
-    final cubit = FakeFriendsCubit(initial: _loaded(overview));
-    await _pump(
-      tester,
-      cubit,
-      isGuest: true,
-      textScale: 1.3,
-      size: const Size(320, 2400),
-    );
-    await tester.tap(find.byKey(const Key('friends-blocked-section')));
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
-  });
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    for (final theme in [AppTheme.darkTheme, AppTheme.lightTheme]) {
+      testWidgets(
+        'Crew fits at 320 × 640, ${locale.languageCode} ${theme.brightness.name}',
+        (tester) async {
+          final overview = FriendsOverview(
+            myFriendCode: 'ABCD2345',
+            friends: [
+              person('f1', 'A very long friend name that must be cut off'),
+            ],
+            incoming: [
+              person('i1', 'Another extremely long incoming name here'),
+            ],
+            outgoing: [person('o1', 'Long sent request person name goes here')],
+            blocked: [person('b1', 'Long blocked person name goes here too')],
+          );
+          await _pump(
+            tester,
+            FakeFriendsCubit(initial: _loaded(overview)),
+            isGuest: true,
+            textScale: 1.3,
+            size: const Size(320, 640),
+            locale: locale,
+            theme: theme,
+          );
+          final blocked = find.byKey(const Key('friends-blocked-section'));
+          await tester.ensureVisible(blocked);
+          await tester.pumpAndSettle();
+          await tester.tap(blocked);
+          await tester.pumpAndSettle();
+          expect(
+            find.text('Long blocked person name goes here too'),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
 }

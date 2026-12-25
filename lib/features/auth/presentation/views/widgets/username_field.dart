@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/utils/validators.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
+/// "What's your name?": the question, the field with the gold border and a
+/// caption saying who sees the name.
 class UsernameField extends StatelessWidget {
   const UsernameField({
     required this.controller,
@@ -15,61 +18,65 @@ class UsernameField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = MediaQuery.sizeOf(context).width >= 600;
+    final l10n = context.l10n;
+    final colors = AppColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final gold = dark ? AppColors.rewardGold : AppColors.rewardGoldEdge;
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: BorderSide(color: color, width: 2),
+    );
+    final theme = Theme.of(context).textTheme;
 
-    return TextFormField(
-      key: const Key('guest-username-field'),
-      controller: controller,
-      enabled: enabled,
-      textAlign: TextAlign.start,
-      style: TextStyle(
-        fontSize: isTablet ? 18 : 16,
-        fontWeight: FontWeight.w400,
-        color: AppColors.of(context).textPrimary,
-      ),
-      decoration: InputDecoration(
-        hintText: context.l10n.enterUsername,
-        hintStyle: TextStyle(
-          fontSize: isTablet ? 18 : 16,
-          color: const Color(0xFFADC3D8),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(2, 0, 2, 9),
+          child: Text(
+            l10n.authNameHeading,
+            style: theme.titleLarge!.copyWith(
+              color: colors.textPrimary,
+              fontSize: 17,
+            ),
+          ),
         ),
-        prefixIcon: Icon(
-          Icons.person_outline,
-          size: isTablet ? 24 : 20,
-          color: const Color(0xFFAFC6DB),
+        Semantics(
+          label: l10n.authNameHeading,
+          container: true,
+          child: TextFormField(
+            key: const Key('guest-username-field'),
+            controller: controller,
+            enabled: enabled,
+            scrollPadding: const EdgeInsets.only(bottom: 160),
+            style: theme.titleLarge!.copyWith(
+              color: colors.textPrimary,
+              fontSize: 19,
+              height: 1.7,
+            ),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: colors.surface,
+              contentPadding: const EdgeInsets.all(15),
+              border: border(gold),
+              enabledBorder: border(gold),
+              disabledBorder: border(gold.withValues(alpha: .5)),
+              focusedBorder: border(gold),
+              errorBorder: border(AppColors.error),
+              focusedErrorBorder: border(AppColors.error),
+            ),
+            validator: Validators.username,
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.words,
+            autocorrect: false,
+            enableSuggestions: false,
+          ),
         ),
-        filled: true,
-        fillColor: const Color(0xF50E273E),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFF2F6092)),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 4, 0),
+          child: Text(l10n.authNameCaption, style: softText(context)),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFF2F6092)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.primaryLight, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.error, width: 2),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.error, width: 2),
-        ),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: isTablet ? 20 : 18,
-          vertical: isTablet ? 19 : 17,
-        ),
-      ),
-      validator: Validators.username,
-      textInputAction: TextInputAction.done,
-      textCapitalization: TextCapitalization.words,
-      autocorrect: false,
-      enableSuggestions: false,
+      ],
     );
   }
 }

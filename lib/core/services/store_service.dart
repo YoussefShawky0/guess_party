@@ -86,6 +86,10 @@ class StoreSnapshot extends Equatable {
   /// No money moves: development and staging builds.
   final bool isTestStore;
 
+  /// Whether to show a way into the store: it works, or something is owned.
+  bool get isStoreVisible =>
+      availability != StoreAvailability.unavailable || owned.isNotEmpty;
+
   /// Owned directly or through the Party Pass.
   bool has(StoreProduct product) =>
       owned.contains(product) || owned.contains(StoreProduct.partyPass);

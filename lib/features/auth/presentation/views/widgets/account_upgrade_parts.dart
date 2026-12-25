@@ -111,3 +111,40 @@ class AccountUpgradeEmailPill extends StatelessWidget {
     );
   }
 }
+
+/// The heading of a step. A screen-reader header.
+class AccountUpgradeTitle extends StatelessWidget {
+  const AccountUpgradeTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+        color: AppColors.of(context).textPrimary,
+      ),
+    ),
+  );
+}
+
+/// The explaining line under a step heading.
+class AccountUpgradeBody extends StatelessWidget {
+  const AccountUpgradeBody(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: TextStyle(
+      color: AppColors.of(context).textSecondary,
+      fontSize: 15,
+      height: 1.35,
+    ),
+  );
+}

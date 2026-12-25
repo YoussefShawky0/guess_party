@@ -437,7 +437,7 @@ void main() {
       await tapPrimary(tester);
       expect(cubit.created.single['mode'], 'local');
 
-      await tester.tap(find.byKey(const Key('roster-back')));
+      await tester.tap(rosterBackButton());
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('mode-online')));
       await tester.pump();
@@ -500,10 +500,11 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.text('Who is playing?'), findsOneWidget);
-      final back = tester.widget<IconButton>(
-        find.byKey(const Key('roster-back')),
-      );
-      expect(back.onPressed, isNull);
+      // The header arrow answers, but does nothing while the room is made.
+      await tester.tap(rosterBackButton());
+      await tester.pump();
+      expect(find.text('Who is playing?'), findsOneWidget);
+      expect(cubit.created, hasLength(1));
 
       cubit.hold!.complete();
       await tester.pumpAndSettle();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/cups/presentation/cup_text.dart';
@@ -38,10 +39,11 @@ class GameOverYouTag extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
         child: Text(
           context.l10n.gameOverYou,
-          style: TextStyle(
+          style: softText(
+            context,
+            size: 12,
+            weight: 700,
             color: tokens.primaryOn,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
           ),
         ),
       ),

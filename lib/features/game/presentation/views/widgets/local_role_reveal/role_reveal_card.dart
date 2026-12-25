@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/feature_icon.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/character.dart';
@@ -144,11 +144,7 @@ class RoleRevealCard extends StatelessWidget {
             color: _accent.withValues(alpha: 0.18),
             shape: BoxShape.circle,
           ),
-          child: FaIcon(
-            FontAwesomeIcons.userSecret,
-            color: _accent,
-            size: isTablet ? 64 : 52,
-          ),
+          child: FeatureIcon(GameFeature.mask, size: isTablet ? 72 : 60),
         ),
         SizedBox(height: isTablet ? 20 : 16),
         Text(

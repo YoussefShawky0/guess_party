@@ -9,6 +9,7 @@ import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/features/cups/presentation/cubit/cups_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 /// Opens "Create a cup". Pops with the id of the new cup.
@@ -137,16 +138,15 @@ class _CupEntrySheetState extends State<_CupEntrySheet> {
           children: [
             Text(
               _isCreate ? l10n.cupCreateTitle : l10n.cupJoinTitle,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(
                 color: colors.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontSize: 19,
               ),
             ),
             SizedBox(height: tokens.spacing.xs),
             Text(
               _isCreate ? l10n.cupNameHelp : l10n.cupJoinHelp,
-              style: TextStyle(color: colors.textMuted, fontSize: 14),
+              style: softText(context, size: 13),
             ),
             SizedBox(height: tokens.spacing.md),
             // A code is Latin letters and digits: always left-to-right.
@@ -172,7 +172,7 @@ class _CupEntrySheetState extends State<_CupEntrySheet> {
                 ],
                 onChanged: (_) => setState(() => _error = null),
                 onSubmitted: (_) => _submit(),
-                style: TextStyle(
+                style: Theme.of(context).textTheme.titleLarge!.copyWith(
                   color: colors.textPrimary,
                   fontSize: 18,
                   letterSpacing: _isCreate ? 0 : 2,
@@ -194,10 +194,10 @@ class _CupEntrySheetState extends State<_CupEntrySheet> {
                   child: Text(
                     localizedErrorMessage(l10n, shownError),
                     key: Key('$prefix-error'),
-                    style: const TextStyle(
-                      color: AppColors.error,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                    style: softText(
+                      context,
+                      size: 13,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ),

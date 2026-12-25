@@ -14,7 +14,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Shared Device'), findsOneWidget);
+    expect(find.text('Shared device'), findsOneWidget);
     expect(find.text('Start Game'), findsOneWidget);
     expect(find.byType(Semantics), findsWidgets);
     semantics.dispose();
@@ -29,10 +29,8 @@ void main() {
     );
 
     expect(find.text('جهاز مشترك'), findsOneWidget);
-    expect(find.text('بدء اللعبة'), findsOneWidget);
+    expect(find.text('ابدأ اللعبة'), findsOneWidget);
     expect(find.text('Guess Party'), findsOneWidget);
-    expect(find.text('مرحبًا، زياد!'), findsOneWidget);
-    expect(find.text('هل أنت مستعد لاكتشاف الإمبوستر؟'), findsOneWidget);
     expect(find.text('مسكتوا الإمبوستر!'), findsOneWidget);
     expect(find.text('الترتيب'), findsOneWidget);
     expect(find.text('دورك يا زياد'), findsOneWidget);
@@ -52,7 +50,7 @@ void main() {
           textScaler: TextScaler.linear(scale),
         ),
       );
-      expect(find.text('Shared Device'), findsOneWidget);
+      expect(find.text('Shared device'), findsOneWidget);
       expect(find.text('Start Game'), findsOneWidget);
     }
   });
@@ -84,9 +82,7 @@ class _LocalizedHarness extends StatelessWidget {
           child: Column(
             children: [
               Text(AppLocalizations.of(context).appName),
-              Text(AppLocalizations.of(context).sharedDeviceMode),
-              Text(AppLocalizations.of(context).welcomeUser('زياد')),
-              Text(AppLocalizations.of(context).readyToFindImposter),
+              Text(AppLocalizations.of(context).modeSharedLabel),
               Text(AppLocalizations.of(context).roundImposterCaught),
               Text(AppLocalizations.of(context).roundRanking),
               Text(AppLocalizations.of(context).roundYourTurn('زياد')),

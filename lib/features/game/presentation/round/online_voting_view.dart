@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -177,7 +178,7 @@ class _OnlineVotingViewState extends State<OnlineVotingView> {
           Text(
             l10n.roundAllVotedHelp,
             textAlign: TextAlign.center,
-            style: TextStyle(color: colors.textSecondary),
+            style: softText(context, size: 14, color: colors.textSecondary),
           ),
         ],
         SizedBox(height: spacing.lg),
@@ -187,7 +188,7 @@ class _OnlineVotingViewState extends State<OnlineVotingView> {
             round.requiredVoteCount,
           ),
           textAlign: TextAlign.center,
-          style: TextStyle(color: colors.textSecondary),
+          style: softText(context, size: 14, color: colors.textSecondary),
         ),
         SizedBox(height: spacing.sm),
         ClipRRect(

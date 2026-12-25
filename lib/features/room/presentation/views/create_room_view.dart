@@ -2,11 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
-import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
@@ -18,15 +16,16 @@ import 'package:guess_party/features/room/domain/room_setup.dart';
 import 'package:guess_party/features/room/domain/surprise_category.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
-import 'package:guess_party/shared/widgets/app_bar_title.dart';
+import 'package:guess_party/shared/design/page_header.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 
 import 'widgets/category_picker.dart';
+import 'widgets/create_room_bottom_bar.dart';
+import 'widgets/create_room_draft.dart';
 import 'widgets/create_room_step_one.dart';
+import 'widgets/create_room_step_two.dart';
+import 'widgets/roster_bottom_bar.dart';
 import 'widgets/roster_controller.dart';
-import 'widgets/roster_step.dart';
-import 'widgets/saved_group_card.dart';
-import 'widgets/setup_bottom_bar.dart';
 
 /// Judges the typed names of a Shared-Device table, one entry per row.
 typedef RosterChecker = LocalRosterCheck Function(List<String> names);
@@ -74,66 +73,11 @@ class CreateRoomView extends StatefulWidget {
   State<CreateRoomView> createState() => _CreateRoomViewState();
 }
 
-/// The settings of one mode while the form is open.
-class _Draft {
-  _Draft({
-    this.rounds = GameConstants.defaultRounds,
-    this.hintSeconds = GameConstants.hintPhaseDurationSeconds,
-    this.maxPlayers = RoomSetupLimits.maxPlayers,
-    this.category,
-  });
-
-  factory _Draft.fromSaved(RoomSettings saved) => _Draft(
-    rounds: saved.rounds.clamp(
-      RoomSetupLimits.minRounds,
-      RoomSetupLimits.maxRounds,
-    ),
-    hintSeconds: RoomSetupLimits.hintSecondsOptions.contains(saved.hintSeconds)
-        ? saved.hintSeconds
-        : GameConstants.hintPhaseDurationSeconds,
-    maxPlayers: saved.maxPlayers.clamp(
-      RoomSetupLimits.minPlayers,
-      RoomSetupLimits.maxPlayers,
-    ),
-    category: saved.category,
-  );
-
-  /// A rematch is handed on as it was, even when it is not among the options.
-  factory _Draft.fromSeed(RematchSeed seed) => _Draft(
-    rounds: seed.maxRounds,
-    hintSeconds: seed.roundDuration,
-    maxPlayers: seed.maxPlayers,
-    category: seed.category,
-  );
-
-  int rounds;
-  int hintSeconds;
-  int maxPlayers;
-
-  /// Null is "Surprise us".
-  String? category;
-}
-
-/// What was sent, kept for when the room exists.
-class _Submission {
-  const _Submission({
-    required this.mode,
-    required this.settings,
-    required this.playedCategory,
-    this.group,
-  });
-
-  final String mode;
-  final RoomSettings settings;
-  final String playedCategory;
-  final LocalGroup? group;
-}
-
 class _CreateRoomViewState extends State<CreateRoomView> {
   late final RosterController _roster;
-  final Map<String, _Draft> _drafts = {
-    GameConstants.gameModeOnline: _Draft(),
-    GameConstants.gameModeLocal: _Draft(),
+  final Map<String, CreateRoomDraft> _drafts = {
+    GameConstants.gameModeOnline: CreateRoomDraft(),
+    GameConstants.gameModeLocal: CreateRoomDraft(),
   };
   late String _mode;
 
@@ -161,13 +105,13 @@ class _CreateRoomViewState extends State<CreateRoomView> {
   Map<String, String> _categories = {};
   String? _categoriesFailure;
 
-  _Submission? _submitted;
+  CreateRoomSubmission? _submitted;
 
   /// Closes the "could not load categories" message. It stays up while this
   /// screen is open (it holds the only Retry) and must not outlive it.
   VoidCallback? _closeLoadError;
 
-  _Draft get _draft => _drafts[_mode]!;
+  CreateRoomDraft get _draft => _drafts[_mode]!;
   bool get _isShared => _mode == GameConstants.gameModeLocal;
 
   @override
@@ -182,7 +126,7 @@ class _CreateRoomViewState extends State<CreateRoomView> {
 
     if (seed != null) {
       // Rematch values win over whatever was saved.
-      _drafts[_mode] = _Draft.fromSeed(seed);
+      _drafts[_mode] = CreateRoomDraft.fromSeed(seed);
       _category = seed.category;
       _exceptCategory = seed.category;
       _moreOpen = _draft.maxPlayers != RoomSetupLimits.maxPlayers;
@@ -221,10 +165,12 @@ class _CreateRoomViewState extends State<CreateRoomView> {
       final online = saved.online;
       final local = saved.local;
       if (online != null) {
-        _drafts[GameConstants.gameModeOnline] = _Draft.fromSaved(online);
+        _drafts[GameConstants.gameModeOnline] = CreateRoomDraft.fromSaved(
+          online,
+        );
       }
       if (local != null) {
-        _drafts[GameConstants.gameModeLocal] = _Draft.fromSaved(local);
+        _drafts[GameConstants.gameModeLocal] = CreateRoomDraft.fromSaved(local);
       }
       final lastMode = saved.lastMode;
       if (lastMode == GameConstants.gameModeOnline ||
@@ -353,7 +299,7 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     }
   }
 
-  void _persist(_Submission? submitted) {
+  void _persist(CreateRoomSubmission? submitted) {
     final userId = widget.userId;
     if (userId == null || submitted == null) return;
     _ignoringErrors(
@@ -389,7 +335,7 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     final avatars = isShared ? _roster.avatarIds : const <String>[];
     final maxPlayers = isShared ? names.length : draft.maxPlayers;
 
-    _submitted = _Submission(
+    _submitted = CreateRoomSubmission(
       mode: mode,
       settings: RoomSettings(
         category: _category,
@@ -456,6 +402,18 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     }
   }
 
+  void _ignoreBack() {}
+
+  /// Leaves the form. "Play again" arrives with `go`, so there may be nothing
+  /// to pop.
+  void _leave() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.home);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<RoomCubit, RoomState>(
@@ -464,7 +422,6 @@ class _CreateRoomViewState extends State<CreateRoomView> {
         final loading = state is RoomLoading;
         final inStepTwo = _step == 2 && _isShared;
         final l10n = context.l10n;
-        final colors = AppColors.of(context);
 
         return PopScope(
           canPop: !inStepTwo && !loading,
@@ -472,29 +429,33 @@ class _CreateRoomViewState extends State<CreateRoomView> {
             if (!didPop && inStepTwo && !loading) _backToStepOne();
           },
           child: Scaffold(
-            backgroundColor: colors.background,
-            appBar: AppBar(
-              backgroundColor: colors.surface,
-              leading: inStepTwo
-                  ? IconButton(
-                      key: const Key('roster-back'),
-                      icon: const BackButtonIcon(),
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).backButtonTooltip,
-                      onPressed: loading ? null : _backToStepOne,
-                    )
-                  : null,
-              title: AppBarTitle(
-                title: inStepTwo
-                    ? l10n.whoPlaysTitle
-                    : widget.rematch != null
-                    ? l10n.playAgain
-                    : l10n.createRoom,
+            backgroundColor: AppColors.of(context).background,
+            body: SafeArea(
+              bottom: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: Column(
+                    children: [
+                      PageHeader(
+                        key: inStepTwo ? const Key('roster-back') : null,
+                        title: inStepTwo
+                            ? l10n.whoPlaysTitle
+                            : widget.rematch != null
+                            ? l10n.playAgain
+                            : l10n.createRoom,
+                        onBack: loading
+                            ? _ignoreBack
+                            : inStepTwo
+                            ? _backToStepOne
+                            : _leave,
+                      ),
+                      Expanded(child: _scrollArea(context, loading, inStepTwo)),
+                    ],
+                  ),
+                ),
               ),
-              centerTitle: true,
             ),
-            body: _scrollArea(context, loading, inStepTwo),
             // In this slot, not in the body: messages then show above the
             // pinned button instead of on top of it.
             bottomNavigationBar: Padding(
@@ -510,11 +471,10 @@ class _CreateRoomViewState extends State<CreateRoomView> {
   }
 
   Widget _scrollArea(BuildContext context, bool loading, bool inStepTwo) {
-    final tokens = GameTokens.of(context);
     final Widget content;
     if (!_setupReady) {
       content = Padding(
-        padding: EdgeInsets.symmetric(vertical: tokens.spacing.xxl),
+        padding: const EdgeInsets.symmetric(vertical: 32),
         child: Center(
           child: Semantics(
             label: context.l10n.createBlockedSetup,
@@ -552,90 +512,40 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     return SingleChildScrollView(
       key: ValueKey('create-room-step-$_step'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.all(tokens.spacing.lg),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: content,
-        ),
-      ),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
+      child: content,
     );
   }
 
   Widget _stepTwo(BuildContext context, bool loading) {
-    final tokens = GameTokens.of(context);
-    final check = widget.checkRoster(_roster.allNames);
-    final group = _saved.group;
-    final showGroup =
-        widget.rematch == null &&
-        group != null &&
-        group.names.isNotEmpty &&
-        !_groupHidden &&
-        _roster.allBlank;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (showGroup) ...[
-          SavedGroupCard(
-            names: group.names,
-            onUse: () => _useSavedGroup(group),
-            onForget: _forgetSavedGroup,
-          ),
-          SizedBox(height: tokens.spacing.lg),
-        ],
-        RosterStep(
-          roster: _roster,
-          check: check,
-          storeService: widget.storeService,
-          enabled: !loading,
-        ),
-      ],
+    return CreateRoomStepTwo(
+      roster: _roster,
+      check: widget.checkRoster(_roster.allNames),
+      storeService: widget.storeService,
+      enabled: !loading,
+      savedGroup: _saved.group,
+      offerGroup: widget.rematch == null && !_groupHidden,
+      onUseGroup: _useSavedGroup,
+      onForgetGroup: _forgetSavedGroup,
     );
   }
 
   Widget _bottomBar(BuildContext context, bool loading, bool inStepTwo) {
-    final l10n = context.l10n;
-
     if (inStepTwo) {
-      final check = widget.checkRoster(_roster.allNames);
-      final ready = check.isReady;
-      final reason = ready
-          ? null
-          : _roster.hasShownIssue(check)
-          ? l10n.rosterFixNames
-          : check.missingPlayers > 0
-          ? l10n.rosterMissing(check.missingPlayers)
-          : l10n.rosterFixNames;
-      return SetupBottomBar(
-        label: l10n.rosterStartGame,
-        onPressed: ready && !loading ? _submit : null,
-        onBlockedTap: loading ? null : _roster.markAttempted,
-        disabledReason: reason,
-        isLoading: loading,
+      return RosterBottomBar(
+        roster: _roster,
+        check: widget.checkRoster(_roster.allNames),
+        loading: loading,
+        onStart: _submit,
       );
     }
-
-    final blocked = !_setupReady
-        ? l10n.createBlockedSetup
-        : _categoriesStatus != CategoriesStatus.ready
-        ? l10n.createBlockedCategories
-        : null;
-    final canGo = blocked == null && !loading;
-    if (_isShared) {
-      return SetupBottomBar(
-        label: l10n.createNextWhoPlays,
-        onPressed: canGo ? _goToStepTwo : null,
-        disabledReason: blocked,
-      );
-    }
-    return SetupBottomBar(
-      label: l10n.createRoom,
-      icon: const FaIcon(FontAwesomeIcons.plus),
-      onPressed: canGo ? _submit : null,
-      disabledReason: blocked,
-      isLoading: loading,
+    return CreateRoomBottomBar(
+      isShared: _isShared,
+      setupReady: _setupReady,
+      categoriesStatus: _categoriesStatus,
+      loading: loading,
+      onNext: _goToStepTwo,
+      onCreate: _submit,
     );
   }
 }

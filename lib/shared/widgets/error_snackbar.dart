@@ -1,9 +1,31 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
 class ErrorSnackBar {
+  /// Icon, gap and message: the one line every snackbar here shows.
+  static List<Widget> _line(
+    BuildContext context,
+    IconData icon,
+    Color iconColor,
+    String message,
+  ) => [
+    ExcludeSemantics(child: Icon(icon, color: iconColor, size: 22)),
+    const SizedBox(width: 12),
+    Expanded(
+      child: Text(
+        message,
+        style: softText(
+          context,
+          size: 16,
+          weight: 600,
+          color: AppColors.of(context).textPrimary,
+        ),
+      ),
+    ),
+  ];
+
   static void show(BuildContext context, String message) {
     // Captured here: the screen that showed the error may be gone when the
     // button is pressed. Replacing avoids a queue of old errors.
@@ -11,24 +33,12 @@ class ErrorSnackBar {
     messenger.showSnackBar(
       SnackBar(
         content: Row(
-          children: [
-            FaIcon(
-              FontAwesomeIcons.triangleExclamation,
-              color: AppColors.of(context).textPrimary,
-              size: 20,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.of(context).textPrimary,
-                ),
-              ),
-            ),
-          ],
+          children: _line(
+            context,
+            Icons.warning_amber_rounded,
+            AppColors.of(context).textPrimary,
+            message,
+          ),
         ),
         backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
@@ -57,24 +67,12 @@ class ErrorSnackBar {
       ..showSnackBar(
         SnackBar(
           content: Row(
-            children: [
-              const FaIcon(
-                FontAwesomeIcons.circleCheck,
-                color: AppColors.success,
-                size: 20,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  message,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: colors.textPrimary,
-                  ),
-                ),
-              ),
-            ],
+            children: _line(
+              context,
+              Icons.check_circle_rounded,
+              AppColors.success,
+              message,
+            ),
           ),
           backgroundColor: colors.surface,
           behavior: SnackBarBehavior.floating,
@@ -93,24 +91,12 @@ class ErrorSnackBar {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
-          children: [
-            FaIcon(
-              FontAwesomeIcons.exclamation,
-              color: AppColors.of(context).textPrimary,
-              size: 20,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.of(context).textPrimary,
-                ),
-              ),
-            ),
-          ],
+          children: _line(
+            context,
+            Icons.priority_high_rounded,
+            AppColors.of(context).textPrimary,
+            message,
+          ),
         ),
         backgroundColor: AppColors.warning,
         behavior: SnackBarBehavior.floating,

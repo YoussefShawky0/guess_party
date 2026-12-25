@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/features/friends/presentation/views/friends_view.dart';
 
+import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
+import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
+
 import '../../../helpers/game_ui_helpers.dart';
+import '../../../helpers/home_shell_harness.dart';
+import '../../../helpers/stats_fakes.dart';
 import 'friends_view_fakes.dart';
 
 Future<FakeFriendsCubit> _pump(WidgetTester tester) async {
@@ -16,14 +21,24 @@ Future<FakeFriendsCubit> _pump(WidgetTester tester) async {
   final cubit = FakeFriendsCubit(
     initial: FriendsState(overview: sampleOverview()),
   );
-  addTearDown(cubit.close);
 
-  final router = testRouter(
-    home: BlocProvider<FriendsCubit>.value(
-      value: cubit,
-      child: const FriendsView(),
+  final router = testHomeShell(
+    initialLocation: AppRoutes.friends,
+    home: HomeCubit(repository: FakeHomeRepository(fullUser)),
+    badges: BadgeSummaryCubit(
+      repository: FakeStatsRepository(statsFailure),
+      store: FakeBadgeSummaryStore(),
+      userId: fullUser.id,
     ),
-    pages: [AppRoutes.friendHistory('f1')],
+    ownsCubits: true,
+    friends: cubit,
+    tabs: {AppRoutes.friends: const FriendsView()},
+    pages: [
+      GoRoute(
+        path: AppRoutes.friendHistoryTemplate,
+        builder: (_, state) => Scaffold(body: Text('page:${state.uri.path}')),
+      ),
+    ],
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(routerApp(router));
@@ -38,19 +53,19 @@ void main() {
     tester,
   ) async {
     final cubit = await _pump(tester);
-    expect(cubit.loads, 0);
+    expect(cubit.loads, 1);
 
     await tester.tap(find.text('Layla'));
     await tester.pumpAndSettle();
     expect(find.text('page:/friends/f1/history'), findsOneWidget);
-    expect(cubit.loads, 0);
+    expect(cubit.loads, 1);
 
     // Back by any route (here the router) refreshes the list.
     final context = tester.element(find.text('page:/friends/f1/history'));
     Navigator.of(context).pop();
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('friend-row-f1')), findsOneWidget);
-    expect(cubit.loads, 1);
+    expect(cubit.loads, 2);
   });
 
   testWidgets('the menu still works and does not open the history', (

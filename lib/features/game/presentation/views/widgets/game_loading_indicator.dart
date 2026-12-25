@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
@@ -16,7 +17,11 @@ class GameLoadingIndicator extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             context.l10n.loadingGame,
-            style: TextStyle(color: AppColors.of(context).textSecondary),
+            style: softText(
+              context,
+              size: 14,
+              color: AppColors.of(context).textSecondary,
+            ),
           ),
         ],
       ),

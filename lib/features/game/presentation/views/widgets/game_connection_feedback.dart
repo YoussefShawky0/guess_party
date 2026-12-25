@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
@@ -47,9 +48,11 @@ class GameConnectionFeedback extends StatelessWidget {
                       // One line: with the keyboard open every pixel counts.
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: softText(
+                        context,
+                        size: 14,
+                        weight: 600,
                         color: AppColors.of(context).textPrimary,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
-import 'package:guess_party/features/store/presentation/views/widgets/store_product_card.dart';
+import 'package:guess_party/features/store/presentation/views/widgets/store_content.dart';
+import 'package:guess_party/features/store/presentation/views/widgets/store_notes.dart';
 import 'package:guess_party/l10n/l10n.dart';
-import 'package:guess_party/shared/design/animated_game_background.dart';
-import 'package:guess_party/shared/design/avatar_catalog.dart';
-import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/design/page_header.dart';
 
 /// How much cheaper the Party Pass is than the three products it contains,
 /// as a whole percent rounded down. Null unless all four offers share one
@@ -60,7 +58,6 @@ class StoreView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
     final l10n = context.l10n;
 
     return MultiBlocListener(
@@ -97,19 +94,18 @@ class StoreView extends StatelessWidget {
         ),
       ],
       child: Scaffold(
-        backgroundColor: colors.background,
-        appBar: AppBar(
-          title: Text(l10n.storeTitle),
-          backgroundColor: colors.background,
-          foregroundColor: colors.textPrimary,
-          elevation: 0,
-        ),
-        body: AnimatedGameBackground(
+        backgroundColor: AppColors.of(context).background,
+        body: SafeArea(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
-              child: BlocBuilder<StoreCubit, StoreState>(
-                builder: (context, state) => _body(context, state),
+              child: Column(
+                children: [
+                  PageHeader(title: l10n.storeTitle),
+                  Expanded(
+                    child: BlocBuilder<StoreCubit, StoreState>(builder: _body),
+                  ),
+                ],
               ),
             ),
           ),
@@ -119,9 +115,6 @@ class StoreView extends StatelessWidget {
   }
 
   Widget _body(BuildContext context, StoreState state) {
-    final l10n = context.l10n;
-    final colors = AppColors.of(context);
-    final tokens = GameTokens.of(context);
     final cubit = context.read<StoreCubit>();
     final snapshot = state.snapshot;
     final shown = [
@@ -131,210 +124,67 @@ class StoreView extends StatelessWidget {
 
     if (shown.isEmpty) {
       if (snapshot.availability == StoreAvailability.loading) {
-        return Center(
+        return const Center(
           child: CircularProgressIndicator(
-            key: const Key('store-loading'),
+            key: Key('store-loading'),
             color: AppColors.primary,
           ),
         );
       }
       // Also "available but nothing to sell": never a blank screen.
-      return Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          key: const Key('store-unavailable'),
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(Icons.storefront_outlined, size: 48, color: colors.textMuted),
-            SizedBox(height: tokens.spacing.md),
-            Text(
-              l10n.storeUnavailable,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: tokens.spacing.lg),
-            // Same call as "Restore purchases", so a retry that still cannot
-            // reach the store says so in the snackbar.
-            GameButton(
-              key: const Key('store-try-again'),
-              label: l10n.storeTryAgain,
-              size: GameButtonSize.md,
-              isLoading: state.restoring,
-              onPressed: cubit.restore,
-            ),
-            if (snapshot.isTestStore) _testBanner(context, topGap: true),
-          ],
-        ),
+      return StoreUnavailableBody(
+        restoring: state.restoring,
+        onRetry: cubit.restore,
+        showTestBanner: snapshot.isTestStore,
       );
     }
 
-    // Only a store that answered can say there is nothing left to buy.
-    final everythingOwned =
-        snapshot.availability == StoreAvailability.available &&
-        snapshot.pending.isEmpty &&
-        shown.every(snapshot.has);
-    final saving = partyPassSavingPercent(snapshot.offers);
-
-    return ListView(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32),
+    return Column(
       children: [
-        if (snapshot.isTestStore) _testBanner(context),
-        if (snapshot.availability == StoreAvailability.loading)
-          Padding(
-            padding: EdgeInsetsDirectional.only(bottom: tokens.spacing.md),
-            child: Center(
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  key: const Key('store-loading-more'),
-                  strokeWidth: 3,
-                  color: AppColors.primary,
-                ),
-              ),
-            ),
-          ),
-        if (snapshot.availability == StoreAvailability.unavailable)
-          Padding(
-            padding: EdgeInsetsDirectional.only(bottom: tokens.spacing.md),
-            child: Column(
-              key: const Key('store-unavailable-note'),
-              children: [
-                Text(
-                  l10n.storeUnavailable,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: colors.textSecondary),
-                ),
-                TextButton(
-                  key: const Key('store-try-again'),
-                  onPressed: state.restoring ? null : cubit.restore,
-                  child: Text(l10n.storeTryAgain),
-                ),
-              ],
-            ),
-          ),
-        if (everythingOwned)
-          Padding(
-            padding: EdgeInsetsDirectional.only(bottom: tokens.spacing.md),
-            child: Text(
-              l10n.storeAllOwned,
-              key: const Key('store-all-owned'),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: colors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        for (final product in shown)
-          StoreProductCard(
-            key: Key('store-card-${product.id}'),
-            product: product,
-            title: switch (product) {
-              StoreProduct.partyPass => l10n.storePassTitle,
-              StoreProduct.removeAds => l10n.storeRemoveAdsTitle,
-              StoreProduct.avatarPack01 => l10n.storeDisguisesTitle,
-              StoreProduct.avatarPack02 => l10n.storeAnimalsTitle,
-            },
-            body: switch (product) {
-              StoreProduct.partyPass => l10n.storePassBody,
-              StoreProduct.removeAds => l10n.storeRemoveAdsBody,
-              StoreProduct.avatarPack01 => l10n.storeDisguisesBody,
-              StoreProduct.avatarPack02 => l10n.storeAnimalsBody,
-            },
-            avatarIds: switch (product) {
-              StoreProduct.partyPass => [
-                ...AvatarCatalog.disguiseIds.take(3),
-                ...AvatarCatalog.animalIds.take(3),
-              ],
-              StoreProduct.avatarPack01 => AvatarCatalog.disguiseIds,
-              StoreProduct.avatarPack02 => AvatarCatalog.animalIds,
-              StoreProduct.removeAds => const [],
-            },
-            extraLines: product == StoreProduct.partyPass
-                ? [
-                    l10n.storePassFaces(
-                      AvatarCatalog.disguiseIds.length +
-                          AvatarCatalog.animalIds.length,
-                    ),
-                    l10n.storePassOnePayment,
-                    if (saving != null &&
-                        snapshot.offers.containsKey(product) &&
-                        !snapshot.has(product))
-                      l10n.storeSaving(saving),
-                  ]
-                : const [],
-            snapshot: snapshot,
-            onBuy: () => cubit.buy(product),
-          ),
-        SizedBox(height: tokens.spacing.sm),
-        Center(
-          child: TextButton(
-            key: const Key('store-restore'),
-            onPressed: state.restoring ? null : cubit.restore,
-            child: state.restoring
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(l10n.storeRestore),
+        Expanded(
+          child: StoreContent(
+            state: state,
+            shown: shown,
+            savingPercent: partyPassSavingPercent(snapshot.offers),
+            onBuy: cubit.buy,
+            onRestore: cubit.restore,
+            onReset: onReset,
           ),
         ),
-        if (snapshot.isTestStore && onReset != null)
-          Center(
-            child: TextButton(
-              key: const Key('store-reset'),
-              onPressed: () async {
-                try {
-                  await onReset!();
-                } catch (_) {
-                  // Test builds only; the screen follows the service anyway.
-                }
-              },
-              child: Text(l10n.storeResetTest),
-            ),
-          ),
+        _RestoreButton(restoring: state.restoring, onPressed: cubit.restore),
       ],
     );
   }
+}
 
-  Widget _testBanner(BuildContext context, {bool topGap = false}) {
-    final tokens = GameTokens.of(context);
+/// "Restore purchases" as a text button under the list.
+class _RestoreButton extends StatelessWidget {
+  const _RestoreButton({required this.restoring, required this.onPressed});
+
+  final bool restoring;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsetsDirectional.only(
-        top: topGap ? tokens.spacing.xl : 0,
-        bottom: tokens.spacing.md,
-      ),
-      child: Container(
-        key: const Key('store-test-banner'),
-        padding: EdgeInsets.all(tokens.spacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.warning.withValues(alpha: 0.18),
-          borderRadius: BorderRadius.circular(tokens.radius.md),
-          border: Border.all(color: AppColors.warning),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.science_outlined, color: AppColors.warning),
-            SizedBox(width: tokens.spacing.md),
-            Expanded(
-              child: Text(
-                context.l10n.storeTestBanner,
-                style: TextStyle(
-                  color: AppColors.of(context).textPrimary,
-                  fontWeight: FontWeight.bold,
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TextButton(
+        key: const Key('store-restore'),
+        onPressed: restoring ? null : onPressed,
+        style: TextButton.styleFrom(minimumSize: const Size(88, 48)),
+        child: restoring
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(
+                context.l10n.storeRestore,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontSize: 15,
+                  color: AppColors.of(context).textMuted,
                 ),
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

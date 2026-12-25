@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
 import 'package:guess_party/core/config/app_config.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/services/update_service.dart';
@@ -14,25 +14,18 @@ Future<void> checkForUpdates({
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (dialogContext) => AlertDialog(
-      backgroundColor: AppColors.of(context).surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(
-        context.l10n.checkingForUpdates,
-        style: TextStyle(color: AppColors.of(context).textPrimary),
+    builder: (dialogContext) => GameDialog(
+      title: context.l10n.checkingForUpdates,
+      message: context.l10n.pleaseWait,
+      icon: SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+          strokeWidth: 3,
+        ),
       ),
-      content: Row(
-        children: [
-          CircularProgressIndicator(color: AppColors.primary),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              context.l10n.pleaseWait,
-              style: TextStyle(color: AppColors.of(context).textSecondary),
-            ),
-          ),
-        ],
-      ),
+      actions: const [],
     ),
   );
 
@@ -53,38 +46,14 @@ Future<void> checkForUpdates({
 void _showUpToDateDialog(BuildContext context, String appVersion) {
   showDialog<void>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      backgroundColor: AppColors.of(context).surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Row(
-        children: [
-          FaIcon(
-            FontAwesomeIcons.circleCheck,
-            color: AppColors.success,
-            size: 24,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              context.l10n.upToDate,
-              style: TextStyle(color: AppColors.of(context).textPrimary),
-            ),
-          ),
-        ],
+    builder: (dialogContext) => GameDialog(
+      icon: Icon(
+        Icons.check_circle_rounded,
+        color: AppColors.success,
+        size: 24,
       ),
-      content: Text(
-        context.l10n.latestVersionMessage(appVersion),
-        style: TextStyle(
-          color: AppColors.of(context).textSecondary,
-          fontSize: 16,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(context.l10n.ok),
-        ),
-      ],
+      title: context.l10n.upToDate,
+      message: context.l10n.latestVersionMessage(appVersion),
     ),
   );
 }
@@ -104,28 +73,14 @@ void _showUpdateAvailableDialog(
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (dialogContext) => AlertDialog(
-      backgroundColor: AppColors.of(context).surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Row(
-        children: [
-          Icon(Icons.system_update, color: AppColors.primary, size: 24),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              context.l10n.updateAvailable,
-              style: TextStyle(color: AppColors.of(context).textPrimary),
-            ),
-          ),
-        ],
+    builder: (dialogContext) => GameDialog(
+      icon: Icon(
+        Icons.system_update_rounded,
+        color: AppColors.primary,
+        size: 24,
       ),
-      content: Text(
-        context.l10n.playStoreUpdateMessage,
-        style: TextStyle(
-          color: AppColors.of(context).textSecondary,
-          fontSize: 16,
-        ),
-      ),
+      title: context.l10n.updateAvailable,
+      message: context.l10n.playStoreUpdateMessage,
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(),
@@ -153,38 +108,14 @@ void _showUpdateAvailableDialog(
 void _showUpdateErrorDialog(BuildContext context) {
   showDialog<void>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      backgroundColor: AppColors.of(context).surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Row(
-        children: [
-          FaIcon(
-            FontAwesomeIcons.triangleExclamation,
-            color: AppColors.warning,
-            size: 24,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              context.l10n.updateCheckFailed,
-              style: TextStyle(color: AppColors.of(context).textPrimary),
-            ),
-          ),
-        ],
+    builder: (dialogContext) => GameDialog(
+      icon: Icon(
+        Icons.warning_amber_rounded,
+        color: AppColors.warning,
+        size: 24,
       ),
-      content: Text(
-        context.l10n.updateCheckFailedMessage,
-        style: TextStyle(
-          color: AppColors.of(context).textSecondary,
-          fontSize: 16,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(context.l10n.ok),
-        ),
-      ],
+      title: context.l10n.updateCheckFailed,
+      message: context.l10n.updateCheckFailedMessage,
     ),
   );
 }

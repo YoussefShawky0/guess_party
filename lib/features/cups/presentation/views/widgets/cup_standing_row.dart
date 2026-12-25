@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/cups/domain/entities/cup_detail.dart';
@@ -7,6 +6,7 @@ import 'package:guess_party/features/cups/presentation/cup_text.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// One line of the standings. A single row: place, avatar, name, points, so the
 /// points always sit next to the name they belong to.
@@ -25,17 +25,14 @@ class CupStandingRow extends StatelessWidget {
 
     return Container(
       key: Key('cup-member-${member.id}'),
-      margin: EdgeInsetsDirectional.only(bottom: tokens.spacing.sm),
-      padding: EdgeInsetsDirectional.symmetric(
-        horizontal: tokens.spacing.md,
-        vertical: tokens.spacing.xs,
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 2,
+        vertical: 9,
       ),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(tokens.radius.md),
-        border: Border.all(
-          color: member.isMe ? AppColors.primaryLight : colors.cardBorder,
-          width: member.isMe ? 2 : 1,
+        color: member.isMe ? colors.surface : null,
+        border: Border(
+          bottom: BorderSide(color: colors.cardBorder.withValues(alpha: .5)),
         ),
       ),
       child: ConstrainedBox(
@@ -54,24 +51,18 @@ class CupStandingRow extends StatelessWidget {
                         child: Text(
                           '$place',
                           key: Key('cup-member-place-${member.id}'),
-                          style: TextStyle(
-                            color: colors.textPrimary,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge!
+                              .copyWith(
+                                color: colors.textPrimary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
                         ),
                       ),
                     ),
             ),
             SizedBox(width: tokens.spacing.sm),
-            // A deleted account has no avatar: the letter avatar stays neutral.
-            PlayerAvatar(
-              name: member.isDeleted ? '?' : name,
-              size: 40,
-              avatarId: member.isDeleted
-                  ? null
-                  : AvatarCatalog.resolve(member.avatarId, seed: member.id),
-            ),
+            CupMemberAvatar(member: member, size: 40),
             SizedBox(width: tokens.spacing.md),
             Expanded(
               child: Column(
@@ -88,13 +79,14 @@ class CupStandingRow extends StatelessWidget {
                           key: Key('cup-member-name-${member.id}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: member.active
-                                ? colors.textPrimary
-                                : colors.textMuted,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.titleLarge!
+                              .copyWith(
+                                color: member.active
+                                    ? colors.textPrimary
+                                    : colors.textMuted,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                       SizedBox(width: tokens.spacing.sm),
@@ -110,11 +102,12 @@ class CupStandingRow extends StatelessWidget {
                             l10n.cupPoints(member.points),
                             key: Key('cup-member-points-${member.id}'),
                             maxLines: 1,
-                            style: TextStyle(
-                              color: colors.textPrimary,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.titleLarge!
+                                .copyWith(
+                                  color: colors.textPrimary,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
                         ),
                       ),
@@ -139,30 +132,22 @@ class CupStandingRow extends StatelessWidget {
     );
   }
 
-  Widget _tag(BuildContext context, String text, {bool gold = false}) {
-    final colors = AppColors.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (gold) ...[
-          const FaIcon(
-            FontAwesomeIcons.trophy,
-            size: 11,
-            color: AppColors.goldMedal,
-          ),
-          const SizedBox(width: 4),
-        ],
-        Flexible(
-          child: Text(
-            text,
-            style: TextStyle(
-              color: gold ? AppColors.goldMedal : colors.textMuted,
-              fontSize: 12,
-              fontWeight: gold ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _tag(BuildContext context, String text, {bool gold = false}) =>
+      Text(text, style: softText(context, size: 13, weight: gold ? 700 : 400));
+}
+
+class CupMemberAvatar extends StatelessWidget {
+  const CupMemberAvatar({super.key, required this.member, required this.size});
+
+  final CupMember member;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => PlayerAvatar(
+    name: member.isDeleted ? '?' : memberName(context.l10n, member),
+    size: size,
+    avatarId: member.isDeleted
+        ? null
+        : AvatarCatalog.resolve(member.avatarId, seed: member.id),
+  );
 }

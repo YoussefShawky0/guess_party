@@ -8,6 +8,7 @@ import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/features/room/presentation/cubit/countdown_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
+import 'package:guess_party/shared/design/game_button.dart';
 
 class CountdownScreen extends StatefulWidget {
   final String roomId;
@@ -103,30 +104,48 @@ class _CountdownScreenState extends State<CountdownScreen>
 
   Widget _buildUnavailable(BuildContext context, CountdownRoundUnavailable s) {
     final l10n = AppLocalizations.of(context);
+    final colors = AppColors.of(context);
+    final text = Theme.of(context).textTheme;
     return Scaffold(
-      backgroundColor: AppColors.of(context).background,
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                localizedErrorMessage(l10n, s.code),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
+      backgroundColor: colors.background,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    localizedErrorMessage(l10n, s.code),
+                    textAlign: TextAlign.center,
+                    style: text.headlineSmall!.copyWith(
+                      fontSize: 20,
+                      height: 1.3,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  GameButton(
+                    label: l10n.retry,
+                    onPressed: () =>
+                        context.read<CountdownCubit>().resolveRound(),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: () => context.go(AppRoutes.home),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 48),
+                      foregroundColor: colors.textMuted,
+                      textStyle: text.labelLarge!.copyWith(fontSize: 16),
+                    ),
+                    child: Text(l10n.goBack),
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: () => context.read<CountdownCubit>().resolveRound(),
-                child: Text(l10n.retry),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => context.go(AppRoutes.home),
-                child: Text(l10n.goBack),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -134,36 +153,41 @@ class _CountdownScreenState extends State<CountdownScreen>
   }
 
   Widget _buildCountdown(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isTablet = size.width > 600;
+    final isTablet = MediaQuery.sizeOf(context).width > 600;
+    final display = Theme.of(context).textTheme.displayLarge!;
 
     return Scaffold(
       backgroundColor: AppColors.of(context).background,
-      body: Center(
-        child: AnimatedBuilder(
-          animation: _scaleAnimation,
-          builder: (context, child) {
-            return Transform.scale(
-              scale: _scaleAnimation.value,
-              child: _countdown > 0
-                  ? Text(
-                      '$_countdown',
-                      style: TextStyle(
-                        fontSize: isTablet ? 180 : 150,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
-                      ),
-                    )
-                  : Text(
-                      AppLocalizations.of(context).countdownGo,
-                      style: TextStyle(
-                        fontSize: isTablet ? 120 : 100,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.success,
-                      ),
-                    ),
-            );
-          },
+      body: SafeArea(
+        child: Center(
+          child: Semantics(
+            liveRegion: true,
+            child: AnimatedBuilder(
+              animation: _scaleAnimation,
+              builder: (context, child) {
+                return Transform.scale(
+                  scale: _scaleAnimation.value,
+                  child: _countdown > 0
+                      ? Text(
+                          '$_countdown',
+                          style: display.copyWith(
+                            fontSize: isTablet ? 180 : 150,
+                            height: 1.1,
+                            color: AppColors.primary,
+                          ),
+                        )
+                      : Text(
+                          AppLocalizations.of(context).countdownGo,
+                          style: display.copyWith(
+                            fontSize: isTablet ? 120 : 100,
+                            height: 1.1,
+                            color: AppColors.success,
+                          ),
+                        ),
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
