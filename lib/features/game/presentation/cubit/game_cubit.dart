@@ -247,16 +247,22 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
                 (!roundChangedDuringRead ||
                     newerRevision ||
                     incoming.phase != shown.phase);
-            if (game.roomId != refreshed.roomId ||
-                (!isRoundAhead(incoming, shown) && !sameRoundUpdate)) {
+            if (game.roomId != refreshed.roomId) {
               emit(GameLoaded(game));
               return;
             }
+            // The round and the roster are judged apart: a stale round keeps
+            // the shown one, while the players, scores and streams still
+            // recover (they may have stopped after their retries ran out).
+            final keepShownRound =
+                !isRoundAhead(incoming, shown) && !sameRoundUpdate;
             final rosterChangedDuringRead =
                 before is GameLoaded &&
                 before.gameState.players != game.players;
             mergedState = refreshed.copyWith(
-              currentRound: incoming.id == shown.id
+              currentRound: keepShownRound
+                  ? shown
+                  : incoming.id == shown.id
                   ? incoming.copyWith(
                       revision: incoming.revision ?? shown.revision,
                     )
@@ -731,13 +737,25 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     final result = await gameRepository.advanceToVoting(roundId: roundId);
 
     if (isClosed) return;
-    result.fold((failure) {
-      _tracker.addBreadcrumb(
-        'progressPhase:failure',
-        data: {'roundId': roundId, 'error': failure.message},
-      );
-      _emitActionFailure(failure.code);
-    }, _applyRoundUpdate);
+    result.fold(
+      (failure) {
+        _tracker.addBreadcrumb(
+          'progressPhase:failure',
+          data: {'roundId': roundId, 'error': failure.message},
+        );
+        _emitActionFailure(failure.code);
+      },
+      (round) {
+        // The reply has no revision: it may only move the phase forward, never
+        // replace newer same-phase data that Realtime already showed.
+        final latest = state;
+        if (latest is GameLoaded &&
+            round.phase.index <= latest.gameState.currentRound.phase.index) {
+          return;
+        }
+        _applyRoundUpdate(round);
+      },
+    );
   }
 
   Future<void> finalizeVoting(String roundId, String reason) async {

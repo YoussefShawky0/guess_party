@@ -39,6 +39,9 @@ class _RoundCountdownState extends State<RoundCountdown>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // An observer added now misses an earlier switch away from the app.
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _suspended = lifecycle != null && lifecycle != AppLifecycleState.resumed;
     _restart();
   }
 
