@@ -12,7 +12,6 @@ import 'package:guess_party/shared/design/crew_scene_art.dart';
 import 'package:guess_party/shared/design/crew_scene_frame.dart';
 import 'package:guess_party/shared/design/crew_scene_layers.dart';
 import 'package:guess_party/shared/design/crew_scene_lamp.dart';
-import 'package:guess_party/shared/design/crew_scene_title.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import '../../../../features/friends/views/friends_view_fakes.dart';
