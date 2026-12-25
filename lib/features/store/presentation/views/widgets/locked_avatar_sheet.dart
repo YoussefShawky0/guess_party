@@ -8,11 +8,13 @@ import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
+import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_header.dart';
+import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_message.dart';
+import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_pack_info.dart';
 import 'package:guess_party/features/store/presentation/views/widgets/store_product_card.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/game_button.dart';
-import 'package:guess_party/shared/design/player_avatar.dart';
 
 /// How the locked-avatar sheet ended. A dismissed sheet is null.
 enum LockedAvatarOutcome {
@@ -240,86 +242,18 @@ class _LockedAvatarSheetState extends State<LockedAvatarSheet> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: IconButton(
-                      key: const Key('locked-close'),
-                      tooltip: l10n.lockedAvatarClose,
-                      icon: const Icon(Icons.close_rounded),
-                      color: colors.textSecondary,
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                  Center(
-                    child: Semantics(
-                      label: packTitle == null
-                          ? l10n.avatarOption(number)
-                          : l10n.lockedAvatarPreview(number, packTitle),
-                      image: true,
-                      excludeSemantics: true,
-                      child: PlayerAvatar(
-                        key: const Key('locked-avatar-large'),
-                        name: '',
-                        size: 112,
-                        avatarId: widget.avatarId,
-                      ),
-                    ),
+                  LockedAvatarHeader(
+                    avatarId: widget.avatarId,
+                    number: number,
+                    packTitle: packTitle,
                   ),
                   if (packTitle != null) ...[
-                    SizedBox(height: tokens.spacing.md),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        packTitle,
-                        key: const Key('locked-pack-title'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: colors.textPrimary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    LockedAvatarPackInfo(
+                      avatarId: widget.avatarId,
+                      title: packTitle,
+                      body: packBody!,
+                      packAvatars: packAvatars,
                     ),
-                    SizedBox(height: tokens.spacing.xs),
-                    Text(
-                      packBody!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: colors.textSecondary,
-                        fontSize: 14,
-                      ),
-                    ),
-                    SizedBox(height: tokens.spacing.md),
-                    ExcludeSemantics(
-                      child: Wrap(
-                        key: const Key('locked-pack-avatars'),
-                        alignment: WrapAlignment.center,
-                        spacing: tokens.spacing.sm,
-                        runSpacing: tokens.spacing.sm,
-                        children: [
-                          for (final id in packAvatars)
-                            Container(
-                              key: Key('locked-pack-avatar-$id'),
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: id == widget.avatarId
-                                      ? AppColors.primary
-                                      : Colors.transparent,
-                                  width: 2,
-                                ),
-                              ),
-                              child: PlayerAvatar(
-                                name: '',
-                                size: 36,
-                                avatarId: id,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: tokens.spacing.lg),
                     StoreProductAction(
                       product: pack!,
                       snapshot: snapshot,
@@ -330,7 +264,7 @@ class _LockedAvatarSheetState extends State<LockedAvatarSheet> {
                     ),
                   ],
                   if (_purchaseFailed)
-                    _Message(
+                    LockedAvatarMessage(
                       key: const Key('locked-purchase-failed'),
                       icon: Icons.error_outline_rounded,
                       color: AppColors.error,
@@ -351,7 +285,7 @@ class _LockedAvatarSheetState extends State<LockedAvatarSheet> {
                     ),
                   ],
                   if (_adUnavailable)
-                    _Message(
+                    LockedAvatarMessage(
                       key: const Key('locked-ad-unavailable'),
                       icon: Icons.info_outline_rounded,
                       color: colors.textSecondary,
@@ -371,47 +305,6 @@ class _LockedAvatarSheetState extends State<LockedAvatarSheet> {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-/// A short line with an icon, read out when it appears: never colour alone.
-class _Message extends StatelessWidget {
-  const _Message({
-    super.key,
-    required this.icon,
-    required this.color,
-    required this.text,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = GameTokens.of(context);
-    return Padding(
-      padding: EdgeInsetsDirectional.only(top: tokens.spacing.sm),
-      child: Semantics(
-        liveRegion: true,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color, size: 20),
-            SizedBox(width: tokens.spacing.sm),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  color: AppColors.of(context).textPrimary,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
