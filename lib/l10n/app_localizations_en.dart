@@ -588,6 +588,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultsAndScoring => 'Results & Scoring';
 
   @override
+  String get howPlayWordTitle => 'Everyone gets the same word';
+
+  @override
+  String get howPlayWordBody => 'Except the imposter, who doesn’t know it.';
+
+  @override
+  String get howPlayWordExample => 'Pizza';
+
+  @override
+  String get howPlayHintTitle => 'Everyone gives a hint';
+
+  @override
+  String get howPlayHintBody =>
+      'Hint without giving the word away. The imposter bluffs.';
+
+  @override
+  String get howPlayVoteTitle => 'Vote';
+
+  @override
+  String get howPlayVoteBody => 'Who among you doesn’t know the word?';
+
+  @override
+  String get howPlayRevealTitle => 'Reveal the imposter';
+
+  @override
+  String howPlayRevealBody(int votePoints, int escapePoints) {
+    return 'A correct vote gets $votePoints points. If the imposter escapes, they get $escapePoints.';
+  }
+
+  @override
+  String get howPlayOnline => 'Online';
+
+  @override
+  String get howPlayOnlineBody => 'Everyone on their own phone';
+
+  @override
+  String get howPlayShared => 'Shared device';
+
+  @override
+  String get howPlaySharedBody => 'Pass one phone around';
+
+  @override
+  String get howPlayAction => 'Let’s play';
+
+  @override
   String get resultsAndScoringDescription =>
       'Everyone who votes for the Imposter gets 10 points. If the Imposter escapes, the Imposter gets 20 points.';
 
@@ -703,6 +748,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterRoomCode => 'Enter Room Code';
 
   @override
+  String get joinCodePageTitle => 'Join a room';
+
+  @override
+  String get joinCodeQuestion => 'What’s the code?';
+
+  @override
+  String get joinCodeHelp => 'Ask the host for the 6 digits';
+
+  @override
+  String get joinCodePaste => 'Paste the code';
+
+  @override
+  String get joinCodeAction => 'Join the room';
+
+  @override
+  String joinCodeRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count digits left',
+      one: '1 digit left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get joinCodeInvites => 'Invites from friends';
+
+  @override
+  String get joinCodeInvite => 'Room invite';
+
+  @override
   String get roomNotFound => 'Room not found';
 
   @override
@@ -711,6 +788,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingRoom => 'Waiting Room';
+
+  @override
+  String get waitingStageTitle => 'The room';
+
+  @override
+  String get waitingStageSendCode => 'Send the code to your friends';
+
+  @override
+  String get waitingStageShare => 'Share the code';
+
+  @override
+  String get waitingStageInvite => 'Invite a friend';
+
+  @override
+  String waitingStageJoined(int count) {
+    return '$count joined';
+  }
+
+  @override
+  String get waitingStageDetailSeparator => ', ';
+
+  @override
+  String get waitingStageOneNeeded => 'One more needed';
+
+  @override
+  String get waitingStageSeatNeeded => 'Needed';
+
+  @override
+  String get waitingStageStart => 'Start the game';
+
+  @override
+  String waitingStageStartNeeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more players needed to start',
+      one: 'One more player needed to start',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get waitingStageStarting => 'Starting…';
+
+  @override
+  String get waitingStageGuest => 'Waiting for the host';
+
+  @override
+  String get waitingStageCupChange => 'Change';
 
   @override
   String get copyCode => 'Copy Code';

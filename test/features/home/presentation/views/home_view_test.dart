@@ -189,12 +189,19 @@ void main() {
     expect(find.text('page:${AppRoutes.createRoom}'), findsOneWidget);
   });
 
-  testWidgets('How to Play opens the existing dialog', (tester) async {
+  testWidgets('How to Play opens a full page from Home', (tester) async {
     await _pump(tester);
     await tester.tap(find.byKey(const Key('home-how-to-play-button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(AlertDialog), findsOneWidget);
+    final play = find.text('Let’s play');
+    expect(play, findsOneWidget);
+    expect(ModalRoute.of(tester.element(play)), isA<MaterialPageRoute<void>>());
+
+    await tester.tap(play);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('home-how-to-play-button')), findsOneWidget);
   });
 
   testWidgets('trophy chip shows the cached count, then the refreshed one', (

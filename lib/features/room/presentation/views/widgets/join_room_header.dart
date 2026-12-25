@@ -1,34 +1,37 @@
-﻿import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/l10n/l10n.dart';
+import 'package:flutter/material.dart';
 
 class JoinRoomHeader extends StatelessWidget {
   const JoinRoomHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isTablet = size.width > 600;
-
-    return Column(
-      children: [
-        FaIcon(
-          FontAwesomeIcons.userPlus,
-          size: isTablet ? 80 : 64,
-          color: AppColors.primary,
+    return SizedBox(
+      height: 108,
+      child: ClipRect(
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            for (final (asset, x, top, width) in const [
+              ('pear_look', -72.0, -6.0, 97.0),
+              ('imposter_watched', 0.0, 17.0, 85.0),
+              ('tall_look', 78.0, 8.0, 85.0),
+            ])
+              Positioned(
+                top: top,
+                child: Transform.translate(
+                  offset: Offset(x, 0),
+                  child: Image.asset(
+                    'assets/images/crew/$asset.png',
+                    width: width,
+                    height: width * 570 / 450,
+                    excludeFromSemantics: true,
+                    filterQuality: FilterQuality.medium,
+                  ),
+                ),
+              ),
+          ],
         ),
-        SizedBox(height: isTablet ? 40 : 32),
-        Text(
-          context.l10n.enterRoomCode,
-          style: TextStyle(
-            fontSize: isTablet ? 32 : 28,
-            fontWeight: FontWeight.bold,
-            color: AppColors.of(context).textPrimary,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ],
+      ),
     );
   }
 }
