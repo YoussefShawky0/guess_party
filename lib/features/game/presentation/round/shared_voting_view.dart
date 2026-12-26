@@ -11,12 +11,12 @@ import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 
 import 'round_countdown.dart';
-import 'round_faces.dart';
 import 'round_rules.dart';
 import 'round_stage.dart';
 import 'suspect_grid.dart';
 import 'vote_confirm_slot.dart';
 import 'vote_instruction.dart';
+import 'voter_faces.dart';
 
 class SharedVotingView extends StatefulWidget {
   const SharedVotingView({
@@ -129,7 +129,10 @@ class _SharedVotingViewState extends State<SharedVotingView>
         child: voter == null ? const _AllVoted() : _VotingTurn(voter: voter),
       ),
       body: voter == null
-          ? RoundFaces(players: widget.players)
+          ? Padding(
+              padding: EdgeInsets.symmetric(vertical: spacing.lg),
+              child: VoterFaces(players: widget.players, voted: null),
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

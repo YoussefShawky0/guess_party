@@ -12,8 +12,9 @@ import 'package:guess_party/shared/design/soft_text.dart';
 /// Four fit in one row of a 360 wide screen.
 const double _cell = 74;
 
-/// Online: who has voted, never for whom. [voted] is null when the server
-/// does not say; then every face is shown alike, with no tick and no words.
+/// Who has voted, never for whom. With [voted] null every face is shown alike,
+/// with no tick and no words: online when the server does not say, and on a
+/// shared device once everyone has voted.
 class VoterFaces extends StatelessWidget {
   const VoterFaces({super.key, required this.players, required this.voted});
 
