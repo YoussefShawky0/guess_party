@@ -58,14 +58,15 @@ class CrewSceneLayers extends StatelessWidget {
   final Animation<double> hide;
   final Animation<double> hop;
   final Animation<double> tilt;
-  final ValueChanged<CrewMember> onTapCrew;
-  final VoidCallback onTapImposter;
-  final VoidCallback onToggleLamp;
+  final ValueChanged<CrewMember>? onTapCrew;
+  final VoidCallback? onTapImposter;
+  final VoidCallback? onToggleLamp;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final flip = Directionality.of(context) == TextDirection.ltr;
+    final toggle = onToggleLamp;
     return Stack(
       children: [
         Positioned.fill(
@@ -144,11 +145,12 @@ class CrewSceneLayers extends StatelessWidget {
                     right: 12,
                     top: frame.top + 316 * frame.scale,
                     child: IgnorePointer(
-                      // Dimmed in the dark, still far above 4.5:1.
                       child: FadeTransition(
                         opacity: Tween(
                           begin: 1.0,
-                          end: crewTitleNightOpacity,
+                          end: lamp.hasStartupShade
+                              ? crewTitleLoadingOpacity
+                              : crewTitleNightOpacity,
                         ).animate(lamp.nightAnimation),
                         child: CrewSceneTitle(title, frame.scale),
                       ),
@@ -159,7 +161,8 @@ class CrewSceneLayers extends StatelessWidget {
             ),
           ),
         ),
-        CrewLampButton(frame: frame, isOn: lamp.isOn, onToggle: onToggleLamp),
+        if (toggle != null)
+          CrewLampButton(frame: frame, isOn: lamp.isOn, onToggle: toggle),
         if (trailing != null)
           PositionedDirectional(
             top: frame.topInset + 8,

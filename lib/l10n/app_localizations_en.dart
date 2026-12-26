@@ -875,9 +875,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reconnectingToGame => 'Reconnecting to game...';
 
   @override
-  String get voteSubmittedWaiting => 'Vote submitted! Waiting for results...';
-
-  @override
   String get syncingPlayerInfoHelp => 'Syncing player info... Please wait.';
 
   @override
@@ -2220,12 +2217,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get roundWhoSuspect => 'Who do you suspect?';
-
-  @override
-  String get roundPickSuspect => 'Pick someone first';
-
-  @override
   String roundConfirmVote(String name) {
     return 'Confirm: $name';
   }
@@ -2533,12 +2524,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileBadges => 'Badges';
-
-  @override
   String get errTooManyAttempts =>
       'Too many wrong codes. Wait a little, then try again.';
 
   @override
   String get endGameShowScores => 'End the game and show the scores';
+
+  @override
+  String get phaseStepWord => 'Word';
+
+  @override
+  String get phaseStepTalk => 'Talk';
+
+  @override
+  String get phaseStepVote => 'Vote';
+
+  @override
+  String get phaseStepResult => 'Result';
+
+  @override
+  String phaseStepLabel(int step, int total, String name) {
+    return 'Step $step of $total: $name';
+  }
+
+  @override
+  String get voteTapSuspect => 'Tap the one you suspect';
+
+  @override
+  String get voteConfirmOrChange => 'Confirm, or tap someone else';
+
+  @override
+  String get voteSentTitle => 'Your vote is in';
+
+  @override
+  String get voteSentHelp => 'Nothing left for you to do';
+
+  @override
+  String voteWaitingFor(int count) {
+    return 'Waiting for $count';
+  }
+
+  @override
+  String get voteFaceVoted => 'Voted';
+
+  @override
+  String get voteFaceThinking => 'Thinking';
+
+  @override
+  String get voteSuspectPicked => 'Picked';
+
+  @override
+  String get profileBadges => 'Badges';
 }

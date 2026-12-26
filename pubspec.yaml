@@ -81,13 +81,14 @@ flutter_launcher_icons:
 
 # Splash Screen Configuration
 flutter_native_splash:
-  background_image: "assets/images/splash_fullscreen_v1.png"
+  color: "#081629"
+  color_dark: "#081629"
   android_12:
-    color: "#1C4D8D"
+    color: "#081629"
+    color_dark: "#081629"
     image: "assets/icons/splash_logo.png"
+    image_dark: "assets/icons/splash_logo.png"
   android: true
   ios: true
   web: false
-  android_gravity: fill
-  ios_content_mode: scaleAspectFill
   fullscreen: true

@@ -15,6 +15,8 @@ import 'round_faces.dart';
 import 'round_rules.dart';
 import 'round_stage.dart';
 import 'suspect_grid.dart';
+import 'vote_confirm_slot.dart';
+import 'vote_instruction.dart';
 
 class SharedVotingView extends StatefulWidget {
   const SharedVotingView({
@@ -53,6 +55,7 @@ class _SharedVotingViewState extends State<SharedVotingView>
     WidgetsBinding.instance.addObserver(this);
   }
 
+  // The pick is private: it goes when the app leaves the screen.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed || _selectedId == null) return;
@@ -108,11 +111,13 @@ class _SharedVotingViewState extends State<SharedVotingView>
         .where((player) => player.id == _selectedId)
         .firstOrNull;
     final locked = _pendingVote != null;
+    final onSkip = widget.onSkipVoting;
 
     return RoundLayout(
       stage: RoundStage(
         color: AppColors.stageVote,
         title: l10n.votingPhase,
+        step: 3,
         onLeave: widget.onLeave,
         trailing: RoundCountdown(
           phaseEndTime: widget.round.phaseEndTime,
@@ -121,24 +126,14 @@ class _SharedVotingViewState extends State<SharedVotingView>
           builder: (context, seconds) =>
               RoundTimerPill(remainingSeconds: seconds),
         ),
-        child: voter == null
-            ? const _AllVoted()
-            : _VotingTurn(
-                voter: voter,
-                compact: widget.players.length > 5,
-                submitted: widget.round.submittedVoteCount,
-                total: widget.round.requiredVoteCount,
-              ),
+        child: voter == null ? const _AllVoted() : _VotingTurn(voter: voter),
       ),
       body: voter == null
           ? RoundFaces(players: widget.players)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.roundWhoSuspect,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
+                VoteInstruction(picked: selected != null),
                 SizedBox(height: spacing.md),
                 SuspectGrid(
                   candidates: candidates.toList(),
@@ -159,18 +154,24 @@ class _SharedVotingViewState extends State<SharedVotingView>
           : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GameButton(
-                  label: selected == null
-                      ? l10n.roundPickSuspect
-                      : l10n.roundConfirmVote(selected.username),
-                  onPressed: selected == null || locked
-                      ? null
-                      : () => _confirm(voter.id, selected.id),
+                VoteConfirmSlot(
+                  candidateNames: [for (final p in candidates) p.username],
+                  pickedName: selected?.username,
+                  submitted: widget.round.submittedVoteCount,
+                  total: widget.round.requiredVoteCount,
+                  sending: locked,
+                  onConfirm: () {
+                    if (selected != null && !locked) {
+                      _confirm(voter.id, selected.id);
+                    }
+                  },
                 ),
-                TextButton(
-                  onPressed: widget.onSkipVoting,
-                  child: Text(l10n.roundSkipVoting),
-                ),
+                if (onSkip != null)
+                  TextButton(
+                    style: quietActionStyle(context),
+                    onPressed: onSkip,
+                    child: Text(l10n.roundSkipVoting),
+                  ),
               ],
             ),
     );
@@ -199,62 +200,39 @@ class _AllVoted extends StatelessWidget {
   }
 }
 
+/// The voter's face beside "your turn": everyone else looks away.
 class _VotingTurn extends StatelessWidget {
-  const _VotingTurn({
-    required this.voter,
-    required this.compact,
-    required this.submitted,
-    required this.total,
-  });
+  const _VotingTurn({required this.voter});
 
   final Player voter;
-  final bool compact;
-  final int submitted;
-  final int total;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spacing = GameTokens.of(context).spacing;
-    final face = PlayerAvatar(
-      name: voter.username,
-      size: compact ? 56 : 72,
-      avatarId: AvatarCatalog.resolve(voter.avatarId, seed: voter.userId),
-    );
-    final instructions = Column(
-      crossAxisAlignment: compact
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
+    return Row(
       children: [
-        Text(
-          l10n.roundYourTurn(voter.username),
-          textAlign: compact ? TextAlign.start : TextAlign.center,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(color: Colors.white),
+        PlayerAvatar(
+          name: voter.username,
+          size: 64,
+          avatarId: AvatarCatalog.resolve(voter.avatarId, seed: voter.userId),
         ),
-        Text(
-          l10n.roundVotePrivate,
-          textAlign: compact ? TextAlign.start : TextAlign.center,
+        SizedBox(width: spacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.roundYourTurn(voter.username),
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineSmall?.copyWith(color: Colors.white),
+              ),
+              Text(l10n.roundVotePrivate),
+            ],
+          ),
         ),
-        SizedBox(height: spacing.xs),
-        Text(l10n.roundVotedCount(submitted, total)),
       ],
     );
-    return compact
-        ? Row(
-            children: [
-              face,
-              SizedBox(width: spacing.md),
-              Expanded(child: instructions),
-            ],
-          )
-        : Column(
-            children: [
-              face,
-              SizedBox(height: spacing.sm),
-              instructions,
-            ],
-          );
   }
 }

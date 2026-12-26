@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
+import 'package:guess_party/features/game/presentation/round/phase_strip.dart';
 import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
 import 'package:guess_party/features/game/presentation/round/round_stage.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
@@ -67,6 +68,16 @@ final _caught = onlineRound(
 
 void main() {
   setUpAll(loadGameFonts);
+
+  testWidgets('the result says it is step 4 of 4, also while it loads', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_view(_caught));
+    expect(tester.widget<PhaseStrip>(find.byType(PhaseStrip)).step, 4);
+    final waiting = _caught.copyWith(imposterPlayerId: null, character: null);
+    await tester.pumpWidget(_view(waiting));
+    expect(tester.widget<PhaseStrip>(find.byType(PhaseStrip)).step, 4);
+  });
 
   testWidgets('escaped imposter: moving stage, face, name, votes, word', (
     tester,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/features/challenges/presentation/cubit/challenges_cubit.dart';
@@ -9,6 +10,8 @@ import 'package:guess_party/features/cups/presentation/cubit/cups_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
+import 'package:guess_party/shared/design/crew_scene_art.dart';
+import 'package:guess_party/shared/design/crew_scene_lamp.dart';
 
 import '../cubit/home_cubit.dart';
 import '../cubit/home_state.dart';
@@ -26,7 +29,8 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
+class _HomeShellState extends State<HomeShell>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final _lastRefresh = <HomeTab, Duration>{};
   final _controllers = {
     for (final tab in HomeTab.values) tab: ScrollController(),
@@ -38,6 +42,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   bool _resuming = false;
   bool _scheduled = false;
   bool _foreground = true;
+  bool _awaitingFirstHome = true;
+  late final _tabBarLight = AnimationController(
+    vsync: this,
+    duration: lampOnLength,
+    value: 1,
+  );
 
   HomeTab get _selected => HomeTab.values[widget.navigation.currentIndex];
   bool get _covered => widget.pages.topPage.value != _route;
@@ -65,6 +75,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     for (final controller in _controllers.values) {
       controller.dispose();
     }
+    _tabBarLight.dispose();
     super.dispose();
   }
 
@@ -184,9 +195,58 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     }
   }
 
+  void _syncTabBar(Type state, {required bool still}) {
+    final play = _selected == HomeTab.play;
+    if (_awaitingFirstHome &&
+        play &&
+        (state == HomeInitial || state == HomeLoading)) {
+      if (_tabBarLight.value != 0) _tabBarLight.value = 0;
+      return;
+    }
+
+    final reveal = _awaitingFirstHome && _tabBarLight.value == 0;
+    _awaitingFirstHome = false;
+    if (!play || state != HomeLoaded || still || !_foreground || _covered) {
+      if (!_tabBarLight.isCompleted) _tabBarLight.value = 1;
+    } else if (reveal) {
+      _tabBarLight.forward();
+    }
+  }
+
+  Widget _tabBar() => AnimatedBuilder(
+    animation: _tabBarLight,
+    child: HomeTabBar(selected: _selected, onTap: _select),
+    builder: (context, bar) {
+      final light = _tabBarLight.value;
+      return Stack(
+        children: [
+          if (light < 1)
+            const Positioned.fill(
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: SystemUiOverlayStyle(
+                  systemNavigationBarColor: CrewSceneColors.nightSky,
+                  systemNavigationBarIconBrightness: Brightness.light,
+                ),
+                child: ColoredBox(color: CrewSceneColors.nightSky),
+              ),
+            ),
+          IgnorePointer(
+            ignoring: light == 0,
+            child: ExcludeFocus(
+              excluding: light == 0,
+              child: Opacity(opacity: light, child: bar),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     _scheduleRefresh();
+    final state = context.select((HomeCubit cubit) => cubit.state.runtimeType);
+    _syncTabBar(state, still: MediaQuery.disableAnimationsOf(context));
     return ShellTab(
       tab: _visible,
       visible: (tab) => _visible == tab,
@@ -205,7 +265,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               body: widget.navigation,
               bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
                   ? null
-                  : HomeTabBar(selected: _selected, onTap: _select),
+                  : _tabBar(),
             ),
           ),
         ),

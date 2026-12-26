@@ -65,14 +65,17 @@ void main() {
   });
 
   testWidgets('selecting then confirming sends one vote', (tester) async {
+    // The strip made the stage taller: show every card, as a phone would.
+    useScreen(tester, const Size(400, 1000));
     final h = _Harness();
     await tester.pumpWidget(h.app());
 
-    // Nothing is picked: the button explains and does nothing.
-    expect(find.text('Pick someone first'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('online-confirm-vote')));
-    await tester.pump();
-    expect(h.votes, isEmpty);
+    // Nothing is picked: there is no confirm button to press.
+    expect(
+      find.byKey(const Key('online-confirm-vote')).hitTestable(),
+      findsNothing,
+    );
+    expect(find.text('Tap the one you suspect'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('suspect-p3')));
     await tester.pump();
@@ -89,6 +92,8 @@ void main() {
   testWidgets('while sending the grid and the button are locked', (
     tester,
   ) async {
+    // Tall enough that every card is on screen and can really be tapped.
+    useScreen(tester, const Size(400, 1000));
     final h = _Harness();
     await tester.pumpWidget(h.app());
     await tester.tap(find.byKey(const Key('suspect-p2')));
@@ -138,7 +143,8 @@ void main() {
     await tester.pumpWidget(h.app());
     expect(find.textContaining(RegExp(r'\d+ votes?\b')), findsNothing);
     expect(find.textContaining('Votes ('), findsNothing);
-    expect(find.textContaining('of 4 voted'), findsNothing);
+    // Only the progress count shows, never whom the votes went to.
+    expect(find.text('3 of 4 voted'), findsOneWidget);
 
     // After my own vote only the progress shows, not who got what.
     final voted = _Harness(
@@ -150,8 +156,8 @@ void main() {
     );
     await tester.pumpWidget(voted.app());
     expect(find.byType(SuspectGrid), findsNothing);
-    expect(find.text('Vote submitted! Waiting for results...'), findsOneWidget);
-    expect(find.text('2 of 4 voted'), findsOneWidget);
+    expect(find.text('Your vote is in'), findsOneWidget);
+    expect(find.text('Waiting for 2'), findsOneWidget);
     expect(find.textContaining(RegExp(r'\d+ votes?\b')), findsNothing);
     // Everyone's face shows once and alike, whether they got votes or not.
     for (final player in onlinePlayers(4)) {

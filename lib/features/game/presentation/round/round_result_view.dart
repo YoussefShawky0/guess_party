@@ -45,6 +45,7 @@ class RoundResultView extends StatelessWidget {
         stage: RoundStage(
           color: AppColors.stageHidden,
           title: title,
+          step: 4,
           onLeave: onLeave,
         ),
         body: const Padding(
@@ -72,6 +73,7 @@ class RoundResultView extends StatelessWidget {
                 ),
               ),
         title: title,
+        step: 4,
         onLeave: onLeave,
         child: _Verdict(
           caught: caught,
