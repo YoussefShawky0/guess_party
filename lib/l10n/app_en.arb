@@ -585,6 +585,8 @@
   "cupGameOverWhy": "A game counts when at least 3 cup members play at least 3 full rounds before the cup ends. Tap to see the rules.",
   "storeTitle": "Store",
   "adPrivacyChoices": "Ad privacy choices",
+  "usageDataTitle": "Help improve the game",
+  "usageDataSubtitle": "Send usage and crash reports. No chat or words.",
   "storePassTitle": "Party pack",
   "storeSaving": "Save {percent}% over buying them alone",
   "@storeSaving": {"placeholders": {"percent": {"type": "int"}}},
