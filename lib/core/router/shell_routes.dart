@@ -20,12 +20,23 @@ import 'package:guess_party/features/home/presentation/views/home_view.dart';
 import 'package:guess_party/features/home/presentation/views/profile_view.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 
+/// The shell fades in where it stands. The platform's slide would move the dark
+/// room sideways over the splash, which has the same colour, at every launch.
+Page<void> homeShellPage({required LocalKey key, required Widget child}) =>
+    CustomTransitionPage<void>(
+      key: key,
+      transitionDuration: const Duration(milliseconds: 200),
+      transitionsBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+      child: child,
+    );
+
 List<RouteBase> shellRoutes(ShellPageObserver pages) => [
   StatefulShellRoute.indexedStack(
     notifyRootObserver: false,
-    builder: (context, state, navigation) {
+    pageBuilder: (context, state, navigation) {
       final userId = sl<AuthSessionService>().currentUserId;
-      return MultiBlocProvider(
+      final shell = MultiBlocProvider(
         key: ValueKey(userId),
         providers: [
           BlocProvider(create: (_) => sl<HomeCubit>()),
@@ -40,6 +51,7 @@ List<RouteBase> shellRoutes(ShellPageObserver pages) => [
         ],
         child: HomeShell(navigation: navigation, pages: pages),
       );
+      return homeShellPage(key: state.pageKey, child: shell);
     },
     branches: [
       StatefulShellBranch(
