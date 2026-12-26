@@ -214,8 +214,8 @@ select throws_ok(
 reset role;
 
 alter table public.cups disable trigger trigger_validate_cup_name;
-insert into public.cups (id, name, code, created_by, ends_at)
-values ('af700000-0000-4000-8000-000000000001', 'fuck', 'TFCUPXYZ', 'af100000-0000-4000-8000-000000000001', now() + interval '1 day');
+insert into public.cups (id, name, code, created_by, created_at, ends_at)
+values ('af700000-0000-4000-8000-000000000001', 'fuck', 'TFCUPXYZ', 'af100000-0000-4000-8000-000000000001', now(), now() + interval '336 hours');
 alter table public.cups enable trigger trigger_validate_cup_name;
 select lives_ok(
   $$update public.cups set name = name where id = 'af700000-0000-4000-8000-000000000001'$$,
