@@ -18,9 +18,17 @@ class TelemetryScrubber {
     RegExp('chat', caseSensitive: false),
     RegExp('content', caseSensitive: false),
     RegExp('message', caseSensitive: false),
+    // Ids (room_id, roomId, voterIds) and names identify players and rooms.
+    RegExp(r'(^|_)ids?$', caseSensitive: false),
+    RegExp(r'[a-z]Ids?$'),
+    RegExp('(user|display|player|nick)_?name', caseSensitive: false),
   ];
 
   static final List<RegExp> _sensitiveValuePatterns = [
+    RegExp(
+      r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
+      caseSensitive: false,
+    ),
     RegExp(r'sb_secret_[A-Za-z0-9_-]+'),
     RegExp(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+'),
     RegExp(r'Bearer\s+[A-Za-z0-9._-]+', caseSensitive: false),
@@ -32,6 +40,9 @@ class TelemetryScrubber {
     return event.copyWith(
       message: _scrubMessage(event.message),
       extra: _scrubMap(event.extra),
+      exceptions: event.exceptions
+          ?.map((e) => e.copyWith(value: _scrubString(e.value)))
+          .toList(),
       breadcrumbs: event.breadcrumbs
           ?.map(_scrubBreadcrumb)
           .whereType<Breadcrumb>()
@@ -66,9 +77,6 @@ class TelemetryScrubber {
       if (_isSensitiveKey(key)) {
         return MapEntry(key, redacted);
       }
-      if (_shouldHashIdentifierKey(key)) {
-        return MapEntry(key, _hashIdentifier(value));
-      }
       return MapEntry(key, _scrubValue(value));
     });
   }
@@ -79,9 +87,6 @@ class TelemetryScrubber {
         final keyString = key.toString();
         if (_isSensitiveKey(keyString)) {
           return MapEntry(keyString, redacted);
-        }
-        if (_shouldHashIdentifierKey(keyString)) {
-          return MapEntry(keyString, _hashIdentifier(nestedValue));
         }
         return MapEntry(keyString, _scrubValue(nestedValue));
       });
@@ -106,31 +111,5 @@ class TelemetryScrubber {
 
   bool _isSensitiveKey(String key) {
     return _sensitiveKeyPatterns.any((pattern) => pattern.hasMatch(key));
-  }
-
-  bool _shouldHashIdentifierKey(String key) {
-    final normalized = key.toLowerCase();
-    return normalized == 'roomid' ||
-        normalized == 'room_id' ||
-        normalized == 'roundid' ||
-        normalized == 'round_id' ||
-        normalized == 'playerid' ||
-        normalized == 'player_id' ||
-        normalized == 'userid' ||
-        normalized == 'user_id' ||
-        normalized == 'voterid' ||
-        normalized == 'voter_id' ||
-        normalized == 'votedplayerid' ||
-        normalized == 'voted_player_id';
-  }
-
-  String _hashIdentifier(dynamic value) {
-    final input = value?.toString() ?? '';
-    var hash = 0x811c9dc5;
-    for (final codeUnit in input.codeUnits) {
-      hash ^= codeUnit;
-      hash = (hash * 0x01000193) & 0xffffffff;
-    }
-    return 'id_${hash.toRadixString(16).padLeft(8, '0')}';
   }
 }

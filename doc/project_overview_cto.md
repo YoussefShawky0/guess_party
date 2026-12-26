@@ -229,7 +229,7 @@ than a bundled `.env` asset. The required contract is:
 | `SUPABASE_URL` | Valid HTTPS Supabase endpoint, except local development may use loopback HTTP. |
 | `SUPABASE_PUBLISHABLE_KEY` | Public publishable client key only; service-role/JWT/secret markers are rejected. |
 | `SENTRY_DSN` | Optional; empty disables Sentry cleanly. |
-| `SENTRY_TRACES_SAMPLE_RATE` | Optional, defaults to `0.1`, and is clamped to `0.0–1.0`. |
+| `SENTRY_TRACES_SAMPLE_RATE` | Optional, defaults to `0.0`, and is clamped to `0.0–1.0`. |
 | `SENTRY_RELEASE` / `SENTRY_DIST` | Required for staging and production builds. |
 
 Tracked configuration examples contain placeholders only. Real staging and

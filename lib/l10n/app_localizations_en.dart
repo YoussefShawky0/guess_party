@@ -1915,6 +1915,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adPrivacyChoices => 'Ad privacy choices';
 
   @override
+  String get usageDataTitle => 'Help improve the game';
+
+  @override
+  String get usageDataSubtitle =>
+      'Send usage and crash reports. No chat or words.';
+
+  @override
   String get storePassTitle => 'Party pack';
 
   @override

@@ -41,9 +41,16 @@ data to them is "collected", not "shared". AdMob data is both.
 | Other in-app messages (chat) | Yes | No | Yes | App functionality, fraud prevention and safety | Supabase |
 | App interactions | Yes | Yes | No | App functionality, analytics, advertising, fraud prevention | Supabase, Analytics, AdMob |
 | Other user-generated content (hints, cup names, reports) | Yes | No | Yes | App functionality | Supabase |
-| Crash logs | Yes | No | No | Analytics | Sentry |
+| Crash logs | Yes | No | Yes | Analytics | Sentry |
 | Diagnostics | Yes | Yes | No | Analytics, advertising, fraud prevention | Sentry, AdMob |
 | Device or other IDs | Yes | Yes | No | Analytics, advertising, fraud prevention | AdMob, Analytics |
+
+Usage analytics (Firebase) and crash reports (Sentry) are off until the player
+agrees, and Settings, "Help improve the game", turns them off again. A type is
+optional only when every source of it is optional, so only crash logs become
+optional here. App interactions, diagnostics, device IDs and location also come
+from AdMob, which has no switch other than Google's own ad consent form, so
+those rows stay required.
 
 Purchase history: today the owned products stay on the phone and Google Play
 handles the payment, so the app does not collect it. Change this to "Yes" when
@@ -60,22 +67,30 @@ AdMob SDK adds the `AD_ID` permission to the built app.
 The iPhone build has no ads and no store (`registerStoreAndAds` and
 `selectStore`), so nothing is used for tracking.
 
-| Data type | Linked to the user | Tracking | Purpose |
-| --- | --- | --- | --- |
-| Name | Yes | No | App functionality |
-| Email address | Yes | No | App functionality |
-| Emails or text messages (chat) | Yes | No | App functionality |
-| Gameplay content | Yes | No | App functionality |
-| Other user content (hints, reports) | Yes | No | App functionality |
-| User ID | Yes | No | App functionality |
-| Device ID (analytics installation ID) | Yes | No | Analytics |
-| Coarse location (from IP) | Yes | No | Analytics |
-| Product interaction | Yes | No | Analytics |
-| Crash data | Yes | No | App functionality |
-| Performance data | Yes | No | App functionality |
+| Data type | Linked to the user | Tracking | Optional | Purpose |
+| --- | --- | --- | --- | --- |
+| Name | Yes | No | No | App functionality |
+| Email address | Yes | No | Yes | App functionality |
+| Emails or text messages (chat) | Yes | No | No | App functionality |
+| Gameplay content | Yes | No | No | App functionality |
+| Other user content (hints, reports) | Yes | No | No | App functionality |
+| User ID | Yes | No | No | App functionality |
+| Device ID (analytics installation ID) | Yes | No | Yes | Analytics |
+| Coarse location (from IP) | Yes | No | Yes | Analytics |
+| Product interaction | Yes | No | Yes | Analytics |
+| Crash data | Yes | No | Yes | App functionality |
+| Performance data | Yes | No | Yes | App functionality |
 
 Analytics and crash rows are marked as linked because they carry an
 installation or device identifier. That is the cautious answer.
+
+Device ID, coarse location, product interaction, crash data and performance
+data are collected only after the player agrees (Settings, "Help improve the
+game"). Apple still wants them declared. They are in
+`ios/Runner/PrivacyInfo.xcprivacy`, which has to match this table:
+`NSPrivacyTracking` is false and it names no tracking domains. The Runner
+target's own code calls no required reason API, so that list is empty. The
+plugins bring their own manifests.
 
 ## What the policy covers
 
@@ -98,10 +113,25 @@ A policy page cannot fix these. They need app work before submitting.
 | --- | --- | --- |
 | No terms or player rules, and nothing asks players to accept them before chat | Google | [User generated content](https://support.google.com/googleplay/android-developer/answer/9876937) |
 | Chat text is not filtered for objectionable words (only usernames are) | Apple | [Guideline 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content) |
-| No switch or consent for usage analytics | Apple | [Guideline 5.1.1(ii)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) |
-| Ads do not treat players aged 13 to 17 differently | Google | Consent and ads rules for teens in some countries |
-| No `PrivacyInfo.xcprivacy` in the iOS project | Apple | Required reason APIs |
 | iOS still uses the AdMob test app ID, and the SDK is linked although unused | Apple | Declare or remove before submitting |
 
 Already in place: message reports, muting, blocking, deleting the account in
 the app, the policy link in Settings, and Google's ad consent form.
+
+Closed by the consent work:
+
+- Usage analytics and crash reports are off until the player agrees, with a
+  switch in Settings (Apple 5.1.1(ii)). Tracing is off.
+- Every ad request is marked for teens (`ageRestrictedTreatment` teen, content
+  rating T), because the app does not know ages. The under-age-of-consent flag
+  stays unset on purpose: nobody is claimed to be an adult or a minor.
+- `PrivacyInfo.xcprivacy` is in the Runner target.
+
+Still open:
+
+- The iPhone project has not been built since the privacy file was added. On a
+  Mac, build it and check that Xcode lists the file under Runner, Copy Bundle
+  Resources, and that the archive's privacy report matches the Apple table.
+- No ask screen: until it is built and approved, nobody is asked, so analytics
+  and crash reports stay off for everyone who does not open Settings.
+  `UsageConsentService.needsAnswer` is what that screen checks.

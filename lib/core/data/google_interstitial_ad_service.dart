@@ -60,6 +60,7 @@ class GoogleInterstitialAdService implements InterstitialAdService {
 
   Future<void>? _initialization;
   StreamSubscription<StoreSnapshot>? _storeChanges;
+  StreamSubscription<bool>? _consentChanges;
   bool _sdkReady = false;
   bool _loading = false;
   bool _showing = false;
@@ -84,6 +85,15 @@ class GoogleInterstitialAdService implements InterstitialAdService {
           _dropLoadedAd();
         } else {
           preload();
+        }
+      });
+      _consentChanges = _consent.changes.listen((allowed) {
+        if (allowed) {
+          preload();
+        } else {
+          // Also invalidates a load in flight, like ad removal does.
+          _ownershipChanges++;
+          _dropLoadedAd();
         }
       });
       if (!await _consent.gather() || _disposed) return;
@@ -206,6 +216,7 @@ class GoogleInterstitialAdService implements InterstitialAdService {
     _disposed = true;
     _dropLoadedAd();
     await _storeChanges?.cancel();
+    await _consentChanges?.cancel();
   }
 }
 

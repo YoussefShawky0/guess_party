@@ -5,6 +5,7 @@ import 'package:guess_party/core/di/injection_container.dart';
 import 'package:guess_party/core/localization/locale_cubit.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/ad_consent_service.dart';
+import 'package:guess_party/core/services/usage_consent_service.dart';
 import 'package:guess_party/core/services/analytics_service.dart'
     show StoreSource;
 import 'package:guess_party/core/services/auth_session_service.dart';
@@ -81,6 +82,7 @@ List<RouteBase> socialRoutes() => [
       homeRepository: sl<HomeRepository>(),
       storeService: sl<StoreService>(),
       adConsent: sl<AdConsentService>(),
+      usageConsent: sl<UsageConsentService>(),
       avatarId: _savedAvatarId(),
     ),
   ),

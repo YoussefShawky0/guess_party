@@ -15,9 +15,12 @@ import 'package:guess_party/core/data/google_interstitial_ad_service.dart';
 import 'package:guess_party/core/data/google_play_store_service.dart';
 import 'package:guess_party/core/data/google_rewarded_ad_gateway.dart';
 import 'package:guess_party/core/data/mobile_ads_coordinator.dart';
+import 'package:guess_party/core/data/sentry_crash_reporter.dart';
 import 'package:guess_party/core/data/shared_prefs_avatar_trial_storage.dart';
 import 'package:guess_party/core/data/store_selection.dart';
+import 'package:guess_party/core/data/stored_usage_consent_service.dart';
 import 'package:guess_party/core/data/test_store_service.dart';
+import 'package:guess_party/core/data/usage_data_controller.dart';
 import 'package:guess_party/core/di/register_auth.dart';
 import 'package:guess_party/core/di/register_challenges.dart';
 import 'package:guess_party/core/di/register_core.dart';
@@ -34,6 +37,7 @@ import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/game_feedback.dart';
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/core/services/usage_consent_service.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,12 +73,22 @@ Future<AnalyticsService> _createAnalytics(AppConfig config) async {
         messagingSenderId: config.firebaseMessagingSenderId!,
       ),
     ).timeout(const Duration(seconds: 5));
+    // Off until the player agrees: UsageDataController turns it on.
     final service = FirebaseAnalyticsService();
-    await service.setCollectionEnabled(config.analyticsCollectionEnabled);
+    await service.setCollectionEnabled(false);
     return service;
   } catch (error, stackTrace) {
     unawaited(Sentry.captureException(error, stackTrace: stackTrace));
     return const NoopAnalyticsService();
+  }
+}
+
+/// A broken preferences store means "not asked", never a failed start.
+Future<UsageConsentService> _createUsageConsent() async {
+  try {
+    return StoredUsageConsentService(await SharedPreferences.getInstance());
+  } catch (_) {
+    return StoredUsageConsentService(null);
   }
 }
 
@@ -150,7 +164,21 @@ void registerStoreAndAds({
 
 Future<void> init({required AppConfig config}) async {
   sl.registerSingleton<AppConfig>(config);
-  sl.registerSingleton<AnalyticsService>(await _createAnalytics(config));
+  final analytics = await _createAnalytics(config);
+  sl.registerSingleton<AnalyticsService>(analytics);
+  final consent = await _createUsageConsent();
+  sl.registerSingleton<UsageConsentService>(consent);
+  sl.registerSingleton<UsageDataController>(
+    UsageDataController(
+      consent: consent,
+      crashReporter: SentryCrashReporter(config),
+      analyticsAllowedByBuild: config.analyticsCollectionEnabled,
+      setAnalyticsCollection: analytics is FirebaseAnalyticsService
+          ? analytics.setCollectionEnabled
+          : null,
+    ),
+    dispose: (controller) => controller.dispose(),
+  );
   registerStoreAndAds(
     config: config,
     platform: kIsWeb ? null : defaultTargetPlatform,

@@ -3164,6 +3164,18 @@ abstract class AppLocalizations {
   /// **'Ad privacy choices'**
   String get adPrivacyChoices;
 
+  /// No description provided for @usageDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help improve the game'**
+  String get usageDataTitle;
+
+  /// No description provided for @usageDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send usage and crash reports. No chat or words.'**
+  String get usageDataSubtitle;
+
   /// No description provided for @storePassTitle.
   ///
   /// In en, this message translates to:

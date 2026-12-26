@@ -11,8 +11,12 @@ class FirebaseAnalyticsService implements AnalyticsService {
     : _analytics = analytics ?? FirebaseAnalytics.instance;
 
   final FirebaseAnalytics _analytics;
+  // Off until the consent controller turns it on, so nothing is sent or
+  // queued before the player agrees.
+  bool _enabled = false;
 
   Future<void> setCollectionEnabled(bool enabled) async {
+    _enabled = enabled;
     try {
       await _analytics.setAnalyticsCollectionEnabled(enabled);
     } catch (error) {
@@ -22,6 +26,7 @@ class FirebaseAnalyticsService implements AnalyticsService {
 
   @override
   Future<void> log(AnalyticsEvent event) async {
+    if (!_enabled) return;
     try {
       await _analytics.logEvent(name: event.name, parameters: event.params);
     } catch (error) {

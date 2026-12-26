@@ -32,7 +32,7 @@ void main() {
       expect(config.supabasePublishableKey, 'sb_publishable_test');
       expect(config.sentryDsn, isNull);
       expect(config.isSentryEnabled, isFalse);
-      expect(config.sentryTracesSampleRate, 0.1);
+      expect(config.sentryTracesSampleRate, 0, reason: 'tracing is off');
     });
 
     test('loads staging release metadata and clamps sample rate', () {

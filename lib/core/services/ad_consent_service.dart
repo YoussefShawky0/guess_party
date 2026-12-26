@@ -4,6 +4,10 @@ abstract interface class AdConsentService {
   /// be requested. Never throws.
   Future<bool> gather();
 
+  /// Whether ads may be requested, each time the player closes the ad privacy
+  /// form. A false value means loaded ads must be dropped.
+  Stream<bool> get changes;
+
   /// Whether Settings must offer a way to change the ad privacy choice.
   Future<bool> privacyOptionsRequired();
 
@@ -16,6 +20,9 @@ class NoAdConsentService implements AdConsentService {
 
   @override
   Future<bool> gather() async => false;
+
+  @override
+  Stream<bool> get changes => const Stream.empty();
 
   @override
   Future<bool> privacyOptionsRequired() async => false;

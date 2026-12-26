@@ -74,16 +74,18 @@ void main() {
   }
 
   late _Store store;
+  late _Consent consent;
   late _Ads gateway;
   late GoogleInterstitialAdService ads;
 
   setUp(() {
     store = _Store(allowed);
+    consent = _Consent();
     gateway = _Ads();
     ads = GoogleInterstitialAdService(
       adUnitId: 'fake',
       store: store,
-      consent: const _Consent(),
+      consent: consent,
       gateway: gateway,
     );
   });
@@ -150,7 +152,7 @@ void main() {
       ads = GoogleInterstitialAdService(
         adUnitId: 'fake',
         store: store,
-        consent: const _Consent(),
+        consent: consent,
         gateway: gateway,
         now: () {
           store.update(allowed.copyWith(owned: {pass}));
@@ -193,15 +195,58 @@ void main() {
       expect(gateway.loads, 2);
     },
   );
+
+  test('drops a loaded ad when the ad privacy choice turns ads off', () async {
+    await ads.initialize();
+    final ad = _LoadedAd();
+    gateway.loaded.complete(ad);
+    await _flush();
+
+    consent.allowed = false;
+    consent.controller.add(false);
+    await _flush();
+
+    expect(ad.disposals, 1);
+    await ads.showAfterGameIfReady();
+    expect(ad.shows, 0);
+    expect(
+      gateway.loads,
+      1,
+      reason: 'no new request while ads are not allowed',
+    );
+  });
+
+  test(
+    'disposes an ad that finishes loading after ads were turned off',
+    () async {
+      await ads.initialize();
+      await _flush();
+      expect(gateway.loads, 1);
+
+      consent.allowed = false;
+      consent.controller.add(false);
+      final ad = _LoadedAd();
+      gateway.loaded.complete(ad);
+      await _flush();
+
+      expect(ad.disposals, 1);
+      await ads.showAfterGameIfReady();
+      expect(ad.shows, 0);
+    },
+  );
 }
 
 Future<void> _flush() => Future<void>.delayed(Duration.zero);
 
 class _Consent implements AdConsentService {
-  const _Consent();
+  final controller = StreamController<bool>.broadcast();
+  bool allowed = true;
 
   @override
-  Future<bool> gather() async => true;
+  Stream<bool> get changes => controller.stream;
+
+  @override
+  Future<bool> gather() async => allowed;
 
   @override
   Future<bool> privacyOptionsRequired() async => false;
