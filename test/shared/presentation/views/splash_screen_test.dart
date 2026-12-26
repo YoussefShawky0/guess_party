@@ -3,32 +3,36 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/shared/design/crew_scene_art.dart';
 import 'package:guess_party/shared/presentation/views/splash_screen.dart';
-import 'package:guess_party/shared/presentation/views/widgets/fullscreen_splash_artwork.dart';
 
 void main() {
-  testWidgets('keeps the artwork visible before navigating to auth', (
-    tester,
-  ) async {
-    final router = _buildRouter(const _FakeAuthSessionService(userId: null));
-    addTearDown(router.dispose);
+  for (final (userId, path, destination) in [
+    (null, AppRoutes.auth, 'Auth destination'),
+    ('user', AppRoutes.home, 'Home destination'),
+  ]) {
+    testWidgets('routes to $path after the first frame', (tester) async {
+      final router = _buildRouter(_FakeAuthSessionService(userId: userId));
+      addTearDown(router.dispose);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
 
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      final splash = find.byType(SplashScreen);
+      expect(splash, findsOneWidget);
+      final background = find.descendant(
+        of: splash,
+        matching: find.byType(ColoredBox),
+      );
+      expect(
+        tester.widget<ColoredBox>(background).color,
+        CrewSceneColors.nightSky,
+      );
+      expect(router.routeInformationProvider.value.uri.path, path);
 
-    expect(find.byType(FullscreenSplashArtwork), findsOneWidget);
-
-    await tester.pump(
-      SplashScreen.minimumDisplayDuration - const Duration(milliseconds: 1),
-    );
-    expect(find.byType(FullscreenSplashArtwork), findsOneWidget);
-    expect(find.text('Auth destination'), findsNothing);
-
-    await tester.pump(const Duration(milliseconds: 1));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(FullscreenSplashArtwork), findsNothing);
-    expect(find.text('Auth destination'), findsOneWidget);
-  });
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(destination), findsOneWidget);
+    });
+  }
 }
 
 GoRouter _buildRouter(AuthSessionService session) {

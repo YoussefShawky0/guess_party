@@ -29,7 +29,13 @@ import 'crew_scene_layers.dart';
 /// text direction. The scene draws behind the status bar: pass its height as
 /// [topInset]. Pictures come from `tool/art`.
 class CrewScene extends StatefulWidget {
-  const CrewScene({super.key, this.trailing, this.footer, this.topInset = 0});
+  const CrewScene({
+    super.key,
+    this.trailing,
+    this.footer,
+    this.topInset = 0,
+    this.ready = true,
+  });
 
   /// Sits in the top end corner, under the status bar (Home's settings).
   final Widget? trailing;
@@ -39,6 +45,9 @@ class CrewScene extends StatefulWidget {
 
   /// Height of the status bar.
   final double topInset;
+
+  /// Starts in darkness if false. The first true value lights the room.
+  final bool ready;
 
   @override
   State<CrewScene> createState() => _CrewSceneState();
@@ -54,7 +63,7 @@ class _CrewSceneState extends State<CrewScene>
   late final _hide = AnimationController(vsync: this, duration: _glide);
   late final _tilt = AnimationController(vsync: this, duration: _glide);
   late final _hop = AnimationController(vsync: this, duration: _hopLength);
-  late final _lamp = CrewLamp(this);
+  late final _lamp = CrewLamp(this, initiallyOn: _hasLit);
   late final _acts = CrewActs(lamp: _lamp, onChanged: _actChanged);
 
   Timer? _duckTimer;
@@ -68,15 +77,29 @@ class _CrewSceneState extends State<CrewScene>
   bool _tickers = true;
   bool _resumed = true;
   bool _precached = false;
+  late bool _hasLit;
+  bool _revealWithLamp = false;
 
   int get _act => _acts.act;
 
   @override
   void initState() {
     super.initState();
+    _hasLit = widget.ready;
     WidgetsBinding.instance.addObserver(this);
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _resumed = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+  }
+
+  @override
+  void didUpdateWidget(CrewScene oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.ready && !_hasLit) {
+      _revealWithLamp = true;
+      _lamp.turnOn(animate: !_reduceMotion && _shown);
+      _hasLit = true;
+      _sync();
+    }
   }
 
   @override
@@ -127,7 +150,10 @@ class _CrewSceneState extends State<CrewScene>
   /// May put the scene back to calm, so outside a build it needs a setState.
   /// No act while the lamp is out: the room is asleep.
   void _sync() {
-    final cut = _acts.update(allowed: !_reduceMotion && _shown && _lamp.isOn);
+    if (_reduceMotion && _revealWithLamp) _lamp.settle();
+    final cut = _acts.update(
+      allowed: widget.ready && !_reduceMotion && _shown && _lamp.isOn,
+    );
     if (!_shown) {
       // Off screen or in the background: no timer at all, no half-made move.
       _cancelTimers();
@@ -168,6 +194,7 @@ class _CrewSceneState extends State<CrewScene>
     _lamp.toggle(animate: !_reduceMotion);
     _acts.stop();
     setState(() {
+      _revealWithLamp = false;
       _sync();
       _move();
     });
@@ -209,10 +236,24 @@ class _CrewSceneState extends State<CrewScene>
 
   // ── Drawing ──────────────────────────────────────────────────────────────
 
+  Widget _controls(Widget child) => Visibility(
+    visible: widget.ready,
+    maintainState: true,
+    maintainAnimation: true,
+    maintainSize: true,
+    child: FadeTransition(
+      opacity: _revealWithLamp
+          ? _lamp.powerAnimation
+          : const AlwaysStoppedAnimation(1.0),
+      child: child,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final title = context.l10n.homeTitle;
     final footer = widget.footer;
+    final trailing = widget.trailing;
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: _onPointer,
@@ -242,17 +283,18 @@ class _CrewSceneState extends State<CrewScene>
                       hide: _hide,
                       hop: _hop,
                       tilt: _tilt,
-                      onTapCrew: _tapCrew,
-                      onTapImposter: _tapImposter,
-                      onToggleLamp: _toggleLamp,
-                      trailing: widget.trailing,
+                      onTapCrew: widget.ready ? _tapCrew : null,
+                      onTapImposter: widget.ready ? _tapImposter : null,
+                      onToggleLamp: widget.ready ? _toggleLamp : null,
+                      trailing: trailing == null ? null : _controls(trailing),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          if (footer != null) CrewSceneFooter(lamp: _lamp, child: footer),
+          if (footer != null)
+            CrewSceneFooter(lamp: _lamp, child: _controls(footer)),
         ],
       ),
     );
