@@ -63,7 +63,7 @@ RoundInfo onlineRound({
   phase: phase,
   phaseEndTime: phase2Clock.after(const Duration(minutes: 5)),
   imposterRevealed: false,
-  playerIds: const [],
+  playerIds: List.generate(required, (i) => 'p$i'),
   playerHints: const {},
   playerVotes: votes,
   requiredVoteCount: required,
@@ -78,11 +78,12 @@ GameLoaded onlineLoaded({
   int totalRounds = 3,
   Map<String, int>? scores,
   int nonFatalMessageId = 0,
+  List<Player>? players,
 }) => GameLoaded(
   GameStateEntity(
     roomId: 'room-1',
     currentRound: round,
-    players: onlinePlayers(playerCount),
+    players: players ?? onlinePlayers(playerCount),
     currentPlayerId: me,
     totalRounds: totalRounds,
     roundDuration: 60,
@@ -156,6 +157,8 @@ class FakeChatRepository implements ChatRepository {
   final List<ChatMessage> messages;
   int loads = 0;
   final sent = <String>[];
+  final targets = <({String? asked, String? reply})>[];
+  Object? sendError;
   final incoming = StreamController<ChatMessage>.broadcast();
 
   @override
@@ -180,9 +183,20 @@ class FakeChatRepository implements ChatRepository {
     required String roomId,
     required String roundId,
     required String content,
+    String? askedPlayerId,
+    String? replyToId,
   }) async {
     sent.add(content);
-    return chatMessageFrom('sent-${sent.length}', 'p0', 'Player 0', content);
+    targets.add((asked: askedPlayerId, reply: replyToId));
+    if (sendError case final error?) throw error;
+    return chatMessageFrom(
+      'sent-${sent.length}',
+      'p0',
+      'Player 0',
+      content,
+      asked: askedPlayerId,
+      reply: replyToId,
+    );
   }
 
   @override
@@ -196,22 +210,31 @@ class FakeChatRepository implements ChatRepository {
   Stream<ChatMessage> watchNewMessages({
     required String roomId,
     required String roundId,
-  }) => incoming.stream;
+    void Function()? onSubscribed,
+  }) {
+    onSubscribed?.call();
+    return incoming.stream;
+  }
 }
 
 ChatMessage chatMessageFrom(
   String id,
   String playerId,
   String username,
-  String content,
-) => ChatMessage(
+  String content, {
+  String? asked,
+  String? reply,
+  DateTime? createdAt,
+}) => ChatMessage(
   id: id,
   roomId: 'room-1',
   roundId: 'round-1',
   playerId: playerId,
   username: username,
   content: content,
-  createdAt: DateTime.utc(2030, 1, 1),
+  createdAt: createdAt ?? DateTime.utc(2030, 1, 1),
+  askedPlayerId: asked,
+  replyToId: reply,
 );
 
 /// The real theme, l10n and providers a round screen needs, in a [Scaffold]

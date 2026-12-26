@@ -1,16 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
-import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/features/chat/presentation/widgets/chat_send_button.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
-/// The text box and send button at the bottom of the chat.
 class ChatInput extends StatelessWidget {
-  final TextEditingController controller;
-  final String hintText;
-  final bool compact;
-  final bool isSending;
-  final VoidCallback onSend;
-
   const ChatInput({
     super.key,
     required this.controller,
@@ -18,66 +11,73 @@ class ChatInput extends StatelessWidget {
     required this.compact,
     required this.isSending,
     required this.onSend,
+    this.prompt,
   });
+
+  final TextEditingController controller;
+  final String hintText;
+  final bool compact;
+  final bool isSending;
+  final VoidCallback onSend;
+  final Widget? prompt;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(compact ? 8 : 12),
-      decoration: BoxDecoration(color: AppColors.of(context).surfaceLight),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              style: softText(
-                context,
-                size: 16,
-                color: AppColors.of(context).textPrimary,
-              ),
-              decoration: InputDecoration(
-                hintText: hintText,
-                hintMaxLines: 1,
-                hintStyle: softText(
-                  context,
-                  size: 16,
-                  color: AppColors.of(context).textMuted,
+    final textStyle = softText(
+      context,
+      size: compact ? 14 : 16,
+      weight: 500,
+      color: AppColors.textPrimary,
+    ).copyWith(height: compact ? 1.4 : 1.7);
+    return ColoredBox(
+      color: AppColors.talkComposer,
+      child: SafeArea(
+        top: false,
+        minimum: EdgeInsets.fromLTRB(
+          compact ? 8 : 18,
+          compact ? 4 : 11,
+          compact ? 8 : 18,
+          compact ? 4 : 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (prompt != null) prompt!,
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    style: textStyle,
+                    decoration: InputDecoration(
+                      hintText: hintText,
+                      hintMaxLines: 2,
+                      hintStyle: textStyle.copyWith(
+                        color: AppColors.talkInputHint,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                      filled: true,
+                      fillColor: AppColors.background,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 15,
+                        vertical: compact ? 9 : 14,
+                      ),
+                    ),
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => onSend(),
+                    minLines: 1,
+                    maxLines: compact ? 1 : 3,
+                  ),
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: AppColors.of(context).surface,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-              ),
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => onSend(),
-              minLines: 1,
-              maxLines: 3,
+                const SizedBox(width: 9),
+                ChatSendButton(sending: isSending, onSend: onSend),
+              ],
             ),
-          ),
-          const SizedBox(width: 12),
-          IconButton(
-            onPressed: isSending ? null : onSend,
-            icon: isSending
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.send_rounded, size: 20),
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.of(context).textPrimary,
-              padding: const EdgeInsets.all(12),
-            ),
-            tooltip: context.l10n.sendMessage,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

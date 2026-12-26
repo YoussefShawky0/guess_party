@@ -5,7 +5,7 @@ import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
 import 'package:guess_party/features/game/presentation/views/game_view.dart';
-import 'package:guess_party/features/game/presentation/views/widgets/character_card.dart';
+import 'package:guess_party/features/chat/presentation/widgets/talk_word_card.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
@@ -78,7 +78,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Cat'), findsNothing);
 
-      await tester.tap(find.byType(CharacterCard));
+      await tester.tap(find.byType(TalkWordCard));
       await tester.pump();
       expect(find.text('Cat'), findsOneWidget);
     });
@@ -132,7 +132,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     final timeUp = _timeUp(tester);
 
-    await tester.tap(find.text('Vote now'));
+    await tester.tap(find.byTooltip('Vote now'));
     await settle(tester);
     await tester.tap(find.text('Skip'));
     await settle(tester);
