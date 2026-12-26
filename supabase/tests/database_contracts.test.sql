@@ -1,5 +1,5 @@
 begin;
-select plan(40);
+select plan(42);
 
 select has_table('public', 'rooms', 'rooms table exists');
 select has_table('public', 'players', 'players table exists');
@@ -28,6 +28,8 @@ select has_function('public', 'extend_local_role_reveal', 'shared-device timer R
 select has_function('public', 'mark_stale_players_offline', 'presence cleanup RPC exists');
 select has_function('public', 'reconcile_room_after_presence_change', 'room reconciliation RPC exists');
 select has_function('public', 'get_server_time', 'server time RPC exists');
+select has_function('public', 'accept_terms', array['integer'], 'rules acceptance RPC exists');
+select has_function('public', 'get_my_terms_version', array[]::text[], 'rules version RPC exists');
 select has_function(
   'public', 'mark_stale_players_offline', array['integer'],
   'global stale-player compatibility overload exists'
