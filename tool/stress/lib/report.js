@@ -53,9 +53,9 @@ export function renderMarkdown(res) {
   out.push(table(['table', 'messages'], Object.entries(m.realtime.byTable).sort((a, b) => b[1] - a[1])));
   if (res.steps?.length) {
     out.push('## Load steps');
-    out.push(table(['rooms', 'players', 'games', 'rounds', 'msgs/room/min', 'heartbeats sent', 'heartbeat echoes', 'db bytes/game', 'peak DB connections', 'canaries missing/armed'],
+    out.push(table(['rooms', 'players', 'games', 'rounds', 'msgs/room/min', 'heartbeats sent', 'heartbeat echoes', 'db bytes/game', 'peak DB connections', 'canaries missing/armed', 'Realtime delay p95 ms', 'as busy as rooms of people'],
       res.steps.map((s) => [s.rooms, s.players, s.games, s.rounds, n(s.msgsPerRoomMinute), s.heartbeatsSent ?? '-', s.heartbeatEchoes ?? '-', n(s.dbBytesPerGame), s.peakConnections,
-        `${s.canaryMissing}/${s.canaryChecked ?? '-'}`])));
+        `${s.canaryMissing}/${s.canaryChecked ?? '-'}`, n(s.realtimeDelayMs?.p95), s.humanRooms ?? '-'])));
   }
   const g = res.numbers?.codeGuessing;
   if (g?.codeSpace) {

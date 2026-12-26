@@ -1,8 +1,15 @@
 // Part 1: N rooms of real clients playing whole games, in load steps.
 import { playRoom } from '../lib/game.js';
+import { summarize } from '../lib/metrics.js';
 import { dbStats } from '../lib/db.js';
 import { rngFor } from '../lib/rng.js';
 import { freePlanCapacity, realisticGameMinutes } from '../lib/capacity.js';
+
+/** A Realtime delay (p95) above this means it cannot keep up with the changes. */
+const BEHIND_MS = 10000;
+
+/** The app's default number of rounds. */
+const HUMAN_ROUNDS = 5;
 
 function callBytes(metrics, labels) {
   let bytes = 0;
@@ -39,6 +46,7 @@ async function runStep(ctx, rooms, stepIndex) {
   const rng = rngFor(opts.seed, `games-step-${stepIndex}`);
   const before = { ...metrics.snapshot(), db: await dbStats(ctx.db), hb: metrics.heartbeatEchoes, hbSent: callBytes(metrics, ['PATCH players']).n,
     timeBytes: callBytes(metrics, ['PATCH players', 'rpc mark_stale_players_offline', 'GET rooms']).bytes };
+  metrics.rt.stepDelays = [];
   const started = Date.now();
   const deadlineAt = Math.min(ctx.deadlineAt - 60000, started + opts.minutes * 60000);
   let peak = before.db.connections;
@@ -80,6 +88,9 @@ async function runStep(ctx, rooms, stepIndex) {
   });
   const players = sizes.reduce((a, b) => a + b, 0);
   const avgPlayers = players / rooms;
+  const delay = summarize(metrics.rt.stepDelays);
+  // Bots play a game in seconds. This is how many rooms of people make as many games.
+  const humanRooms = Math.round((games / elapsedMin) * realisticGameMinutes());
   const msgs = after.realtime - before.realtime;
   // Measured, not estimated: realtime players UPDATEs that changed only last_seen_at.
   const hbDeliveries = after.hb - before.hb;
@@ -100,6 +111,8 @@ async function runStep(ctx, rooms, stepIndex) {
     canaryChecked,
     heartbeatsSent: after.hbSent - before.hbSent,
     heartbeatEchoes: hbDeliveries,
+    realtimeDelayMs: delay,
+    humanRooms,
     avgPlayers,
   };
   metrics.stepMarks.push(step);
@@ -107,13 +120,24 @@ async function runStep(ctx, rooms, stepIndex) {
   const at = `${rooms} rooms`;
   f.expect(games > 0, 'Load step finished no game (nothing below measures real play)', { step: at, rooms, players, minutes: step.minutes }, { key: `nogames-${rooms}` });
   f.expect(canaryChecked > 0, 'Load step armed no realtime canary', { step: at }, { key: `nocanary-${rooms}` });
+  // Realtime decides who may see a change when it processes it, not when it
+  // happened. Once it runs far behind, players have left by then, changes are
+  // skipped, and neither check below can be read. That is reported as the
+  // capacity limit it is, and only when the measured delay proves it.
+  const behind = delay.p95 > BEHIND_MS;
+  if (behind) {
+    step.behind = true;
+    f.warn(`Realtime ran ${Math.round(delay.p95 / 1000)} s behind at ${rooms} bot rooms (as busy as about ${humanRooms} rooms of people)`, {
+      step: at, delay, canaryMissing, canaryChecked, heartbeatEchoes: hbDeliveries,
+    }, { key: `behind-${rooms}` });
+    return step;
+  }
   f.expect(hbDeliveries === 0, 'Heartbeats still reach Realtime (players UPDATE with only last_seen_at changed)', {
-    step: at, echoes: hbDeliveries, heartbeatsSent: step.heartbeatsSent,
+    step: at, echoes: hbDeliveries, heartbeatsSent: step.heartbeatsSent, delay,
   }, { key: `hb-echo-${rooms}` });
   if (canaryMissing) {
-    // The workflow lifts the throwaway stack's Realtime limits, so silence is always a failure.
     f.fail(`Realtime delivered nothing to ${canaryMissing} clients (leak scan would be vacuous)`, {
-      step: at, canaryMissing, channelFailures: metrics.channels.failures,
+      step: at, canaryMissing, delay, channelFailures: metrics.channels.failures,
     }, { key: `canary-${rooms}` });
   }
   return step;
@@ -135,23 +159,29 @@ export async function gamesScenario(ctx) {
     ctx.findings.fail('No game finished in any load step', { steps }, { key: 'no-games' });
     return 'no games finished';
   }
-  const total = (k) => played.reduce((a, s) => a + s[k] * s.games, 0);
-  const games = played.reduce((a, s) => a + s.games, 0);
-  const avg = (k) => played.reduce((a, s) => a + s[k], 0) / played.length;
-  const realGameMinutes = realisticGameMinutes();
+  const allGames = played.reduce((a, s) => a + s.games, 0);
+  // A step where Realtime fell behind lost messages, so its games look cheaper
+  // than they are. Bots also play fewer rounds than a default human game.
+  const healthy = played.filter((s) => !s.behind);
+  if (!healthy.length) return `${allGames} games in ${steps.length} steps, no estimate: every step ran behind`;
+  const games = healthy.reduce((a, s) => a + s.games, 0);
+  const rounds = healthy.reduce((a, s) => a + s.rounds, 0);
+  const perHumanGame = (k) => (healthy.reduce((a, s) => a + s[k] * s.games, 0) / rounds) * HUMAN_ROUNDS;
+  const avg = (k) => healthy.reduce((a, s) => a + s[k], 0) / healthy.length;
+  const realGameMinutes = realisticGameMinutes({ rounds: HUMAN_ROUNDS });
   const db = (await ctx.db.one('select pg_database_size(current_database())::bigint as b')).b;
   const capacity = freePlanCapacity({
     avgPlayers: avg('avgPlayers'),
     games,
-    eventMessagesPerGame: total('eventMsgsPerGame') / games,
+    eventMessagesPerGame: perHumanGame('eventMsgsPerGame'),
     heartbeatMessagesPerRoomMinute: avg('heartbeatMsgsPerRoomMinute'),
     realGameMinutes,
-    dbBytesPerGame: total('dbBytesPerGame') / games,
+    dbBytesPerGame: perHumanGame('dbBytesPerGame'),
     dbBytesNow: Number(db),
-    eventEgressPerGame: total('egressPerGame') / games,
+    eventEgressPerGame: perHumanGame('egressPerGame'),
     timeEgressPerPlayerMinute: avg('timeEgressPerPlayerMinute'),
   });
-  capacity.assumptions = { realGameMinutes, note: 'bots compress the action; time-driven traffic (heartbeats, polls) is scaled to a human game' };
+  capacity.assumptions = { realGameMinutes, note: 'bots compress the action; time-driven traffic (heartbeats, polls) is scaled to a human game, and messages, rows and bytes are scaled by rounds' };
   ctx.results.capacity = capacity;
-  return `${games} games in ${steps.length} steps`;
+  return `${allGames} games in ${steps.length} steps`;
 }
