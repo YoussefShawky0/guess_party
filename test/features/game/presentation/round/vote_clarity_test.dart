@@ -272,6 +272,25 @@ void main() {
       expect(find.text('Nobody else looks at the screen'), findsOneWidget);
     });
 
+    testWidgets('everyone voted: four faces stand in one row', (tester) async {
+      useScreen(tester, const Size(360, 780));
+      await tester.pumpWidget(
+        _Screen(
+          _Mode.shared,
+          voteTargets: {for (var i = 0; i < 4; i++) 'p$i': 'p1'},
+          submitted: 4,
+        ).app(),
+      );
+      final faces = find.descendant(
+        of: find.byType(VoterFaces),
+        matching: find.byType(PlayerAvatar),
+      );
+      expect(faces, findsNWidgets(4));
+      expect({
+        for (var i = 0; i < 4; i++) tester.getTopLeft(faces.at(i)).dy,
+      }, hasLength(1));
+    });
+
     testWidgets('the finish-early action is there only when it exists', (
       tester,
     ) async {
