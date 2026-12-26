@@ -1,14 +1,16 @@
-import 'dart:async';
-
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
+import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
 import 'package:guess_party/features/room/domain/entities/room.dart';
+import 'package:guess_party/features/room/domain/entities/room_session.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
+import 'package:guess_party/features/room/presentation/cubit/room_watcher.dart';
 import 'package:uuid/uuid.dart';
 import 'package:guess_party/features/room/presentation/coordinators/room_session_coordinator.dart';
 
@@ -17,21 +19,22 @@ part 'room_state.dart';
 class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
   final RoomRepository _repository;
   final AnalyticsService _analytics;
-  StreamSubscription<Room>? _roomDetailsSubscription;
-  StreamSubscription<List<Player>>? _roomPlayersSubscription;
-  Timer? _roomDetailsPollTimer;
-  int _watchGeneration = 0;
-  int _pollRequest = 0;
-  int _appliedPoll = 0;
-  int _appliedRosterPoll = 0;
-  int _roomEvents = 0;
-  int _rosterEvents = 0;
+  final Duration _pollFallbackInterval;
+  late final RoomWatcher _watcher = RoomWatcher(
+    repository: _repository,
+    pollInterval: _pollFallbackInterval,
+    isClosed: () => isClosed,
+    onRoom: _emitWatchedRoom,
+    onPlayers: _emitWatchedPlayers,
+    onRoomStreamError: () {
+      if (!isClosed && state is! RoomDetailsLoaded) {
+        emit(const RoomError(AppErrorCode.network));
+      }
+    },
+  );
   String? _watchedRoomId;
   int _roomRead = 0;
   bool _startingGame = false;
-  final Duration _pollFallbackInterval;
-  bool _roomStreamHealthy = true;
-  bool _playersStreamHealthy = true;
   String? _createRequestId;
   String? _createRequestFingerprint;
 
@@ -41,9 +44,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
   List<Player>? _latestPlayers;
 
   @override
-  int get activeSessionSubscriptionCount =>
-      (_roomDetailsSubscription == null ? 0 : 1) +
-      (_roomPlayersSubscription == null ? 0 : 1);
+  int get activeSessionSubscriptionCount => _watcher.activeCount;
 
   RoomCubit({
     required RoomRepository repository,
@@ -53,18 +54,6 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
        _analytics = analytics,
        _pollFallbackInterval = pollFallbackInterval,
        super(RoomInitial());
-
-  /// Avatars travel with the names: the first name is the host, so its
-  /// avatar is the host avatar and the rest belong to the other players.
-  static String? _hostAvatarOf(List<String?>? ids, List<String> names) =>
-      names.isNotEmpty && ids != null && ids.isNotEmpty ? ids.first : null;
-
-  static List<String?> _localAvatarsOf(
-    List<String?>? ids,
-    List<String> names,
-  ) => names.length > 1 && ids != null && ids.length > 1
-      ? ids.sublist(1)
-      : const [];
 
   Future<void> createNewRoom({
     required String category,
@@ -79,52 +68,40 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     if (isClosed || state is RoomLoading) return;
     emit(RoomLoading());
 
-    final localNames = gameMode == GameConstants.gameModeLocal
-        ? (localPlayerNames ?? const <String>[])
-        : const <String>[];
-    final hostUsername = localNames.isNotEmpty ? localNames.first : username;
-    final fingerprint = [
-      category,
-      maxRounds,
-      maxPlayers,
-      roundDuration,
-      gameMode,
-      hostUsername,
-      ...localNames,
-    ].join('|');
-    if (_createRequestFingerprint != fingerprint) {
-      _createRequestId = const Uuid().v4();
-      _createRequestFingerprint = fingerprint;
-    }
-    _createRequestId ??= const Uuid().v4();
+    final roster = _CreateRoster(
+      isLocal: gameMode == GameConstants.gameModeLocal,
+      username: username,
+      names: localPlayerNames,
+      avatarIds: localPlayerAvatarIds,
+    );
+    final requestId = _requestIdFor(
+      [
+        category,
+        maxRounds,
+        maxPlayers,
+        roundDuration,
+        gameMode,
+        roster.hostUsername,
+        ...roster.localNames,
+      ].join('|'),
+    );
 
     final roomResult = await _repository.createRoom(
-      requestId: _createRequestId!,
+      requestId: requestId,
       category: category,
       maxRounds: maxRounds,
       maxPlayers: maxPlayers,
       roundDuration: roundDuration,
       gameMode: gameMode,
-      hostUsername: hostUsername,
-      localNames: localNames.length > 1 ? localNames.sublist(1) : const [],
-      hostAvatarId: _hostAvatarOf(localPlayerAvatarIds, localNames),
-      localAvatarIds: _localAvatarsOf(localPlayerAvatarIds, localNames),
+      hostUsername: roster.hostUsername,
+      localNames: roster.otherNames,
+      hostAvatarId: roster.hostAvatarId,
+      localAvatarIds: roster.otherAvatarIds,
     );
 
-    if (isClosed) return;
-
-    if (roomResult.isLeft()) {
-      emit(
-        RoomError(roomResult.fold((f) => f.code, (_) => AppErrorCode.unknown)),
-      );
-      return;
-    }
-    final session = roomResult.getOrElse(() => throw StateError('unreachable'));
-    _createRequestId = null;
-    _createRequestFingerprint = null;
-    _analytics.track(RoomCreatedEvent(mode: gameMode, category: category));
-    emit(
-      RoomWithPlayerCreated(room: session.room, player: session.currentPlayer),
+    _finishCreate(
+      roomResult,
+      RoomCreatedEvent(mode: gameMode, category: category),
     );
   }
 
@@ -146,39 +123,55 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     if (isClosed || state is RoomLoading) return;
     emit(RoomLoading());
 
-    final localNames = seed.gameMode == GameConstants.gameModeLocal
-        ? (localPlayerNames ?? const <String>[])
-        : const <String>[];
-    final hostUsername = localNames.isNotEmpty ? localNames.first : username;
-    final fingerprint = [
-      'rematch',
-      seed.previousRoomId,
-      category,
-      maxRounds,
-      maxPlayers,
-      roundDuration,
-      hostUsername,
-      ...localNames,
-    ].join('|');
-    if (_createRequestFingerprint != fingerprint) {
-      _createRequestId = const Uuid().v4();
-      _createRequestFingerprint = fingerprint;
-    }
-    _createRequestId ??= const Uuid().v4();
+    final roster = _CreateRoster(
+      isLocal: seed.gameMode == GameConstants.gameModeLocal,
+      username: username,
+      names: localPlayerNames,
+      avatarIds: localPlayerAvatarIds,
+    );
+    final requestId = _requestIdFor(
+      [
+        'rematch',
+        seed.previousRoomId,
+        category,
+        maxRounds,
+        maxPlayers,
+        roundDuration,
+        roster.hostUsername,
+        ...roster.localNames,
+      ].join('|'),
+    );
 
     final result = await _repository.createRematch(
-      requestId: _createRequestId!,
+      requestId: requestId,
       previousRoomId: seed.previousRoomId,
       category: category,
       maxRounds: maxRounds,
       maxPlayers: maxPlayers,
       roundDuration: roundDuration,
-      hostUsername: hostUsername,
-      localNames: localNames.length > 1 ? localNames.sublist(1) : const [],
-      hostAvatarId: _hostAvatarOf(localPlayerAvatarIds, localNames),
-      localAvatarIds: _localAvatarsOf(localPlayerAvatarIds, localNames),
+      hostUsername: roster.hostUsername,
+      localNames: roster.otherNames,
+      hostAvatarId: roster.hostAvatarId,
+      localAvatarIds: roster.otherAvatarIds,
     );
 
+    _finishCreate(result, RematchStartedEvent(mode: seed.gameMode));
+  }
+
+  /// A retry of the same request reuses its id, so the server can tell it is
+  /// the same request; any change of [fingerprint] starts a new one.
+  String _requestIdFor(String fingerprint) {
+    if (_createRequestFingerprint != fingerprint) {
+      _createRequestId = const Uuid().v4();
+      _createRequestFingerprint = fingerprint;
+    }
+    return _createRequestId ??= const Uuid().v4();
+  }
+
+  void _finishCreate(
+    Either<Failure, RoomSession> result,
+    AnalyticsEvent event,
+  ) {
     if (isClosed) return;
 
     if (result.isLeft()) {
@@ -188,7 +181,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     final session = result.getOrElse(() => throw StateError('unreachable'));
     _createRequestId = null;
     _createRequestFingerprint = null;
-    _analytics.track(RematchStartedEvent(mode: seed.gameMode));
+    _analytics.track(event);
     emit(
       RoomWithPlayerCreated(room: session.room, player: session.currentPlayer),
     );
@@ -197,7 +190,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
   Future<void> loadRoomDetails({required String roomId}) async {
     if (isClosed) return;
     final request = ++_roomRead;
-    final roomEvents = _roomEvents;
+    final roomEventArrived = _watcher.trackRoomEvents();
     final shown = state;
     if (shown is! RoomDetailsLoaded || shown.room.id != roomId) {
       emit(RoomLoading());
@@ -205,7 +198,7 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
 
     final result = await _repository.getRoomDetails(roomId: roomId);
 
-    if (isClosed || request != _roomRead || roomEvents != _roomEvents) return;
+    if (isClosed || request != _roomRead || roomEventArrived()) return;
 
     result.fold((failure) {
       if (state is! RoomDetailsLoaded) emit(RoomError(failure.code));
@@ -213,105 +206,13 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
   }
 
   @override
-  Future<void> watchRoomStatus({required String roomId}) async {
-    if (isClosed) return;
-    final generation = ++_watchGeneration;
+  Future<void> watchRoomStatus({required String roomId}) {
+    if (isClosed) return Future<void>.value();
     if (_watchedRoomId != null && _watchedRoomId != roomId) {
       _latestPlayers = null;
     }
     _watchedRoomId = roomId;
-    final details = _roomDetailsSubscription;
-    final players = _roomPlayersSubscription;
-    _roomDetailsSubscription = null;
-    _roomPlayersSubscription = null;
-    _stopPollFallback();
-    await Future.wait<void>([
-      if (details != null) details.cancel(),
-      if (players != null) players.cancel(),
-    ]);
-    if (isClosed || generation != _watchGeneration) return;
-
-    _roomStreamHealthy = true;
-    _playersStreamHealthy = true;
-
-    _roomDetailsSubscription = _repository
-        .watchRoomDetails(roomId: roomId)
-        .listen(
-          (room) {
-            _roomEvents++;
-            _roomStreamHealthy = true;
-            _stopPollFallbackIfHealthy();
-            _emitWatchedRoom(room);
-          },
-          onError: (_) {
-            _roomStreamHealthy = false;
-            _startPollFallback(roomId);
-            if (!isClosed && state is! RoomDetailsLoaded) {
-              emit(const RoomError(AppErrorCode.network));
-            }
-          },
-        );
-
-    _roomPlayersSubscription = _repository
-        .watchRoomPlayers(roomId: roomId)
-        .listen(
-          (players) {
-            _rosterEvents++;
-            _playersStreamHealthy = true;
-            _stopPollFallbackIfHealthy();
-            _emitWatchedPlayers(players);
-          },
-          onError: (_) {
-            // The polling fallback preserves the last roster until Realtime recovers.
-            _playersStreamHealthy = false;
-            _startPollFallback(roomId);
-          },
-        );
-  }
-
-  /// Polling is only a fallback while Realtime is unavailable.
-  void _startPollFallback(String roomId) {
-    if (isClosed || _roomDetailsPollTimer?.isActive == true) return;
-
-    _roomDetailsPollTimer = Timer.periodic(_pollFallbackInterval, (
-      timer,
-    ) async {
-      if (isClosed) return;
-
-      final request = ++_pollRequest;
-      final roomEvents = _roomEvents;
-      final rosterEvents = _rosterEvents;
-      final results = await Future.wait([
-        _repository.getRoomDetails(roomId: roomId),
-        _repository.getRoomPlayers(roomId: roomId),
-      ]);
-
-      if (isClosed || !identical(timer, _roomDetailsPollTimer)) return;
-
-      // Each part only gives way to a newer poll that delivered that part,
-      // so a failed newer read never hides an older good answer.
-      if (roomEvents == _roomEvents && request > _appliedPoll) {
-        results[0].fold((_) {}, (room) {
-          _appliedPoll = request;
-          _emitWatchedRoom(room as Room);
-        });
-      }
-      if (rosterEvents == _rosterEvents && request > _appliedRosterPoll) {
-        results[1].fold((_) {}, (players) {
-          _appliedRosterPoll = request;
-          _emitWatchedPlayers(players as List<Player>);
-        });
-      }
-    });
-  }
-
-  void _stopPollFallbackIfHealthy() {
-    if (_roomStreamHealthy && _playersStreamHealthy) _stopPollFallback();
-  }
-
-  void _stopPollFallback() {
-    _roomDetailsPollTimer?.cancel();
-    _roomDetailsPollTimer = null;
+    return _watcher.watch(roomId);
   }
 
   void _emitWatchedRoom(Room room) {
@@ -432,16 +333,49 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
 
   @override
   Future<void> close() async {
-    _watchGeneration++;
-    _stopPollFallback();
-    final details = _roomDetailsSubscription;
-    final players = _roomPlayersSubscription;
-    _roomDetailsSubscription = null;
-    _roomPlayersSubscription = null;
-    await Future.wait<void>([
-      if (details != null) details.cancel(),
-      if (players != null) players.cancel(),
-    ]);
+    await _watcher.cancel();
     return super.close();
+  }
+}
+
+/// The names and avatars a create request sends. Shared-Device mode (local)
+/// sends the first name as the host and the rest as the other players;
+/// Online Mode sends [username] and no names. Avatars travel with the names:
+/// the first avatar is the host's.
+class _CreateRoster {
+  final List<String> localNames;
+  final String hostUsername;
+  final List<String> otherNames;
+  final String? hostAvatarId;
+  final List<String?> otherAvatarIds;
+
+  _CreateRoster._({
+    required this.localNames,
+    required this.hostUsername,
+    required this.otherNames,
+    required this.hostAvatarId,
+    required this.otherAvatarIds,
+  });
+
+  factory _CreateRoster({
+    required bool isLocal,
+    required String username,
+    required List<String>? names,
+    required List<String?>? avatarIds,
+  }) {
+    final localNames = isLocal ? (names ?? const <String>[]) : const <String>[];
+    return _CreateRoster._(
+      localNames: localNames,
+      hostUsername: localNames.isNotEmpty ? localNames.first : username,
+      otherNames: localNames.length > 1 ? localNames.sublist(1) : const [],
+      hostAvatarId:
+          localNames.isNotEmpty && avatarIds != null && avatarIds.isNotEmpty
+          ? avatarIds.first
+          : null,
+      otherAvatarIds:
+          localNames.length > 1 && avatarIds != null && avatarIds.length > 1
+          ? avatarIds.sublist(1)
+          : const [],
+    );
   }
 }
