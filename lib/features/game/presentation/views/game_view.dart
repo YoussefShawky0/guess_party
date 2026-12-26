@@ -91,8 +91,34 @@ class GameViewContent extends StatefulWidget {
   State<GameViewContent> createState() => _GameViewContentState();
 }
 
-class _GameViewContentState extends State<GameViewContent> {
+class _GameViewContentState extends State<GameViewContent>
+    with WidgetsBindingObserver {
   final ReconnectNoticeGate _reconnectNoticeGate = ReconnectNoticeGate();
+
+  /// The app lost focus since the word was last opened. Kept here because
+  /// this screen also exists while the game loads, before the word card.
+  bool _coverWord = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _coverWord = lifecycle != null && lifecycle != AppLifecycleState.resumed;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed || _coverWord || !mounted) return;
+    setState(() => _coverWord = true);
+  }
+
   String?
   _isAdvancingHintsRoundId; // Step 8: guard hints→voting duplicate transitions
   String?
@@ -290,6 +316,10 @@ class _GameViewContentState extends State<GameViewContent> {
       state: state,
       currentPlayer: currentPlayer,
       isFinalizingVoting: _isFinalizingVotingRoundId == round.id,
+      coverWord: _coverWord,
+      onWordRevealed: () {
+        if (mounted && _coverWord) setState(() => _coverWord = false);
+      },
       onPhaseTimeUp: () => _handlePhaseTimeUp(context, state),
       onSkipHints: () => _advanceToVoting(context, round.id),
       onSkipVoting: () =>

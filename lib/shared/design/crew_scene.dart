@@ -1,43 +1,44 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/presentation/game_feedback.dart';
 
+import 'crew_scene_acts.dart';
 import 'crew_scene_art.dart';
+import 'crew_scene_bodies.dart';
+import 'crew_scene_frame.dart';
 import 'crew_scene_lamp.dart';
-
-const _imposterPoses = ['calm', 'watched', 'panic', 'hide'];
+import 'crew_scene_layers.dart';
 
 /// The Home picture: the crew round a table, everyone holding a word card,
-/// the red imposter holding a "?" and pretending to know.
+/// the red imposter holding a "?" and pretending to know. A tap on the lamp
+/// puts the light out, and the room stays dark, with only the eyes bright,
+/// until the next tap.
 ///
-/// Calm by default: every 7 to 10 seconds one short act (the lamp goes out and
-/// all stare, the crew glance, the imposter ducks), the rest of the time it is
-/// still. The first act comes after 4 seconds. A tap on a
-/// character is extra fun, not a feature, so the characters are hidden from
-/// screen readers and the whole scene is labelled with the title.
+/// It fills the height it is given: the lamp hangs from the top, the table is
+/// low, and the dark blue of the table runs on under [footer], which sits at
+/// the bottom (Home's buttons) and may be any height.
+///
+/// Calm by default: now and then one short act (see `CrewActs`), and none
+/// while the lamp is out. A tap on a character is extra fun, not a feature, so
+/// the characters are hidden from screen readers and the whole scene is
+/// labelled with the title.
 ///
 /// The drawing is the same in both directions; only [trailing] follows the
 /// text direction. The scene draws behind the status bar: pass its height as
 /// [topInset]. Pictures come from `tool/art`.
 class CrewScene extends StatefulWidget {
-  const CrewScene({
-    super.key,
-    this.trailing,
-    this.topInset = 0,
-    this.maxHeight,
-  });
+  const CrewScene({super.key, this.trailing, this.footer, this.topInset = 0});
 
   /// Sits in the top end corner, under the status bar (Home's settings).
   final Widget? trailing;
 
-  /// Height of the status bar: the scene grows by this much at the top.
-  final double topInset;
+  /// Sits at the bottom, over the table.
+  final Widget? footer;
 
-  /// Optional height cap including [topInset]. The backdrop still fills the width.
-  final double? maxHeight;
+  /// Height of the status bar.
+  final double topInset;
 
   @override
   State<CrewScene> createState() => _CrewSceneState();
@@ -45,38 +46,20 @@ class CrewScene extends StatefulWidget {
 
 class _CrewSceneState extends State<CrewScene>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  static const _acts = [2, 1, 3];
-  static const _firstWait = Duration(seconds: 4);
-  // The faces turn to the stare at this point of the lamp act, in full dark.
-  static const _lampStare = Duration(milliseconds: 1000);
-  static const _actLength = {
-    1: Duration(milliseconds: 900),
-    2: Duration(milliseconds: 900),
-    3: Duration(milliseconds: 1300),
-  };
   static const _glide = Duration(milliseconds: 160);
   static const _hopLength = Duration(milliseconds: 350);
   static const _duckLength = Duration(milliseconds: 1300);
-  static const _hopHeight = 14.0;
-  static const _idleTimeout = Duration(seconds: 60);
-
-  final _random = math.Random();
 
   /// How far the imposter has ducked, and how far its card is tilted: 0..1.
   late final _hide = AnimationController(vsync: this, duration: _glide);
   late final _tilt = AnimationController(vsync: this, duration: _glide);
   late final _hop = AnimationController(vsync: this, duration: _hopLength);
+  late final _lamp = CrewLamp(this);
+  late final _acts = CrewActs(lamp: _lamp, onChanged: _actChanged);
 
-  /// The lamp act, 0..1 over [lampLength]. At rest it is 0, which is full light.
-  late final _lamp = AnimationController(vsync: this, duration: lampLength);
-
-  Timer? _actTimer;
-  Timer? _idleTimer;
   Timer? _duckTimer;
   final _shockTimers = <CrewMember, Timer>{};
 
-  int _act = 0;
-  int _nextAct = 0;
   bool _duck = false;
   CrewMember? _hopper;
   final _shocked = <CrewMember>{};
@@ -84,9 +67,9 @@ class _CrewSceneState extends State<CrewScene>
   bool _reduceMotion = false;
   bool _tickers = true;
   bool _resumed = true;
-  bool _idle = false;
   bool _precached = false;
-  bool _firstAct = true;
+
+  int get _act => _acts.act;
 
   @override
   void initState() {
@@ -119,12 +102,7 @@ class _CrewSceneState extends State<CrewScene>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _actTimer?.cancel();
-    _idleTimer?.cancel();
-    _duckTimer?.cancel();
-    for (final timer in _shockTimers.values) {
-      timer.cancel();
-    }
+    _cancelTimers();
     _hide.dispose();
     _tilt.dispose();
     _hop.dispose();
@@ -132,91 +110,68 @@ class _CrewSceneState extends State<CrewScene>
     super.dispose();
   }
 
+  void _cancelTimers() {
+    _acts.cancel();
+    _duckTimer?.cancel();
+    _duckTimer = null;
+    for (final timer in _shockTimers.values) {
+      timer.cancel();
+    }
+    _shockTimers.clear();
+  }
+
   // ── The acts ─────────────────────────────────────────────────────────────
 
-  bool get _mayAct => !_reduceMotion && _tickers && _resumed && !_idle;
+  bool get _shown => _tickers && _resumed;
 
   /// May put the scene back to calm, so outside a build it needs a setState.
+  /// No act while the lamp is out: the room is asleep.
   void _sync() {
-    if (_mayAct) {
-      _idleTimer ??= Timer(_idleTimeout, _onIdle);
-      if (_actTimer == null) _scheduleAct();
-    } else {
-      _idleTimer?.cancel();
-      _idleTimer = null;
-      _actTimer?.cancel();
-      _actTimer = null;
-      if (_lamp.isAnimating || _lamp.value != 0) _lamp.value = 0;
-      if (_act != 0) {
-        _act = 0;
-        _move();
-      }
+    final cut = _acts.update(allowed: !_reduceMotion && _shown && _lamp.isOn);
+    if (!_shown) {
+      // Off screen or in the background: no timer at all, no half-made move.
+      _cancelTimers();
+      _lamp.settle();
+      _duck = false;
+      _hide.value = 0;
+      _tilt.value = 0;
+      _hop.value = 0;
+      _hopper = null;
+      _shocked.clear();
     }
+    if (cut) _move();
   }
 
-  void _scheduleAct() {
-    final wait = _firstAct
-        ? _firstWait
-        : Duration(milliseconds: 7000 + _random.nextInt(3001));
-    _firstAct = false;
-    _actTimer = Timer(wait, () {
-      final act = _acts[_nextAct++ % _acts.length];
-      if (act == 2) {
-        _playLamp();
-      } else {
-        _play(act, _actLength[act]!);
-      }
-    });
-  }
-
-  void _play(int act, Duration length) {
-    _act = act;
-    _changed();
-    _actTimer = Timer(length, () {
-      _act = 0;
-      _changed();
-      _scheduleAct();
-    });
-  }
-
-  /// The lamp always leads into the stare: calm faces while it flickers, the
-  /// stare from full dark, and the stare lasts its 900 ms after the light is back.
-  void _playLamp() {
-    _lamp.forward(from: 0);
-    _actTimer = Timer(_lampStare, () {
-      _play(2, lampLength - _lampStare + _actLength[2]!);
-    });
-  }
-
-  void _onIdle() {
-    _idleTimer = null;
-    _idle = true;
-    setState(_sync);
-  }
-
-  void _onPointer(PointerEvent event) {
-    if (!_idle) {
-      // Any pointer starts the 60 seconds again.
-      _idleTimer?.cancel();
-      _idleTimer = null;
-    }
-    _idle = false;
-    _sync();
-  }
-
-  void _changed() {
+  void _actChanged() {
     if (!mounted) return;
     setState(_move);
   }
 
+  void _onPointer(PointerEvent event) => _acts.touch();
+
   /// Glides to the pose the state asks for. Not at all with reduced motion.
   void _move() {
     if (_reduceMotion) return;
-    _hide.animateTo(_imposterPose == 'hide' ? 1 : 0, curve: Curves.easeInOut);
+    _hide.animateTo(
+      _mood.imposterPose == 'hide' ? 1 : 0,
+      curve: Curves.easeInOut,
+    );
     _tilt.animateTo(_act == 2 ? 1 : 0, curve: Curves.easeInOut);
   }
 
   // ── Taps ─────────────────────────────────────────────────────────────────
+
+  /// The player's tap wins over the act: the act ends on the spot.
+  void _toggleLamp() {
+    unawaited(gameFeedbackOf(context).tapHaptic());
+    // The lamp reads how dark the act had made the room before the act ends.
+    _lamp.toggle(animate: !_reduceMotion);
+    _acts.stop();
+    setState(() {
+      _sync();
+      _move();
+    });
+  }
 
   void _tapCrew(CrewMember who) {
     unawaited(gameFeedbackOf(context).tapHaptic());
@@ -244,348 +199,61 @@ class _CrewSceneState extends State<CrewScene>
     });
   }
 
-  // ── Poses ────────────────────────────────────────────────────────────────
-
-  String get _imposterPose {
-    // Without movement the card cannot rise, so a tap shows the panic face.
-    if (_duck) return _reduceMotion ? 'panic' : 'hide';
-    return _imposterPoses[_act];
-  }
-
-  String _crewPose(CrewMember who) {
-    if (_shocked.contains(who)) return 'shock';
-    final surprised = who == CrewMember.pear || who == CrewMember.round;
-    return switch (_act) {
-      0 => 'calm',
-      1 => 'look',
-      _ => surprised ? 'shock' : 'look',
-    };
-  }
+  CrewMood get _mood => CrewMood.of(
+    act: _act,
+    shocked: _shocked,
+    duck: _duck,
+    reduceMotion: _reduceMotion,
+    hopper: _hopper,
+  );
 
   // ── Drawing ──────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     final title = context.l10n.homeTitle;
+    final footer = widget.footer;
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: _onPointer,
       onPointerMove: _onPointer,
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Gives the height without a LayoutBuilder, so the scene can sit
-          // inside an IntrinsicHeight.
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(height: widget.topInset),
-              Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: _artWidth(600)),
-                  child: const AspectRatio(
-                    aspectRatio: crewSceneWidth / crewSceneHeight,
+          Expanded(
+            child: Stack(
+              children: [
+                // Gives the least height without a LayoutBuilder, so the scene
+                // can sit inside an IntrinsicHeight or a sliver that fills.
+                SizedBox(
+                  width: double.infinity,
+                  height: CrewFrame.minHeight(widget.topInset),
+                ),
+                Positioned.fill(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => CrewSceneLayers(
+                      frame: CrewFrame.fit(
+                        constraints.biggest,
+                        widget.topInset,
+                      ),
+                      lamp: _lamp,
+                      title: title,
+                      mood: _mood,
+                      hide: _hide,
+                      hop: _hop,
+                      tilt: _tilt,
+                      onTapCrew: _tapCrew,
+                      onTapImposter: _tapImposter,
+                      onToggleLamp: _toggleLamp,
+                      trailing: widget.trailing,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          Positioned.fill(
-            child: LayoutBuilder(
-              builder: (context, constraints) =>
-                  _scene(title, constraints.maxWidth),
+              ],
             ),
           ),
+          if (footer != null) CrewSceneFooter(lamp: _lamp, child: footer),
         ],
-      ),
-    );
-  }
-
-  double _artWidth(double width) {
-    final cap = widget.maxHeight;
-    final heightWidth = cap == null
-        ? width
-        : math.max(0.0, cap - widget.topInset) *
-              crewSceneWidth /
-              crewSceneHeight;
-    return math.min(600.0, math.min(width, heightWidth));
-  }
-
-  Widget _scene(String title, double width) {
-    final scale = _artWidth(width) / crewSceneWidth;
-    final dx = (width - crewSceneWidth * scale) / 2;
-    final top = widget.topInset;
-    final frame = _Frame(scale, dx, top);
-    final radius = Radius.circular(34 * scale);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.only(bottomLeft: radius, bottomRight: radius),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Semantics(
-              container: true,
-              label: title,
-              excludeSemantics: true,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: const CrewSceneBackdropPainter(),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: CrewSceneLampPainter(
-                        lamp: _lamp,
-                        scale: scale,
-                        dx: dx,
-                        top: top,
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: AnimatedBuilder(
-                      animation: Listenable.merge([_hide, _hop]),
-                      builder: (_, _) => _bodies(frame),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: CrewSceneTablePainter(
-                          scale: scale,
-                          dx: dx,
-                          top: top,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: AnimatedBuilder(
-                        animation: Listenable.merge([_hide, _tilt]),
-                        builder: (_, _) => _cards(frame),
-                      ),
-                    ),
-                  ),
-                  // Darkens the picture but not the title.
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: CrewSceneShadePainter(lamp: _lamp),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: dx,
-                    width: crewSceneWidth * scale,
-                    top: top + 316 * scale,
-                    child: IgnorePointer(child: _Title(title, scale)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (widget.trailing != null)
-            PositionedDirectional(
-              top: top + 8,
-              end: 12,
-              child: widget.trailing!,
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _bodies(_Frame frame) {
-    final sink = imposterSink * _hide.value;
-    return Stack(
-      children: [
-        for (final who in crewOrder)
-          _character(
-            frame,
-            key: Key('crew-${who.name}'),
-            asset: 'assets/images/crew/${who.name}_${_crewPose(who)}.png',
-            spot: crewSpots[who]!,
-            lift: _hopper == who
-                ? -_hopHeight * math.sin(math.pi * _hop.value)
-                : 0,
-            onTap: () => _tapCrew(who),
-          ),
-        _character(
-          frame,
-          key: const Key('crew-imposter'),
-          asset: 'assets/images/crew/imposter_$_imposterPose.png',
-          spot: CrewSpot(
-            imposterSpot.x,
-            imposterSpot.y + sink,
-            imposterSpot.scale,
-            imposterSpot.tilt,
-          ),
-          onTap: _tapImposter,
-        ),
-      ],
-    );
-  }
-
-  Widget _character(
-    _Frame frame, {
-    required Key key,
-    required String asset,
-    required CrewSpot spot,
-    required VoidCallback onTap,
-    double lift = 0,
-  }) {
-    return Positioned(
-      left: 0,
-      top: 0,
-      width: crewPictureWidth,
-      height: crewPictureHeight,
-      child: Transform(
-        transform: frame.place(
-          spot.x,
-          spot.y + lift,
-          spot.tilt,
-          spot.scale,
-          crewFeetX,
-          crewFeetY,
-        ),
-        child: GestureDetector(
-          key: key,
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: _picture(asset, crewPictureWidth, crewPictureHeight),
-        ),
-      ),
-    );
-  }
-
-  Widget _cards(_Frame frame) {
-    final rise = imposterCardRise * _hide.value;
-    final tilt = imposterCardSpot.tilt + imposterStareTilt * _tilt.value;
-    return Stack(
-      children: [
-        for (final who in crewOrder)
-          _card(
-            frame,
-            'card_word',
-            crewCards[who]!.x,
-            crewCards[who]!.y,
-            crewCards[who]!.tilt,
-          ),
-        _card(
-          frame,
-          'card_imposter',
-          imposterCardSpot.x,
-          imposterCardSpot.y - rise,
-          tilt,
-        ),
-      ],
-    );
-  }
-
-  Widget _card(_Frame frame, String name, double x, double y, double tilt) {
-    return Positioned(
-      left: 0,
-      top: 0,
-      width: crewCardSize,
-      height: crewCardSize,
-      child: Transform(
-        transform: frame.place(
-          x,
-          y,
-          tilt,
-          1,
-          crewCardSize / 2,
-          crewCardSize / 2,
-        ),
-        // The "?" is drawn the Arabic way round.
-        child: Transform.flip(
-          flipX: Directionality.of(context) == TextDirection.ltr,
-          child: _picture(
-            'assets/images/crew/$name.png',
-            crewCardSize,
-            crewCardSize,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _picture(String asset, double width, double height) => Image.asset(
-    asset,
-    width: width,
-    height: height,
-    fit: BoxFit.fill,
-    gaplessPlayback: true,
-    filterQuality: FilterQuality.medium,
-    excludeFromSemantics: true,
-  );
-}
-
-/// Where the drawing sits on the canvas.
-class _Frame {
-  const _Frame(this.scale, this.dx, this.top);
-
-  final double scale;
-  final double dx;
-  final double top;
-
-  /// Puts a picture whose anchor ([ax], [ay]) is at ([x], [y]) of the drawing,
-  /// tilted by [degrees] and [size] times bigger.
-  Matrix4 place(
-    double x,
-    double y,
-    double degrees,
-    double size,
-    double ax,
-    double ay,
-  ) {
-    return Matrix4.identity()
-      ..translateByDouble(dx + x * scale, top + y * scale, 0, 1)
-      ..rotateZ(degrees * math.pi / 180)
-      ..scaleByDouble(size * scale, size * scale, 1, 1)
-      ..translateByDouble(-ax, -ay, 0, 1);
-  }
-}
-
-/// The title: white, with an ink outline, one line that shrinks to fit.
-class _Title extends StatelessWidget {
-  const _Title(this.text, this.scale);
-
-  final String text;
-  final double scale;
-
-  @override
-  Widget build(BuildContext context) {
-    // A ring of sixteen shadows makes the outline in one Text.
-    final reach = 4.5 * scale;
-    final outline = [
-      for (var i = 0; i < 16; i++)
-        Shadow(
-          color: CrewSceneColors.ink,
-          offset: Offset.fromDirection(i * math.pi / 8, reach),
-        ),
-    ];
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12 * scale),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          text,
-          maxLines: 1,
-          // Fixed size: it is already a headline and must stay on the table.
-          textScaler: TextScaler.noScaling,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: Colors.white,
-            fontSize: 36 * scale,
-            fontWeight: FontWeight.w800,
-            height: 1,
-            shadows: outline,
-          ),
-        ),
       ),
     );
   }

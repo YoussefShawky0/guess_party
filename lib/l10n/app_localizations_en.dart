@@ -21,9 +21,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGuestAccount => 'Guest account';
 
   @override
-  String get settingsMoreGroup => 'More';
-
-  @override
   String get howToPlay => 'How to Play';
 
   @override
@@ -2417,6 +2414,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeInviteEnter => 'Enter';
+
+  @override
+  String get lampTurnOff => 'Turn the lamp off';
+
+  @override
+  String get lampTurnOn => 'Turn the lamp on';
 
   @override
   String homeCupLastDay(String name) {

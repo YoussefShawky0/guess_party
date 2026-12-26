@@ -1,0 +1,176 @@
+name: Server stress
+
+# Stress and attack harness (tool/stress). It runs ONLY against a throwaway
+# Supabase stack started inside this runner; nothing points at the hosted
+# project and no secrets are used (keys come from `supabase status`).
+
+on:
+  workflow_dispatch:
+    inputs:
+      rooms:
+        description: "Load steps: rooms playing at the same time, comma separated (1-60 each)"
+        required: false
+        default: "5,20,40"
+      players:
+        description: "Players per room, min-max (4-10)"
+        required: false
+        default: "4-10"
+      minutes:
+        description: "Minutes of play per load step (1-30)"
+        required: false
+        default: "2"
+      seed:
+        description: "Random seed (empty: the run id)"
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "tool/stress/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-stress-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 120 }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tool/stress/package-lock.json
+
+      - name: Install harness dependencies
+        working-directory: tool/stress
+        run: npm ci --ignore-scripts
+
+      - name: Syntax and unit checks
+        working-directory: tool/stress
+        run: npm run check && npm test
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.109.1
+
+      - name: Start local Supabase (db, auth, rest, realtime, kong)
+        run: supabase start --exclude edge-runtime,imgproxy,logflare,mailpit,postgres-meta,storage-api,studio,supavisor,vector
+
+      - name: Read local stack keys
+        run: |
+          supabase status -o env > "$RUNNER_TEMP/stack.env"
+          echo "Variables printed by supabase status (names only):"
+          cut -d= -f1 "$RUNNER_TEMP/stack.env"
+          # Second guard (the harness checks again): the API must be local.
+          grep -Eq '^API_URL="?https?://(127\.0\.0\.1|localhost)(:[0-9]+)?/?"?$' "$RUNNER_TEMP/stack.env" \
+            || { echo "API_URL is not local; refusing to run"; exit 1; }
+
+      # Bots play far faster than people, so the default 100 messages a second
+      # silences the stream and hides leaks. Only this throwaway stack is changed;
+      # the free plan's own limits are reported as arithmetic in the summary.
+      - name: Lift the local Realtime limits
+        run: |
+          docker exec supabase_db_guess_party psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "
+            update _realtime.tenants set max_events_per_second = 100000, max_joins_per_second = 10000,
+              max_concurrent_users = 10000, max_bytes_per_second = 100000000;
+            select external_id, max_events_per_second, max_joins_per_second, max_concurrent_users, max_channels_per_client from _realtime.tenants;"
+          sleep 45 # the tenant is cached by the server after its health check
+
+      # The local gateway starts with room for about 1000 sockets and drops
+      # requests above that. The hosted gateway is not what is measured here.
+      - name: Give the local gateway more sockets
+        run: |
+          docker exec supabase_kong_guess_party sh -c 'grep -n worker_connections "${KONG_PREFIX:-/usr/local/kong}/nginx.conf"; ulimit -n'
+          sudo prlimit --pid "$(docker inspect -f '{{.State.Pid}}' supabase_kong_guess_party)" --nofile=65536:65536
+          docker exec -e KONG_NGINX_EVENTS_WORKER_CONNECTIONS=16384 -e KONG_NGINX_MAIN_WORKER_RLIMIT_NOFILE=65536 \
+            supabase_kong_guess_party sh -c 'kong reload && grep -n worker_connections "${KONG_PREFIX:-/usr/local/kong}/nginx.conf"'
+          sleep 5
+          curl -fsS -o /dev/null http://127.0.0.1:54321/auth/v1/health -H "apikey: x" || curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:54321/auth/v1/health
+
+      - name: Run stress and attack harness
+        working-directory: tool/stress
+        env:
+          STRESS_STACK_ENV: ${{ runner.temp }}/stack.env
+          STRESS_OUT: ${{ runner.temp }}/stress-results
+          STRESS_PROFILE: ${{ github.event_name == 'workflow_dispatch' && 'full' || 'pr' }}
+          STRESS_ROOMS: ${{ inputs.rooms }}
+          STRESS_PLAYERS: ${{ inputs.players }}
+          STRESS_MINUTES: ${{ inputs.minutes }}
+          STRESS_SEED: ${{ inputs.seed || github.run_id }}
+          STRESS_DEADLINE_MIN: "95"
+        run: node run.js
+
+      - name: Collect server logs
+        if: always()
+        env:
+          OUT: ${{ runner.temp }}/stress-results
+        run: |
+          mkdir -p "$OUT"
+          for svc in db kong realtime auth rest; do
+            docker logs "supabase_${svc}_guess_party" > "$OUT/${svc}.log" 2>&1 || true
+          done
+          grep -n -i -B2 -A6 "deadlock detected" "$OUT/db.log" > "$OUT/deadlocks.log" || true
+          grep -E "ERROR:" "$OUT/db.log" | sed -E 's/^.*ERROR:  //' | cut -c1-160 | sort | uniq -c | sort -rn | head -60 > "$OUT/db-errors.log" || true
+          grep -E '" 5[0-9]{2} ' "$OUT/kong.log" > "$OUT/kong-5xx.log" || true
+          grep -i -E "error|limit|exceed|too many" "$OUT/realtime.log" | tail -300 > "$OUT/realtime-errors.log" || true
+          {
+            echo "## Server logs"
+            echo ""
+            echo "- deadlock lines in the database log: $(grep -c -i 'deadlock detected' "$OUT/db.log" || true)"
+            echo "- 5xx lines in the API gateway log: $(wc -l < "$OUT/kong-5xx.log")"
+            echo "- error/limit lines in the realtime log: $(wc -l < "$OUT/realtime-errors.log")"
+            echo ""
+            echo "Most frequent database errors (most are expected refusals raised by the RPCs):"
+            echo '```'
+            head -25 "$OUT/db-errors.log"
+            echo '```'
+          } > "$OUT/logs.md"
+
+      - name: Name the statements in each deadlock
+        if: always()
+        working-directory: tool/stress
+        env:
+          OUT: ${{ runner.temp }}/stress-results
+        run: |
+          if [ -f "$OUT/summary.md" ]; then node deadlocks.js "$OUT/db.log" "$OUT/results.json" "$OUT/summary.md"; fi
+
+      - name: Write step summary
+        if: always()
+        env:
+          OUT: ${{ runner.temp }}/stress-results
+        run: |
+          if [ -f "$OUT/summary.md" ]; then cat "$OUT/summary.md" >> "$GITHUB_STEP_SUMMARY"; else echo "# Server stress: no summary (harness did not start)" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f "$OUT/logs.md" ]; then cat "$OUT/logs.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Fail on deadlocks in the database log
+        if: always()
+        env:
+          OUT: ${{ runner.temp }}/stress-results
+        run: |
+          if [ -s "$OUT/deadlocks.log" ]; then
+            echo "Deadlocks in the database log (evidence in deadlocks.log):"
+            head -60 "$OUT/deadlocks.log"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-stress-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stress-results
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup

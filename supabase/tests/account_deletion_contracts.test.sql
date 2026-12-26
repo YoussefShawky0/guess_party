@@ -1,6 +1,6 @@
 begin;
 
-select plan(17);
+select plan(18);
 
 select has_function(
   'public', 'delete_current_account',
@@ -226,6 +226,17 @@ select is(
       or muted_player_id = '80000000-0000-4000-8000-000000000001'),
   0::bigint,
   'player mutes are deleted by cascade'
+);
+
+-- One session cannot show a deadlock (the stress run does), so pin the order:
+-- room locks, then the rounds, then the first players write.
+select ok(
+  (select strpos(f.src, 'private.lock_user_rooms') > 0
+      and strpos(f.src, 'private.lock_user_rooms') < strpos(f.src, 'for update')
+      and strpos(f.src, 'for update') < strpos(f.src, 'update public.players')
+   from (select lower(p.prosrc) as src from pg_catalog.pg_proc p
+         where p.oid = 'public.delete_current_account()'::regprocedure) f),
+  'account deletion locks rooms, then rounds, then players'
 );
 
 select * from finish();

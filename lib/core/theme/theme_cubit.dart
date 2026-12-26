@@ -25,15 +25,4 @@ class ThemeCubit extends Cubit<ThemeMode> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_themeKey, mode.name);
   }
-
-  String get currentThemeName {
-    switch (state) {
-      case ThemeMode.light:
-        return 'Light';
-      case ThemeMode.system:
-        return 'System';
-      case ThemeMode.dark:
-        return 'Dark';
-    }
-  }
 }

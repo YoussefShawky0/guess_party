@@ -63,18 +63,4 @@ class Validators {
     }
     return null;
   }
-
-  // Room Code Validator
-  static String? roomCode(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter room code';
-    }
-    if (value.trim().length < 4) {
-      return 'Room code must be at least 4 characters';
-    }
-    if (value.trim().length > 8) {
-      return 'Room code must be less than 8 characters';
-    }
-    return null;
-  }
 }

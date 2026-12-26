@@ -30,8 +30,6 @@ class AppColors {
   // ============== Background Colors ==============
   static const Color background = Color(0xFF0A1929); // Darker Navy (main bg)
   static const Color surface = Color(0xFF112D4E); // Dark Navy (cards)
-  static const Color surfaceLight = Color(0xFF1C4D8D); // Medium Blue
-  static const Color surfaceHighlight = Color(0xFF3F72AF); // Highlight
 
   // ============== Text Colors ==============
   static const Color textPrimary = Color(0xFFF9F7F7); // Off White - main text
@@ -42,83 +40,27 @@ class AppColors {
   // ============== Status Colors ==============
   static const Color success = Color(0xFF22C55E); // Green
   static const Color successLight = Color(0xFFDCFCE7); // Light green bg
-  static const Color successDark = Color(0xFF16A34A); // Dark green
 
   static const Color error = Color(0xFFEF4444); // Red
-  static const Color errorLight = Color(0xFFFEE2E2); // Light red bg
   static const Color errorDark = Color(0xFFDC2626); // Dark red
 
   static const Color warning = Color(0xFFF59E0B); // Amber/Orange
-  static const Color warningLight = Color(0xFFFEF3C7); // Light amber bg
   static const Color warningDark = Color(0xFFD97706); // Dark amber
 
   static const Color info = Color(0xFF3F72AF); // Medium Blue
-  static const Color infoLight = Color(0xFFDBE2EF); // Light Blue Gray
-  static const Color infoDark = Color(0xFF112D4E); // Dark Navy
 
   // ============== Game-Specific Colors ==============
-  // Character Card (Non-Imposter)
-  static const Color characterCardBg = Color(0xFF112D4E); // Dark Navy
-  static const Color characterCardBorder = Color(
-    0xFF1C4D8D,
-  ); // Medium Blue border
-  static const Color characterCardIcon = Color(0xFFDBE2EF); // Light Blue Gray
-  static const Color characterCardText = Color(0xFFF9F7F7); // Off White
-  static const Color characterCardSubtext = Color(
-    0xFFDBE2EF,
-  ); // Light Blue Gray
-
   // Imposter Card
-  static const Color imposterCardBg = Color(0xFF7F1D1D); // Dark red
-  static const Color imposterCardBorder = Color(0xFFEF4444); // Red border
   static const Color imposterCardIcon = Color(0xFFFCA5A5); // Light red icon
-  static const Color imposterCardText = Color(0xFFF9F7F7); // Off White
-  static const Color imposterCardSubtext = Color(
-    0xFFFECACA,
-  ); // Light red subtext
-
-  // Voting Phase
-  static const Color voteSelected = Color(0xFF22C55E); // Green for selected
-  static const Color voteSelectedBg = Color(0xFF14532D); // Dark green bg
-  static const Color voteUnselected = Color(0xFF3F72AF); // Medium Blue
-  static const Color voteUnselectedBg = Color(0xFF1C4D8D); // Surface
-
-  // Hints Phase
-  static const Color hintCardBg = Color(0xFF112D4E); // Dark Navy
-  static const Color hintCardBorder = Color(0xFF1C4D8D); // Medium Blue border
-  static const Color hintIconColor = Color(
-    0xFFFBBF24,
-  ); // Amber/Gold for lightbulb
-
-  // Results Phase
-  static const Color resultsImposterBg = Color(0xFF7F1D1D); // Dark red
-  static const Color resultsCaughtIcon = Color(0xFF22C55E); // Green check
-  static const Color resultsEscapedIcon = Color(0xFFEF4444); // Red X
 
   // Scores
   static const Color goldMedal = Color(0xFFFBBF24); // Gold (1st place)
   static const Color silverMedal = Color(0xFFDBE2EF); // Light Blue Gray (2nd)
   static const Color bronzeMedal = Color(0xFFCD7C32); // Bronze (3rd place)
-  static const Color scoreBadgeBg = Color(0xFFFBBF24); // Amber score badge
-  static const Color scoreBadgeText = Color(0xFF112D4E); // Dark Navy on badge
-
-  // Timer
-  static const Color timerNormal = Color(0xFF22C55E); // Green (>30s)
-  static const Color timerWarning = Color(0xFFF59E0B); // Orange (10-30s)
-  static const Color timerCritical = Color(0xFFEF4444); // Red (<10s)
-  static const Color timerBg = Color(0xFF112D4E); // Dark Navy
-
-  // ============== Card Colors ==============
-  static const Color cardBg = Color(0xFF112D4E); // Dark Navy
-  static const Color cardBorder = Color(0xFF1C4D8D); // Medium Blue border
-  static const Color cardHighlight = Color(0xFF3F72AF); // Highlight
 
   // ============== Button Colors ==============
   static const Color buttonPrimary = Color(0xFF3F72AF); // Medium Blue
   static const Color buttonSecondary = Color(0xFF1C4D8D); // Surface
-  static const Color buttonSuccess = Color(0xFF22C55E); // Green
-  static const Color buttonDanger = Color(0xFFEF4444); // Red
-  static const Color buttonDisabled = Color(0xFF112D4E); // Dark Navy
 
   // ============== Game UI (chunky buttons, reward chip) ==============
   static const Color buttonPrimaryEdge = Color(0xFF284A78); // Darker blue edge
@@ -144,7 +86,10 @@ class AppColors {
   static const Color stageImposter = Color(0xFF8F2020);
   static const Color stageInnocent = Color(0xFF14532D);
   static const Color stageHidden = Color(0xFF334155);
-  static const Color stageRing = Color(0xFFBDE8F5);
+  static const Color imposterCardBg = Color(0xFF7F1D1D); // Dark red
+  static const Color imposterCardSubtext = Color(
+    0xFFFECACA,
+  ); // Light red subtext
 
   // The talk-table scene: drawn the same in both themes.
   static const Color sceneInk = Color(0xFF0B1622);

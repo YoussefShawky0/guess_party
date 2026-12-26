@@ -5,6 +5,7 @@ import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
 import 'package:guess_party/features/game/presentation/views/game_view.dart';
+import 'package:guess_party/features/chat/presentation/widgets/talk_word_card.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
@@ -55,6 +56,54 @@ void main() {
     cubit.push(GameLoaded(empty.gameState.copyWith(players: [])));
     await tester.pump();
     expect(leave, findsOneWidget);
+  });
+
+  group('the word stays covered after an app switch during loading', () {
+    void resumeAfterTest(WidgetTester tester) => addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+
+    testWidgets('switched away and back before the game loaded', (
+      tester,
+    ) async {
+      resumeAfterTest(tester);
+      final cubit = FakeGameCubit(GameLoading());
+      await tester.pumpWidget(_screen(cubit));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      cubit.push(onlineLoaded(round: onlineRound()));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Cat'), findsNothing);
+
+      await tester.tap(find.byType(TalkWordCard));
+      await tester.pump();
+      expect(find.text('Cat'), findsOneWidget);
+    });
+
+    testWidgets('loaded while the app was still inactive', (tester) async {
+      resumeAfterTest(tester);
+      final cubit = FakeGameCubit(GameLoading());
+      await tester.pumpWidget(_screen(cubit));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      cubit.push(onlineLoaded(round: onlineRound()));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Cat'), findsNothing);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text('Cat'), findsNothing);
+    });
+
+    testWidgets('a normal start shows the word without a tap', (tester) async {
+      final cubit = FakeGameCubit(GameLoading());
+      await tester.pumpWidget(_screen(cubit));
+      cubit.push(onlineLoaded(round: onlineRound()));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Cat'), findsOneWidget);
+    });
   });
 
   testWidgets('the timer cannot advance hints once the game is in voting', (

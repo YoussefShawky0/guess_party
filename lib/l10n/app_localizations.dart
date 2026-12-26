@@ -122,12 +122,6 @@ abstract class AppLocalizations {
   /// **'Guest account'**
   String get settingsGuestAccount;
 
-  /// No description provided for @settingsMoreGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get settingsMoreGroup;
-
   /// No description provided for @howToPlay.
   ///
   /// In en, this message translates to:
@@ -4027,6 +4021,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter'**
   String get homeInviteEnter;
+
+  /// No description provided for @lampTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the lamp off'**
+  String get lampTurnOff;
+
+  /// No description provided for @lampTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the lamp on'**
+  String get lampTurnOn;
 
   /// No description provided for @homeCupLastDay.
   ///

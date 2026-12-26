@@ -64,6 +64,25 @@ void main() {
     expect(timeUps, 1);
   });
 
+  testWidgets('a clock mounted while inactive waits for resume', (
+    tester,
+  ) async {
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await pump(tester, cubit.serverNow.subtract(const Duration(seconds: 3)));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(timeUps, 0);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(timeUps, 1);
+  });
+
   testWidgets('a new end time starts the clock again', (tester) async {
     await pump(tester, cubit.serverNow.add(const Duration(seconds: 1)));
     await pass(tester, const Duration(seconds: 1));

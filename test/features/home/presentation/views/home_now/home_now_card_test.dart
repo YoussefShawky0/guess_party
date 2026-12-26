@@ -303,9 +303,11 @@ void main() {
         TimeLeft.of(const Duration(days: 2, hours: 3)),
       );
       expect(find.text(l10n.challengeLeftRounds(1)), findsOneWidget);
+      // The slim strip shows the bar instead of the time line; a screen reader
+      // still hears the time in the label.
       expect(
         find.text(l10n.homeChallengeGoal('\u2068$time\u2069')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         tester
@@ -612,7 +614,7 @@ void main() {
       expect(find.byType(SizeTransition), findsWidgets);
 
       await tester.pump(const Duration(milliseconds: 200));
-      expect(tester.getSize(find.byKey(_card)).height, greaterThan(100));
+      expect(tester.getSize(find.byKey(_card)).height, greaterThan(60));
     });
 
     testWidgets('with reduced motion there is no transition at all', (
