@@ -15,10 +15,15 @@ abstract final class AvatarCatalog {
   /// Paid pack 2: animals.
   static final List<String> animalIds = _range(37, 48);
 
+  /// Earned, never sold and never offered in the picker yet. For now nobody
+  /// owns them (see `StoreSnapshot.canUseAvatar`).
+  static final List<String> rewardIds = _range(49, 49);
+
   static final List<String> allIds = List.unmodifiable([
     ...freeIds,
     ...disguiseIds,
     ...animalIds,
+    ...rewardIds,
   ]);
 
   static List<String> _range(int from, int to) => List.unmodifiable([
@@ -45,11 +50,11 @@ abstract final class AvatarCatalog {
   static Color backgroundOf(String id) {
     final index = allIds.indexOf(id);
     if (index < 0) throw ArgumentError.value(id, 'id', 'not a catalog id');
-    return Color(
-      index < 24
-          ? _freeBackgrounds[index % _freeBackgrounds.length]
-          : _packBackgrounds[index - 24],
-    );
+    if (index < 24) {
+      return Color(_freeBackgrounds[index % _freeBackgrounds.length]);
+    }
+    if (index < 48) return Color(_packBackgrounds[index - 24]);
+    return Color(_rewardBackgrounds[index - 48]);
   }
 
   /// a01..a24 repeat these 8.
@@ -91,4 +96,7 @@ abstract final class AvatarCatalog {
     0xFF3B5BDB,
     0xFFFBBF24,
   ];
+
+  /// a49.
+  static const _rewardBackgrounds = <int>[0xFF312E81];
 }

@@ -3,8 +3,11 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/chat/domain/entities/chat_message.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
+
+const double _avatarSize = 34;
 
 class ChatMessageBubble extends StatelessWidget {
   const ChatMessageBubble({
@@ -15,6 +18,7 @@ class ChatMessageBubble extends StatelessWidget {
     required this.onLongPress,
     this.questionLabel,
     this.quote,
+    this.senderFrame = FrameId.plain,
   });
 
   final ChatMessage message;
@@ -23,6 +27,7 @@ class ChatMessageBubble extends StatelessWidget {
   final VoidCallback onLongPress;
   final String? questionLabel;
   final String? quote;
+  final FrameId senderFrame;
 
   @override
   Widget build(BuildContext context) {
@@ -128,16 +133,22 @@ class ChatMessageBubble extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                PlayerAvatar(
-                  key: Key('chat-avatar-${message.id}'),
-                  name: message.username,
-                  size: 34,
-                  avatarId: sender == null
-                      ? null
-                      : AvatarCatalog.resolve(
-                          sender!.avatarId,
-                          seed: sender!.userId,
-                        ),
+                Padding(
+                  padding: EdgeInsets.all(
+                    PlayerAvatar.roomFor(_avatarSize, senderFrame),
+                  ),
+                  child: PlayerAvatar(
+                    key: Key('chat-avatar-${message.id}'),
+                    name: message.username,
+                    size: _avatarSize,
+                    avatarId: sender == null
+                        ? null
+                        : AvatarCatalog.resolve(
+                            sender!.avatarId,
+                            seed: sender!.userId,
+                          ),
+                    frameId: senderFrame,
+                  ),
                 ),
                 const SizedBox(width: 9),
                 Flexible(child: bubble),
