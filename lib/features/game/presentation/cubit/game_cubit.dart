@@ -16,7 +16,9 @@ import 'package:guess_party/features/game/domain/usecases/submit_hint.dart';
 import 'package:guess_party/features/game/domain/usecases/submit_vote.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_retry_scheduler.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_snapshot_merger.dart';
+import 'package:guess_party/features/game/presentation/cubit/game_subscriptions.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_tracker.dart';
+import 'package:guess_party/features/game/presentation/cubit/round_follower.dart';
 import 'package:guess_party/features/game/presentation/cubit/round_progress.dart';
 import 'package:guess_party/features/game/presentation/coordinators/online_game_coordinator.dart';
 
@@ -46,19 +48,11 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   /// Server-synchronized current time, used by phase timers.
   DateTime get serverNow => timeSyncService.serverTime;
 
-  StreamSubscription? _roundSubscription;
-  StreamSubscription? _playersSubscription;
-  StreamSubscription? _roomStatusSubscription;
+  late final _subscriptions = GameSubscriptions(gameRepository, _tracker);
 
   @override
-  int get activeOnlineGameSubscriptionCount =>
-      (_roundSubscription == null ? 0 : 1) +
-      (_playersSubscription == null ? 0 : 1) +
-      (_roomStatusSubscription == null ? 0 : 1);
+  int get activeOnlineGameSubscriptionCount => _subscriptions.activeCount;
 
-  /// Incremented every time subscriptions are replaced (or the cubit closes) so
-  /// a stale concurrent replacement never assigns or leaks streams.
-  int _subscriptionGeneration = 0;
   int _sessionGeneration = 0;
   String? _sessionRoomId;
   int _resumeGeneration = 0;
@@ -69,11 +63,14 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   /// Prevents double-tap from calling createNextRound twice (duplicate-key guard)
   bool _isCreatingRound = false;
 
-  /// Single-flight state of the online round follow-up (see
-  /// [_requestRoundFollow]).
-  bool _followRunning = false;
-  bool _followAgain = false;
-  bool _followSkippedWhileCreating = false;
+  late final _roundFollower = RoundFollower(
+    canFollow: () => _followableState() != null,
+    isClosed: () => isClosed,
+    tryFollow: _tryFollowCurrentRound,
+    retryScheduler: _retryScheduler,
+    retryDelays: _loadRetryDelays,
+    tracker: _tracker,
+  );
 
   final Set<String> _finalizingRoundIds = <String>{};
   final _submittingVotes = <(String, String)>{};
@@ -314,67 +311,38 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   Future<void> _replaceGameSubscriptions(
     String roundId, {
     required String roomId,
-  }) async {
-    _tracker.addBreadcrumb(
-      'subscribeToGameUpdates',
-      data: {'roundId': roundId},
-    );
-    final generation = ++_subscriptionGeneration;
+  }) {
     final session = _sessionGeneration;
-    final previous = <StreamSubscription?>[
-      _roundSubscription,
-      _playersSubscription,
-      _roomStatusSubscription,
-    ];
-    _roundSubscription = null;
-    _playersSubscription = null;
-    _roomStatusSubscription = null;
-    await Future.wait<void>([
-      for (final subscription in previous)
-        if (subscription != null) subscription.cancel(),
-    ]);
-    // A newer replacement (or close) superseded this one while cancelling.
-    bool isCurrent() =>
-        !isClosed &&
-        generation == _subscriptionGeneration &&
-        session == _sessionGeneration;
-    if (!isCurrent()) return;
+    return _subscriptions.replace(
+      roundId,
+      roomId: roomId,
+      isSessionCurrent: () => !isClosed && session == _sessionGeneration,
+      onRound: _applyRoundUpdate,
+      onPlayers: _applyPlayersUpdate,
+      onRoomStatus: (status) {
+        if (status != 'finished') {
+          _roundFollower.request();
+        } else if (!isClosed && state is GameLoaded) {
+          unawaited(_completeGame(roomId));
+        }
+      },
+    );
+  }
 
-    _roundSubscription = gameRepository
-        .watchRoundUpdates(roundId: roundId)
-        .listen((updatedRound) {
-          if (!isCurrent()) return;
-          _applyRoundUpdate(updatedRound);
-        });
-
-    _playersSubscription = gameRepository
-        .watchRoomPlayers(roomId: roomId)
-        .listen((players) {
-          if (isCurrent() && state is GameLoaded) {
-            final loadedState = state as GameLoaded;
-            final updatedGameState = _snapshotMerger.mergePlayers(
-              loadedState.gameState,
-              players,
-            );
-            emit(
-              GameLoaded(
-                updatedGameState,
-                isReconnecting: loadedState.isReconnecting,
-              ),
-            );
-          }
-        });
-
-    _roomStatusSubscription = gameRepository
-        .watchRoomStatus(roomId: roomId)
-        .listen((status) {
-          if (!isCurrent()) return;
-          if (status != 'finished') {
-            _requestRoundFollow();
-          } else if (!isClosed && state is GameLoaded) {
-            unawaited(_completeGame(roomId));
-          }
-        });
+  void _applyPlayersUpdate(List<Player> players) {
+    if (state is GameLoaded) {
+      final loadedState = state as GameLoaded;
+      final updatedGameState = _snapshotMerger.mergePlayers(
+        loadedState.gameState,
+        players,
+      );
+      emit(
+        GameLoaded(
+          updatedGameState,
+          isReconnecting: loadedState.isReconnecting,
+        ),
+      );
+    }
   }
 
   void _applyRoundUpdate(RoundInfo incoming) {
@@ -383,31 +351,6 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     final merged = _snapshotMerger.mergeRound(current.gameState, incoming);
     if (merged == null) return;
     emit(GameLoaded(merged, isReconnecting: current.isReconnecting));
-  }
-
-  /// `rooms` also changes when the host starts a new round, so every
-  /// non-final status event makes an online guest check whether the server
-  /// has moved past its round. One check runs at a time; events arriving
-  /// meanwhile cause exactly one more.
-  void _requestRoundFollow() {
-    if (_followableState() == null) return;
-    if (_followRunning) {
-      _followAgain = true;
-      return;
-    }
-    _followRunning = true;
-    unawaited(_runRoundFollow());
-  }
-
-  Future<void> _runRoundFollow() async {
-    try {
-      do {
-        _followAgain = false;
-        await _followCurrentRound();
-      } while (_followAgain && !isClosed);
-    } finally {
-      _followRunning = false;
-    }
   }
 
   /// The loaded online state a follow-up may act on, or null. While the host
@@ -420,25 +363,8 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
         current.gameState.gameMode != 'online') {
       return null;
     }
-    if (_isCreatingRound) {
-      _followSkippedWhileCreating = true;
-      return null;
-    }
+    if (_roundFollower.deferWhileCreating(_isCreatingRound)) return null;
     return current;
-  }
-
-  Future<void> _followCurrentRound() async {
-    for (var attempt = 0; ; attempt++) {
-      if (await _tryFollowCurrentRound()) return;
-      if (attempt >= _loadRetryDelays.length) {
-        _tracker.addBreadcrumb(
-          'followRound:gaveUp',
-          data: {'attempts': attempt + 1},
-        );
-        return;
-      }
-      await _retryScheduler.wait(_loadRetryDelays[attempt]);
-    }
   }
 
   /// False only when a request failed and the check should be retried.
@@ -830,12 +756,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       return succeeded;
     } finally {
       _isCreatingRound = false;
-      // A room event skipped during creation is checked now; after a success
-      // it finds the same round and stops without loading.
-      if (_followSkippedWhileCreating) {
-        _followSkippedWhileCreating = false;
-        _requestRoundFollow();
-      }
+      _roundFollower.roundCreationFinished();
     }
   }
 
@@ -977,15 +898,9 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   @override
   Future<void> close() async {
     _closing = true;
-    _subscriptionGeneration++;
     _sessionGeneration++;
     _retryScheduler.dispose();
-    await _roundSubscription?.cancel();
-    await _playersSubscription?.cancel();
-    await _roomStatusSubscription?.cancel();
-    _roundSubscription = null;
-    _playersSubscription = null;
-    _roomStatusSubscription = null;
+    await _subscriptions.cancel();
     await _voteAcceptedController.close();
     await super.close();
   }
