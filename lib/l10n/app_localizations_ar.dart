@@ -2652,4 +2652,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileBadges => 'أوسمة';
+
+  @override
+  String get statsOnlineOnlyNote =>
+      'الفوز والهروب وكشف الإمبوستر بيتحسبوا من الأونلاين بس';
+
+  @override
+  String get profileWinsOnlineNote => 'الفوز بيتحسب من الأونلاين بس';
+
+  @override
+  String get badgeOnlineOnlyNote => 'بيتحسب من الأونلاين بس';
 }

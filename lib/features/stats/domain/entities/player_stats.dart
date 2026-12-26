@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:guess_party/features/stats/domain/badge_id.dart';
 
 /// Lifetime counters of the signed-in player. Games and rounds played count
 /// both modes; wins, impostor rounds, escapes and votes are Online-only.
@@ -10,6 +11,9 @@ class PlayerStats extends Equatable {
   final int imposterEscapes;
   final int correctVotes;
 
+  /// Badges the server says were earned once; they stay earned.
+  final Set<BadgeId> earnedBadges;
+
   const PlayerStats({
     required this.gamesPlayed,
     required this.gamesWon,
@@ -17,6 +21,7 @@ class PlayerStats extends Equatable {
     required this.roundsAsImposter,
     required this.imposterEscapes,
     required this.correctVotes,
+    this.earnedBadges = const {},
   });
 
   static const empty = PlayerStats(
@@ -36,5 +41,6 @@ class PlayerStats extends Equatable {
     roundsAsImposter,
     imposterEscapes,
     correctVotes,
+    earnedBadges,
   ];
 }

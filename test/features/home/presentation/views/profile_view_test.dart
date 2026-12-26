@@ -311,12 +311,14 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(find.text(_en.profileWinsOnlineNote), findsOneWidget);
     });
 
     testWidgets('a secured account has no card; numbers wait for the data', (
       tester,
     ) async {
       await _pump(tester, summary: null);
+      expect(find.text(_en.profileWinsOnlineNote), findsNothing);
 
       expect(find.byKey(const Key('profile-secure')), findsNothing);
       expect(find.byKey(const Key('profile-mini-stats')), findsNothing);

@@ -4189,6 +4189,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Badges'**
   String get profileBadges;
+
+  /// No description provided for @statsOnlineOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Wins, escapes and spotted imposters count from Online games only'**
+  String get statsOnlineOnlyNote;
+
+  /// No description provided for @profileWinsOnlineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Wins count from Online games only'**
+  String get profileWinsOnlineNote;
+
+  /// No description provided for @badgeOnlineOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts Online games only'**
+  String get badgeOnlineOnlyNote;
 }
 
 class _AppLocalizationsDelegate

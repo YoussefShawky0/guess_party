@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/features/stats/data/shared_prefs_badge_summary_store.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
+import 'package:guess_party/features/stats/domain/badges.dart';
 import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
@@ -35,6 +36,20 @@ void main() {
     expect(BadgeSummary.tryFromJson(summary.toJson()), summary);
     expect(BadgeSummary.tryFromJson('nope'), isNull);
     expect(BadgeSummary.tryFromJson({'unlocked': 'x'}), isNull);
+  });
+
+  test('summary counts an earned badge whose number is below target', () {
+    const stats = PlayerStats(
+      gamesPlayed: 10,
+      gamesWon: 2,
+      roundsPlayed: 30,
+      roundsAsImposter: 3,
+      imposterEscapes: 1,
+      correctVotes: 4,
+      earnedBadges: {BadgeId.champion, BadgeId.detective},
+    );
+    // firstGame, regular by numbers; champion, detective by memory.
+    expect(BadgeSummary.fromStats(stats).unlocked, 4);
   });
 
   test('shows the cached value first, then the refreshed one', () async {

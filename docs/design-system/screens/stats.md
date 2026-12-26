@@ -12,6 +12,13 @@ whole page scrolls and pulls to refresh.
 | Badges | "Badges" and "2 of 6", then three columns of round medals. Unlocked: gold with a darker bottom edge and "Yours". Locked: dark, grey, dimmed, with "15 of 50" |
 | Secure card | Only for a guest (`isGuest`), at the bottom: "Secure your account" and "So you never lose these numbers". Opens the upgrade page |
 
+- A quiet centred line under the numbers says wins, escapes and spotted
+  imposters count from Online games only. The same line (`isOnlineOnly`) sits
+  under the description in the sheet of champion, master of disguise and
+  detective.
+- A badge once earned stays unlocked (the server's `badges` list, which may be
+  missing: then the numbers decide). Its medal, "Yours", spoken state and
+  sheet look exactly like any unlocked badge, even if the number is lower now.
 - A badge is one button. It opens a small sheet with the medal, its name, what
   it is for and the progress. The spoken label has the name, the description
   and the state. Keys `badge-<id>` stay on the tile.

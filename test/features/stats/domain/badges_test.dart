@@ -73,6 +73,59 @@ void main() {
     }
   });
 
+  test('an earned badge stays unlocked below its target, with its number', () {
+    final b = evaluateBadges(
+      const PlayerStats(
+        gamesPlayed: 3,
+        gamesWon: 2,
+        roundsPlayed: 0,
+        roundsAsImposter: 0,
+        imposterEscapes: 0,
+        correctVotes: 0,
+        earnedBadges: {BadgeId.regular, BadgeId.champion},
+      ),
+    );
+    final regular = _of(b, BadgeId.regular);
+    expect(regular.unlocked, isTrue);
+    expect(regular.earned, isTrue);
+    expect(regular.current, 3);
+    expect(_of(b, BadgeId.champion).current, 2);
+    expect(_of(b, BadgeId.champion).unlocked, isTrue);
+    expect(_of(b, BadgeId.veteran).unlocked, isFalse);
+    expect(_of(b, BadgeId.veteran).earned, isFalse);
+  });
+
+  test('without the badges key the numbers decide', () {
+    final b = evaluateBadges(_stats(games: 10));
+    expect(_of(b, BadgeId.regular).unlocked, isTrue);
+    expect(_of(b, BadgeId.champion).unlocked, isFalse);
+    expect(b.any((x) => x.earned), isFalse);
+  });
+
+  test('an earned badge below target is not new once seen', () {
+    final now = evaluateBadges(
+      const PlayerStats(
+        gamesPlayed: 0,
+        gamesWon: 1,
+        roundsPlayed: 0,
+        roundsAsImposter: 0,
+        imposterEscapes: 0,
+        correctVotes: 0,
+        earnedBadges: {BadgeId.champion},
+      ),
+    );
+    expect(newlyUnlocked({}, now), {BadgeId.champion});
+    expect(newlyUnlocked({BadgeId.champion}, now), isEmpty);
+  });
+
+  test('only wins, escapes and votes badges are Online only', () {
+    expect(BadgeId.values.where((id) => id.isOnlineOnly), [
+      BadgeId.champion,
+      BadgeId.masterOfDisguise,
+      BadgeId.detective,
+    ]);
+  });
+
   test('newlyUnlocked returns only unlocked badges not yet seen', () {
     final now = evaluateBadges(_stats(games: 10));
     expect(newlyUnlocked({}, now), {BadgeId.firstGame, BadgeId.regular});

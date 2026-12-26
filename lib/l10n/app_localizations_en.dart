@@ -2575,4 +2575,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileBadges => 'Badges';
+
+  @override
+  String get statsOnlineOnlyNote =>
+      'Wins, escapes and spotted imposters count from Online games only';
+
+  @override
+  String get profileWinsOnlineNote => 'Wins count from Online games only';
+
+  @override
+  String get badgeOnlineOnlyNote => 'Counts Online games only';
 }

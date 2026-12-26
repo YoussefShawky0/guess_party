@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
+import 'package:guess_party/features/stats/domain/badges.dart';
 import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_player.dart';
@@ -127,6 +128,71 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('says wins come from Online games, under the numbers', (
+    tester,
+  ) async {
+    await _pump(tester, repo: FakeStatsRepository(const Right(_veteranish)));
+
+    final note = find.text(
+      'Wins, escapes and spotted imposters count from Online games only',
+    );
+    expect(note, findsOneWidget);
+    expect(
+      tester.getTopLeft(note).dy,
+      greaterThan(tester.getBottomLeft(find.text('Escapes')).dy),
+    );
+  });
+
+  testWidgets('an earned badge below its target looks unlocked', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      repo: FakeStatsRepository(
+        const Right(
+          PlayerStats(
+            gamesPlayed: 12,
+            gamesWon: 4,
+            roundsPlayed: 40,
+            roundsAsImposter: 9,
+            imposterEscapes: 3,
+            correctVotes: 15,
+            earnedBadges: {BadgeId.champion},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('3 of 6'), findsOneWidget);
+    expect(find.text('Yours'), findsNWidgets(3));
+    expect(find.text('4 of 10'), findsNothing);
+    expect(
+      tester.getSemantics(find.byKey(const Key('badge-champion'))).label,
+      contains('Unlocked'),
+    );
+    await tester.tap(find.byKey(const Key('badge-champion')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+
+  testWidgets('the sheet says Online only for three badges, not the rest', (
+    tester,
+  ) async {
+    await _pump(tester, repo: FakeStatsRepository(const Right(_veteranish)));
+
+    for (final id in BadgeId.values) {
+      await tester.tap(find.byKey(Key('badge-${id.name}')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Counts Online games only'),
+        id.isOnlineOnly ? findsOneWidget : findsNothing,
+        reason: id.name,
+      );
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('startAtBadges scrolls the badges into view', (tester) async {

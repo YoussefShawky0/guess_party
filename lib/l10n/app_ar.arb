@@ -702,5 +702,8 @@
   "voteFaceVoted": "صوّت",
   "voteFaceThinking": "بيفكر",
   "voteSuspectPicked": "مختار",
-  "profileBadges": "أوسمة"
+  "profileBadges": "أوسمة",
+  "statsOnlineOnlyNote": "الفوز والهروب وكشف الإمبوستر بيتحسبوا من الأونلاين بس",
+  "profileWinsOnlineNote": "الفوز بيتحسب من الأونلاين بس",
+  "badgeOnlineOnlyNote": "بيتحسب من الأونلاين بس"
 }

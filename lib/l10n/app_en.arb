@@ -795,5 +795,8 @@
   "voteFaceVoted": "Voted",
   "voteFaceThinking": "Thinking",
   "voteSuspectPicked": "Picked",
-  "profileBadges": "Badges"
+  "profileBadges": "Badges",
+  "statsOnlineOnlyNote": "Wins, escapes and spotted imposters count from Online games only",
+  "profileWinsOnlineNote": "Wins count from Online games only",
+  "badgeOnlineOnlyNote": "Counts Online games only"
 }

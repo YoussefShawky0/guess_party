@@ -12,6 +12,8 @@ Route `/profile` (`AppRoutes.profile`), `ProfileView` in
 | Rows | My stats, Store (only when the store is visible), Settings. A drawn icon, the label and a chevron that mirrors in Arabic |
 | Log out | Apart from the rows, in red that reads on both themes, with the door icon. A guest first gets the warning dialog with two choices |
 
+- A quiet centred line under the three boxes says wins count from Online
+  games only. It shows and hides with the boxes.
 - The friend code is always left to right. A tap copies it and says so, like
   Crew. The pill appears when the code loads successfully.
 - The tab bar shows a gold dot on Me for an account that can be secured once
