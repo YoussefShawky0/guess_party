@@ -4094,6 +4094,18 @@ abstract class AppLocalizations {
   /// **'Spot them to finish, {timeLeft}'**
   String homeChallengeSpotOne(String timeLeft);
 
+  /// No description provided for @errTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Wait a little, then try again.'**
+  String get errTooManyAttempts;
+
+  /// No description provided for @endGameShowScores.
+  ///
+  /// In en, this message translates to:
+  /// **'End the game and show the scores'**
+  String get endGameShowScores;
+
   /// No description provided for @phaseStepWord.
   ///
   /// In en, this message translates to:

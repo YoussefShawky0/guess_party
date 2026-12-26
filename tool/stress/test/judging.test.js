@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Findings } from '../lib/findings.js';
 import { rowIdentity, INVARIANTS } from '../lib/invariants.js';
 import { isHeartbeatOnly, roomUpdated, playerArrived } from '../lib/events.js';
-import { guessEstimate, ROOM_CODE } from '../lib/capacity.js';
+import { guessEstimate, guessOutcome, limitedGuessRate, CODE_LIMIT, ROOM_CODE } from '../lib/capacity.js';
 
 test('a broken row seen again after a later step is not a new occurrence', () => {
   const f = new Findings(1);
@@ -52,4 +52,18 @@ test('code guessing: honest expected time from the measured rate and live rooms'
   assert.equal(e.expectedGuessesToAnyRoom, Math.round(900001 / 31));
   assert.ok(e.expectedSecondsToAWaitingRoomIf100Waiting < 5);
   assert.equal(guessEstimate({ rate: 100, existing: 0, waiting: 0 }).expectedSecondsToAnyRoom, null);
+});
+
+test('code guessing: the limit refusal is neither a miss nor a found room', () => {
+  const o = guessOutcome({ ROOM_NOT_FOUND: 10, TOO_MANY_ATTEMPTS: 900, JOINED: 1, ROOM_FULL: 1, ROOM_ALREADY_STARTED: 2 });
+  assert.deepEqual(o, { misses: 10, limited: 900, found: 4, answered: 14 });
+  assert.deepEqual(guessOutcome({}), { misses: 0, limited: 0, found: 0, answered: 0 });
+});
+
+test('code guessing: one account gets 10 guesses per 10 minutes', () => {
+  assert.deepEqual(CODE_LIMIT, { misses: 10, windowSeconds: 600 });
+  assert.equal(limitedGuessRate(), 10 / 600);
+  // 2 waiting rooms: (900001 / 3) / (1/60) s, about 208 days for one account.
+  const e = guessEstimate({ rate: limitedGuessRate(), existing: 30, waiting: 2 });
+  assert.equal(e.expectedSecondsToAWaitingRoom, Math.round(((900001 / 3) / (10 / 600)) * 10) / 10);
 });

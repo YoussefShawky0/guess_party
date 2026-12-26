@@ -59,6 +59,11 @@ abstract class GameRepository {
 
   Future<Either<Failure, void>> finishGame({required String roomId});
 
+  // Read the room's players once, with the scores the server holds
+  Future<Either<Failure, List<Player>>> getRoomPlayers({
+    required String roomId,
+  });
+
   // Subscribe to round updates (real-time)
   Stream<RoundInfo> watchRoundUpdates({required String roundId});
 

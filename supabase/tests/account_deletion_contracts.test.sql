@@ -229,14 +229,16 @@ select is(
 );
 
 -- One session cannot show a deadlock (the stress run does), so pin the order:
--- room locks, then the rounds, then the first players write.
+-- the code attempts row (as join_room), room locks, then the rounds, then the
+-- first players write.
 select ok(
-  (select strpos(f.src, 'private.lock_user_rooms') > 0
-      and strpos(f.src, 'private.lock_user_rooms') < strpos(f.src, 'for update')
-      and strpos(f.src, 'for update') < strpos(f.src, 'update public.players')
+  (select strpos(f.src, 'from private.code_attempts') > 0
+      and strpos(f.src, 'from private.code_attempts') < strpos(f.src, 'private.lock_user_rooms')
+      and strpos(f.src, 'private.lock_user_rooms') < strpos(f.src, 'from public.rounds')
+      and strpos(f.src, 'from public.rounds') < strpos(f.src, 'update public.players')
    from (select lower(p.prosrc) as src from pg_catalog.pg_proc p
          where p.oid = 'public.delete_current_account()'::regprocedure) f),
-  'account deletion locks rooms, then rounds, then players'
+  'account deletion locks its code attempts row, then rooms, then rounds, then players'
 );
 
 select * from finish();

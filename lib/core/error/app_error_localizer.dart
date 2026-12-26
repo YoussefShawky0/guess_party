@@ -50,6 +50,7 @@ String localizedErrorMessage(
   AppErrorCode.cupFull => l10n.errCupFull,
   AppErrorCode.cupNotFound => l10n.errCupNotFound,
   AppErrorCode.cupRoomLocked => l10n.errCupRoomLocked,
+  AppErrorCode.tooManyAttempts => l10n.errTooManyAttempts,
   AppErrorCode.selfVote => l10n.cannotVoteSelf,
   AppErrorCode.notEnoughPlayersToAdvance => l10n.connectedPlayersRequired(
     minConnectedPlayersToAdvance,

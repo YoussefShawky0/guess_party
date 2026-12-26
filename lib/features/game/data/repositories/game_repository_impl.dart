@@ -392,6 +392,27 @@ class GameRepositoryImpl implements GameRepository {
   }
 
   @override
+  Future<Either<Failure, List<Player>>> getRoomPlayers({
+    required String roomId,
+  }) async {
+    try {
+      final models = await remoteDataSource.getRoomPlayers(roomId: roomId);
+      return Right(
+        models.map((model) => model.toEntity()).toList(growable: false),
+      );
+    } catch (error, stackTrace) {
+      return Left(
+        await _serverFailure(
+          'getRoomPlayers',
+          error,
+          stackTrace,
+          data: {'roomId': roomId},
+        ),
+      );
+    }
+  }
+
+  @override
   Stream<RoundInfo> watchRoundUpdates({required String roundId}) {
     return _watchWithRetry<Map<String, dynamic>, RoundInfo>(
       streamFactory: () =>

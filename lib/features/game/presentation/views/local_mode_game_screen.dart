@@ -43,6 +43,7 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
   final _progressingHints = <String>{};
   String? _isFinalizingVotingRoundId;
   bool _isStartingNextRound = false;
+  bool _isEndingGame = false;
   int? _lastWarningId;
 
   GameLoaded? _currentPhase(String roundId, GamePhase phase) {
@@ -159,10 +160,31 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
   Future<void> _confirmLeave() async {
     final router = GoRouter.of(context);
     final gameCubit = context.read<GameCubit>();
-    final shouldExit = await showLeaveGameDialog(context);
-    if (!shouldExit || !mounted) return;
-    gameCubit.trackLeftEarly();
-    router.go(AppRoutes.home);
+    final choice = await showLocalLeaveGameDialog(
+      context,
+      canEndGame: gameCubit.state is GameLoaded,
+      endingGame: _isEndingGame,
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case LocalLeaveChoice.stay:
+        return;
+      case LocalLeaveChoice.leave:
+        gameCubit.trackLeftEarly();
+        router.go(AppRoutes.home);
+      case LocalLeaveChoice.endGame:
+        await _endGame(gameCubit);
+    }
+  }
+
+  /// Ends the game for everyone at this device. Success lands on Game Over
+  /// through the GameEnded listener; a refusal keeps the game open and the
+  /// cubit shows the usual message.
+  Future<void> _endGame(GameCubit gameCubit) async {
+    if (_isEndingGame) return;
+    setState(() => _isEndingGame = true);
+    final ended = await gameCubit.finishGame(widget.roomId);
+    if (mounted && !ended) setState(() => _isEndingGame = false);
   }
 
   @override

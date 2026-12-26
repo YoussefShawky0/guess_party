@@ -13,7 +13,7 @@ async function finishedRoom(ctx, rng, n) {
   return s;
 }
 
-async function befriend(a, b) {
+export async function befriend(a, b) {
   const code = shape.friendCode(must(await b.rpc('get_friends_overview'), 'get_friends_overview'));
   must(await a.rpc('send_friend_request_by_code', { p_code: code }), 'send_friend_request_by_code');
   must(await b.rpc('respond_friend_request', { p_user_id: a.userId, p_accept: true }), 'respond_friend_request');
@@ -109,20 +109,21 @@ export const socialRaces = [
         const ok = okCount(res);
         ctx.findings.expect(ok <= 5 && ok >= 1, 'Chat rate limit: wrong number accepted', { ok, codes: codes(res) });
         ctx.findings.expect(res.every((r) => !r.error || r.code === 'CHAT_RATE_LIMITED'), 'Chat rate limit: unexpected error', codes(res));
-        const asks = await together([0, 1, 2].map(() => () => chat(b, s.room.id, roundId, 'q?', { p_asked_player_id: a.playerId })));
+        // Different texts: the same text twice is one message, not a second ask.
+        const asks = await together([0, 1, 2].map((i) => () => chat(b, s.room.id, roundId, `q${i}?`, { p_asked_player_id: a.playerId })));
         ctx.findings.expect(okCount(asks) === 1, 'Ask rate limit: not exactly one question accepted', codes(asks));
-        // HTTP retry of the same send: no request id, so a retry posts twice.
+        // A double send (HTTP retry, double tap) is one message with one id.
         const c = s.bots[2];
         const text = rng.token('retry');
-        await chat(c, s.room.id, roundId, text);
-        await chat(c, s.room.id, roundId, text);
+        const sends = await together([() => chat(c, s.room.id, roundId, text), () => chat(c, s.room.id, roundId, text)]);
         const dup = await ctx.db.one('select count(*)::int as n from public.messages where round_id = $1 and content = $2', [roundId, text]);
-        if (dup.n > 1) ctx.findings.warn('Retry not safe: send_chat_message has no request id (a retried send posts twice)', { round: roundId, copies: dup.n });
+        ctx.findings.expect(okCount(sends) === 2 && shape.chatSent(sends[0].data).id === shape.chatSent(sends[1].data).id && dup.n === 1,
+          'A double send_chat_message did not give one message and one id', { round: roundId, copies: dup.n, codes: codes(sends) });
         const n1 = `Dup ${rng.token('d')}`.slice(0, 20);
-        await c.rpc('create_cup', { p_name: n1 });
-        await c.rpc('create_cup', { p_name: n1 });
+        const made = await together([() => c.rpc('create_cup', { p_name: n1 }), () => c.rpc('create_cup', { p_name: n1 })]);
         const cups = await ctx.db.one('select count(*)::int as n from public.cups where created_by = $1 and name = $2', [c.userId, n1]);
-        if (cups.n > 1) ctx.findings.warn('Retry not safe: create_cup has no request id (a retried create makes two cups)', { copies: cups.n });
+        ctx.findings.expect(okCount(made) === 2 && shape.cupId(made[0].data) === shape.cupId(made[1].data) && cups.n === 1,
+          'A double create_cup did not give one cup and one id', { copies: cups.n, codes: codes(made) });
       } finally {
         await teardown(s.bots);
       }

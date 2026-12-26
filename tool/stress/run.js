@@ -20,6 +20,7 @@ import { gamesScenario } from './scenarios/games.js';
 import { gameRaces } from './scenarios/races-game.js';
 import { roomRaces } from './scenarios/races-room.js';
 import { socialRaces } from './scenarios/races-social.js';
+import { limitChecks } from './scenarios/limits.js';
 import { abuseRpc } from './scenarios/abuse-rpc.js';
 import { abuseRest } from './scenarios/abuse-rest.js';
 import { abuseRealtime } from './scenarios/abuse-realtime.js';
@@ -44,6 +45,7 @@ function scenarioList(opts) {
     { name: 'abuse: direct REST and GraphQL', reps: 1, run: abuseRest },
     { name: 'abuse: realtime', reps: 1, run: abuseRealtime },
     { name: 'games: load steps', reps: 1, run: gamesScenario },
+    ...limitChecks.map((c) => ({ name: c.name, reps: 1, run: c.run })),
     ...races,
   ];
 }

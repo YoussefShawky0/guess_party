@@ -2524,6 +2524,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errTooManyAttempts =>
+      'Too many wrong codes. Wait a little, then try again.';
+
+  @override
+  String get endGameShowScores => 'End the game and show the scores';
+
+  @override
   String get phaseStepWord => 'Word';
 
   @override

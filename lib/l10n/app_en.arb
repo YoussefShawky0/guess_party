@@ -778,6 +778,8 @@
   "@challengeLeftFriends": {"placeholders": {"count": {"type": "int"}}},
   "homeChallengeSpotOne": "Spot them to finish, {timeLeft}",
   "@homeChallengeSpotOne": {"placeholders": {"timeLeft": {"type": "String"}}},
+  "errTooManyAttempts": "Too many wrong codes. Wait a little, then try again.",
+  "endGameShowScores": "End the game and show the scores",
   "phaseStepWord": "Word",
   "phaseStepTalk": "Talk",
   "phaseStepVote": "Vote",

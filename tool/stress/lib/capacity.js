@@ -30,8 +30,35 @@ export const ROOM_CODE = {
   first: 100000,
   last: 999999,
   size: 900000,
-  source: 'Postgres random() (not a CSPRNG), uniform over 100000..999999; no server rate limit on join_room',
+  source: 'Postgres random() (not a CSPRNG), uniform over 100000..999999; 10 wrong codes per account per 10 minutes',
 };
+
+/**
+ * The wrong-code limit of join_room and find_joinable_room
+ * (20270101000000): misses per account in one fixed window; after that every
+ * call answers TOO_MANY_ATTEMPTS (HTTP 429) until the window ends.
+ */
+export const CODE_LIMIT = { misses: 10, windowSeconds: 600 };
+
+/** Long-run guesses per second one account gets under the limit. */
+export const limitedGuessRate = (limit = CODE_LIMIT) => limit.misses / limit.windowSeconds;
+
+/**
+ * Splits join answers by code. ROOM_NOT_FOUND is a miss and
+ * TOO_MANY_ATTEMPTS a refusal that says nothing about the code; every other
+ * answer (joined, ROOM_FULL, ROOM_ALREADY_STARTED) confirms a room exists.
+ */
+export function guessOutcome(outcome) {
+  let misses = 0;
+  let limited = 0;
+  let found = 0;
+  for (const [code, n] of Object.entries(outcome)) {
+    if (code === 'ROOM_NOT_FOUND') misses += n;
+    else if (code === 'TOO_MANY_ATTEMPTS') limited += n;
+    else found += n;
+  }
+  return { misses, limited, found, answered: misses + found };
+}
 
 /**
  * Expected time to hit a room by guessing codes without repeats (each guess

@@ -636,6 +636,138 @@ void main() {
     expect(find.text('Home route'), findsOneWidget);
   });
 
+  group('end the game from the leave dialog', () {
+    final endGame = find.byKey(const Key('local-leave-end-game'));
+
+    Future<void> mountRouted(
+      WidgetTester tester, {
+      String language = 'en',
+      double scale = 1,
+    }) async {
+      final router = GoRouter(
+        initialLocation: '/shared',
+        routes: [
+          GoRoute(path: '/shared', builder: (_, _) => screen),
+          GoRoute(
+            path: AppRoutes.roomGameOverTemplate,
+            builder: (_, _) => const Scaffold(body: Text('Game over route')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.darkTheme,
+          locale: Locale(language),
+          routerConfig: router,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: BlocProvider<GameCubit>.value(value: cubit, child: child!),
+          ),
+        ),
+      );
+    }
+
+    // Timed pumps: spinners (loading screen, busy button) never settle.
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Future<void> openDialog(WidgetTester tester) async {
+      await tester.tap(_leave);
+      await settle(tester);
+    }
+
+    testWidgets('ends the game and lands on Game Over', (tester) async {
+      cubit.show(_round(GamePhase.voting));
+      await mountRouted(tester);
+      await openDialog(tester);
+      expect(find.text(strings(tester).endGameShowScores), findsOneWidget);
+      await tester.tap(endGame);
+      await tester.pumpAndSettle();
+      expect(cubit.finishCalls, ['room-1']);
+      expect(cubit.leftEarly, 0);
+      expect(find.text('Game over route'), findsOneWidget);
+    });
+
+    testWidgets('the choice stays locked while the game is ending', (
+      tester,
+    ) async {
+      cubit
+        ..show(_round(GamePhase.hints))
+        ..finish = Completer<bool>();
+      await mountRouted(tester);
+      await openDialog(tester);
+      await tester.tap(endGame);
+      await settle(tester);
+      await openDialog(tester);
+      expect(tester.widget<GameButton>(endGame).onPressed, isNull);
+      await tester.tap(endGame, warnIfMissed: false);
+      await tester.pump();
+      expect(cubit.finishCalls, ['room-1']);
+      await tester.tap(find.byKey(const Key('local-leave-stay')));
+      await settle(tester);
+      cubit.finish!.complete(true);
+      await tester.pumpAndSettle();
+      expect(find.text('Game over route'), findsOneWidget);
+    });
+
+    testWidgets('a refusal keeps the game open and unlocks the choice', (
+      tester,
+    ) async {
+      cubit
+        ..show(_round(GamePhase.hints))
+        ..finish = Completer<bool>();
+      await mountRouted(tester);
+      await openDialog(tester);
+      await tester.tap(endGame);
+      await settle(tester);
+      cubit.finish!.complete(false);
+      await settle(tester);
+      expect(find.text('Game over route'), findsNothing);
+      expect(_leave, findsOneWidget);
+      await openDialog(tester);
+      expect(tester.widget<GameButton>(endGame).onPressed, isNotNull);
+    });
+
+    testWidgets('is not offered before the game has loaded', (tester) async {
+      cubit.emit(GameLoading());
+      await mountRouted(tester);
+      await openDialog(tester);
+      expect(endGame, findsNothing);
+      expect(find.byKey(const Key('local-leave-leave')), findsOneWidget);
+    });
+
+    for (final language in ['ar', 'en']) {
+      testWidgets('the dialog fits 320x568 at text scale 2.0 in $language', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(const Size(320, 568));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        cubit.show(_round(GamePhase.hints));
+        await mountRouted(tester, language: language, scale: 2);
+        await openDialog(tester);
+        expect(tester.takeException(), isNull);
+        for (final key in [
+          'local-leave-end-game',
+          'local-leave-leave',
+          'local-leave-stay',
+        ]) {
+          final choice = find.byKey(Key(key));
+          await tester.ensureVisible(choice);
+          await settle(tester);
+          expect(tester.getSize(choice).height, greaterThanOrEqualTo(48));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
   for (final count in [4, 10]) {
     for (final (size, scale) in [
       (const Size(320, 640), 1.3),
@@ -796,6 +928,8 @@ class _RoundCubit extends GameCubit {
   final loads = <(String, String)>[];
   Completer<void>? advance;
   Completer<bool>? vote;
+  Completer<bool>? finish;
+  final finishCalls = <String>[];
   int leftEarly = 0;
 
   @override
@@ -835,9 +969,13 @@ class _RoundCubit extends GameCubit {
   }
 
   @override
-  Future<void> finishGame(String roomId) async {
+  Future<bool> finishGame(String roomId) async {
+    finishCalls.add(roomId);
+    final finished = await finish?.future ?? true;
+    if (!finished) return false;
     final game = (state as GameLoaded).gameState;
     emit(GameEnded(players: game.players, playerScores: game.playerScores));
+    return true;
   }
 
   @override
