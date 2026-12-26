@@ -14,6 +14,8 @@ import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
 import 'package:guess_party/features/game/domain/usecases/submit_hint.dart';
 import 'package:guess_party/features/game/domain/usecases/submit_vote.dart';
+import 'package:guess_party/features/game/presentation/cubit/game_retry_scheduler.dart';
+import 'package:guess_party/features/game/presentation/cubit/game_snapshot_merger.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_tracker.dart';
 import 'package:guess_party/features/game/presentation/cubit/round_progress.dart';
 import 'package:guess_party/features/game/presentation/coordinators/online_game_coordinator.dart';
@@ -61,7 +63,8 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   String? _sessionRoomId;
   int _resumeGeneration = 0;
   bool _closing = false;
-  final _retryTimers = <Timer, Completer<void>>{};
+  final _retryScheduler = GameRetryScheduler();
+  static const _snapshotMerger = GameSnapshotMerger();
 
   /// Prevents double-tap from calling createNextRound twice (duplicate-key guard)
   bool _isCreatingRound = false;
@@ -166,7 +169,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
         final retryIndex = attempt - 1;
         if (failure.code == AppErrorCode.network &&
             retryIndex < _loadRetryDelays.length) {
-          await _waitForRetry(_loadRetryDelays[retryIndex]);
+          await _retryScheduler.wait(_loadRetryDelays[retryIndex]);
           if (isClosed || session != _sessionGeneration) return;
           continue;
         }
@@ -246,46 +249,16 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
           final current = state;
           var mergedState = refreshed;
           if (current is GameLoaded) {
-            final game = current.gameState;
-            final shown = game.currentRound;
-            final incoming = refreshed.currentRound;
-            final roundChangedDuringRead =
-                before is GameLoaded && before.gameState.currentRound != shown;
-            final newerRevision =
-                (incoming.revision ?? -1) > (shown.revision ?? -1);
-            final sameRoundUpdate =
-                canApplyRoundUpdate(incoming, shown) &&
-                (!roundChangedDuringRead ||
-                    newerRevision ||
-                    incoming.phase != shown.phase);
-            if (game.roomId != refreshed.roomId) {
-              emit(GameLoaded(game));
+            final merged = _snapshotMerger.mergeResume(
+              current: current.gameState,
+              before: before is GameLoaded ? before.gameState : null,
+              refreshed: refreshed,
+            );
+            if (merged == null) {
+              emit(GameLoaded(current.gameState));
               return;
             }
-            // The round and the roster are judged apart: a stale round keeps
-            // the shown one, while the players, scores and streams still
-            // recover (they may have stopped after their retries ran out).
-            final keepShownRound =
-                !isRoundAhead(incoming, shown) && !sameRoundUpdate;
-            final rosterChangedDuringRead =
-                before is GameLoaded &&
-                before.gameState.players != game.players;
-            mergedState = refreshed.copyWith(
-              currentRound: keepShownRound
-                  ? shown
-                  : incoming.id == shown.id
-                  ? incoming
-                        .copyWith(revision: incoming.revision ?? shown.revision)
-                        .keepingVotersOf(shown)
-                  : incoming,
-              players: rosterChangedDuringRead
-                  ? game.players
-                  : refreshed.players,
-              playerScores: higherScores(
-                game.playerScores,
-                refreshed.playerScores,
-              ),
-            );
+            mergedState = merged;
           }
 
           _tracker.addBreadcrumb(
@@ -317,7 +290,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       );
 
       if (attempt < maxRetries) {
-        await _waitForRetry(Duration(seconds: attempt));
+        await _retryScheduler.wait(Duration(seconds: attempt));
       } else if (state case final GameLoaded current) {
         emit(GameLoaded(current.gameState));
       } else {
@@ -379,12 +352,9 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
         .listen((players) {
           if (isCurrent() && state is GameLoaded) {
             final loadedState = state as GameLoaded;
-            final game = loadedState.gameState;
-            final updatedGameState = game.copyWith(
-              players: players,
-              playerScores: higherScores(game.playerScores, {
-                for (final player in players) player.id: player.score,
-              }),
+            final updatedGameState = _snapshotMerger.mergePlayers(
+              loadedState.gameState,
+              players,
             );
             emit(
               GameLoaded(
@@ -410,18 +380,9 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   void _applyRoundUpdate(RoundInfo incoming) {
     final current = state;
     if (isClosed || current is! GameLoaded) return;
-    final shown = current.gameState.currentRound;
-    if (!canApplyRoundUpdate(incoming, shown)) return;
-    emit(
-      GameLoaded(
-        current.gameState.copyWith(
-          currentRound: incoming
-              .copyWith(revision: incoming.revision ?? shown.revision)
-              .keepingVotersOf(shown),
-        ),
-        isReconnecting: current.isReconnecting,
-      ),
-    );
+    final merged = _snapshotMerger.mergeRound(current.gameState, incoming);
+    if (merged == null) return;
+    emit(GameLoaded(merged, isReconnecting: current.isReconnecting));
   }
 
   /// `rooms` also changes when the host starts a new round, so every
@@ -476,7 +437,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
         );
         return;
       }
-      await _waitForRetry(_loadRetryDelays[attempt]);
+      await _retryScheduler.wait(_loadRetryDelays[attempt]);
     }
   }
 
@@ -535,7 +496,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   Future<void> _confirmVote(String roundId, String voterId) async {
     for (var attempt = 0; attempt < 2; attempt++) {
       if (attempt > 0) {
-        await _waitForRetry(
+        await _retryScheduler.wait(
           _loadRetryDelays.isEmpty ? Duration.zero : _loadRetryDelays.first,
         );
       }
@@ -1013,28 +974,12 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     );
   }
 
-  Future<void> _waitForRetry(Duration delay) {
-    if (_closing) return Future.value();
-    final completed = Completer<void>();
-    late final Timer timer;
-    timer = Timer(delay, () {
-      _retryTimers.remove(timer);
-      completed.complete();
-    });
-    _retryTimers[timer] = completed;
-    return completed.future;
-  }
-
   @override
   Future<void> close() async {
     _closing = true;
     _subscriptionGeneration++;
     _sessionGeneration++;
-    for (final entry in _retryTimers.entries) {
-      entry.key.cancel();
-      entry.value.complete();
-    }
-    _retryTimers.clear();
+    _retryScheduler.dispose();
     await _roundSubscription?.cancel();
     await _playersSubscription?.cancel();
     await _roomStatusSubscription?.cancel();
