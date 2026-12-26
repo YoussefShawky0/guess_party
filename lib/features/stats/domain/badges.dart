@@ -1,32 +1,31 @@
 import 'package:equatable/equatable.dart';
+import 'package:guess_party/features/stats/domain/badge_id.dart';
 import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 
-enum BadgeId {
-  firstGame,
-  regular,
-  veteran,
-  champion,
-  masterOfDisguise,
-  detective,
-}
+export 'package:guess_party/features/stats/domain/badge_id.dart';
 
 class BadgeProgress extends Equatable {
   final BadgeId id;
 
-  /// Progress so far, never above [target].
+  /// Progress so far, never above [target]. Always the true number, even for
+  /// an [earned] badge whose number later fell below the target.
   final int current;
   final int target;
+
+  /// The server says it was earned once. A badge stays earned.
+  final bool earned;
 
   const BadgeProgress({
     required this.id,
     required this.current,
     required this.target,
+    this.earned = false,
   });
 
-  bool get unlocked => current >= target;
+  bool get unlocked => earned || current >= target;
 
   @override
-  List<Object?> get props => [id, current, target];
+  List<Object?> get props => [id, current, target, earned];
 }
 
 int _target(BadgeId id) => switch (id) {
@@ -53,6 +52,7 @@ List<BadgeProgress> evaluateBadges(PlayerStats stats) {
         id: id,
         current: _value(id, stats).clamp(0, _target(id)),
         target: _target(id),
+        earned: stats.earnedBadges.contains(id),
       ),
   ];
 }

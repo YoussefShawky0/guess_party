@@ -96,11 +96,11 @@ select is((public.get_my_stats() ->> 'rounds_as_imposter')::int, 2, 'both impost
 select is((public.get_my_stats() ->> 'imposter_escapes')::int, 1, 'a tie at the top lets the impostor escape');
 reset role;
 
--- A player with no games gets zeros, not nulls.
+-- A player with no games gets zero counters and an empty badge list.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"b1000000-0000-4000-8000-000000000005","role":"authenticated"}', true);
 select set_config('request.jwt.claim.sub', 'b1000000-0000-4000-8000-000000000005', true);
-select is(public.get_my_stats(), '{"games_played":0,"games_won":0,"rounds_played":0,"rounds_as_imposter":0,"imposter_escapes":0,"correct_votes":0}'::jsonb, 'new player gets zeros');
+select is(public.get_my_stats(), '{"games_played":0,"games_won":0,"rounds_played":0,"rounds_as_imposter":0,"imposter_escapes":0,"correct_votes":0,"badges":[]}'::jsonb, 'new player gets zeros and no badges');
 reset role;
 
 -- No session at all.

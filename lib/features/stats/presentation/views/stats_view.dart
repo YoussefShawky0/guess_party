@@ -13,6 +13,7 @@ import 'package:guess_party/features/stats/presentation/views/widgets/stats_secu
 import 'package:guess_party/features/stats/presentation/views/widgets/stats_stage.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/page_header.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 /// Lifetime stats and badges. Needs a [PlayerStatsCubit] above it.
 class StatsView extends StatelessWidget {
@@ -124,6 +125,13 @@ class _StatsBody extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     StatsNumbers(stats: state.stats),
+                    const SizedBox(height: 8),
+                    Text(
+                      context.l10n.statsOnlineOnlyNote,
+                      key: const Key('stats-online-note'),
+                      textAlign: TextAlign.center,
+                      style: softText(context),
+                    ),
                     const SizedBox(height: 20),
                     if (startAtBadges) const _ShowOnce(),
                     BadgeGrid(badges: state.badges),

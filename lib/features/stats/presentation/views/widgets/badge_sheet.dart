@@ -56,6 +56,15 @@ class _BadgeSheet extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: softText(context, size: 15),
                 ),
+                if (badge.id.isOnlineOnly) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.badgeOnlineOnlyNote,
+                    key: const Key('badge-online-note'),
+                    textAlign: TextAlign.center,
+                    style: softText(context),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 if (!badge.unlocked)
                   ClipRRect(

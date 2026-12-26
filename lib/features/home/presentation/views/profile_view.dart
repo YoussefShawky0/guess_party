@@ -21,6 +21,7 @@ import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubi
 import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/soft_text.dart';
 
 import 'widgets/profile/guest_logout_dialog.dart';
 import 'widgets/profile/profile_mini_stats.dart';
@@ -183,9 +184,22 @@ class _ProfileViewState extends State<ProfileView> {
                                 padding: EdgeInsets.only(
                                   bottom: tokens.spacing.lg,
                                 ),
-                                child: KeyedSubtree(
-                                  key: const Key('profile-mini-stats'),
-                                  child: ProfileMiniStats(summary: summary),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    KeyedSubtree(
+                                      key: const Key('profile-mini-stats'),
+                                      child: ProfileMiniStats(summary: summary),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      l10n.profileWinsOnlineNote,
+                                      key: const Key('profile-wins-note'),
+                                      textAlign: TextAlign.center,
+                                      style: softText(context),
+                                    ),
+                                  ],
                                 ),
                               ),
                       ),
