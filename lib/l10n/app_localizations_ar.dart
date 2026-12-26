@@ -882,9 +882,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reconnectingToGame => 'بنرجّعك للعبة...';
 
   @override
-  String get voteSubmittedWaiting => 'صوتك وصل! مستنيين النتيجة...';
-
-  @override
   String get syncingPlayerInfoHelp => 'بنجيب بيانات اللاعيبة... استنى لحظة.';
 
   @override
@@ -2275,12 +2272,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get roundWhoSuspect => 'شاكك في مين؟';
-
-  @override
-  String get roundPickSuspect => 'اختار واحد الأول';
-
-  @override
   String roundConfirmVote(String name) {
     return 'أأكد: $name';
   }
@@ -2608,6 +2599,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String homeChallengeSpotOne(String timeLeft) {
     return 'اكشفه وكمّل التحدي، $timeLeft';
   }
+
+  @override
+  String get phaseStepWord => 'الكلمة';
+
+  @override
+  String get phaseStepTalk => 'الكلام';
+
+  @override
+  String get phaseStepVote => 'التصويت';
+
+  @override
+  String get phaseStepResult => 'النتيجة';
+
+  @override
+  String phaseStepLabel(int step, int total, String name) {
+    return 'الخطوة $step من $total: $name';
+  }
+
+  @override
+  String get voteTapSuspect => 'دوس على اللي شاكك فيه';
+
+  @override
+  String get voteConfirmOrChange => 'أكّد، أو دوس على حد تاني';
+
+  @override
+  String get voteSentTitle => 'صوتك وصل';
+
+  @override
+  String get voteSentHelp => 'مفيش حاجة عليك دلوقتي';
+
+  @override
+  String voteWaitingFor(int count) {
+    return 'مستنيين $count';
+  }
+
+  @override
+  String get voteFaceVoted => 'صوّت';
+
+  @override
+  String get voteFaceThinking => 'بيفكر';
+
+  @override
+  String get voteSuspectPicked => 'مختار';
 
   @override
   String get profileBadges => 'أوسمة';

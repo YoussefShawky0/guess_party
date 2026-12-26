@@ -422,6 +422,31 @@ void main() {
       expect(loaded().gameState.canVote, isFalse);
     });
 
+    test('a stale round event cannot take a shown voter tick away', () async {
+      repository.serverRound = voting.copyWith(
+        voterIds: {'host-player', 'guest-player'},
+      );
+      await start();
+      expect(round().voterIds, {'host-player', 'guest-player'});
+
+      // An older read of the same round, and one from an older server.
+      repository.roundsController.add(
+        voting.copyWith(voterIds: {'host-player'}),
+      );
+      await settle();
+      expect(round().voterIds, {'host-player', 'guest-player'});
+      repository.roundsController.add(voting);
+      await settle();
+      expect(round().voterIds, {'host-player', 'guest-player'});
+
+      // A newer read adds a tick.
+      repository.roundsController.add(
+        voting.copyWith(voterIds: {'host-player', 'guest-player', 'third'}),
+      );
+      await settle();
+      expect(round().voterIds, {'host-player', 'guest-player', 'third'});
+    });
+
     test('a late answer after the phase changed is ignored', () async {
       repository.serverRound = voting;
       await start();

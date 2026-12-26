@@ -33,6 +33,10 @@ class RoundInfo extends Equatable {
   final Map<String, String?> playerVotes; // voterId -> votedPlayerId
   final int submittedVoteCount;
   final int requiredVoteCount;
+
+  /// Ids of the players who have voted, never for whom. Null when the server
+  /// does not say (older server): then only the counts are known.
+  final Set<String>? voterIds;
   final int? revision;
 
   const RoundInfo({
@@ -49,6 +53,7 @@ class RoundInfo extends Equatable {
     required this.playerVotes,
     this.submittedVoteCount = 0,
     this.requiredVoteCount = 0,
+    this.voterIds,
     this.revision,
   });
 
@@ -79,6 +84,15 @@ class RoundInfo extends Equatable {
     return counts;
   }
 
+  /// This round with the voters [shown] already had. A voter never leaves a
+  /// round, so an older answer, or one from an older server, cannot take a
+  /// tick away.
+  RoundInfo keepingVotersOf(RoundInfo shown) {
+    final known = shown.voterIds;
+    if (shown.id != id || known == null) return this;
+    return copyWith(voterIds: {...known, ...?voterIds});
+  }
+
   RoundInfo copyWith({
     String? id,
     String? roomId,
@@ -93,6 +107,7 @@ class RoundInfo extends Equatable {
     Map<String, String?>? playerVotes,
     int? submittedVoteCount,
     int? requiredVoteCount,
+    Object? voterIds = _unset,
     int? revision,
   }) {
     return RoundInfo(
@@ -113,6 +128,9 @@ class RoundInfo extends Equatable {
       playerVotes: playerVotes ?? this.playerVotes,
       submittedVoteCount: submittedVoteCount ?? this.submittedVoteCount,
       requiredVoteCount: requiredVoteCount ?? this.requiredVoteCount,
+      voterIds: identical(voterIds, _unset)
+          ? this.voterIds
+          : voterIds as Set<String>?,
       revision: revision ?? this.revision,
     );
   }
@@ -132,6 +150,7 @@ class RoundInfo extends Equatable {
     playerVotes,
     submittedVoteCount,
     requiredVoteCount,
+    voterIds,
     revision,
   ];
 }

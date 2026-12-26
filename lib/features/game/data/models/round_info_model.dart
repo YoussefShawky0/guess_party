@@ -16,6 +16,7 @@ class RoundInfoModel extends RoundInfo {
     required super.playerVotes,
     super.submittedVoteCount,
     super.requiredVoteCount,
+    super.voterIds,
   });
 
   factory RoundInfoModel.fromJson(
@@ -26,6 +27,7 @@ class RoundInfoModel extends RoundInfo {
     Map<String, String?> votes, {
     int submittedVoteCount = 0,
     int requiredVoteCount = 0,
+    Set<String>? voterIds,
   }) {
     final phaseEndTimeString = json['phase_end_time'] as String;
     final phaseEndTime = _tryParseUtc(phaseEndTimeString);
@@ -47,6 +49,7 @@ class RoundInfoModel extends RoundInfo {
       playerVotes: votes,
       submittedVoteCount: submittedVoteCount,
       requiredVoteCount: requiredVoteCount,
+      voterIds: voterIds,
     );
   }
 
@@ -118,6 +121,7 @@ class RoundInfoModel extends RoundInfo {
       playerVotes: playerVotes,
       submittedVoteCount: submittedVoteCount,
       requiredVoteCount: requiredVoteCount,
+      voterIds: voterIds,
     );
   }
 }

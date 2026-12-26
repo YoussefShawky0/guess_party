@@ -12,6 +12,7 @@ import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 
+import 'phase_strip.dart';
 import 'round_countdown.dart';
 import 'round_stage.dart';
 import 'talk_table/crew_row.dart';
@@ -162,6 +163,8 @@ class _SharedHintsViewState extends State<SharedHintsView>
     final headerHeight =
         MediaQuery.paddingOf(context).top +
         spacing.md +
+        spacing.md +
+        PhaseStrip.heightOf(context) +
         math.max(
           48,
           measureTextHeight(context, roundTitle, roundTitleStyle!, titleRoom),
@@ -255,6 +258,7 @@ class _SharedHintsViewState extends State<SharedHintsView>
                     child: RoundStage(
                       color: Colors.transparent,
                       title: roundTitle,
+                      step: 2,
                       onLeave: widget.onLeave,
                     ),
                   ),

@@ -114,7 +114,10 @@ void main() {
         );
         await mount(tester, language: locale.languageCode, scale: scale);
         await tester.pump();
-        await expectReachableAction(tester, _primary, size);
+        // Voting has no confirm button until someone is picked.
+        if (phase != GamePhase.voting) {
+          await expectReachableAction(tester, _primary, size);
+        }
         if (phase == GamePhase.voting) {
           final suspect = find.byKey(const Key('suspect-p2'));
           await expectReachableAction(tester, suspect, size);
@@ -372,7 +375,9 @@ void main() {
     );
     await tester.pump();
     expect(find.text(l10n.roundYourTurn('Player 3')), findsOneWidget);
-    expect(action(tester).label, l10n.roundPickSuspect);
+    // The next voter has picked nothing: no confirm button, the count shows.
+    expect(_primary.hitTestable(), findsNothing);
+    expect(find.text(l10n.roundVotedCount(2, 4)), findsOneWidget);
     expect(tester.widget<SuspectGrid>(_grid).selectedId, isNull);
     expect(find.text(l10n.roundConfirmVote('Player 3')), findsNothing);
   });

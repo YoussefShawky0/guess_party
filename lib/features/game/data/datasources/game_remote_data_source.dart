@@ -173,6 +173,7 @@ class GameRemoteDataSourceImpl implements GameRemoteDataSource {
       voteState.votes,
       submittedVoteCount: voteState.submittedCount,
       requiredVoteCount: voteState.requiredCount,
+      voterIds: voteState.voterIds,
     );
   }
 

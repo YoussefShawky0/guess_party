@@ -10,6 +10,11 @@ import 'package:guess_party/shared/design/player_avatar.dart';
 
 /// Faces to choose a suspect from. Shows no vote counts: they are secret until
 /// the result. The caller confirms the choice with its own button.
+///
+/// With nothing picked every card has a blue outline: these are the things to
+/// press. After a pick the chosen card is gold with a tick and the others calm
+/// down but stay pressable. While [onSelect] is null (a vote is being sent)
+/// nothing looks pressable.
 class SuspectGrid extends StatelessWidget {
   const SuspectGrid({
     super.key,
@@ -36,6 +41,7 @@ class SuspectGrid extends StatelessWidget {
           player: player,
           large: columns == 2,
           selected: player.id == selectedId,
+          anySelected: selectedId != null,
           onTap: onSelect == null ? null : () => onSelect!(player.id),
         ),
       // Three faces in two columns leave a hole: say why it is empty.
@@ -71,12 +77,14 @@ class _SuspectTile extends StatelessWidget {
     required this.player,
     required this.large,
     required this.selected,
+    required this.anySelected,
     required this.onTap,
   });
 
   final Player player;
   final bool large;
   final bool selected;
+  final bool anySelected;
   final VoidCallback? onTap;
 
   @override
@@ -84,6 +92,7 @@ class _SuspectTile extends StatelessWidget {
     final tokens = GameTokens.of(context);
     final colors = AppColors.of(context);
     final radius = BorderRadius.circular(tokens.radius.md);
+    final invites = onTap != null && !anySelected;
     return Semantics(
       button: true,
       selected: selected,
@@ -92,56 +101,89 @@ class _SuspectTile extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap,
       child: Material(
-        color: selected
-            ? Color.alphaBlend(
-                AppColors.rewardGold.withValues(alpha: 0.18),
-                colors.cardBg,
-              )
-            : colors.cardBg,
+        color: colors.cardBg,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: selected ? AppColors.rewardGold : colors.cardBorder,
-            width: selected ? 3 : 1,
+            color: selected
+                ? AppColors.rewardGold
+                : invites
+                ? AppColors.primaryLight
+                : colors.cardBorder,
+            width: selected
+                ? 3
+                : invites
+                ? 2.5
+                : 1,
           ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: tokens.spacing.sm,
-              vertical: tokens.spacing.md,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                PlayerAvatar(
-                  name: player.username,
-                  size: large ? 72 : 56,
-                  avatarId: AvatarCatalog.resolve(
-                    player.avatarId,
-                    seed: player.userId,
+          child: Stack(
+            // The card's content is centred; the badge is the only thing placed.
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: anySelected && !selected ? 0.7 : 1,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: tokens.spacing.sm,
+                    vertical: tokens.spacing.md,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      PlayerAvatar(
+                        name: player.username,
+                        size: large ? 72 : 56,
+                        avatarId: AvatarCatalog.resolve(
+                          player.avatarId,
+                          seed: player.userId,
+                        ),
+                      ),
+                      SizedBox(height: tokens.spacing.sm),
+                      Text(
+                        player.username,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontSize: large ? 18 : 15,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(height: tokens.spacing.sm),
-                Text(
-                  player.username,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontSize: large ? 18 : 15,
-                    color: colors.textPrimary,
-                  ),
+              ),
+              if (selected)
+                PositionedDirectional(
+                  top: tokens.spacing.sm,
+                  end: tokens.spacing.sm,
+                  child: const _TickBadge(),
                 ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
     );
   }
+}
+
+class _TickBadge extends StatelessWidget {
+  const _TickBadge();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 24,
+    height: 24,
+    decoration: const BoxDecoration(
+      shape: BoxShape.circle,
+      color: AppColors.rewardGold,
+    ),
+    child: const Icon(Icons.check, size: 16, color: AppColors.background),
+  );
 }
 
 class _OwnSeat extends StatelessWidget {
