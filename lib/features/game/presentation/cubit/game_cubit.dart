@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart' show Left;
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
@@ -87,6 +88,14 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   /// length is the number of retries.
   final List<Duration> _loadRetryDelays;
 
+  /// How long Game Over waits for the server's final scores before it shows
+  /// the scores already on screen.
+  final Duration _finalScoresTimeout;
+
+  /// The session's one game ending (see [_completeGame]).
+  Future<void>? _ending;
+  int _endingSession = -1;
+
   GameCubit({
     required this.gameRepository,
     required this.timeSyncService,
@@ -96,8 +105,10 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
       Duration(seconds: 2),
       Duration(seconds: 4),
     ],
+    Duration finalScoresTimeout = const Duration(seconds: 3),
   }) : _tracker = GameTracker(analytics),
        _loadRetryDelays = loadRetryDelays,
+       _finalScoresTimeout = finalScoresTimeout,
        super(GameInitial());
 
   /// Call after the player confirmed the leave-game dialog mid-game.
@@ -391,14 +402,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
           if (status != 'finished') {
             _requestRoundFollow();
           } else if (!isClosed && state is GameLoaded) {
-            final loaded = state as GameLoaded;
-            _tracker.gameFinished(loaded.gameState);
-            emit(
-              GameEnded(
-                players: loaded.gameState.players,
-                playerScores: loaded.gameState.playerScores,
-              ),
-            );
+            unawaited(_completeGame(roomId));
           }
         });
   }
@@ -906,33 +910,77 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     );
   }
 
-  // End the game (Host only)
-  Future<void> finishGame(String roomId) async {
-    if (isClosed) return;
+  /// Ends the game (host only). True once Game Over has been emitted; false
+  /// when the server refused, which keeps the game open with a message.
+  Future<bool> finishGame(String roomId) async {
+    if (isClosed) return false;
     _tracker.addBreadcrumb('finishGame:start', data: {'roomId': roomId});
 
-    final snapshot = state;
     final result = await gameRepository.finishGame(roomId: roomId);
 
-    if (isClosed) return;
-    result.fold(
-      (failure) {
-        _tracker.addBreadcrumb(
-          'finishGame:failure',
-          data: {'roomId': roomId, 'error': failure.message},
+    if (isClosed) return false;
+    final failure = result.fold((failure) => failure, (_) => null);
+    if (failure != null) {
+      _tracker.addBreadcrumb(
+        'finishGame:failure',
+        data: {'roomId': roomId, 'error': failure.message},
+      );
+      _emitActionFailure(failure.code);
+      return false;
+    }
+    await _completeGame(roomId);
+    return true;
+  }
+
+  /// The one way a game ends, for the host's finish and for the room's
+  /// 'finished' event alike, so Game Over appears once. The server may have
+  /// changed scores while finishing (a Shared-Device game stopped during
+  /// voting), so it reads them; on failure or after [_finalScoresTimeout] it
+  /// keeps what the screen shows.
+  Future<void> _completeGame(String roomId) {
+    final pending = _ending;
+    if (pending != null && _endingSession == _sessionGeneration) {
+      return pending;
+    }
+    _endingSession = _sessionGeneration;
+    return _ending = _endWithServerScores(roomId, _sessionGeneration);
+  }
+
+  Future<void> _endWithServerScores(String roomId, int session) async {
+    final before = state;
+    if (before is GameLoaded) _tracker.gameFinished(before.gameState);
+
+    final read = await gameRepository
+        .getRoomPlayers(roomId: roomId)
+        .timeout(
+          _finalScoresTimeout,
+          onTimeout: () => const Left(
+            ServerFailure('final scores timed out', code: AppErrorCode.network),
+          ),
         );
-        _emitActionFailure(failure.code);
-      },
-      (_) {
-        final players = snapshot is GameLoaded
-            ? snapshot.gameState.players
-            : <Player>[];
-        final scores = snapshot is GameLoaded
-            ? snapshot.gameState.playerScores
-            : <String, int>{};
-        if (snapshot is GameLoaded) _tracker.gameFinished(snapshot.gameState);
-        emit(GameEnded(players: players, playerScores: scores));
-      },
+    if (isClosed || session != _sessionGeneration) return;
+
+    final players = read.fold((_) => null, (players) => players);
+    if (players != null && players.isNotEmpty) {
+      emit(
+        GameEnded(
+          players: players,
+          playerScores: {for (final player in players) player.id: player.score},
+        ),
+      );
+      return;
+    }
+    final current = state;
+    final shown = current is GameLoaded
+        ? current.gameState
+        : before is GameLoaded
+        ? before.gameState
+        : null;
+    emit(
+      GameEnded(
+        players: shown?.players ?? const <Player>[],
+        playerScores: shown?.playerScores ?? const <String, int>{},
+      ),
     );
   }
 

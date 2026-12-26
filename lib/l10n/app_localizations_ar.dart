@@ -2611,4 +2611,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileBadges => 'أوسمة';
+
+  @override
+  String get errTooManyAttempts =>
+      'جرّبت أكواد غلط كتير. استنى شوية وجرّب تاني.';
+
+  @override
+  String get endGameShowScores => 'اقفل اللعبة وورّينا النتيجة';
 }

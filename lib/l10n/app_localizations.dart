@@ -4117,6 +4117,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Badges'**
   String get profileBadges;
+
+  /// No description provided for @errTooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Wait a little, then try again.'**
+  String get errTooManyAttempts;
+
+  /// No description provided for @endGameShowScores.
+  ///
+  /// In en, this message translates to:
+  /// **'End the game and show the scores'**
+  String get endGameShowScores;
 }
 
 class _AppLocalizationsDelegate

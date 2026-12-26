@@ -31,6 +31,32 @@ void main() {
       );
     });
 
+    test('maps the wrong-code limit to its own code, not a generic one', () {
+      // PostgREST answers PT429 with HTTP 429 and the message as the code.
+      expect(
+        appErrorCodeFrom(
+          const PostgrestException(message: 'TOO_MANY_ATTEMPTS', code: 'PT429'),
+        ),
+        AppErrorCode.tooManyAttempts,
+      );
+      expect(
+        appErrorCodeFrom(
+          Exception(
+            'Failed to join room: PostgrestException(message: '
+            'TOO_MANY_ATTEMPTS, code: PT429, details: Too Many Requests)',
+          ),
+        ),
+        AppErrorCode.tooManyAttempts,
+      );
+      // A wrong code itself is still ROOM_NOT_FOUND.
+      expect(
+        appErrorCodeFrom(
+          const PostgrestException(message: 'ROOM_NOT_FOUND', code: 'P0002'),
+        ),
+        AppErrorCode.roomNotFound,
+      );
+    });
+
     test('maps unique violations to duplicateAction, not an email error', () {
       final code = appErrorCodeFrom(
         const PostgrestException(

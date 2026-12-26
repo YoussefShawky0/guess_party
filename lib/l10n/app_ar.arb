@@ -690,5 +690,7 @@
   "challengeLeftPlayers": "{count, plural, =1{فاضل لاعب واحد!} =2{فاضل لاعبين اتنين!} few{فاضل {count} لاعيبة!} many{فاضل {count} لاعب!} other{فاضل {count} لاعب!}}",
   "challengeLeftFriends": "{count, plural, =1{فاضل صاحب واحد!} =2{فاضل صاحبين!} few{فاضل {count} أصحاب!} many{فاضل {count} صاحب!} other{فاضل {count} صاحب!}}",
   "homeChallengeSpotOne": "اكشفه وكمّل التحدي، {timeLeft}",
-  "profileBadges": "أوسمة"
+  "profileBadges": "أوسمة",
+  "errTooManyAttempts": "جرّبت أكواد غلط كتير. استنى شوية وجرّب تاني.",
+  "endGameShowScores": "اقفل اللعبة وورّينا النتيجة"
 }

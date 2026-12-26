@@ -85,8 +85,16 @@ nothing.
   member at once, and leave/join loops.
 - delete_current_account mid-round by a guest, the host and the imposter.
 - Rematch twice, two invites accepted at once (and one accepted twice),
-  join_cup for the last place, and chat over the rate limit. Retries of
-  send_chat_message and create_cup (neither has a request id) are reported.
+  join_cup for the last place, and chat over the rate limit. A double
+  send_chat_message and a double create_cup must each give one row and the
+  same id.
+
+**Wrong-code limit** (`scenarios/limits.js`, fresh accounts each, over real
+HTTP): a wrong code keeps the code, message and HTTP status of a raised P0002
+(500, compared with get_vote_state's ROUND_NOT_FOUND); the 11th is HTTP 429
+`TOO_MANY_ATTEMPTS`; 30 parallel wrong codes get at most 10 answers and the
+stored count equals them; the right code still joins after 9 misses; another
+account is not limited; a limited account can still accept a friend invite.
 
 **Abuse** (`scenarios/abuse-*.js`):
 - Every RPC is called with no login, by a stranger, by a member of another
@@ -105,10 +113,14 @@ nothing.
   victim plays a round.
 - Numbers for 150 channels on one socket, broadcast spam into a room's topic,
   and room-code guessing. Codes are 6 digits, 100000-999999 (900 000), from
-  Postgres `random()`. The summary gives the expected time for one client to
-  hit any room and a waiting room: (900001 / (rooms + 1)) / guesses per second,
-  with the room counts sampled during the window. `ROOM_ALREADY_STARTED` and
-  `ROOM_FULL` count as hits, since they confirm a code exists.
+  Postgres `random()`. An account gets 10 wrong codes per 10 minutes, then
+  every call answers `TOO_MANY_ATTEMPTS` (429). The summary gives the expected
+  time for one account to hit any room and a waiting room: (900001 /
+  (rooms + 1)) / guesses per second, where the rate is the lower of the
+  measured answered rate and 10 per 600 s, with the room counts sampled during
+  the window. `ROOM_ALREADY_STARTED` and `ROOM_FULL` count as hits, since they
+  confirm a code exists; `TOO_MANY_ATTEMPTS` is neither a hit nor a miss. More
+  than 10 misses for the guessing account fails the run.
 
 **Leak scanner** (`lib/leaks.js`, `lib/verdicts.js`): every realtime payload
 any client receives is checked as it arrives. It looks at fields and timing,
@@ -149,9 +161,11 @@ not raw text, because the imposter's id is an ordinary player id.
   normalised statement pairs (who blocked whom) parsed from the db container
   log, and `deadlocks.js` groups the whole run by scenario in the summary.
 - No request returns a server fault. PostgREST sends P0002 (and P0001) as HTTP
-  500. A body with P0001/P0002 and an UPPER_SNAKE message (`ROOM_NOT_FOUND`)
-  is a business refusal: it is counted and reported once as a warning. Any
-  other 5xx (XX000, 40P01, 57014, 502/503/504) fails.
+  500; a wrong room code is answered with that same body and status. A body
+  with P0001/P0002 and an UPPER_SNAKE message (`ROOM_NOT_FOUND`) is a business
+  refusal: it is counted and reported once as a warning. Any other 5xx
+  (XX000, 40P01, 57014, 502/503/504) fails. `TOO_MANY_ATTEMPTS` is a 429, an
+  ordinary refusal.
 
 Deleting an account cascades that player's votes and nulls
 `rounds.imposter_player_id` by design (migration 20260718211146). So in rooms

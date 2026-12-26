@@ -9,7 +9,7 @@ import { makeBots } from '../lib/users.js';
 import { Screens } from '../lib/app.js';
 import { votesOf } from '../lib/db.js';
 import { playerArrived } from '../lib/bot.js';
-import { ROOM_CODE, guessEstimate } from '../lib/capacity.js';
+import { ROOM_CODE, CODE_LIMIT, guessEstimate, guessOutcome, limitedGuessRate } from '../lib/capacity.js';
 
 // 20261229000000 dropped these from supabase_realtime (round_revisions is the signal).
 export const UNPUBLISHED = ['characters', 'hints', 'rounds', 'votes'];
@@ -93,17 +93,23 @@ async function guessCodes(ctx, rng, bot, ms) {
   samples.push(await liveCodes(ctx.db));
   const mean = (key) => samples.reduce((a, s) => a + s[key], 0) / samples.length;
   const seconds = (Date.now() - t0) / 1000;
-  const found = Object.entries(outcome).filter(([c]) => c !== 'ROOM_NOT_FOUND').reduce((a, [, n]) => a + n, 0);
+  const o = guessOutcome(outcome);
+  ctx.findings.expect(o.misses <= CODE_LIMIT.misses, 'Wrong-code limit did not hold for one account', outcome);
+  // Refused calls test no code, and over a long run one account gets at most
+  // the limit's rate, so the estimate uses the smaller of the two.
+  const rate = Math.min(o.answered / seconds, limitedGuessRate());
   return {
     codeSpace: { ...ROOM_CODE },
     guesses: k,
     seconds: +seconds.toFixed(1),
     outcomes: outcome,
-    roomsFound: found,
-    hitRateMeasured: k ? found / k : null,
+    roomsFound: o.found,
+    refusedByLimit: o.limited,
+    hitRateMeasured: o.answered ? o.found / o.answered : null,
     hitRateExpected: +(mean('existing') / ROOM_CODE.size).toExponential(2),
-    ...guessEstimate({ rate: k / seconds, existing: Math.round(mean('existing')), waiting: Math.round(mean('waiting')) }),
-    note: 'one signed-in client with 8 requests in flight; ROOM_NOT_FOUND is a refusal (PostgREST sends it as HTTP 500)',
+    ...guessEstimate({ rate, existing: Math.round(mean('existing')), waiting: Math.round(mean('waiting')) }),
+    note: `one signed-in client with 8 requests in flight; ROOM_NOT_FOUND is a refusal (PostgREST sends it as HTTP 500); ` +
+      `after ${CODE_LIMIT.misses} misses in ${CODE_LIMIT.windowSeconds / 60} min every call is TOO_MANY_ATTEMPTS (HTTP 429)`,
   };
 }
 

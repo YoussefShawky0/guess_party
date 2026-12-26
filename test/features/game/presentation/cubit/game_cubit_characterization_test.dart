@@ -464,6 +464,106 @@ void main() {
     },
   );
 
+  group('game over shows the final scores', () {
+    const serverPlayers = <Player>[
+      Player(
+        id: 'host-player',
+        roomId: 'room-1',
+        userId: 'host-user',
+        username: 'Host',
+        score: 10,
+        isHost: true,
+        isOnline: true,
+      ),
+      Player(
+        id: 'guest-player',
+        roomId: 'room-1',
+        userId: 'guest-user',
+        username: 'Guest',
+        score: 20,
+        isHost: false,
+        isOnline: true,
+      ),
+    ];
+
+    for (final mode in ['online', 'local']) {
+      test('finish reads the server scores once in $mode mode', () async {
+        cubit.emit(GameLoaded(phase2GameState().copyWith(gameMode: mode)));
+        repository.roomPlayers = const Right(serverPlayers);
+
+        expect(await cubit.finishGame('room-1'), isTrue);
+
+        final ended = cubit.state as GameEnded;
+        expect(repository.roomPlayersCalls, 1);
+        expect(ended.players, serverPlayers);
+        expect(ended.playerScores, {'host-player': 10, 'guest-player': 20});
+      });
+    }
+
+    test('a failed read keeps the scores on screen', () async {
+      repository.roomPlayers = const Left(ServerFailure('read failed'));
+
+      expect(await cubit.finishGame('room-1'), isTrue);
+
+      final ended = cubit.state as GameEnded;
+      expect(ended.players, phase2Players);
+      expect(ended.playerScores, {'host-player': 0, 'guest-player': 0});
+    });
+
+    test('a slow read gives up and keeps the scores on screen', () async {
+      final slow = GameCubit(
+        gameRepository: repository,
+        timeSyncService: TimeSyncService(FixedServerClock()),
+        finalScoresTimeout: const Duration(milliseconds: 10),
+      )..emit(GameLoaded(phase2GameState()));
+      addTearDown(slow.close);
+      repository
+        ..roomPlayers = const Right(serverPlayers)
+        ..roomPlayersGate = Completer<void>();
+
+      expect(await slow.finishGame('room-1'), isTrue);
+
+      expect((slow.state as GameEnded).players, phase2Players);
+      repository.roomPlayersGate!.complete();
+    });
+
+    test('finish and the finished event together end the game once', () async {
+      await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+      await Future<void>.delayed(Duration.zero);
+      repository
+        ..roomPlayers = const Right(serverPlayers)
+        ..roomPlayersGate = Completer<void>();
+      final endedStates = <GameEnded>[];
+      final subscription = cubit.stream.listen((state) {
+        if (state is GameEnded) endedStates.add(state);
+      });
+
+      final finishing = cubit.finishGame('room-1');
+      repository.roomStatusController.add('finished');
+      await Future<void>.delayed(Duration.zero);
+      repository.roomPlayersGate!.complete();
+      expect(await finishing, isTrue);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(endedStates, hasLength(1));
+      expect(endedStates.single.players, serverPlayers);
+      expect(repository.roomPlayersCalls, 1);
+      await subscription.cancel();
+    });
+
+    test('a refused finish reads nothing and reports false', () async {
+      repository.finishFailure = const ServerFailure(
+        'finish rejected',
+        code: AppErrorCode.hostRequired,
+      );
+
+      expect(await cubit.finishGame('room-1'), isFalse);
+
+      expect(repository.roomPlayersCalls, 0);
+      expect(cubit.state, isA<GameLoaded>());
+    });
+  });
+
   test('repeated finished room updates emit game end exactly once', () async {
     await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
     await Future<void>.delayed(Duration.zero);
@@ -626,6 +726,21 @@ class CharacterizationGameRepository implements GameRepository {
     finishCalls++;
     if (finishFailure case final failure?) return Left(failure);
     return const Right(null);
+  }
+
+  int roomPlayersCalls = 0;
+  Either<Failure, List<Player>> roomPlayers = const Right(phase2Players);
+
+  /// When set, `getRoomPlayers` waits for it.
+  Completer<void>? roomPlayersGate;
+
+  @override
+  Future<Either<Failure, List<Player>>> getRoomPlayers({
+    required String roomId,
+  }) async {
+    roomPlayersCalls++;
+    await roomPlayersGate?.future;
+    return roomPlayers;
   }
 
   Completer<void>? advanceGate;
