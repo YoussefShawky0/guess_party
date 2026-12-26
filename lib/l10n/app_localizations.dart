@@ -3818,11 +3818,89 @@ abstract class AppLocalizations {
   /// **'Tap to see your role'**
   String get roundTapToShow;
 
-  /// No description provided for @roundTime.
+  /// No description provided for @chatAsking.
   ///
   /// In en, this message translates to:
-  /// **'Time'**
-  String get roundTime;
+  /// **'Asking {name}'**
+  String chatAsking(String name);
+
+  /// No description provided for @chatYouAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked {name}'**
+  String chatYouAsked(String name);
+
+  /// No description provided for @chatAsksYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} asks you'**
+  String chatAsksYou(String name);
+
+  /// No description provided for @chatAsksPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'{sender} asks {recipient}'**
+  String chatAsksPlayer(String sender, String recipient);
+
+  /// No description provided for @chatWaitingForAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is waiting for your answer'**
+  String chatWaitingForAnswer(String name);
+
+  /// No description provided for @chatWriteAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your answer to {name}'**
+  String chatWriteAnswer(String name);
+
+  /// No description provided for @chatWriteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your question'**
+  String get chatWriteQuestion;
+
+  /// No description provided for @chatQuestionMark.
+  ///
+  /// In en, this message translates to:
+  /// **'?'**
+  String get chatQuestionMark;
+
+  /// No description provided for @chatDismissPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Close question prompt'**
+  String get chatDismissPrompt;
+
+  /// No description provided for @chatQuestionWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Question waiting'**
+  String get chatQuestionWaiting;
+
+  /// No description provided for @errInvalidChatTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'That player or question is no longer available.'**
+  String get errInvalidChatTarget;
+
+  /// No description provided for @talkYourWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Your word'**
+  String get talkYourWord;
+
+  /// No description provided for @talkYourRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role'**
+  String get talkYourRole;
+
+  /// No description provided for @chatFormerPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'a former player'**
+  String get chatFormerPlayer;
 
   /// No description provided for @roundWriteHint.
   ///

@@ -2356,7 +2356,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roundTapToShow => 'دوس عشان تشوف دورك';
 
   @override
-  String get roundTime => 'الوقت';
+  String chatAsking(String name) {
+    return 'بتسأل $name';
+  }
+
+  @override
+  String chatYouAsked(String name) {
+    return 'سؤالك ل$name';
+  }
+
+  @override
+  String chatAsksYou(String name) {
+    return '$name بيسألك';
+  }
+
+  @override
+  String chatAsksPlayer(String sender, String recipient) {
+    return '$sender بيسأل $recipient';
+  }
+
+  @override
+  String chatWaitingForAnswer(String name) {
+    return '$name مستني ردّك';
+  }
+
+  @override
+  String chatWriteAnswer(String name) {
+    return 'اكتب ردّك على $name';
+  }
+
+  @override
+  String get chatWriteQuestion => 'اكتب سؤالك';
+
+  @override
+  String get chatQuestionMark => '؟';
+
+  @override
+  String get chatDismissPrompt => 'اقفل السؤال';
+
+  @override
+  String get chatQuestionWaiting => 'فيه سؤال مستني رد';
+
+  @override
+  String get errInvalidChatTarget => 'اللاعب أو السؤال ده مش متاح دلوقتي.';
+
+  @override
+  String get talkYourWord => 'كلمتك';
+
+  @override
+  String get talkYourRole => 'دورك';
+
+  @override
+  String get chatFormerPlayer => 'لاعب غادر';
 
   @override
   String get roundWriteHint => 'اكتب تلميحك';

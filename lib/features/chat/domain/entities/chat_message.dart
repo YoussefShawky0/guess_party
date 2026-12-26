@@ -9,6 +9,8 @@ class ChatMessage extends Equatable {
     required this.username,
     required this.content,
     required this.createdAt,
+    this.askedPlayerId,
+    this.replyToId,
   });
 
   final String id;
@@ -19,8 +21,11 @@ class ChatMessage extends Equatable {
   final String content;
   final DateTime createdAt;
 
+  final String? askedPlayerId;
+  final String? replyToId;
+
   @override
-  List<Object> get props => [
+  List<Object?> get props => [
     id,
     roomId,
     roundId,
@@ -28,5 +33,7 @@ class ChatMessage extends Equatable {
     username,
     content,
     createdAt,
+    askedPlayerId,
+    replyToId,
   ];
 }

@@ -42,6 +42,7 @@ class SupabaseChatRepository implements ChatRepository {
   Stream<ChatMessage> watchNewMessages({
     required String roomId,
     required String roundId,
+    void Function()? onSubscribed,
   }) {
     late final StreamController<ChatMessage> controller;
     RealtimeChannel? channel;
@@ -70,8 +71,10 @@ class SupabaseChatRepository implements ChatRepository {
           },
         );
         realtimeChannel.subscribe((status, error) {
-          if (error != null && !controller.isClosed) {
-            controller.addError(error);
+          if (status == RealtimeSubscribeStatus.subscribed) {
+            onSubscribed?.call();
+          } else if (!controller.isClosed) {
+            controller.addError(error ?? StateError(status.name));
           }
         });
         channel = realtimeChannel;
@@ -93,13 +96,20 @@ class SupabaseChatRepository implements ChatRepository {
     required String roomId,
     required String roundId,
     required String content,
+    String? askedPlayerId,
+    String? replyToId,
   }) async {
+    if (askedPlayerId != null && replyToId != null) {
+      throw ArgumentError('INVALID_CHAT_TARGET');
+    }
     final response = await client.rpc(
       'send_chat_message',
       params: {
         'p_room_id': roomId,
         'p_round_id': roundId,
         'p_content': content,
+        if (askedPlayerId != null) 'p_asked_player_id': askedPlayerId,
+        if (replyToId != null) 'p_reply_to_id': replyToId,
       },
     );
     return _messageFromMap(Map<String, dynamic>.from(response as Map));
@@ -182,6 +192,8 @@ class SupabaseChatRepository implements ChatRepository {
       playerId: map['player_id'].toString(),
       username: username,
       content: map['content']?.toString() ?? '',
+      askedPlayerId: map['asked_player_id']?.toString(),
+      replyToId: map['reply_to_id']?.toString(),
       createdAt: DateTime.parse(map['created_at'].toString()).toUtc(),
     );
   }

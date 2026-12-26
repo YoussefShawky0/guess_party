@@ -13,12 +13,15 @@ abstract interface class ChatRepository {
   Stream<ChatMessage> watchNewMessages({
     required String roomId,
     required String roundId,
+    void Function()? onSubscribed,
   });
 
   Future<ChatMessage> sendMessage({
     required String roomId,
     required String roundId,
     required String content,
+    String? askedPlayerId,
+    String? replyToId,
   });
 
   Future<void> setMuted({

@@ -27,6 +27,7 @@ String localizedErrorMessage(
   AppErrorCode.invalidRoomSettings => l10n.errInvalidRoomSettings,
   AppErrorCode.invalidStaleSeconds => l10n.errInvalidStaleSeconds,
   AppErrorCode.chatRateLimited => l10n.errChatRateLimited,
+  AppErrorCode.invalidChatTarget => l10n.errInvalidChatTarget,
   AppErrorCode.invalidChatContent => l10n.errInvalidChatContent,
   AppErrorCode.invalidReportReason => l10n.errInvalidReportReason,
   AppErrorCode.playerColumnUpdateForbidden =>
