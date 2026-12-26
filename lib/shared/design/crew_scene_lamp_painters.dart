@@ -118,9 +118,12 @@ class CrewShadePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final shade = lamp.shade;
     if (shade <= 0) return;
+    final color = lamp.hasStartupShade
+        ? CrewSceneColors.nightSky
+        : CrewSceneColors.night;
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = CrewSceneColors.night.withValues(alpha: shade),
+      Paint()..color = color.withValues(alpha: shade),
     );
   }
 

@@ -124,25 +124,32 @@ class _HomeViewState extends State<HomeView>
         listener: (_, state) {
           if (state is HomeLoaded) reconcileAvatar();
         },
-        builder: (context, state) => switch (state) {
-          HomeLoaded() => _play(context),
-          HomeError(:final code) => Center(
-            child: Text(
-              context.l10n.errorWithMessage(
-                localizedErrorMessage(context.l10n, code),
-              ),
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge!.copyWith(color: AppColors.error),
+        builder: (context, state) => Stack(
+          fit: StackFit.expand,
+          children: [
+            Visibility(
+              visible: state is! HomeError,
+              maintainState: true,
+              child: _play(context, ready: state is HomeLoaded),
             ),
-          ),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+            if (state case HomeError(:final code))
+              Center(
+                child: Text(
+                  context.l10n.errorWithMessage(
+                    localizedErrorMessage(context.l10n, code),
+                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge!.copyWith(color: AppColors.error),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _play(BuildContext context) {
+  Widget _play(BuildContext context, {required bool ready}) {
     final l10n = context.l10n;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -153,6 +160,7 @@ class _HomeViewState extends State<HomeView>
           SliverFillRemaining(
             hasScrollBody: false,
             child: CrewScene(
+              ready: ready,
               topInset: MediaQuery.viewPaddingOf(context).top,
               trailing: HomeSettingsChip(
                 key: const Key('home-settings-button'),
@@ -165,15 +173,17 @@ class _HomeViewState extends State<HomeView>
                   label: l10n.howToPlay,
                   onTap: () => showHowToPlayDialog(context: context),
                 ),
-                card: HomeNowCard(
-                  onOpenArena: () => context.go(AppRoutes.arena),
-                  onOpenCup: (id) => context.push(AppRoutes.cup(id)),
-                  onJoined: (id) {
-                    if (context.mounted) {
-                      context.go(AppRoutes.roomWaiting(id));
-                    }
-                  },
-                ),
+                card: ready
+                    ? HomeNowCard(
+                        onOpenArena: () => context.go(AppRoutes.arena),
+                        onOpenCup: (id) => context.push(AppRoutes.cup(id)),
+                        onJoined: (id) {
+                          if (context.mounted) {
+                            context.go(AppRoutes.roomWaiting(id));
+                          }
+                        },
+                      )
+                    : const SizedBox.shrink(),
               ),
             ),
           ),
