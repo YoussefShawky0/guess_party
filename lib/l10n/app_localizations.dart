@@ -1898,6 +1898,12 @@ abstract class AppLocalizations {
   /// **'Unable to send message. Please try again.'**
   String get errChatSendFailed;
 
+  /// No description provided for @errContentNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Please change the wording and try again.'**
+  String get errContentNotAllowed;
+
   /// No description provided for @errChatMuteFailed.
   ///
   /// In en, this message translates to:

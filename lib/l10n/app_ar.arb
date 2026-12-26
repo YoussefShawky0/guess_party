@@ -315,6 +315,7 @@
   "errChatLoadFailed": "معرفناش نفتح الشات. جرّب تاني.",
   "errChatLoadOlderFailed": "معرفناش نجيب الرسايل القديمة.",
   "errChatSendFailed": "الرسالة متبعتتش. جرّب تاني.",
+  "errContentNotAllowed": "غيّر الكلام وجرّب تاني.",
   "errChatMuteFailed": "معرفناش نغيّر الكتم.",
   "errChatConnectionInterrupted": "الشات فصل.",
   "errReportFailed": "البلاغ متبعتش.",

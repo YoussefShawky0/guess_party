@@ -1,3 +1,4 @@
+import 'package:guess_party/core/utils/blocked_text.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 
@@ -8,11 +9,14 @@ import 'create_room_draft.dart';
 void sendCreateRoom(
   RoomCubit cubit, {
   required CreateRoomSubmission submission,
-  required String username,
+  required String profileUsername,
   RematchSeed? seed,
 }) {
   final settings = submission.settings;
   final group = submission.group;
+  final username = BlockedText.contains(profileUsername)
+      ? 'Player'
+      : profileUsername;
   final maxPlayers = group?.names.length ?? settings.maxPlayers;
   if (seed != null) {
     cubit.createRematch(

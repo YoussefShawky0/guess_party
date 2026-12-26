@@ -8,6 +8,17 @@ void main() {
       expect(Validators.username('لاعب١٢٣'), isNull);
     });
 
+    test('rejects server-blocked names for new accounts', () {
+      const message = 'Username contains inappropriate content';
+      expect(Validators.username('وبالقحبه'), message);
+      expect(Validators.username('sharmoota'), message);
+      expect(Validators.username('go_kosomak_now'), message);
+    });
+
+    test('an existing legacy username can skip the new server terms', () {
+      expect(Validators.username('شرموطه', checkServerTerms: false), isNull);
+    });
+
     test('accepts Arabic combining marks', () {
       expect(Validators.username('مُحَمَّد'), isNull);
     });

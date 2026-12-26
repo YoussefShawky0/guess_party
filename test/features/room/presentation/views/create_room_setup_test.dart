@@ -191,6 +191,7 @@ void main() {
         userId: 'u1',
         store: store,
         rematch: seed,
+        username: 'شرموطه',
       );
 
       expect(find.text('Play Again'), findsOneWidget);
@@ -218,6 +219,7 @@ void main() {
       );
 
       await tapPrimary(tester);
+      expect(rig.cubit.rematches.single['username'], 'Player');
       expect(rig.cubit.rematches.single['category'], 'foods');
       expect(rig.cubit.rematches.single['rounds'], 7);
       expect(rig.cubit.rematches.single['players'], 6);
@@ -327,6 +329,14 @@ void main() {
     });
   });
 
+  testWidgets('Online creation substitutes a blocked saved name', (
+    tester,
+  ) async {
+    final rig = await pumpCreateRoom(tester, username: 'شرموطه');
+    await tapPrimary(tester);
+    expect(rig.cubit.created.single['username'], 'Player');
+  });
+
   group('after the room exists', () {
     testWidgets('online: saves the setup without waiting and goes to the '
         'waiting room', (tester) async {
@@ -341,6 +351,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('waiting'), findsOneWidget);
+      expect(rig.cubit.created.single['username'], 'Sam');
       expect(rig.waitingExtras, [null]);
       expect(store.saves, hasLength(1));
       final save = store.saves.single;

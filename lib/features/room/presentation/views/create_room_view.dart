@@ -150,7 +150,7 @@ class _CreateRoomViewState extends State<CreateRoomView> {
     sendCreateRoom(
       context.read<RoomCubit>(),
       submission: submission,
-      username: widget.username,
+      profileUsername: widget.username,
       seed: widget.rematch,
     );
   }

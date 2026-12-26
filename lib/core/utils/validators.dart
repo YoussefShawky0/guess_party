@@ -1,10 +1,11 @@
 import 'package:profanity_filter/profanity_filter.dart';
 
+import 'blocked_text.dart';
+
 class Validators {
   static final _profanityFilter = ProfanityFilter();
 
-  // Username Validator with profanity filter
-  static String? username(String? value) {
+  static String? username(String? value, {bool checkServerTerms = true}) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter a username';
     }
@@ -31,8 +32,8 @@ class Validators {
       return 'Username must contain at least one letter or number';
     }
 
-    // Check for profanity
-    if (_profanityFilter.hasProfanity(trimmed)) {
+    if ((checkServerTerms && BlockedText.contains(trimmed)) ||
+        _profanityFilter.hasProfanity(trimmed)) {
       return 'Username contains inappropriate content';
     }
 
