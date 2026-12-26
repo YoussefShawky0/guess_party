@@ -1646,12 +1646,6 @@ abstract class AppLocalizations {
   /// **'Reconnecting to game...'**
   String get reconnectingToGame;
 
-  /// No description provided for @voteSubmittedWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Vote submitted! Waiting for results...'**
-  String get voteSubmittedWaiting;
-
   /// No description provided for @syncingPlayerInfoHelp.
   ///
   /// In en, this message translates to:
@@ -3698,18 +3692,6 @@ abstract class AppLocalizations {
   /// **'{count} of {total} voted'**
   String roundVotedCount(int count, int total);
 
-  /// No description provided for @roundWhoSuspect.
-  ///
-  /// In en, this message translates to:
-  /// **'Who do you suspect?'**
-  String get roundWhoSuspect;
-
-  /// No description provided for @roundPickSuspect.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick someone first'**
-  String get roundPickSuspect;
-
   /// No description provided for @roundConfirmVote.
   ///
   /// In en, this message translates to:
@@ -4111,6 +4093,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spot them to finish, {timeLeft}'**
   String homeChallengeSpotOne(String timeLeft);
+
+  /// No description provided for @phaseStepWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Word'**
+  String get phaseStepWord;
+
+  /// No description provided for @phaseStepTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk'**
+  String get phaseStepTalk;
+
+  /// No description provided for @phaseStepVote.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote'**
+  String get phaseStepVote;
+
+  /// No description provided for @phaseStepResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get phaseStepResult;
+
+  /// No description provided for @phaseStepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}: {name}'**
+  String phaseStepLabel(int step, int total, String name);
+
+  /// No description provided for @voteTapSuspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the one you suspect'**
+  String get voteTapSuspect;
+
+  /// No description provided for @voteConfirmOrChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm, or tap someone else'**
+  String get voteConfirmOrChange;
+
+  /// No description provided for @voteSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vote is in'**
+  String get voteSentTitle;
+
+  /// No description provided for @voteSentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left for you to do'**
+  String get voteSentHelp;
+
+  /// No description provided for @voteWaitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {count}'**
+  String voteWaitingFor(int count);
+
+  /// No description provided for @voteFaceVoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Voted'**
+  String get voteFaceVoted;
+
+  /// No description provided for @voteFaceThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get voteFaceThinking;
+
+  /// No description provided for @voteSuspectPicked.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked'**
+  String get voteSuspectPicked;
 
   /// No description provided for @profileBadges.
   ///

@@ -263,9 +263,9 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
               currentRound: keepShownRound
                   ? shown
                   : incoming.id == shown.id
-                  ? incoming.copyWith(
-                      revision: incoming.revision ?? shown.revision,
-                    )
+                  ? incoming
+                        .copyWith(revision: incoming.revision ?? shown.revision)
+                        .keepingVotersOf(shown)
                   : incoming,
               players: rosterChangedDuringRead
                   ? game.players
@@ -411,9 +411,9 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     emit(
       GameLoaded(
         current.gameState.copyWith(
-          currentRound: incoming.copyWith(
-            revision: incoming.revision ?? shown.revision,
-          ),
+          currentRound: incoming
+              .copyWith(revision: incoming.revision ?? shown.revision)
+              .keepingVotersOf(shown),
         ),
         isReconnecting: current.isReconnecting,
       ),
@@ -561,6 +561,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
               playerVotes: {...round.playerVotes, voterId: vote},
               submittedVoteCount: fetched.submittedVoteCount,
               requiredVoteCount: fetched.requiredVoteCount,
+              voterIds: fetched.keepingVotersOf(round).voterIds,
             ),
           ),
           isReconnecting: current.isReconnecting,

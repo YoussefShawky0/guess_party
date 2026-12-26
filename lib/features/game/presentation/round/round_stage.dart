@@ -4,6 +4,8 @@ import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/wave_backdrop.dart';
 
+import 'phase_strip.dart';
+
 /// Layout of every round screen: a coloured [stage] on top, a [body] that
 /// scrolls when it is too tall, and one [action] fixed at the bottom.
 class RoundLayout extends StatelessWidget {
@@ -74,6 +76,7 @@ class RoundStage extends StatelessWidget {
     required this.title,
     required this.onLeave,
     this.trailing,
+    this.step,
     this.child,
     this.waveColor,
   });
@@ -89,6 +92,9 @@ class RoundStage extends StatelessWidget {
 
   /// Shown at the end of the title row, for example the small timer.
   final Widget? trailing;
+
+  /// 1 to 4: shows the [PhaseStrip] under the title row.
+  final int? step;
   final Widget? child;
 
   @override
@@ -130,6 +136,10 @@ class RoundStage extends StatelessWidget {
                   trailing ?? const SizedBox(width: _LeaveButton.size),
                 ],
               ),
+              if (step != null) ...[
+                SizedBox(height: tokens.spacing.md),
+                PhaseStrip(step: step!),
+              ],
               if (child != null) ...[
                 SizedBox(height: tokens.spacing.lg),
                 child!,

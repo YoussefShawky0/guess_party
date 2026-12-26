@@ -10,7 +10,9 @@ import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/round/shared_hints_view.dart';
+import 'package:guess_party/features/game/presentation/round/phase_strip.dart';
 import 'package:guess_party/features/game/presentation/round/talk_table/crew_row.dart';
+import 'package:guess_party/features/game/presentation/round/talk_table/table_scene.dart';
 import 'package:guess_party/features/game/presentation/round/talk_table/talk_lamp.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/game_button.dart';
@@ -251,6 +253,23 @@ void main() {
     expect(crew, findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  for (final count in [4, 8]) {
+    testWidgets('the phase strip is there and the crew stays, $count players', (
+      tester,
+    ) async {
+      await mount(tester, count: count, size: const Size(360, 780));
+      expect(find.byType(PhaseStrip), findsOneWidget);
+      expect(tester.widget<PhaseStrip>(find.byType(PhaseStrip)).step, 2);
+      expect(crew, findsOneWidget);
+      // The strip is inside the header budget: it ends where the scene starts.
+      expect(
+        tester.getBottomLeft(find.byType(PhaseStrip)).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.byType(TableScene)).dy + 0.5),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   for (final language in ['ar', 'en']) {
     for (final (size, scale) in [
