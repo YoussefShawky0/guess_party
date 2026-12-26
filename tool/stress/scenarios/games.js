@@ -8,6 +8,9 @@ import { freePlanCapacity, realisticGameMinutes } from '../lib/capacity.js';
 /** A Realtime delay (p95) above this means it cannot keep up with the changes. */
 const BEHIND_MS = 10000;
 
+/** The app's default number of rounds. */
+const HUMAN_ROUNDS = 5;
+
 function callBytes(metrics, labels) {
   let bytes = 0;
   let n = 0;
@@ -123,6 +126,7 @@ async function runStep(ctx, rooms, stepIndex) {
   // capacity limit it is, and only when the measured delay proves it.
   const behind = delay.p95 > BEHIND_MS;
   if (behind) {
+    step.behind = true;
     f.warn(`Realtime ran ${Math.round(delay.p95 / 1000)} s behind at ${rooms} bot rooms (as busy as about ${humanRooms} rooms of people)`, {
       step: at, delay, canaryMissing, canaryChecked, heartbeatEchoes: hbDeliveries,
     }, { key: `behind-${rooms}` });
@@ -155,23 +159,29 @@ export async function gamesScenario(ctx) {
     ctx.findings.fail('No game finished in any load step', { steps }, { key: 'no-games' });
     return 'no games finished';
   }
-  const total = (k) => played.reduce((a, s) => a + s[k] * s.games, 0);
-  const games = played.reduce((a, s) => a + s.games, 0);
-  const avg = (k) => played.reduce((a, s) => a + s[k], 0) / played.length;
-  const realGameMinutes = realisticGameMinutes();
+  const allGames = played.reduce((a, s) => a + s.games, 0);
+  // A step where Realtime fell behind lost messages, so its games look cheaper
+  // than they are. Bots also play fewer rounds than a default human game.
+  const healthy = played.filter((s) => !s.behind);
+  if (!healthy.length) return `${allGames} games in ${steps.length} steps, no estimate: every step ran behind`;
+  const games = healthy.reduce((a, s) => a + s.games, 0);
+  const rounds = healthy.reduce((a, s) => a + s.rounds, 0);
+  const perHumanGame = (k) => (healthy.reduce((a, s) => a + s[k] * s.games, 0) / rounds) * HUMAN_ROUNDS;
+  const avg = (k) => healthy.reduce((a, s) => a + s[k], 0) / healthy.length;
+  const realGameMinutes = realisticGameMinutes({ rounds: HUMAN_ROUNDS });
   const db = (await ctx.db.one('select pg_database_size(current_database())::bigint as b')).b;
   const capacity = freePlanCapacity({
     avgPlayers: avg('avgPlayers'),
     games,
-    eventMessagesPerGame: total('eventMsgsPerGame') / games,
+    eventMessagesPerGame: perHumanGame('eventMsgsPerGame'),
     heartbeatMessagesPerRoomMinute: avg('heartbeatMsgsPerRoomMinute'),
     realGameMinutes,
-    dbBytesPerGame: total('dbBytesPerGame') / games,
+    dbBytesPerGame: perHumanGame('dbBytesPerGame'),
     dbBytesNow: Number(db),
-    eventEgressPerGame: total('egressPerGame') / games,
+    eventEgressPerGame: perHumanGame('egressPerGame'),
     timeEgressPerPlayerMinute: avg('timeEgressPerPlayerMinute'),
   });
-  capacity.assumptions = { realGameMinutes, note: 'bots compress the action; time-driven traffic (heartbeats, polls) is scaled to a human game' };
+  capacity.assumptions = { realGameMinutes, note: 'bots compress the action; time-driven traffic (heartbeats, polls) is scaled to a human game, and messages, rows and bytes are scaled by rounds' };
   ctx.results.capacity = capacity;
-  return `${games} games in ${steps.length} steps`;
+  return `${allGames} games in ${steps.length} steps`;
 }
