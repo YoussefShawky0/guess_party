@@ -18,6 +18,9 @@ class CrewSceneColors {
   /// The navy that covers the picture while the lamp is out.
   static const night = Color(0xFF050D18);
 
+  /// The opaque startup shade, also used by the launch screens.
+  static const nightSky = Color(0xFF081629);
+
   /// Controls that sit on the picture: a dark glass, white text, a light
   /// second line. A test keeps both texts above 4.5:1 on the glass.
   static const glass = Color(0xD90A1929);

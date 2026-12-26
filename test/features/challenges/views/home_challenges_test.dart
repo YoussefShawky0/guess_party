@@ -49,7 +49,8 @@ Future<GoRouter> _pump(
 Future<void> _settle(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
-  await tester.pump();
+  // A message that is closed by the frame above still fades out.
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {

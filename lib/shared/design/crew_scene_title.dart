@@ -6,6 +6,7 @@ import 'crew_scene_art.dart';
 
 /// How much of the title shows with the lamp out; a test keeps it readable.
 const crewTitleNightOpacity = .55;
+const crewTitleLoadingOpacity = .35;
 
 /// The title: white, with an ink outline, one line that shrinks to fit.
 class CrewSceneTitle extends StatelessWidget {

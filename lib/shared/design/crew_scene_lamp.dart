@@ -88,12 +88,14 @@ double lampSwing(double t) {
 /// act at once and wins, and any number of quick taps ends in the state of the
 /// last one.
 class CrewLamp {
-  CrewLamp(TickerProvider vsync)
-    : act = AnimationController(vsync: vsync, duration: lampLength),
+  CrewLamp(TickerProvider vsync, {bool initiallyOn = true})
+    : _on = initiallyOn,
+      _startup = !initiallyOn,
+      act = AnimationController(vsync: vsync, duration: lampLength),
       _power = AnimationController(
         vsync: vsync,
         duration: lampOnLength,
-        value: 1,
+        value: initiallyOn ? 1 : 0,
       );
 
   /// The automatic act, 0..1 over [lampLength]. At rest it is 0: full light.
@@ -102,7 +104,8 @@ class CrewLamp {
   /// 1 with the lamp on, 0 with it out; between them while it changes.
   final AnimationController _power;
 
-  bool _on = true;
+  bool _on;
+  bool _startup;
 
   bool get isOn => _on;
 
@@ -110,9 +113,12 @@ class CrewLamp {
 
   /// [night] as an animation, for fades: the bright eyes and the dimmed title.
   late final Animation<double> nightAnimation = ReverseAnimation(_power);
+  Animation<double> get powerAnimation => _power.view;
 
   /// How dark the picture is because of the switch: 0 lit, 1 out.
   double get night => 1 - _power.value;
+
+  bool get hasStartupShade => _startup && night > 0;
 
   /// Light of the bulb and cone, 0..1.
   double get light {
@@ -125,12 +131,21 @@ class CrewLamp {
   /// Opacity of the navy layer: the act dims it once, the switch holds it.
   double get shade => math.max(
     lampShadeOpacity * lampShade(act.value),
-    lampNightOpacity * night,
+    (hasStartupShade ? 1 : lampNightOpacity) * night,
   );
+
+  void turnOn({required bool animate}) {
+    if (!_on) _setPower(true, animate: animate);
+  }
 
   /// Flips the switch. Without [animate] it is done on the spot.
   void toggle({required bool animate}) {
-    _on = !_on;
+    _startup = false;
+    _setPower(!_on, animate: animate);
+  }
+
+  void _setPower(bool on, {required bool animate}) {
+    _on = on;
     // The act ends here. If it had already darkened the room, the switch
     // carries on from that dark instead of jumping to light first.
     final dimmed = lampShade(act.value);
