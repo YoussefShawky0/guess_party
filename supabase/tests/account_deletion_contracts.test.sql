@@ -1,6 +1,6 @@
 begin;
 
-select plan(18);
+select plan(21);
 
 select has_function(
   'public', 'delete_current_account',
@@ -142,6 +142,20 @@ values (
   'A second valid report', 'open'
 );
 
+-- Rematch invites have no foreign key to the account.
+insert into public.room_invites (room_id, previous_room_id, user_id, username)
+values
+  (
+    '70000000-0000-4000-8000-000000000002',
+    '70000000-0000-4000-8000-000000000001',
+    '60000000-0000-4000-8000-000000000001', 'Delete Me'
+  ),
+  (
+    '70000000-0000-4000-8000-000000000002',
+    '70000000-0000-4000-8000-000000000001',
+    '60000000-0000-4000-8000-000000000002', 'Remaining Host'
+  );
+
 set local role authenticated;
 select set_config(
   'request.jwt.claims',
@@ -226,6 +240,26 @@ select is(
       or muted_player_id = '80000000-0000-4000-8000-000000000001'),
   0::bigint,
   'player mutes are deleted by cascade'
+);
+
+select is(
+  (select count(*) from public.room_invites
+   where user_id = '60000000-0000-4000-8000-000000000001'),
+  0::bigint,
+  'rematch invites sent to the deleted account are gone'
+);
+select is(
+  (select count(*) from public.room_invites
+   where user_id = '60000000-0000-4000-8000-000000000002'),
+  1::bigint,
+  'rematch invites sent to other players stay'
+);
+select ok(
+  (select strpos(f.src, 'delete from public.room_invites') > 0
+      and strpos(f.src, 'delete from public.room_invites') < strpos(f.src, 'private.lock_user_rooms')
+   from (select lower(p.prosrc) as src from pg_catalog.pg_proc p
+         where p.oid = 'public.delete_current_account()'::regprocedure) f),
+  'invites go before the room locks, as accepting a rematch takes them'
 );
 
 -- One session cannot show a deadlock (the stress run does), so pin the order:
