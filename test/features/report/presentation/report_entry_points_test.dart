@@ -32,12 +32,6 @@ class _TestRoomCubit extends RoomCubit {
     required String playerId,
     required bool isOnline,
   }) async {}
-
-  @override
-  Future<void> cleanUpStalePlayers({
-    required String roomId,
-    required int staleSeconds,
-  }) async {}
 }
 
 Room _room(String gameMode) => Room(
