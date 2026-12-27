@@ -136,7 +136,7 @@ A policy page cannot fix these. They need app work before submitting.
 | --- | --- | --- |
 | iOS still uses the AdMob test app ID, and the SDK is linked although unused | Apple | Declare or remove before submitting |
 
-Already in place: message reports, muting, blocking, deleting the account in
+Already in place: message and player reports, muting, blocking, deleting the account in
 the app, the policy link in Settings, and Google's ad consent form.
 
 Closed by the consent work:
@@ -151,11 +151,13 @@ Closed by the consent work:
   offers only the way back, plus signing out or deleting the account for a
   player who has one.
 - The acceptance is kept on the phone for each account and version. It is
-  sent to the server by `accept_terms` once that function is live, and sent
-  again later if it did not get there. A player the server already knows
+  sent to the server by `accept_terms`, and sent again later if it did not get
+  there. A player the server already knows
   (`get_my_terms_version`) is not asked again.
 - Chat, hints, player names and cup names go through a word filter on the
-  server, in Arabic and English (Apple 1.2). It works once its migration is live.
+  server, in Arabic and English (Apple 1.2).
+- The server parts of the rules, the word filter, rewards and player reports are
+  live since December 27, 2026.
 - Every ad request is marked for teens (`ageRestrictedTreatment` teen, content
   rating T), because the app does not know ages. The under-age-of-consent flag
   stays unset on purpose: nobody is claimed to be an adult or a minor.
@@ -168,5 +170,3 @@ Still open:
   Resources, and that the archive's privacy report matches the Apple table.
 - The full rules have no contact line for questions or appeals, because the app
   has no support contact yet. Add one when it does.
-- Until the server migration for `accept_terms` and `get_my_terms_version` is
-  live, acceptance exists only on the phone.
