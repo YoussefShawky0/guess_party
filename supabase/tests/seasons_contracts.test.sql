@@ -394,10 +394,12 @@ select rd.id, p.id, case when p.id <> rd.imposter_player_id then rd.imposter_pla
   select o.id from public.players o where o.room_id = rd.room_id and o.id <> p.id order by o.id limit 1) end
 from public.rounds rd join public.players p on p.room_id = rd.room_id
 where rd.room_id = pg_temp.season_room(94) and rd.round_number = 3;
+-- Players cannot read this row themselves, so the id is looked up first.
+select set_config('season_test.round', (select id::text from public.rounds
+  where room_id = pg_temp.season_room(94) and round_number = 3), true);
 set local role authenticated;
 select pg_temp.season_auth(1);
-select lives_ok($$select public.finalize_voting((select id from public.rounds
-  where room_id = pg_temp.season_room(94) and round_number = 3), 'timer')$$, 'the last vote is counted');
+select lives_ok($$select public.finalize_voting(current_setting('season_test.round')::uuid, 'timer')$$, 'the last vote is counted');
 select lives_ok($$select public.finish_game(pg_temp.season_room(94))$$, 'the game then ends');
 reset role;
 select is((select count(*) from private.season_receipts where room_id = pg_temp.season_room(94)),
