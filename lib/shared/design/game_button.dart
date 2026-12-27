@@ -26,6 +26,7 @@ class GameButton extends StatefulWidget {
     this.variant = GameButtonVariant.primary,
     this.size = GameButtonSize.lg,
     this.isLoading = false,
+    this.semanticLabel,
     this.semanticHint,
     this.fontSize,
     this.minHeight,
@@ -41,6 +42,9 @@ class GameButton extends StatefulWidget {
   final GameButtonVariant variant;
   final GameButtonSize size;
   final bool isLoading;
+
+  /// Screen-reader label when the visible text does not describe the action.
+  final String? semanticLabel;
 
   /// Extra screen-reader hint, read after the label.
   final String? semanticHint;
@@ -138,7 +142,7 @@ class _GameButtonState extends State<GameButton> {
       container: true,
       button: true,
       enabled: interactive,
-      label: widget.label,
+      label: widget.semanticLabel ?? widget.label,
       hint: widget.semanticHint,
       excludeSemantics: true,
       onTap: interactive ? _activate : null,

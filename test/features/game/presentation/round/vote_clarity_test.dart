@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
@@ -35,6 +36,7 @@ class _Screen {
   _Screen(
     this.mode, {
     this.count = 4,
+    this.playersOverride,
     this.locale = 'en',
     this.scale = 1,
     this.voteTargets = const {},
@@ -48,6 +50,7 @@ class _Screen {
 
   final _Mode mode;
   final int count;
+  final List<Player>? playersOverride;
   final String locale;
   final double scale;
 
@@ -64,7 +67,7 @@ class _Screen {
   final votes = <String>[];
   Completer<bool> pending = Completer<bool>();
 
-  List<Player> get players => onlinePlayers(count);
+  List<Player> get players => playersOverride ?? onlinePlayers(count);
 
   RoundInfo get round {
     final votes = {...voteTargets, if (hasVoted) 'p0': 'p1'};
@@ -148,7 +151,7 @@ const _strings = {
   ),
   'ar': (
     step: 'الخطوة 3 من 4: التصويت',
-    tap: 'دوس على اللي شاكك فيه',
+    tap: 'مين عليه الشك؟',
     confirm: 'أكّد، أو دوس على حد تاني',
   ),
 };
@@ -256,6 +259,49 @@ void main() {
         }
       }
     }
+  }
+
+  for (final mode in _Mode.values) {
+    testWidgets(
+      '${mode.name} Arabic vote fits a 20-character name at 320 px',
+      (tester) async {
+        const name = 'عبدالرحمنعبدالرحمنمي';
+        expect(name.characters, hasLength(20));
+        useScreen(tester, const Size(320, 640));
+        await tester.pumpWidget(
+          _Screen(
+            mode,
+            locale: 'ar',
+            scale: 1.3,
+            playersOverride: onlinePlayers(4, longName: name),
+          ).app(),
+        );
+        expect(find.bySemanticsLabel(RegExp('أكّد صوتك')), findsNothing);
+
+        await _tap(tester, _tile('p2'));
+        await tester.ensureVisible(_confirm);
+        await tester.pump();
+        final button = tester.widget<GameButton>(_confirm);
+        expect(button.label, '${name.characters.take(13)}… الإمبوستر!');
+        final label = find.descendant(
+          of: _confirm,
+          matching: find.text(button.label),
+        );
+        expect(
+          tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+          isFalse,
+        );
+        expect(tester.getRect(label).left, greaterThanOrEqualTo(0));
+        expect(tester.getRect(label).right, lessThanOrEqualTo(320));
+        expect(_confirm.hitTestable(), findsOneWidget);
+        expect(
+          find.bySemanticsLabel('أكّد صوتك: $name الإمبوستر'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+      semanticsEnabled: true,
+    );
   }
 
   group('shared device', () {

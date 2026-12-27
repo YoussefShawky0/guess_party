@@ -65,6 +65,9 @@ class VoteConfirmSlot extends StatelessWidget {
           child: GameButton(
             key: buttonKey,
             label: name == null ? widest : l10n.roundConfirmVote(_short(name)),
+            semanticLabel: name == null
+                ? null
+                : l10n.roundConfirmVoteSemantics(name),
             isLoading: sending,
             onPressed: name == null || sending ? null : onConfirm,
           ),
