@@ -319,7 +319,7 @@ class _Rules extends StatelessWidget {
             ),
           ),
         ),
-        Flexible(
+        Expanded(
           child: Text(
             gain,
             textAlign: TextAlign.end,

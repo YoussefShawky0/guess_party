@@ -174,6 +174,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('the gains of the rules end at the edge of the card', (
+      tester,
+    ) async {
+      final cubit = await _cubit(
+        tester,
+        FakeSeasonRepository.answering(seasonSnapshot()),
+      );
+      await _show(tester, cubit, _road());
+      final card = find.byKey(const Key('road-rules'));
+      final l10n = AppLocalizations.of(tester.element(card));
+      final rtl = Directionality.of(tester.element(card)) == TextDirection.rtl;
+      // The margin and the padding of the card, 16 each.
+      final edge = tester.getRect(card).deflate(32);
+      for (final gain in [
+        l10n.seasonRuleDailyGain,
+        l10n.seasonRuleWeekendGain,
+      ]) {
+        final text = tester.getRect(find.text(gain));
+        expect(
+          rtl ? text.left : text.right,
+          moreOrLessEquals(rtl ? edge.left : edge.right, epsilon: 0.5),
+        );
+      }
+    });
+
     testWidgets('the moving cat is only used when motion is allowed', (
       tester,
     ) async {
