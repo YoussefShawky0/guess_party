@@ -31,15 +31,16 @@ const onlineTestCharacter = Character(
 );
 
 /// [count] players: `p0` is the host, `p1` is the imposter.
-List<Player> onlinePlayers(int count) => [
+List<Player> onlinePlayers(
+  int count, {
+  String longName = 'A very long player name that cannot fit',
+}) => [
   for (var i = 0; i < count; i++)
     Player(
       id: 'p$i',
       roomId: 'room-1',
       userId: 'u$i',
-      username: i == 2
-          ? 'A very long player name that cannot fit'
-          : 'Player $i',
+      username: i == 2 ? longName : 'Player $i',
       score: 0,
       isHost: i == 0,
     ),

@@ -1924,7 +1924,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Send usage and crash reports. No chat or words.';
 
   @override
-  String get storePassTitle => 'Party pack';
+  String get storePassTitle => 'Full pack';
 
   @override
   String storeSaving(int percent) {
@@ -1945,7 +1945,7 @@ class AppLocalizationsEn extends AppLocalizations {
       '12 avatars of the game\'s character in disguise.';
 
   @override
-  String get storeAnimalsTitle => 'Animals pack';
+  String get storeAnimalsTitle => 'Animal world';
 
   @override
   String get storeAnimalsBody => '12 animal avatars.';
@@ -2227,7 +2227,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String roundConfirmVote(String name) {
-    return 'Confirm: $name';
+    return 'It\'s $name!';
+  }
+
+  @override
+  String roundConfirmVoteSemantics(String name) {
+    return 'Confirm your vote: $name is the imposter';
   }
 
   @override
@@ -2702,7 +2707,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get framesOnlineOnly => 'Online only';
 
   @override
-  String get framesPackSection => 'Crowns pack';
+  String get framesPackSection => 'Crowns';
 
   @override
   String get framesFlameSection => 'Flame picture';

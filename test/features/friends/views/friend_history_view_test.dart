@@ -338,7 +338,7 @@ void main() {
     await _pump(tester, _data(historyJson()), locale: const Locale('ar'));
 
     expect(find.text('إنت'), findsWidgets);
-    expect(find.text('مين نتيجته أعلى أكتر؟'), findsOneWidget);
+    expect(find.text('مين كسب التاني أكتر؟'), findsOneWidget);
     expect(find.text('جيمات سوا'), findsOneWidget);
     expect(find.text('لاعيبة الكورة'), findsOneWidget);
     expect(

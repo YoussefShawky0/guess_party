@@ -658,7 +658,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get waitingStageShare => 'شارك الكود';
 
   @override
-  String get waitingStageInvite => 'ادعي صاحب';
+  String get waitingStageInvite => 'اعزم صاحب';
 
   @override
   String waitingStageJoined(int count) {
@@ -1066,7 +1066,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rematchInviteTitle(String host) {
-    return '$host عايز يلعب تاني';
+    return 'جيم تاني مع $host؟';
   }
 
   @override
@@ -1256,18 +1256,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncingYourPlayer => 'بنجهّز بياناتك...';
 
   @override
-  String get chooseAvatar => 'اختار صورتك';
+  String get chooseAvatar => 'اختار الأفاتار';
 
   @override
-  String get changeAvatar => 'غيّر صورتك';
+  String get changeAvatar => 'غيّر الأفاتار';
 
   @override
   String avatarOption(int index) {
-    return 'صورة $index';
+    return 'أفاتار $index';
   }
 
   @override
-  String get avatarSaveFailed => 'معرفناش نحفظ صورتك. جرّب تاني.';
+  String get avatarSaveFailed => 'معرفناش نحفظ الأفاتار. جرّب تاني.';
 
   @override
   String friendsEntryRequestsTooltip(int count) {
@@ -1430,7 +1430,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get friendHistoryHigherScoreTitle => 'مين نتيجته أعلى أكتر؟';
+  String get friendHistoryHigherScoreTitle => 'مين كسب التاني أكتر؟';
 
   @override
   String friendHistoryTiedGames(int count) {
@@ -1679,10 +1679,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get challengesKeepStreakHint =>
-      'خلّص تحديين من التلاتة كل أسبوع عشان سلسلتك تكبر';
+      'خلّص تحديين من التلاتة كل أسبوع عشان الستريك يكبر';
 
   @override
-  String get challengesStreakSafe => 'سلسلتك في أمان الأسبوع ده';
+  String get challengesStreakSafe => 'الستريك في أمان الأسبوع ده';
 
   @override
   String get challengesPerfectWeek => 'أسبوع كامل! خلّصت التلاتة';
@@ -1986,7 +1986,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ابعت تقارير الاستخدام والأعطال، من غير الشات ولا الكلمات';
 
   @override
-  String get storePassTitle => 'باقة الشلة';
+  String get storePassTitle => 'الباقة الكاملة';
 
   @override
   String storeSaving(int percent) {
@@ -2006,7 +2006,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storeDisguisesBody => '12 أفاتار لشخصية اللعبة وهي متنكرة.';
 
   @override
-  String get storeAnimalsTitle => 'باكيت الحيوانات';
+  String get storeAnimalsTitle => 'عالم الحيوان';
 
   @override
   String get storeAnimalsBody => '12 أفاتار حيوانات.';
@@ -2126,7 +2126,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get avatarTrialOver => 'الـ24 ساعة بتوع الأفاتار ده خلصوا.';
 
   @override
-  String get avatarTrialOverAction => 'شوف الباكيت';
+  String get avatarTrialOverAction => 'شوف المجموعة';
 
   @override
   String get removeAdsLine => 'شيل الإعلانات';
@@ -2141,7 +2141,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get secureHeroBody => 'اربطه بإيميلك عشان ميضيعش مع الموبايل.';
 
   @override
-  String get secureKeepsStats => 'إحصائياتك وشاراتك';
+  String get secureKeepsStats => 'إحصائياتك وأوسمتك';
 
   @override
   String get secureKeepsFriends => 'أصحابك وكاساتك';
@@ -2283,7 +2283,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String roundConfirmVote(String name) {
-    return 'أأكد: $name';
+    return '$name الإمبوستر!';
+  }
+
+  @override
+  String roundConfirmVoteSemantics(String name) {
+    return 'أكّد صوتك: $name الإمبوستر';
   }
 
   @override
@@ -2296,7 +2301,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roundShowResult => 'اعرفوا النتيجة';
 
   @override
-  String get roundSkipVoting => 'نكتفي بالأصوات دي';
+  String get roundSkipVoting => 'نكمّل بالأصوات دي';
 
   @override
   String roundResultTitle(int number) {
@@ -2342,7 +2347,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get roundNext => 'الجولة التالية';
+  String get roundNext => 'الجولة الجاية';
 
   @override
   String get roundYourWord => 'كلمتك (دوس عشان تخبّيها)';
@@ -2426,7 +2431,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileFriendCode => 'كود الأصحاب';
 
   @override
-  String get profileGames => 'لعبة';
+  String get profileGames => 'جيم';
 
   @override
   String get profileWins => 'فوز';
@@ -2444,7 +2449,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cupsHookTitle => 'مين هيخطف الكاس؟';
 
   @override
-  String get cupsHookBody => 'العبوا أسبوعين، وأحسن 5 لعبات ليك بتتحسب.';
+  String get cupsHookBody => 'العبوا أسبوعين، وأحسن 5 جيمات ليك بتتحسب.';
 
   @override
   String get cupYourPlace => 'ترتيبك';
@@ -2615,7 +2620,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'جرّبت أكواد غلط كتير. استنى شوية وجرّب تاني.';
 
   @override
-  String get endGameShowScores => 'اقفل اللعبة وورّينا النتيجة';
+  String get endGameShowScores => 'ننهي الجيم ونشوف النتيجة';
 
   @override
   String get phaseStepWord => 'الكلمة';
@@ -2635,7 +2640,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get voteTapSuspect => 'دوس على اللي شاكك فيه';
+  String get voteTapSuspect => 'مين عليه الشك؟';
 
   @override
   String get voteConfirmOrChange => 'أكّد، أو دوس على حد تاني';
@@ -2709,10 +2714,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rulesDeclineBodyAccount =>
-      'القواعد بتحمي كل اللي في الأوضة، وحسابك زي ما هو.';
+      'القواعد بتحمي كل اللي في الغرفة، وحسابك زي ما هو.';
 
   @override
-  String get rulesDeclineBodyGuest => 'القواعد بتحمي كل اللي في الأوضة.';
+  String get rulesDeclineBodyGuest => 'القواعد بتحمي كل اللي في الغرفة.';
 
   @override
   String get rulesBackToRules => 'ارجع للقواعد';
@@ -2771,7 +2776,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rulesAgeBody => 'اللعبة لسن 13 سنة أو أكبر.';
 
   @override
-  String get framesTitle => 'إطار صورتك';
+  String get framesTitle => 'إطار الأفاتار';
 
   @override
   String get framesEarnSection => 'اكسبه باللعب';
@@ -2780,10 +2785,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get framesOnlineOnly => 'الأونلاين بس';
 
   @override
-  String get framesPackSection => 'باقة التيجان';
+  String get framesPackSection => 'التيجان';
 
   @override
-  String get framesFlameSection => 'صورة الشعلة';
+  String get framesFlameSection => 'أفاتار النار';
 
   @override
   String get framesSoon => 'قريب';
@@ -2873,14 +2878,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String framesFlameLockedHint(String days) {
-    return 'تحديين كل أسبوع، وتفتح $days';
+    return 'تحديين كل أسبوع، ويفتح $days';
   }
 
   @override
-  String get framesFlameInUse => 'مستخدمة';
+  String get framesFlameInUse => 'مستخدم';
 
   @override
-  String get framesFlameUse => 'استخدمها';
+  String get framesFlameUse => 'استخدمه';
 
   @override
   String get framesFlameStop => 'إيقاف';
@@ -2905,11 +2910,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'خلصت تحديين كل أسبوع لمدة 4 أسابيع ورا بعض، والإطار بقى بتاعك على طول.';
 
   @override
-  String get framesFlameEarnedTitle => 'فتحت صورة الشعلة';
+  String get framesFlameEarnedTitle => 'فتحت أفاتار النار';
 
   @override
   String framesFlameEarned(String days) {
-    return 'هتفضل معاك $days، وتقدر تستخدمها وقت ما تحب.';
+    return 'هيفضل معاك $days، وتقدر تستخدمه وقت ما تحب.';
   }
 
   @override

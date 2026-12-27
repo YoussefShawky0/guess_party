@@ -505,7 +505,7 @@ void main() {
     testWidgets('the row says "Your frame" in Arabic', (tester) async {
       await _pump(tester, locale: const Locale('ar'));
       expect(find.text(_ar.framesTitle), findsOneWidget);
-      expect(_ar.framesTitle, 'إطار صورتك');
+      expect(_ar.framesTitle, 'إطار الأفاتار');
     });
 
     testWidgets('the picture wears the frame of the account', (tester) async {
