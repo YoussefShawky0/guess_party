@@ -20,8 +20,13 @@ Player? resolveCurrentRoomPlayer(GameStateEntity gameState) {
   return null;
 }
 
-/// Online host only: true when the last vote just arrived and the round is not
-/// already being finalized (manual button / timer race guard).
+bool hasBecomeOnlineHost(GameLoaded previous, GameLoaded current) =>
+    current.gameState.gameMode == GameConstants.gameModeOnline &&
+    (resolveCurrentRoomPlayer(current.gameState)?.isHost ?? false) &&
+    !(resolveCurrentRoomPlayer(previous.gameState)?.isHost ?? false);
+
+/// Online host only: true when voting completes or a new host inherits
+/// completed voting, provided the round is not already being finalized.
 bool shouldAutoFinalizeVoting({
   required GameLoaded previous,
   required GameLoaded current,
@@ -51,15 +56,11 @@ bool shouldAutoFinalizeVoting({
     return false;
   }
 
-  final previousComplete = prevRound.allRequiredVotesSubmitted;
-  final currentComplete = currRound.allRequiredVotesSubmitted;
-  final onlinePlayerCount = current.gameState.players
+  if (!currRound.allRequiredVotesSubmitted) return false;
+  if (hasBecomeOnlineHost(previous, current)) return true;
+
+  final onlinePlayerCount = currGameState.players
       .where((p) => p.isOnline)
       .length;
-
-  // Safety: need at least 2 online players for meaningful voting
-  if (onlinePlayerCount < 2) return false;
-
-  // All conditions met once the votes just completed
-  return !previousComplete && currentComplete;
+  return onlinePlayerCount >= 2 && !prevRound.allRequiredVotesSubmitted;
 }

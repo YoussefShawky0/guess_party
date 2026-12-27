@@ -7,16 +7,30 @@ import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+/// Keeps the player alive while the waiting room is open and owns the one way
+/// out of it: the system back button and the header both call `leave`.
 class RoomLifecycleManager extends StatefulWidget {
   final String roomId;
-  final Widget child;
-  final Function(String playerId, bool isHost) onPlayerIdentified;
+
+  /// Null until the player shows up in the roster.
+  final String? playerId;
+  final bool isHost;
+
+  /// Shared-Device rooms send no heartbeat.
+  final bool isOnlineMode;
+  final Widget Function(BuildContext context, VoidCallback leave) builder;
+
+  /// Called once, as soon as the player chooses to leave.
+  final VoidCallback onLeaving;
 
   const RoomLifecycleManager({
     super.key,
     required this.roomId,
-    required this.child,
-    required this.onPlayerIdentified,
+    required this.playerId,
+    required this.isHost,
+    required this.isOnlineMode,
+    required this.builder,
+    required this.onLeaving,
   });
 
   @override
@@ -26,55 +40,28 @@ class RoomLifecycleManager extends StatefulWidget {
 class _RoomLifecycleManagerState extends State<RoomLifecycleManager>
     with WidgetsBindingObserver {
   static const _heartbeatInterval = Duration(seconds: 25);
+  static const _inFlightWait = Duration(seconds: 2);
 
-  String? _currentPlayerId;
-  bool? _isHost;
-  RoomCubit? _roomCubit;
+  final _inFlight = <Future<void>>{};
   Timer? _heartbeatTimer;
-
-  Future<void> _setOnlineStatus(bool isOnline) async {
-    if (_currentPlayerId == null || _roomCubit == null) return;
-
-    try {
-      await _roomCubit!.setPlayerStatus(
-        playerId: _currentPlayerId!,
-        isOnline: isOnline,
-      );
-    } catch (_) {
-      // Best-effort heartbeat/update; failures are handled by periodic retries.
-    }
-  }
-
-  void _startHeartbeat() {
-    if (_currentPlayerId == null || _roomCubit == null) return;
-
-    _heartbeatTimer?.cancel();
-    _heartbeatTimer = Timer.periodic(_heartbeatInterval, (_) {
-      _setOnlineStatus(true);
-      unawaited(
-        _roomCubit!.cleanUpStalePlayers(
-          roomId: widget.roomId,
-          staleSeconds: 90,
-        ),
-      );
-    });
-  }
-
-  void _stopHeartbeat() {
-    _heartbeatTimer?.cancel();
-    _heartbeatTimer = null;
-  }
+  bool _inBackground = false;
+  bool _leaving = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _inBackground = _isBackground(WidgetsBinding.instance.lifecycleState);
+    _restartHeartbeat();
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _roomCubit ??= context.read<RoomCubit>();
+  void didUpdateWidget(RoomLifecycleManager oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.playerId != oldWidget.playerId ||
+        widget.isOnlineMode != oldWidget.isOnlineMode) {
+      _restartHeartbeat();
+    }
   }
 
   @override
@@ -84,116 +71,119 @@ class _RoomLifecycleManagerState extends State<RoomLifecycleManager>
     super.dispose();
   }
 
+  // `inactive` is only a pause between screens (a dialog, the app switcher),
+  // so it is neither background nor foreground news.
+  static bool _isBackground(AppLifecycleState? state) =>
+      state == AppLifecycleState.hidden ||
+      state == AppLifecycleState.paused ||
+      state == AppLifecycleState.detached;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (_currentPlayerId == null || _roomCubit == null) return;
-
     Sentry.addBreadcrumb(
       Breadcrumb(
         category: 'lifecycle',
         message: 'app lifecycle: $state',
         level: SentryLevel.info,
-        data: {'roomId': widget.roomId, 'playerId': _currentPlayerId},
+        data: {'roomId': widget.roomId},
       ),
     );
+    if (state == AppLifecycleState.inactive) return;
+    // Going to the background must never report offline: a host leaves the
+    // app to share the room code and would lose the host role.
+    _inBackground = _isBackground(state);
+    _restartHeartbeat();
+  }
 
-    switch (state) {
-      case AppLifecycleState.resumed:
-        _setOnlineStatus(true);
-        _startHeartbeat();
-        unawaited(
-          _roomCubit!.cleanUpStalePlayers(
-            roomId: widget.roomId,
-            staleSeconds: 90,
-          ),
+  /// Stops the timer, then starts it again with one write when a heartbeat is
+  /// due. Never leaves more than one timer behind.
+  void _restartHeartbeat() {
+    _stopHeartbeat();
+    if (_leaving ||
+        _inBackground ||
+        !widget.isOnlineMode ||
+        widget.playerId == null) {
+      return;
+    }
+    _sendHeartbeat();
+    _heartbeatTimer = Timer.periodic(
+      _heartbeatInterval,
+      (_) => _sendHeartbeat(),
+    );
+  }
+
+  void _stopHeartbeat() {
+    _heartbeatTimer?.cancel();
+    _heartbeatTimer = null;
+  }
+
+  void _sendHeartbeat() {
+    final playerId = widget.playerId;
+    if (playerId == null || _leaving) return;
+    final write = _write(context.read<RoomCubit>(), playerId);
+    _inFlight.add(write);
+    write.whenComplete(() => _inFlight.remove(write));
+  }
+
+  Future<void> _write(RoomCubit cubit, String playerId) async {
+    try {
+      await cubit.setPlayerStatus(playerId: playerId, isOnline: true);
+    } catch (_) {
+      // Best effort: the next tick tries again.
+    }
+  }
+
+  void _leave() {
+    if (_leaving) return;
+    _leaving = true;
+    widget.onLeaving();
+    _finishLeaving();
+  }
+
+  Future<void> _finishLeaving() async {
+    _stopHeartbeat();
+    final cubit = context.read<RoomCubit>();
+    final playerId = widget.playerId;
+    final roomId = widget.roomId;
+    final isHost = widget.isHost;
+    try {
+      if (playerId != null) {
+        // A heartbeat that lands after the leave would bring the player back.
+        final pending = Future.wait(_inFlight.toList());
+        Future<void> leaveRoom() => cubit.leaveRoomSession(
+          playerId: playerId,
+          roomId: roomId,
+          isHost: isHost,
         );
-        break;
-      case AppLifecycleState.paused:
-      case AppLifecycleState.inactive:
-      case AppLifecycleState.detached:
-      case AppLifecycleState.hidden:
-        _stopHeartbeat();
-        _setOnlineStatus(false);
-        break;
+        var stillPending = false;
+        await pending.timeout(
+          _inFlightWait,
+          onTimeout: () {
+            stillPending = true;
+            return const [];
+          },
+        );
+        if (stillPending) {
+          // Too slow to wait for: leave again once it has landed.
+          unawaited(pending.then((_) => leaveRoom()).catchError((_) {}));
+        }
+        await leaveRoom();
+      }
+    } catch (_) {
+      // The player still goes home; the server closes the seat when it
+      // stops hearing from them.
     }
-  }
-
-  void updatePlayerInfo(String playerId, bool isHost) {
-    if (_currentPlayerId == null || _currentPlayerId != playerId) {
-      setState(() {
-        _currentPlayerId = playerId;
-        _isHost = isHost;
-      });
-      widget.onPlayerIdentified(playerId, isHost);
-      _setOnlineStatus(true);
-      _startHeartbeat();
-      unawaited(
-        _roomCubit!.cleanUpStalePlayers(
-          roomId: widget.roomId,
-          staleSeconds: 90,
-        ),
-      );
-    }
-  }
-
-  Future<void> handleBackNavigation() async {
-    Sentry.addBreadcrumb(
-      Breadcrumb(
-        category: 'navigation',
-        message: 'back navigation from room lifecycle manager',
-        level: SentryLevel.info,
-        data: {'roomId': widget.roomId, 'playerId': _currentPlayerId},
-      ),
-    );
-
-    if (_currentPlayerId != null && _isHost != null && _roomCubit != null) {
-      await _roomCubit!.leaveRoomSession(
-        playerId: _currentPlayerId!,
-        roomId: widget.roomId,
-        isHost: _isHost!,
-      );
-    }
-
-    if (mounted && context.mounted) {
-      context.go(AppRoutes.home);
-    }
+    if (mounted) context.go(AppRoutes.home);
   }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
-        await handleBackNavigation();
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _leave();
       },
-      child: _RoomLifecycleInherited(
-        playerId: _currentPlayerId,
-        isHost: _isHost,
-        roomCubit: _roomCubit,
-        onUpdatePlayerInfo: updatePlayerInfo,
-        child: widget.child,
-      ),
+      child: widget.builder(context, _leave),
     );
-  }
-}
-
-class _RoomLifecycleInherited extends InheritedWidget {
-  final String? playerId;
-  final bool? isHost;
-  final RoomCubit? roomCubit;
-  final Function(String, bool) onUpdatePlayerInfo;
-
-  const _RoomLifecycleInherited({
-    required this.playerId,
-    required this.isHost,
-    required this.roomCubit,
-    required this.onUpdatePlayerInfo,
-    required super.child,
-  });
-
-  @override
-  bool updateShouldNotify(_RoomLifecycleInherited old) {
-    return playerId != old.playerId || isHost != old.isHost;
   }
 }

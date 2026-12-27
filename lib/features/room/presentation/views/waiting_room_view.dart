@@ -50,7 +50,9 @@ class WaitingRoomView extends StatefulWidget {
 
 class _WaitingRoomViewState extends State<WaitingRoomView> {
   String? _currentPlayerId;
-  bool? _isHost;
+  bool _isHost = false;
+  bool _isOnlineMode = false;
+  bool _isLeaving = false;
   bool _hasNavigatedToCountdown = false;
   bool _hasHandledFinishedRoom = false;
   InviteFriendsCubit? _inviteFriendsCubit;
@@ -60,7 +62,10 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncCup(context.read<RoomCubit>().state);
+      if (!mounted) return;
+      final state = context.read<RoomCubit>().state;
+      _syncIdentity(state);
+      _syncCup(state);
     });
   }
 
@@ -113,10 +118,22 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
     );
   }
 
-  void _updatePlayerInfo(String playerId, bool isHost) {
+  /// The roster holds online players only, so the player can be missing for a
+  /// moment: the id (and host flag) then stay as last known.
+  void _syncIdentity(RoomState state) {
+    if (state is! RoomDetailsLoaded) return;
+    final me = _playerOf(state.players ?? const <Player>[]);
+    final online = state.room.gameMode == GameConstants.gameModeOnline;
+    final changed =
+        online != _isOnlineMode ||
+        (me != null && (me.id != _currentPlayerId || me.isHost != _isHost));
+    if (!changed) return;
     setState(() {
-      _currentPlayerId = playerId;
-      _isHost = isHost;
+      _isOnlineMode = online;
+      if (me != null) {
+        _currentPlayerId = me.id;
+        _isHost = me.isHost;
+      }
     });
   }
 
@@ -152,12 +169,18 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
   Widget build(BuildContext context) {
     return RoomLifecycleManager(
       roomId: widget.roomId,
-      onPlayerIdentified: _updatePlayerInfo,
-      child: _buildScaffold(),
+      playerId: _currentPlayerId,
+      isHost: _isHost,
+      isOnlineMode: _isOnlineMode,
+      onLeaving: () => _isLeaving = true,
+      builder: (context, leave) => _buildScaffold(leave),
     );
   }
 
   void _onState(BuildContext context, RoomState state) {
+    // The game may start while the leave is on its way.
+    if (_isLeaving) return;
+    _syncIdentity(state);
     _syncCup(state);
     if (state is RoomError) {
       ErrorSnackBar.show(
@@ -170,22 +193,17 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
     }
     if (state is RoomDetailsLoaded &&
         state.room.status == 'finished' &&
-        _isHost != true) {
+        !_isHost) {
       _handleRoomFinishedOnce(context);
     }
   }
 
-  Widget _buildScaffold() {
+  Widget _buildScaffold(VoidCallback leave) {
     // The blue stage starts behind the status bar, so the header carries the
     // inset instead of a SafeArea.
     final header = Padding(
       padding: EdgeInsets.only(top: MediaQuery.viewPaddingOf(context).top),
-      child: WaitingRoomAppBar(
-        currentPlayerId: _currentPlayerId ?? '',
-        roomId: widget.roomId,
-        isHost: _isHost ?? false,
-        roomCubit: context.read<RoomCubit>(),
-      ),
+      child: WaitingRoomAppBar(onBack: leave),
     );
     return Scaffold(
       backgroundColor: AppColors.of(context).background,
@@ -213,11 +231,6 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
           ? sharedDeviceSeats(seats, widget.currentUserIdResolver())
           : seats;
       if (player != null) {
-        if (_currentPlayerId == null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _updatePlayerInfo(player.id, player.isHost);
-          });
-        }
         final online = state.room.gameMode == GameConstants.gameModeOnline;
         return WaitingRoomBody(
           header: header,

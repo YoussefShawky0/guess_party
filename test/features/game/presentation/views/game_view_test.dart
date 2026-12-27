@@ -1,13 +1,19 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
+import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/core/utils/typedef.dart';
+import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/round/round_countdown.dart';
 import 'package:guess_party/features/game/presentation/views/game_view.dart';
+import 'package:guess_party/features/game/presentation/views/widgets/game_lifecycle_manager.dart';
 import 'package:guess_party/features/chat/presentation/widgets/talk_word_card.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 
+import '../../../../helpers/game_test_fixtures.dart';
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../../helpers/online_round_helpers.dart';
 
@@ -16,6 +22,57 @@ class _NoRooms implements RoomRepository {
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
 }
+
+class _Session extends Fake implements AuthSessionService {
+  @override
+  String get currentUserId => 'u0';
+}
+
+class _PresenceCubit extends FakeGameCubit {
+  _PresenceCubit(super.initial);
+
+  final presenceCalls = <bool>[];
+
+  @override
+  Future<bool> setCurrentPlayerPresence({
+    required String roomId,
+    required String userId,
+    required bool isOnline,
+  }) async {
+    presenceCalls.add(isOnline);
+    return true;
+  }
+
+  @override
+  Future<void> refreshGameStateOnResume({
+    required String roomId,
+    int maxRetries = 3,
+  }) async {}
+}
+
+class _PresenceRooms extends _NoRooms {
+  final staleThresholds = <int>[];
+
+  @override
+  ResultFuture<void> markStalePlayersOffline({
+    required String roomId,
+    required int staleSeconds,
+  }) async {
+    staleThresholds.add(staleSeconds);
+    return const Right(null);
+  }
+}
+
+Widget _presenceScreen(_PresenceCubit cubit, _PresenceRooms rooms) =>
+    onlineRoundApp(
+      cubit: cubit,
+      child: GameLifecycleManager(
+        roomId: 'room-1',
+        session: _Session(),
+        roomRepository: rooms,
+        child: const SizedBox.shrink(),
+      ),
+    );
 
 Widget _screen(FakeGameCubit cubit) => onlineRoundApp(
   cubit: cubit,
@@ -104,6 +161,150 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Cat'), findsOneWidget);
     });
+  });
+
+  group('online game presence', () {
+    void changeLifecycle(WidgetTester tester, AppLifecycleState state) =>
+        tester.binding.handleAppLifecycleStateChanged(state);
+
+    setUp(() {
+      final binding = TestWidgetsFlutterBinding.instance;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      addTearDown(() {
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      });
+    });
+
+    testWidgets('inactive keeps ticking and background stops presence', (
+      tester,
+    ) async {
+      final cubit = _PresenceCubit(onlineLoaded(round: onlineRound()));
+      final rooms = _PresenceRooms();
+      await tester.pumpWidget(_presenceScreen(cubit, rooms));
+      expect(cubit.presenceCalls, [true]);
+      expect(rooms.staleThresholds, isEmpty);
+
+      changeLifecycle(tester, AppLifecycleState.inactive);
+      await tester.pump();
+      expect(cubit.presenceCalls, [true]);
+      await tester.pump(const Duration(seconds: 25));
+      expect(cubit.presenceCalls, [true, true]);
+      expect(rooms.staleThresholds, [90]);
+
+      changeLifecycle(tester, AppLifecycleState.hidden);
+      changeLifecycle(tester, AppLifecycleState.paused);
+      changeLifecycle(tester, AppLifecycleState.detached);
+      await tester.pump(const Duration(seconds: 50));
+      expect(cubit.presenceCalls, [true, true]);
+      expect(rooms.staleThresholds, [90]);
+    });
+
+    testWidgets('game loaded in the background starts presence on resume', (
+      tester,
+    ) async {
+      final cubit = _PresenceCubit(GameLoading());
+      final rooms = _PresenceRooms();
+      await tester.pumpWidget(_presenceScreen(cubit, rooms));
+      changeLifecycle(tester, AppLifecycleState.hidden);
+      cubit.push(onlineLoaded(round: onlineRound()));
+      await tester.pump(const Duration(seconds: 50));
+      expect(cubit.presenceCalls, isEmpty);
+      expect(rooms.staleThresholds, isEmpty);
+
+      changeLifecycle(tester, AppLifecycleState.resumed);
+      await tester.pump();
+      expect(cubit.presenceCalls, [true]);
+      expect(rooms.staleThresholds, [90]);
+    });
+
+    for (final roundNumber in [2, 3]) {
+      testWidgets('background presence during results of round $roundNumber', (
+        tester,
+      ) async {
+        final cubit = _PresenceCubit(
+          onlineLoaded(
+            round: onlineRound(
+              phase: GamePhase.results,
+              roundNumber: roundNumber,
+            ),
+          ),
+        );
+        final rooms = _PresenceRooms();
+        await tester.pumpWidget(_presenceScreen(cubit, rooms));
+        changeLifecycle(tester, AppLifecycleState.inactive);
+        await tester.pump();
+        expect(cubit.presenceCalls, [true]);
+
+        changeLifecycle(tester, AppLifecycleState.hidden);
+        changeLifecycle(tester, AppLifecycleState.paused);
+        changeLifecycle(tester, AppLifecycleState.detached);
+        await tester.pump(const Duration(seconds: 50));
+        expect(cubit.presenceCalls, [true, if (roundNumber == 3) false]);
+        expect(rooms.staleThresholds, isEmpty);
+      });
+    }
+  });
+
+  group('host promotion', () {
+    for (final (phase, expired, votesComplete, expectedReason) in [
+      (GamePhase.hints, true, false, null),
+      (GamePhase.voting, true, false, 'timer'),
+      (GamePhase.voting, false, true, 'all_votes'),
+      (GamePhase.voting, true, true, 'all_votes'),
+      (GamePhase.hints, false, false, null),
+      (GamePhase.voting, false, false, null),
+      (GamePhase.results, true, true, null),
+    ]) {
+      testWidgets(
+        '${phase.name} with expired=$expired and complete votes=$votesComplete',
+        (tester) async {
+          final round = onlineRound(
+            phase: phase,
+            submitted: votesComplete ? 4 : 0,
+          ).copyWith(phaseEndTime: expired ? phase2Clock.now : null);
+          final guest = onlineLoaded(round: round, me: 'p2');
+          final cubit = FakeGameCubit(guest);
+          await tester.pumpWidget(_screen(cubit));
+          await tester.pump(const Duration(milliseconds: 100));
+          expect(cubit.progressCalls, isEmpty);
+          expect(cubit.finalizeCalls, isEmpty);
+
+          final promoted = guest.gameState.copyWith(
+            players: [
+              for (final player in guest.gameState.players)
+                Player(
+                  id: player.id,
+                  roomId: player.roomId,
+                  userId: player.userId,
+                  username: player.username,
+                  score: player.score,
+                  isHost: player.id == 'p2',
+                ),
+            ],
+          );
+          final expectedProgress = [
+            if (phase == GamePhase.hints && expired) 'round-1',
+          ];
+          final expectedFinalize = [
+            if (expectedReason != null) 'round-1:$expectedReason',
+          ];
+          cubit.push(GameLoaded(promoted));
+          await tester.pump();
+          expect(cubit.progressCalls, expectedProgress);
+          expect(cubit.finalizeCalls, expectedFinalize);
+
+          cubit.push(GameLoaded(promoted, nonFatalMessageId: 1));
+          await tester.pump();
+          if (expired && phase != GamePhase.results) {
+            _timeUp(tester)();
+            await tester.pump();
+          }
+
+          expect(cubit.progressCalls, expectedProgress);
+          expect(cubit.finalizeCalls, expectedFinalize);
+        },
+      );
+    }
   });
 
   testWidgets('the timer cannot advance hints once the game is in voting', (

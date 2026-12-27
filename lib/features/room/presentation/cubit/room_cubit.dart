@@ -275,24 +275,6 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     );
   }
 
-  Future<void> cleanUpStalePlayers({
-    required String roomId,
-    required int staleSeconds,
-  }) async {
-    // Only clean up stale players in Online Mode; skip for Local Mode
-    if (state is RoomWithPlayerCreated) {
-      final room = (state as RoomWithPlayerCreated).room;
-      if (room.gameMode == GameConstants.gameModeLocal) return;
-    } else if (state is RoomDetailsLoaded) {
-      final room = (state as RoomDetailsLoaded).room;
-      if (room.gameMode == GameConstants.gameModeLocal) return;
-    }
-    await _repository.markStalePlayersOffline(
-      roomId: roomId,
-      staleSeconds: staleSeconds,
-    );
-  }
-
   Future<void> leaveRoomSession({
     required String playerId,
     required String roomId,

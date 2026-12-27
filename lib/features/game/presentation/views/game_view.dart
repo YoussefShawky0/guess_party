@@ -98,10 +98,13 @@ class _GameViewContentState extends State<GameViewContent>
   /// The app lost focus since the word was last opened. Kept here because
   /// this screen also exists while the game loads, before the word card.
   bool _coverWord = false;
+  late GameState _previousState;
+  (String, GamePhase, DateTime)? _handledTimeout;
 
   @override
   void initState() {
     super.initState();
+    _previousState = context.read<GameCubit>().state;
     WidgetsBinding.instance.addObserver(this);
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     _coverWord = lifecycle != null && lifecycle != AppLifecycleState.resumed;
@@ -204,7 +207,6 @@ class _GameViewContentState extends State<GameViewContent>
           child: Scaffold(
             backgroundColor: AppColors.of(context).background,
             body: BlocConsumer<GameCubit, GameState>(
-              listenWhen: _shouldListen,
               listener: _onStateChanged,
               builder: _buildForState,
             ),
@@ -214,7 +216,7 @@ class _GameViewContentState extends State<GameViewContent>
     );
   }
 
-  bool _shouldListen(GameState previous, GameState current) {
+  bool _shouldShowFeedback(GameState previous, GameState current) {
     if (previous is GameLoaded && current is GameLoaded) {
       final hasNewInlineMessage =
           current.nonFatalError != null &&
@@ -228,34 +230,31 @@ class _GameViewContentState extends State<GameViewContent>
         return false;
       }
 
-      final reconnectEnded = previous.isReconnecting && !current.isReconnecting;
-      if (reconnectEnded) return true;
-
-      // Check for auto-finalize voting condition
-      return _shouldAutoFinalizeVoting(previous, current);
+      return previous.isReconnecting && !current.isReconnecting;
     }
     return current is GameError ||
         (current is GameLoaded && current.nonFatalError != null);
   }
 
   void _onStateChanged(BuildContext context, GameState state) {
-    // Auto-finalize voting: trigger score calculation and phase advance
-    if (state is GameLoaded &&
-        state.gameState.currentRound.phase == GamePhase.voting &&
-        state.gameState.currentRound.allRequiredVotesSubmitted &&
-        _isCurrentRoomHost(state.gameState) &&
-        _isFinalizingVotingRoundId == null) {
+    final previous = _previousState;
+    _previousState = state;
+    if (previous is GameLoaded && state is GameLoaded) {
       final round = state.gameState.currentRound;
-      _isFinalizingVotingRoundId = round.id;
-      context
-          .read<GameCubit>()
-          .finalizeVoting(round.id, 'all_votes')
-          .whenComplete(() {
-            if (mounted) _isFinalizingVotingRoundId = null;
-          });
+      final inheritedTimeout =
+          hasBecomeOnlineHost(previous, state) &&
+          !round.phaseEndTime.isAfter(context.read<GameCubit>().serverNow);
+      if (_shouldAutoFinalizeVoting(previous, state)) {
+        if (inheritedTimeout) {
+          _handledTimeout = (round.id, round.phase, round.phaseEndTime);
+        }
+        _finalizeVotingAndProgress(context, round.id);
+      } else if (inheritedTimeout) {
+        _handlePhaseTimeUp(context, state);
+      }
     }
 
-    // Show error messages with better styling
+    if (!_shouldShowFeedback(previous, state)) return;
     if (state is GameError) {
       if (!context.mounted) return;
       showGameErrorSnackBar(context, state.code);
@@ -372,32 +371,27 @@ class _GameViewContentState extends State<GameViewContent>
   }
 
   void _handlePhaseTimeUp(BuildContext context, GameLoaded state) {
+    final latest = context.read<GameCubit>().state;
+    if (latest is! GameLoaded ||
+        !_isCurrentRoomHost(state.gameState) ||
+        !_isCurrentRoomHost(latest.gameState)) {
+      return;
+    }
     final round = state.gameState.currentRound;
-    final isHost = _isCurrentRoomHost(state.gameState);
-
-    // Only host can advance phase
-    if (!isHost) {
+    final currentRound = latest.gameState.currentRound;
+    final timeout = (round.id, round.phase, round.phaseEndTime);
+    if (timeout == _handledTimeout ||
+        timeout !=
+            (currentRound.id, currentRound.phase, currentRound.phaseEndTime)) {
       return;
     }
 
-    final phase = round.phase;
-
-    if (phase == GamePhase.hints) {
+    if (round.phase == GamePhase.hints) {
+      _handledTimeout = timeout;
       _advanceToVoting(context, round.id);
-    } else if (phase == GamePhase.voting) {
-      // Guard: do not fire timer if voting is already being finalized
-      // (by auto-transition or manual button)
-      if (_isFinalizingVotingRoundId == round.id) {
-        return;
-      }
-
-      _isFinalizingVotingRoundId = round.id;
-      context.read<GameCubit>().finalizeVoting(round.id, 'timer').whenComplete(
-        () {
-          if (mounted) _isFinalizingVotingRoundId = null;
-        },
-      );
+    } else if (round.phase == GamePhase.voting) {
+      _handledTimeout = timeout;
+      _finalizeVotingAndProgress(context, round.id, reason: 'timer');
     }
-    // Results phase is button-driven only — no auto-advance
   }
 }

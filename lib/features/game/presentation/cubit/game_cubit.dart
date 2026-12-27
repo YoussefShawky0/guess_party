@@ -291,16 +291,17 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   }
 
   @override
-  Future<void> setCurrentPlayerPresence({
+  Future<bool> setCurrentPlayerPresence({
     required String roomId,
     required String userId,
     required bool isOnline,
   }) async {
-    await gameRepository.updateCurrentPlayerPresence(
+    final result = await gameRepository.updateCurrentPlayerPresence(
       roomId: roomId,
       userId: userId,
       isOnline: isOnline,
     );
+    return result.isRight();
   }
 
   // Submit a hint for the current round

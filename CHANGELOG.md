@@ -1,0 +1,76 @@
+# Changelog
+
+What players and testers notice, newest first. Numbers in brackets are pull
+requests. The app has not been published on a store yet; builds go to testers
+as APK files.
+
+Add new work under "Unreleased" in the same pull request. When a build goes to
+testers, move the lines under the version in `pubspec.yaml` and the date.
+
+## Unreleased
+
+## 1.1.1 (build of 28 December 2026)
+
+- Switching to another app, or pulling the notification shade, no longer marks
+  a player offline at once, moves the host role or ends the group's game. A
+  player counts as gone after about 90 seconds away.
+- The waiting room now keeps its players alive. Before, a wait of more than
+  90 seconds could mark players offline when the game started.
+- The phone's back button leaves a waiting room properly.
+- A new host continues the round when its time ran out before the handover.
+- Choose the app's icon from the profile (Android): Classic and Sunset are
+  free, the five icons of the Mystery Collection are shown as coming soon (69).
+
+## 1.1.0 (build of 27 December 2026, evening)
+
+### Season
+- Seasons: coins for daily opens and online games, a 30-step month road, a
+  season shop with three avatars and a victory dance, and an album (64, 65, 66).
+- Pyramid victory dance and a gold name colour (67).
+- The first season, Pharaohs, starts by itself on 1 January 2027, Cairo time (68).
+
+### Rewards
+- Avatar frames earned by playing, the two-week flame avatar and kept badges
+  (47, 52, 56, 58).
+
+### Safety and privacy
+- Player rules before the first game, a text filter, and mute, report and block
+  from the room, the chat and the results (50, 53, 54, 55).
+- Usage reports only with consent, and ads suitable for teenagers (51).
+- Wrong room codes are limited and repeated sends are ignored (41).
+
+### Looks
+- One crew of characters everywhere, including the app icon and the opening
+  picture (19).
+- Home is one room with a lamp you can switch, and the app opens in the dark
+  (33, 39, 43).
+- New Create Room, Settings, hint, voting, result, final leaderboard and
+  secure-account screens (14, 16, 17, 18, 20, 21, 22, 23, 24, 40, 45).
+- Talking round the table on a shared device (26).
+- Girl avatars wear a hijab, each with her own detail (38).
+- More natural Arabic, a new "Surprise us" picture, and a light theme that reads
+  well everywhere (62, 63).
+
+### Online game
+- Ask one player a question in the chat (25, 27).
+- The word never reaches the imposter's device (25).
+- Late answers, reconnecting and leaving at a bad moment no longer upset a round
+  (28, 29, 31, 35, 36, 48).
+- A game stopped in the middle of voting gives the imposter 20 points (41).
+
+## Builds of 23 and 24 December 2026
+
+- Friends, invites and avatars (8), shared history (9), weekly challenges (10)
+  and a private group cup (11).
+- Store screens with test purchases: remove ads, avatar packs, Party Pass (12).
+- Try a locked avatar for 24 hours by watching one ad (13).
+- Finish securing an account that has no password yet (15).
+
+## 1.0.0 and earlier (December 2025 to November 2026)
+
+- Online and Shared-Device games: create or join a room, roles, hints, voting,
+  results and rounds (1).
+- Server rules for roles, votes and chat, and recovery when the host leaves (2).
+- Six everyday categories, and words in Arabic and English (4).
+- Play again with the same group (5), statistics and badges (6, 7).
+- One ad after a finished game (3).

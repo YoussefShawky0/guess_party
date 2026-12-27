@@ -44,7 +44,7 @@ class NewHostNotice extends PresenceNotice {
 }
 
 typedef PresenceUpdate =
-    Future<void> Function({
+    Future<bool> Function({
       required String roomId,
       required String userId,
       required bool isOnline,
@@ -64,7 +64,7 @@ Timer _defaultTimerFactory(Duration interval, void Function() onTick) =>
 ///
 /// Nothing runs unless the coordinator is [start]ed AND the game mode is
 /// online (shared-device mode never runs online presence). Every online player
-/// runs stale cleanup on every heartbeat/start/resume (no host-only gating):
+/// can run stale cleanup after a successful heartbeat or resume write:
 /// the server lets any online room member run it, so the room still heals when
 /// the host's app is killed.
 class PresenceCoordinator {
@@ -87,6 +87,7 @@ class PresenceCoordinator {
   bool _isOnlineMode = false;
   bool _running = false;
   bool _disposed = false;
+  bool _backgrounded = false;
 
   Map<String, Player> _previousOnline = {};
   String? _previousHostId;
@@ -129,16 +130,21 @@ class PresenceCoordinator {
   }
 
   void onResumed() {
-    if (!_running) return;
-    _sendPresence(true);
-    _startHeartbeat();
-    _cleanup();
+    if (_disposed) return;
+    _backgrounded = false;
+    if (_running) {
+      unawaited(_sendOnlineAndCleanUp());
+    } else {
+      _syncRunning(cleanUp: true);
+    }
   }
 
-  void onBackgrounded() {
-    if (!_running) return;
-    _stopHeartbeat();
-    _sendPresence(false);
+  void onBackgrounded({bool sendOffline = false}) {
+    if (_disposed || _backgrounded) return;
+    final wasRunning = _running;
+    _backgrounded = true;
+    _syncRunning();
+    if (wasRunning && sendOffline) unawaited(_writePresence(false));
   }
 
   /// Feeds the latest player list. With [notify] false the list only becomes
@@ -201,14 +207,19 @@ class PresenceCoordinator {
     unawaited(_notices.close());
   }
 
-  void _syncRunning() {
-    final shouldRun = _started && _isOnlineMode && !_disposed;
+  void _syncRunning({bool cleanUp = false}) {
+    final shouldRun = _started && _isOnlineMode && !_backgrounded;
     if (shouldRun == _running) return;
     _running = shouldRun;
     if (shouldRun) {
-      _sendPresence(true);
-      _startHeartbeat();
-      _cleanup();
+      _heartbeatTimer = _timerFactory(heartbeatInterval, () {
+        if (_running) unawaited(_sendOnlineAndCleanUp());
+      });
+      if (cleanUp) {
+        unawaited(_sendOnlineAndCleanUp());
+      } else {
+        unawaited(_writePresence(true));
+      }
     } else {
       _stopHeartbeat();
     }
@@ -218,42 +229,33 @@ class PresenceCoordinator {
     if (!_notices.isClosed && _notices.hasListener) _notices.add(notice);
   }
 
-  void _startHeartbeat() {
-    _heartbeatTimer?.cancel();
-    _heartbeatTimer = _timerFactory(heartbeatInterval, () {
-      if (!_running) return;
-      _sendPresence(true);
-      _cleanup();
-    });
-  }
-
   void _stopHeartbeat() {
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
   }
 
-  void _sendPresence(bool isOnline) {
+  Future<bool> _writePresence(bool isOnline) async {
     final userId = currentUserId();
-    if (userId == null) return;
-    unawaited(
-      _guard(
-        () => setPresence(roomId: roomId, userId: userId, isOnline: isOnline),
-      ),
-    );
-  }
-
-  /// Best-effort stale cleanup; failures are never surfaced.
-  void _cleanup() {
-    unawaited(
-      _guard(
-        () => cleanupStalePlayers(roomId: roomId, staleSeconds: staleSeconds),
-      ),
-    );
-  }
-
-  Future<void> _guard(Future<void> Function() action) async {
+    if (userId == null) return false;
     try {
-      await action();
+      return await setPresence(
+        roomId: roomId,
+        userId: userId,
+        isOnline: isOnline,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _sendOnlineAndCleanUp() async {
+    final heartbeat = _heartbeatTimer;
+    final succeeded = await _writePresence(true);
+    // A stop or background transition invalidates even a write that finishes
+    // after a new heartbeat has started.
+    if (!succeeded || !_running || heartbeat != _heartbeatTimer) return;
+    try {
+      await cleanupStalePlayers(roomId: roomId, staleSeconds: staleSeconds);
     } catch (_) {
       // Best-effort; the next heartbeat retries.
     }
