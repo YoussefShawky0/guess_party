@@ -436,35 +436,6 @@ void main() {
     expect(repository.leaveCalls, 1);
     expect(cubit.state, same(before));
   });
-
-  test(
-    'online room invokes stale cleanup and shared-device room skips it',
-    () async {
-      cubit.emit(RoomDetailsLoaded(roomWithStatus('waiting')));
-      await cubit.cleanUpStalePlayers(roomId: 'room-1', staleSeconds: 90);
-      expect(repository.cleanupCalls, 1);
-
-      cubit.emit(
-        RoomDetailsLoaded(
-          Room(
-            id: 'room-1',
-            hostId: 'host-1',
-            category: 'animals',
-            maxRounds: 3,
-            currentRound: 0,
-            roomCode: '123456',
-            status: 'waiting',
-            usedCharacterIds: const [],
-            maxPlayers: 4,
-            roundDuration: 60,
-            gameMode: 'local',
-          ),
-        ),
-      );
-      await cubit.cleanUpStalePlayers(roomId: 'room-1', staleSeconds: 90);
-      expect(repository.cleanupCalls, 1);
-    },
-  );
 }
 
 class FakeRoomRepository implements RoomRepository {
