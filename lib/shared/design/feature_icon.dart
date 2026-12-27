@@ -24,7 +24,8 @@ enum GameFeature {
   noads,
   flag,
   search,
-  update;
+  update,
+  frame;
 
   String get asset => 'assets/icons/feature/$name.png';
 }

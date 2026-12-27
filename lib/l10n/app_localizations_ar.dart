@@ -2755,7 +2755,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rulesBotheredBody =>
-      'دوس على رسالته واعمل بلاغ أو كتم، وتقدر تعمل له حظر.';
+      'دوس على النقط اللي جنب اسمه أو رسالته، واعمل بلاغ أو كتم أو حظر.';
 
   @override
   String get rulesBreakersTitle => 'لو حد خالف';
@@ -2775,6 +2775,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get framesEarnSection => 'اكسبه باللعب';
+
+  @override
+  String get framesOnlineOnly => 'الأونلاين بس';
 
   @override
   String get framesPackSection => 'باقة التيجان';
