@@ -3,6 +3,9 @@ import 'package:guess_party/features/season/domain/entities/season_snapshot.dart
 /// The seasons this build has art and words for. The server may know more;
 /// anything not listed here is left out when an answer is read, so an old app
 /// never shows a season it cannot draw.
+///
+/// A new season also needs its own frame: the pages, the album and the step 20
+/// celebration draw the Royal frame of the pharaohs by name.
 abstract final class SeasonCatalog {
   static const pharaohs = 'pharaohs';
 
