@@ -16,6 +16,7 @@ import 'package:guess_party/features/home/presentation/avatar_change_flow.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
+import 'package:guess_party/features/rewards/presentation/own_frame_builder.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
@@ -147,10 +148,14 @@ class _ProfileViewState extends State<ProfileView> {
     // Friends are an extra: no provider or a failing load means no code.
     final friends = context.read<FriendsCubit?>();
 
-    Widget stage(String? code) => ProfileStage(
-      userInfo: user,
-      friendCode: code,
-      onEditAvatar: () => unawaited(_avatarFlow.pick(context, homeCubit, user)),
+    Widget stage(String? code) => OwnFrameBuilder(
+      builder: (context, frame) => ProfileStage(
+        userInfo: user,
+        friendCode: code,
+        frameId: frame,
+        onEditAvatar: () =>
+            unawaited(_avatarFlow.pick(context, homeCubit, user)),
+      ),
     );
 
     return SingleChildScrollView(
@@ -216,6 +221,12 @@ class _ProfileViewState extends State<ProfileView> {
                         label: l10n.profileBadges,
                         onTap: () =>
                             router.push<void>('${AppRoutes.stats}?show=badges'),
+                      ),
+                      ProfileRow(
+                        key: const Key('profile-frames'),
+                        feature: GameFeature.shield,
+                        label: l10n.framesTitle,
+                        onTap: () => router.push<void>(AppRoutes.frames),
                       ),
                       ProfileRow(
                         key: const Key('profile-stats'),

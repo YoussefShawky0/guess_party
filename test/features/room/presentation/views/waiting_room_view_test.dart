@@ -14,6 +14,9 @@ import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/features/room/presentation/views/waiting_room_view.dart';
 
 import 'package:guess_party/features/room/presentation/views/widgets/start_game_button.dart';
+import 'package:guess_party/l10n/app_localizations.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/waiting_room_body.dart';
 
 import '../../../../helpers/critical_layout.dart';
@@ -79,6 +82,89 @@ void main() {
 
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  group('frames in the waiting room', () {
+    final frameImages = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName.startsWith('assets/frames/'),
+    );
+
+    Future<void> open(WidgetTester tester, {required String mode}) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final cubit = TestRoomCubit();
+      addTearDown(cubit.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<RoomCubit>.value(
+            value: cubit,
+            child: WaitingRoomView(
+              roomId: 'room-1',
+              currentUserIdResolver: () => 'u1',
+            ),
+          ),
+        ),
+      );
+      // The view first loads the room itself; the answer comes after that.
+      await tester.pumpAndSettle();
+      cubit.emitState(
+        RoomDetailsLoaded(
+          Room(
+            id: 'room-1',
+            roomCode: 'ABC123',
+            hostId: 'u1',
+            maxRounds: 3,
+            maxPlayers: 6,
+            roundDuration: 60,
+            status: 'waiting',
+            category: 'animals',
+            currentRound: 0,
+            usedCharacterIds: const [],
+            gameMode: mode,
+          ),
+          players: [
+            for (var i = 1; i <= 4; i++)
+              Player(
+                id: 'p$i',
+                roomId: 'room-1',
+                userId: 'u$i',
+                username: 'Player $i',
+                score: 0,
+                isHost: i == 1,
+                frameId: FrameId.laurel,
+              ),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('online: every player wears the frame the server says', (
+      tester,
+    ) async {
+      await open(tester, mode: 'online');
+      expect(frameImages, findsNWidgets(4));
+    });
+
+    testWidgets('shared phone: only the account owner wears one', (
+      tester,
+    ) async {
+      await open(tester, mode: 'local');
+      expect(frameImages, findsOneWidget);
+      final owner = tester.widget<PlayerAvatar>(
+        find
+            .ancestor(of: frameImages, matching: find.byType(PlayerAvatar))
+            .first,
+      );
+      expect(owner.name, 'Player 1');
+    });
+  });
   testWidgets('navigates once to countdown when room becomes active', (
     tester,
   ) async {

@@ -2771,6 +2771,148 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rulesAgeBody => 'اللعبة لسن 13 سنة أو أكبر.';
 
   @override
+  String get framesTitle => 'إطار صورتك';
+
+  @override
+  String get framesEarnSection => 'اكسبه باللعب';
+
+  @override
+  String get framesPackSection => 'باقة التيجان';
+
+  @override
+  String get framesFlameSection => 'صورة الشعلة';
+
+  @override
+  String get framesSoon => 'قريب';
+
+  @override
+  String get framesInUse => 'مستخدم';
+
+  @override
+  String get framesLocked => 'مقفول';
+
+  @override
+  String get framePlain => 'عادي';
+
+  @override
+  String get frameLaurel => 'الغار الدهبي';
+
+  @override
+  String get frameMoon => 'قمر الليل';
+
+  @override
+  String get frameCrown => 'تاج الملك';
+
+  @override
+  String get frameIce => 'تاج التلج';
+
+  @override
+  String get frameFlowers => 'تاج الورد';
+
+  @override
+  String framesGamesProgress(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total جيم',
+      many: '$total جيم',
+      few: '$total جيمات',
+      two: 'جيمين',
+      one: 'جيم واحد',
+    );
+    return '$done من $_temp0';
+  }
+
+  @override
+  String framesWeeksProgress(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total أسبوع',
+      many: '$total أسبوع',
+      few: '$total أسابيع',
+      two: 'أسبوعين',
+      one: 'أسبوع واحد',
+    );
+    return '$done من $_temp0';
+  }
+
+  @override
+  String framesDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يوم',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضل $count يوم',
+      many: 'فاضل $count يوم',
+      few: 'فاضل $count أيام',
+      two: 'فاضل يومين',
+      one: 'فاضل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesFlameLockedTitle => 'العب أسبوعين ورا بعض';
+
+  @override
+  String framesFlameLockedHint(String days) {
+    return 'تحديين كل أسبوع، وتفتح $days';
+  }
+
+  @override
+  String get framesFlameInUse => 'مستخدمة';
+
+  @override
+  String get framesFlameUse => 'استخدمها';
+
+  @override
+  String get framesFlameStop => 'إيقاف';
+
+  @override
+  String get framesUnavailable => 'الإطارات مقفولة دلوقتي. جرّب تاني بعد شوية.';
+
+  @override
+  String get framesSaveFailed => 'ماقدرناش نحفظ اختيارك. جرّب تاني.';
+
+  @override
+  String framesEarnedTitle(String name) {
+    return 'كسبت $name';
+  }
+
+  @override
+  String get framesEarnedLaurel =>
+      'لعبت 30 جيم مع الشلة، والإطار بقى بتاعك على طول.';
+
+  @override
+  String get framesEarnedMoon =>
+      'خلصت تحديين كل أسبوع لمدة 4 أسابيع ورا بعض، والإطار بقى بتاعك على طول.';
+
+  @override
+  String get framesFlameEarnedTitle => 'فتحت صورة الشعلة';
+
+  @override
+  String framesFlameEarned(String days) {
+    return 'هتفضل معاك $days، وتقدر تستخدمها وقت ما تحب.';
+  }
+
+  @override
+  String get framesUseIt => 'استخدمه';
+
+  @override
   String playerOptionsLabel(String name) {
     return 'خيارات $name';
   }

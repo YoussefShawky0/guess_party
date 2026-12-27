@@ -248,8 +248,8 @@ void main() {
               children: [
                 for (final (i, frame) in _framed.indexed)
                   CupStandingRow(
-                    frameId: frame,
                     member: CupMember(
+                      frameId: frame,
                       id: 'c$i',
                       displayName: _names[i],
                       avatarId: _faces[i],

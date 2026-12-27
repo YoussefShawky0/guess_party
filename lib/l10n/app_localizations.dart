@@ -4400,6 +4400,186 @@ abstract class AppLocalizations {
   /// **'The game is for ages 13 and up.'**
   String get rulesAgeBody;
 
+  /// No description provided for @framesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your frame'**
+  String get framesTitle;
+
+  /// No description provided for @framesEarnSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn it by playing'**
+  String get framesEarnSection;
+
+  /// No description provided for @framesPackSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Crowns pack'**
+  String get framesPackSection;
+
+  /// No description provided for @framesFlameSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Flame picture'**
+  String get framesFlameSection;
+
+  /// No description provided for @framesSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get framesSoon;
+
+  /// No description provided for @framesInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get framesInUse;
+
+  /// No description provided for @framesLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get framesLocked;
+
+  /// No description provided for @framePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain'**
+  String get framePlain;
+
+  /// No description provided for @frameLaurel.
+  ///
+  /// In en, this message translates to:
+  /// **'Golden laurel'**
+  String get frameLaurel;
+
+  /// No description provided for @frameMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Night moon'**
+  String get frameMoon;
+
+  /// No description provided for @frameCrown.
+  ///
+  /// In en, this message translates to:
+  /// **'King\'s crown'**
+  String get frameCrown;
+
+  /// No description provided for @frameIce.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice crown'**
+  String get frameIce;
+
+  /// No description provided for @frameFlowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower crown'**
+  String get frameFlowers;
+
+  /// No description provided for @framesGamesProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total, plural, =1{1 game} other{{total} games}}'**
+  String framesGamesProgress(int done, int total);
+
+  /// No description provided for @framesWeeksProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total, plural, =1{1 week} other{{total} weeks}}'**
+  String framesWeeksProgress(int done, int total);
+
+  /// No description provided for @framesDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String framesDays(int count);
+
+  /// No description provided for @framesDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String framesDaysLeft(int count);
+
+  /// No description provided for @framesFlameLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play two weeks in a row'**
+  String get framesFlameLockedTitle;
+
+  /// No description provided for @framesFlameLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Two challenges each week unlock it for {days}'**
+  String framesFlameLockedHint(String days);
+
+  /// No description provided for @framesFlameInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get framesFlameInUse;
+
+  /// No description provided for @framesFlameUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use it'**
+  String get framesFlameUse;
+
+  /// No description provided for @framesFlameStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop using'**
+  String get framesFlameStop;
+
+  /// No description provided for @framesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames are locked for now. Try again in a bit.'**
+  String get framesUnavailable;
+
+  /// No description provided for @framesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your choice. Try again.'**
+  String get framesSaveFailed;
+
+  /// No description provided for @framesEarnedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You earned {name}'**
+  String framesEarnedTitle(String name);
+
+  /// No description provided for @framesEarnedLaurel.
+  ///
+  /// In en, this message translates to:
+  /// **'You played 30 games with the crew. The frame is yours for good.'**
+  String get framesEarnedLaurel;
+
+  /// No description provided for @framesEarnedMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished two challenges a week for 4 weeks in a row. The frame is yours for good.'**
+  String get framesEarnedMoon;
+
+  /// No description provided for @framesFlameEarnedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You unlocked the flame picture'**
+  String get framesFlameEarnedTitle;
+
+  /// No description provided for @framesFlameEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays with you for {days}, and you can use it whenever you like.'**
+  String framesFlameEarned(String days);
+
+  /// No description provided for @framesUseIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Use it'**
+  String get framesUseIt;
+
   /// No description provided for @playerOptionsLabel.
   ///
   /// In en, this message translates to:

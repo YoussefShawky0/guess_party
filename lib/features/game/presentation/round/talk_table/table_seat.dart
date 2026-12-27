@@ -21,8 +21,7 @@ class TableSeat extends StatelessWidget {
   final Player player;
   final Seat seat;
 
-  /// Replaces the dark ring. The table scene clips at its edge, so a frame's
-  /// outer decoration of the outermost seats can be cut a little.
+  /// Replaces the dark ring and stays inside it.
   final FrameId frameId;
 
   /// Where the widget's top-left corner goes, given the seat's anchor.
@@ -44,7 +43,9 @@ class TableSeat extends StatelessWidget {
     );
     final radius = seat.faceRadius;
     final ring = 4.5 * seat.scale;
-    final framed = frameId != FrameId.plain;
+    // A frame takes the place of the dark ring, and the face shrinks so that
+    // the frame ends where the ring did: it cannot reach past the seat.
+    final framed = PlayerAvatar.framedIn(radius * 2, frameId);
     return ExcludeSemantics(
       child: SizedBox.fromSize(
         size: sizeOf(seat),
@@ -70,17 +71,23 @@ class TableSeat extends StatelessWidget {
                 height: radius * 2,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: framed ? Colors.transparent : AppColors.sceneInk,
-                    width: ring,
-                  ),
+                  border: framed
+                      ? null
+                      : Border.all(color: AppColors.sceneInk, width: ring),
                 ),
-                child: PlayerAvatar(
-                  name: player.username,
-                  size: radius * 2 - ring * 2,
-                  avatarId: avatarId,
-                  frameId: frameId,
-                ),
+                child: framed
+                    ? PlayerAvatar(
+                        name: player.username,
+                        size: radius * 2,
+                        avatarId: avatarId,
+                        frameId: frameId,
+                        fitFrame: true,
+                      )
+                    : PlayerAvatar(
+                        name: player.username,
+                        size: radius * 2 - ring * 2,
+                        avatarId: avatarId,
+                      ),
               ),
             ),
           ],

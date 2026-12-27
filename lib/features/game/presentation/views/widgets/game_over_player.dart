@@ -62,6 +62,21 @@ class GameOverAvatar extends StatelessWidget {
     final player = entry.player;
     final colors = AppColors.of(context);
     final tokens = GameTokens.of(context);
+    final avatarId = AvatarCatalog.resolve(
+      player.avatarId,
+      seed: player.userId,
+    );
+    // A frame takes the place of the medal ring, and the face shrinks so the
+    // whole stays [size]. The place is shown by the podium and the number.
+    if (PlayerAvatar.framedIn(size, player.frameId)) {
+      return PlayerAvatar(
+        name: player.username,
+        avatarId: avatarId,
+        size: size,
+        frameId: player.frameId,
+        fitFrame: true,
+      );
+    }
     final ring = switch (entry.place) {
       1 when entry.score > 0 => tokens.reward.gold,
       2 => AppColors.silverMedal,
@@ -78,7 +93,7 @@ class GameOverAvatar extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         child: PlayerAvatar(
           name: player.username,
-          avatarId: AvatarCatalog.resolve(player.avatarId, seed: player.userId),
+          avatarId: avatarId,
           size: size - 6,
         ),
       ),

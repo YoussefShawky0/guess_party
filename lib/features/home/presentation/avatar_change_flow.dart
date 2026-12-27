@@ -56,6 +56,7 @@ class AvatarChangeFlow {
       canUse: (id) => id == 'a49'
           ? look?.item(RewardId.a49)?.owned == true
           : snapshot.canUseAvatar(id) || trialNow.isActive(id),
+      includeEarned: true,
       storeAvailable: snapshot.availability != StoreAvailability.unavailable,
       trialId: trialId != null && !snapshot.canUseAvatar(trialId)
           ? trialId
@@ -64,7 +65,11 @@ class AvatarChangeFlow {
     if (!context.mounted || picked == null) return;
     switch (picked) {
       case AvatarPickerLocked(:final id):
-        if (id == 'a49') return;
+        // The flame is earned, not bought: the Frames page shows how.
+        if (id == 'a49') {
+          unawaited(GoRouter.of(context).push<void>(AppRoutes.frames));
+          return;
+        }
         await openLocked(context, homeCubit, id);
       case AvatarPicked(:final id):
         final state = homeCubit.state;

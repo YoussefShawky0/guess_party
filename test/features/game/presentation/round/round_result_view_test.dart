@@ -7,6 +7,7 @@ import 'package:guess_party/features/game/presentation/round/phase_strip.dart';
 import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
 import 'package:guess_party/features/game/presentation/round/round_stage.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/wave_backdrop.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
@@ -77,6 +78,42 @@ void main() {
     final waiting = _caught.copyWith(imposterPlayerId: null, character: null);
     await tester.pumpWidget(_view(waiting));
     expect(tester.widget<PhaseStrip>(find.byType(PhaseStrip)).step, 4);
+  });
+
+  testWidgets('frames show in the ranking; the verdict ring replaces its own', (
+    tester,
+  ) async {
+    final frame = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName.startsWith('assets/frames/'),
+    );
+    final players = [
+      for (final p in onlinePlayers(4))
+        Player(
+          id: p.id,
+          roomId: p.roomId,
+          userId: p.userId,
+          username: p.username,
+          score: p.score,
+          isHost: p.isHost,
+          frameId: FrameId.laurel,
+        ),
+    ];
+    await tester.pumpWidget(_view(_caught, players: players));
+
+    // One in each of the four ranking rows, none on the imposter's face:
+    // the red or green ring is what that face says.
+    expect(frame, findsNWidgets(4));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('result-imposter-ring')),
+        matching: frame,
+      ),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('result-imposter-ring')), findsOneWidget);
   });
 
   testWidgets('escaped imposter: moving stage, face, name, votes, word', (

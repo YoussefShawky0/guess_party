@@ -5,6 +5,7 @@ import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/chat/domain/entities/chat_message.dart';
 import 'package:guess_party/features/chat/presentation/cubit/chat_state.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/widgets/chat_message_bubble.dart';
 
@@ -91,6 +92,7 @@ class ChatMessageList extends StatelessWidget {
         return ChatMessageBubble(
           message: message,
           sender: players[message.playerId],
+          senderFrame: players[message.playerId]?.frameId ?? FrameId.plain,
           isCurrentUser: mine,
           questionLabel: switch (recipient) {
             null => null,

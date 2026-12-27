@@ -10,6 +10,7 @@ import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/widgets/error_screen.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/feedback/game_feedback_listener.dart';
@@ -219,7 +220,10 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
                 context.go(
                   AppRoutes.roomGameOver(widget.roomId),
                   extra: {
-                    'players': state.players,
+                    'players': sharedDeviceSeats(
+                      state.players,
+                      widget.session.currentUserId,
+                    ),
                     'playerScores': state.playerScores,
                     'gameMode': GameConstants.gameModeLocal,
                   },
@@ -292,7 +296,10 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
   Widget _buildGameContent(GameLoaded state) {
     final gameState = state.gameState;
     final round = gameState.currentRound;
-    final players = gameState.players;
+    final players = sharedDeviceSeats(
+      gameState.players,
+      widget.session.currentUserId,
+    );
 
     if (players.isEmpty) {
       return _buildStatus(

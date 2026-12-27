@@ -12,14 +12,9 @@ import 'package:guess_party/shared/design/soft_text.dart';
 /// One line of the standings. A single row: place, avatar, name, points, so the
 /// points always sit next to the name they belong to.
 class CupStandingRow extends StatelessWidget {
-  const CupStandingRow({
-    super.key,
-    required this.member,
-    this.frameId = FrameId.plain,
-  });
+  const CupStandingRow({super.key, required this.member});
 
   final CupMember member;
-  final FrameId frameId;
 
   @override
   Widget build(BuildContext context) {
@@ -72,13 +67,9 @@ class CupStandingRow extends StatelessWidget {
             // room, so the frame stays off the place number and the name.
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: PlayerAvatar.roomFor(40, frameId),
+                horizontal: PlayerAvatar.roomFor(40, member.frameId),
               ),
-              child: CupMemberAvatar(
-                member: member,
-                size: 40,
-                frameId: frameId,
-              ),
+              child: CupMemberAvatar(member: member, size: 40),
             ),
             SizedBox(width: tokens.spacing.md),
             Expanded(
@@ -158,18 +149,23 @@ class CupMemberAvatar extends StatelessWidget {
     super.key,
     required this.member,
     required this.size,
-    this.frameId = FrameId.plain,
+    this.frameId,
+    this.fitFrame = false,
   });
 
   final CupMember member;
   final double size;
-  final FrameId frameId;
+
+  /// The member's own frame unless a place draws its own mark instead.
+  final FrameId? frameId;
+  final bool fitFrame;
 
   @override
   Widget build(BuildContext context) => PlayerAvatar(
     name: member.isDeleted ? '?' : memberName(context.l10n, member),
     size: size,
-    frameId: frameId,
+    frameId: frameId ?? member.frameId,
+    fitFrame: fitFrame,
     avatarId: member.isDeleted
         ? null
         : AvatarCatalog.resolve(member.avatarId, seed: member.id),

@@ -9,6 +9,8 @@ import 'package:guess_party/features/challenges/presentation/cubit/challenges_cu
 import 'package:guess_party/features/cups/presentation/cubit/cups_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
+import 'package:guess_party/features/rewards/presentation/own_frame_builder.dart';
+import 'package:guess_party/features/rewards/presentation/views/widgets/reward_celebration_host.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/shared/design/crew_scene_art.dart';
 import 'package:guess_party/shared/design/crew_scene_lamp.dart';
@@ -215,7 +217,10 @@ class _HomeShellState extends State<HomeShell>
 
   Widget _tabBar() => AnimatedBuilder(
     animation: _tabBarLight,
-    child: HomeTabBar(selected: _selected, onTap: _select),
+    child: OwnFrameBuilder(
+      builder: (context, frame) =>
+          HomeTabBar(selected: _selected, onTap: _select, frameId: frame),
+    ),
     builder: (context, bar) {
       final light = _tabBarLight.value;
       return Stack(
@@ -251,21 +256,25 @@ class _HomeShellState extends State<HomeShell>
       tab: _visible,
       visible: (tab) => _visible == tab,
       controllers: _controllers,
-      child: PopScope(
-        canPop: _selected == HomeTab.play,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && _selected != HomeTab.play && !_covered) {
-            _select(HomeTab.play);
-          }
-        },
-        child: ScaffoldMessenger(
-          child: ShellMessages(
-            child: Scaffold(
-              resizeToAvoidBottomInset: false,
-              body: widget.navigation,
-              bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
-                  ? null
-                  : _tabBar(),
+      child: RewardCelebrationHost(
+        // Home itself, in front, with the player loaded.
+        active: _visible == HomeTab.play && state == HomeLoaded,
+        child: PopScope(
+          canPop: _selected == HomeTab.play,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _selected != HomeTab.play && !_covered) {
+              _select(HomeTab.play);
+            }
+          },
+          child: ScaffoldMessenger(
+            child: ShellMessages(
+              child: Scaffold(
+                resizeToAvoidBottomInset: false,
+                body: widget.navigation,
+                bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+                    ? null
+                    : _tabBar(),
+              ),
             ),
           ),
         ),

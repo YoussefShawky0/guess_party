@@ -214,13 +214,9 @@ class RewardsCubit extends Cubit<RewardsState> {
         continue;
       }
       if (state.celebrations.contains(item)) celebrations.add(item);
-      final key =
-          'rewards.seen.$userId.${item.id.name}.${earnedAt.toIso8601String()}';
+      final key = _seenKey(userId, item);
       if (preferences?.getBool(key) == true || !_seen.add(key)) continue;
       if (!celebrations.contains(item)) celebrations.add(item);
-      if (preferences != null) {
-        unawaited(_rememberCelebration(preferences, key));
-      }
     }
     emit(
       RewardsState(
@@ -230,25 +226,39 @@ class RewardsCubit extends Cubit<RewardsState> {
     );
   }
 
-  Future<void> _rememberCelebration(
-    SharedPreferences preferences,
-    String key,
-  ) async {
+  static String _seenKey(String userId, RewardItem item) =>
+      'rewards.seen.$userId.${item.id.name}.${item.earnedAt?.toIso8601String()}';
+
+  /// Only a celebration that was really shown is remembered on the device: a
+  /// reward found while the player is still on the game-over screen, or when
+  /// the app is closed, is shown next time.
+  Future<void> _rememberCelebration(String userId, RewardItem item) async {
     try {
-      await preferences.setBool(key, true);
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool(_seenKey(userId, item), true);
     } catch (_) {
-      // Deduplication still works until the account changes.
+      // Deduplication still works until the app is closed.
     }
   }
 
-  void acknowledgeCelebration() => emit(
-    RewardsState(
-      snapshot: state.snapshot,
-      isLoading: state.isLoading,
-      isSaving: state.isSaving,
-      errorCode: state.errorCode,
-    ),
-  );
+  /// Drops the celebration that was just shown. The next one, if any, stays
+  /// queued; `_seen` keeps a refresh from adding the same reward again.
+  void acknowledgeCelebration() {
+    if (state.celebrations.isEmpty) return;
+    final userId = _userId;
+    if (userId != null) {
+      unawaited(_rememberCelebration(userId, state.celebrations.first));
+    }
+    emit(
+      RewardsState(
+        snapshot: state.snapshot,
+        isLoading: state.isLoading,
+        isSaving: state.isSaving,
+        errorCode: state.errorCode,
+        celebrations: List.unmodifiable(state.celebrations.skip(1)),
+      ),
+    );
+  }
 
   @override
   Future<void> close() async {

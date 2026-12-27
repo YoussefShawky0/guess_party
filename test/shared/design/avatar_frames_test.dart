@@ -88,7 +88,11 @@ void _expectFramesOnFaces(WidgetTester tester) {
     expect(face.width, moreOrLessEquals(widget.size));
     expect(face.height, moreOrLessEquals(widget.size));
     expect(rect.center, offsetMoreOrLessEquals(face.center, epsilon: .01));
-    expect(rect.width, moreOrLessEquals(widget.size * 640 / 384));
+    // With fitFrame the widget is the whole box and the frame ends at it.
+    expect(
+      rect.width,
+      moreOrLessEquals(widget.fitFrame ? widget.size : widget.size * 640 / 384),
+    );
   }
 }
 
@@ -471,6 +475,8 @@ void main() {
               expect(rect.overlaps(tester.getRect(names.at(n))), isFalse);
             }
           }
+          // Neighbouring frames do not touch each other either.
+          _expectClear(tester, const []);
         });
 
         testWidgets('chat bubble ($label)', (tester) async {
@@ -533,8 +539,8 @@ void main() {
                   children: [
                     for (final (i, frame) in _framed.indexed)
                       CupStandingRow(
-                        frameId: frame,
                         member: CupMember(
+                          frameId: frame,
                           id: 'c$i',
                           displayName: 'Player $i',
                           avatarId: 'a0${i + 1}',
@@ -711,8 +717,14 @@ void main() {
           );
           expect(ringColors, findsOneWidget);
           for (final frame in _framed) {
-            // The ring goes, the face stays exactly where it was.
-            expect(await pumpSeat(frame), plainFace, reason: '$frame');
+            // The ring goes and the face shrinks: the frame ends where the ring
+            // ended, so the seat keeps its size and cannot reach past it.
+            final box = await pumpSeat(frame);
+            expect(
+              box,
+              plainFace.inflate(4.5 * layout.seats[2].scale),
+              reason: '$frame',
+            );
             expect(ringColors, findsNothing, reason: '$frame');
             _expectFramesOnFaces(tester);
           }

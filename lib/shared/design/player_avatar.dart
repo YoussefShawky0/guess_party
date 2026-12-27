@@ -13,12 +13,19 @@ class PlayerAvatar extends StatelessWidget {
     this.showDot = false,
     this.avatarId,
     this.frameId = FrameId.plain,
+    this.fitFrame = false,
   });
 
   final String name;
 
-  /// The face diameter. A frame is painted outside this box.
+  /// The face diameter. A frame is painted outside this box, unless
+  /// [fitFrame] is set.
   final double size;
+
+  /// [size] is the whole square the avatar may use: a framed face shrinks
+  /// (see [faceIn]) so that its frame ends at that square. The widget is
+  /// [size] wide and high either way, so rows keep their size.
+  final bool fitFrame;
 
   /// Drawn around the face; the 640 px frame pictures are 1.667 x the avatar
   /// (the face is 384 px in the middle).
@@ -27,10 +34,29 @@ class PlayerAvatar extends StatelessWidget {
   /// How far a frame reaches past the face on each side, as part of [size].
   static const frameOverhang = (640 / 384 - 1) / 2;
 
+  /// The smallest face that still gets its frame. Below it the frame is only
+  /// a smudge, so it is left out and takes no room. The Home tab face (29) is
+  /// the smallest one that is framed.
+  static const minFramedFace = 28.0;
+
+  static bool _drawsFrame(double size, FrameId frame) =>
+      frame != FrameId.plain && size >= minFramedFace;
+
   /// Layout room to keep free on each side of a face of [size] so that
-  /// [frame] touches nothing. Zero for the plain avatar.
+  /// [frame] touches nothing. Zero for the plain avatar and for a face too
+  /// small to be framed.
   static double roomFor(double size, FrameId frame) =>
-      frame == FrameId.plain ? 0 : size * frameOverhang;
+      _drawsFrame(size, frame) ? size * frameOverhang : 0;
+
+  /// The face diameter to use so that the face and its [frame] together fit a
+  /// [box]-sized square. The plain face (or one that would be too small to
+  /// frame) keeps the whole [box].
+  static double faceIn(double box, FrameId frame) =>
+      framedIn(box, frame) ? box / (1 + 2 * frameOverhang) : box;
+
+  /// Whether a face fitted into [box] still gets its [frame].
+  static bool framedIn(double box, FrameId frame) =>
+      _drawsFrame(box / (1 + 2 * frameOverhang), frame);
 
   /// Catalog id of an illustrated avatar. When null or unknown the letter
   /// avatar is shown instead.
@@ -65,14 +91,29 @@ class PlayerAvatar extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => fitFrame
+      ? SizedBox.square(
+          dimension: size,
+          child: Center(
+            child: _face(
+              context,
+              faceIn(size, frameId),
+              // A box too small to hold a frame gets none: the face keeps
+              // the whole box.
+              framedIn(size, frameId) ? frameId : FrameId.plain,
+            ),
+          ),
+        )
+      : _face(context, size, frameId);
+
+  Widget _face(BuildContext context, double size, FrameId frameId) {
     final color = colorFor(name);
     final onColor =
         ThemeData.estimateBrightnessForColor(color) == Brightness.dark
         ? Colors.white
         : AppColors.textDark;
     final dot = size * 0.3;
-    final frameAsset = frameId.asset;
+    final frameAsset = _drawsFrame(size, frameId) ? frameId.asset : null;
     final overhang = size * frameOverhang;
 
     return ExcludeSemantics(

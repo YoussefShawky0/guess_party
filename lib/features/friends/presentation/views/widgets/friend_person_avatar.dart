@@ -13,10 +13,16 @@ class FriendPersonAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlayerAvatar(
-      name: person.displayName,
-      size: size,
-      avatarId: AvatarCatalog.resolve(person.avatarId, seed: person.userId),
+    // A frame is painted outside the face: keep room for it on every side so
+    // that it touches neither the name nor the next row.
+    return Padding(
+      padding: EdgeInsets.all(PlayerAvatar.roomFor(size, person.frameId)),
+      child: PlayerAvatar(
+        name: person.displayName,
+        size: size,
+        avatarId: AvatarCatalog.resolve(person.avatarId, seed: person.userId),
+        frameId: person.frameId,
+      ),
     );
   }
 }

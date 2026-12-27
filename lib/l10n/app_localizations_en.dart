@@ -2693,6 +2693,137 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rulesAgeBody => 'The game is for ages 13 and up.';
 
   @override
+  String get framesTitle => 'Your frame';
+
+  @override
+  String get framesEarnSection => 'Earn it by playing';
+
+  @override
+  String get framesPackSection => 'Crowns pack';
+
+  @override
+  String get framesFlameSection => 'Flame picture';
+
+  @override
+  String get framesSoon => 'Soon';
+
+  @override
+  String get framesInUse => 'In use';
+
+  @override
+  String get framesLocked => 'Locked';
+
+  @override
+  String get framePlain => 'Plain';
+
+  @override
+  String get frameLaurel => 'Golden laurel';
+
+  @override
+  String get frameMoon => 'Night moon';
+
+  @override
+  String get frameCrown => 'King\'s crown';
+
+  @override
+  String get frameIce => 'Ice crown';
+
+  @override
+  String get frameFlowers => 'Flower crown';
+
+  @override
+  String framesGamesProgress(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total games',
+      one: '1 game',
+    );
+    return '$done of $_temp0';
+  }
+
+  @override
+  String framesWeeksProgress(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total weeks',
+      one: '1 week',
+    );
+    return '$done of $_temp0';
+  }
+
+  @override
+  String framesDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String framesDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get framesFlameLockedTitle => 'Play two weeks in a row';
+
+  @override
+  String framesFlameLockedHint(String days) {
+    return 'Two challenges each week unlock it for $days';
+  }
+
+  @override
+  String get framesFlameInUse => 'In use';
+
+  @override
+  String get framesFlameUse => 'Use it';
+
+  @override
+  String get framesFlameStop => 'Stop using';
+
+  @override
+  String get framesUnavailable =>
+      'Frames are locked for now. Try again in a bit.';
+
+  @override
+  String get framesSaveFailed => 'Couldn\'t save your choice. Try again.';
+
+  @override
+  String framesEarnedTitle(String name) {
+    return 'You earned $name';
+  }
+
+  @override
+  String get framesEarnedLaurel =>
+      'You played 30 games with the crew. The frame is yours for good.';
+
+  @override
+  String get framesEarnedMoon =>
+      'You finished two challenges a week for 4 weeks in a row. The frame is yours for good.';
+
+  @override
+  String get framesFlameEarnedTitle => 'You unlocked the flame picture';
+
+  @override
+  String framesFlameEarned(String days) {
+    return 'It stays with you for $days, and you can use it whenever you like.';
+  }
+
+  @override
+  String get framesUseIt => 'Use it';
+
+  @override
   String playerOptionsLabel(String name) {
     return 'Options for $name';
   }

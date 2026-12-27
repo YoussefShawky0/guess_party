@@ -13,6 +13,7 @@ class SmallGameButton extends StatelessWidget {
     this.width,
     this.isLoading = false,
     this.gold = false,
+    this.primary = false,
   });
 
   final String label;
@@ -23,6 +24,10 @@ class SmallGameButton extends StatelessWidget {
   final double? width;
   final bool isLoading;
   final bool gold;
+
+  /// The brand blue instead of the quiet one, for the one button of a card.
+  /// [gold] wins when both are set.
+  final bool primary;
 
   static const double goldHorizontalPadding = 18;
 
@@ -47,6 +52,11 @@ class SmallGameButton extends StatelessWidget {
         tokens.reward.gold,
         tokens.reward.edge,
         AppColors.textDark,
+      ),
+      _ when primary => (
+        tokens.primaryFace,
+        tokens.primaryEdge,
+        tokens.primaryOn,
       ),
       _ => (tokens.secondaryFace, tokens.secondaryEdge, tokens.secondaryOn),
     };

@@ -206,8 +206,12 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
 
   Widget _content(BuildContext context, RoomState state, Widget header) {
     if (state is RoomDetailsLoaded) {
-      final players = state.players ?? const <Player>[];
-      final player = _playerOf(players);
+      final seats = state.players ?? const <Player>[];
+      final player = _playerOf(seats);
+      // A shared phone's other seats are not accounts and wear no frame.
+      final players = state.room.gameMode == GameConstants.gameModeLocal
+          ? sharedDeviceSeats(seats, widget.currentUserIdResolver())
+          : seats;
       if (player != null) {
         if (_currentPlayerId == null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
