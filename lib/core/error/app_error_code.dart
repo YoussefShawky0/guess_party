@@ -40,7 +40,6 @@ enum AppErrorCode {
   chatRateLimited,
   invalidChatTarget,
   invalidChatContent,
-  invalidReportReason,
   playerColumnUpdateForbidden,
   wrongPhase,
   votesIncomplete,
@@ -61,6 +60,9 @@ enum AppErrorCode {
   cupNotFound,
   cupRoomLocked,
   tooManyAttempts,
+  accountSuspended,
+  reportRateLimited,
+  reportTargetUnavailable,
 
   // Client-side and constraint-derived gameplay codes.
   selfVote,
@@ -85,11 +87,13 @@ enum AppErrorCode {
   chatConnectionInterrupted,
   reportFailed,
 
+  // The server has no such function yet (an older database).
+  featureUnavailable,
+
   // Notices (not errors).
   emailVerificationRequired,
   passwordResetRequested,
   accountUpgradeComplete,
-  reportSubmitted,
 }
 
 const _dbCodes = <String, AppErrorCode>{
@@ -113,7 +117,6 @@ const _dbCodes = <String, AppErrorCode>{
   'INVALID_CHAT_TARGET': AppErrorCode.invalidChatTarget,
   'INVALID_CHAT_CONTENT': AppErrorCode.invalidChatContent,
   'CONTENT_NOT_ALLOWED': AppErrorCode.contentNotAllowed,
-  'INVALID_REPORT_REASON': AppErrorCode.invalidReportReason,
   'PLAYER_COLUMN_UPDATE_FORBIDDEN': AppErrorCode.playerColumnUpdateForbidden,
   'WRONG_PHASE': AppErrorCode.wrongPhase,
   'HINTS_PHASE_REQUIRED': AppErrorCode.wrongPhase,
@@ -137,6 +140,10 @@ const _dbCodes = <String, AppErrorCode>{
   'CUP_NOT_FOUND': AppErrorCode.cupNotFound,
   'CUP_ROOM_LOCKED': AppErrorCode.cupRoomLocked,
   'TOO_MANY_ATTEMPTS': AppErrorCode.tooManyAttempts,
+  'ACCOUNT_SUSPENDED': AppErrorCode.accountSuspended,
+  'REPORT_RATE_LIMITED': AppErrorCode.reportRateLimited,
+  'REPORT_TARGET_UNAVAILABLE': AppErrorCode.reportTargetUnavailable,
+  'INVALID_REPORT_CATEGORY': AppErrorCode.invalidInput,
   'INVALID_CATEGORY': AppErrorCode.invalidInput,
   'INVALID_GAME_MODE': AppErrorCode.invalidInput,
   'INVALID_LOCAL_PLAYER_COUNT': AppErrorCode.invalidInput,

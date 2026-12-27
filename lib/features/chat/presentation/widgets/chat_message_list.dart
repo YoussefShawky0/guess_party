@@ -100,12 +100,11 @@ class ChatMessageList extends StatelessWidget {
             ),
             _ => l10n.chatAsksPlayer(message.username, recipientName),
           },
-          quote:
-              question != null &&
-                  !current.mutedPlayerIds.contains(question.playerId)
+          quote: question != null && !current.hides(question.playerId)
               ? question.content
               : null,
           onLongPress: () => onMessageActions(message),
+          onOptions: mine ? null : () => onMessageActions(message),
         );
       },
     );

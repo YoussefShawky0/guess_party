@@ -29,9 +29,4 @@ abstract interface class ChatRepository {
     required String playerId,
     required bool muted,
   });
-
-  Future<void> reportMessage({
-    required String messageId,
-    required String reason,
-  });
 }

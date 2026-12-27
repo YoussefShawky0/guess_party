@@ -740,18 +740,6 @@ abstract class AppLocalizations {
   /// **'Secure your account'**
   String get secureYourAccount;
 
-  /// No description provided for @mutePlayer.
-  ///
-  /// In en, this message translates to:
-  /// **'Mute this player'**
-  String get mutePlayer;
-
-  /// No description provided for @reportMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Report message'**
-  String get reportMessage;
-
   /// No description provided for @chat.
   ///
   /// In en, this message translates to:
@@ -1604,12 +1592,6 @@ abstract class AppLocalizations {
   /// **'Finalizing Results...'**
   String get finalizingResults;
 
-  /// No description provided for @reportReasonHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell us what happened'**
-  String get reportReasonHint;
-
   /// No description provided for @noMessages.
   ///
   /// In en, this message translates to:
@@ -1802,12 +1784,6 @@ abstract class AppLocalizations {
   /// **'Message must be 500 characters or less.'**
   String get errInvalidChatContent;
 
-  /// No description provided for @errInvalidReportReason.
-  ///
-  /// In en, this message translates to:
-  /// **'Please describe the problem so we can review it.'**
-  String get errInvalidReportReason;
-
   /// No description provided for @errPlayerColumnUpdateForbidden.
   ///
   /// In en, this message translates to:
@@ -1940,11 +1916,29 @@ abstract class AppLocalizations {
   /// **'Your account upgrade is complete.'**
   String get errAccountUpgradeComplete;
 
-  /// No description provided for @errReportSubmitted.
+  /// No description provided for @errAccountSuspended.
   ///
   /// In en, this message translates to:
-  /// **'Report submitted for review.'**
-  String get errReportSubmitted;
+  /// **'Online access is temporarily restricted, but Shared-Device Mode still works.'**
+  String get errAccountSuspended;
+
+  /// No description provided for @errReportRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Lots of reports were sent in a short time. Please try again a little later.'**
+  String get errReportRateLimited;
+
+  /// No description provided for @errReportTargetUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This player or message can\'t be reported right now.'**
+  String get errReportTargetUnavailable;
+
+  /// No description provided for @errFeatureUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn\'t available yet.'**
+  String get errFeatureUnavailable;
 
   /// No description provided for @playerLeftGame.
   ///
@@ -4405,6 +4399,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The game is for ages 13 and up.'**
   String get rulesAgeBody;
+
+  /// No description provided for @playerOptionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {name}'**
+  String playerOptionsLabel(String name);
+
+  /// No description provided for @reportMuteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute messages'**
+  String get reportMuteTitle;
+
+  /// No description provided for @reportMuteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you stop seeing them. The game goes on as usual.'**
+  String get reportMuteBody;
+
+  /// No description provided for @reportSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a report'**
+  String get reportSendTitle;
+
+  /// No description provided for @reportSendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports are private. The player isn\'t told who sent it.'**
+  String get reportSendBody;
+
+  /// No description provided for @reportBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get reportBlockTitle;
+
+  /// No description provided for @reportBlockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages stay hidden, and there are no friend requests or invites between you.'**
+  String get reportBlockBody;
+
+  /// No description provided for @reportClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get reportClose;
+
+  /// No description provided for @reportBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get reportBack;
+
+  /// No description provided for @reportReasonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s the problem?'**
+  String get reportReasonsTitle;
+
+  /// No description provided for @reportReasonAbuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Insults or hurtful words'**
+  String get reportReasonAbuse;
+
+  /// No description provided for @reportReasonHarassment.
+  ///
+  /// In en, this message translates to:
+  /// **'Harassment or threats'**
+  String get reportReasonHarassment;
+
+  /// No description provided for @reportReasonName.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate name'**
+  String get reportReasonName;
+
+  /// No description provided for @reportReasonSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or ads'**
+  String get reportReasonSpam;
+
+  /// No description provided for @reportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get reportReasonOther;
+
+  /// No description provided for @reportSendButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get reportSendButton;
+
+  /// No description provided for @reportSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get reportSentTitle;
+
+  /// No description provided for @reportSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll review it. Blocking also hides the messages.'**
+  String get reportSentBody;
+
+  /// No description provided for @reportKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No, that\'s enough'**
+  String get reportKeepOpen;
+
+  /// No description provided for @reportMutedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from {name} are muted'**
+  String reportMutedNotice(String name);
+
+  /// No description provided for @reportBlockedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked: {name}'**
+  String reportBlockedNotice(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,8 @@ import 'package:guess_party/core/theme/theme_cubit.dart';
 import 'package:guess_party/core/utils/time_sync_service.dart';
 import 'package:guess_party/features/chat/data/repositories/supabase_chat_repository.dart';
 import 'package:guess_party/features/chat/domain/repositories/chat_repository.dart';
+import 'package:guess_party/features/report/data/repositories/supabase_report_repository.dart';
+import 'package:guess_party/features/report/domain/repositories/report_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> registerThemeAndLocale(GetIt sl) async {
@@ -32,4 +34,7 @@ void registerSupabaseServices(GetIt sl) {
   sl.registerLazySingleton<ServerClock>(() => SupabaseServerClock(sl()));
   sl.registerLazySingleton(() => TimeSyncService(sl()));
   sl.registerLazySingleton<ChatRepository>(() => SupabaseChatRepository(sl()));
+  sl.registerLazySingleton<ReportRepository>(
+    () => SupabaseReportRepository(sl()),
+  );
 }

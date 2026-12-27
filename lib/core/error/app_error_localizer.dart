@@ -29,7 +29,6 @@ String localizedErrorMessage(
   AppErrorCode.chatRateLimited => l10n.errChatRateLimited,
   AppErrorCode.invalidChatTarget => l10n.errInvalidChatTarget,
   AppErrorCode.invalidChatContent => l10n.errInvalidChatContent,
-  AppErrorCode.invalidReportReason => l10n.errInvalidReportReason,
   AppErrorCode.playerColumnUpdateForbidden =>
     l10n.errPlayerColumnUpdateForbidden,
   AppErrorCode.wrongPhase => l10n.errWrongPhase,
@@ -51,6 +50,9 @@ String localizedErrorMessage(
   AppErrorCode.cupNotFound => l10n.errCupNotFound,
   AppErrorCode.cupRoomLocked => l10n.errCupRoomLocked,
   AppErrorCode.tooManyAttempts => l10n.errTooManyAttempts,
+  AppErrorCode.accountSuspended => l10n.errAccountSuspended,
+  AppErrorCode.reportRateLimited => l10n.errReportRateLimited,
+  AppErrorCode.reportTargetUnavailable => l10n.errReportTargetUnavailable,
   AppErrorCode.selfVote => l10n.cannotVoteSelf,
   AppErrorCode.notEnoughPlayersToAdvance => l10n.connectedPlayersRequired(
     minConnectedPlayersToAdvance,
@@ -70,8 +72,8 @@ String localizedErrorMessage(
   AppErrorCode.chatMuteFailed => l10n.errChatMuteFailed,
   AppErrorCode.chatConnectionInterrupted => l10n.errChatConnectionInterrupted,
   AppErrorCode.reportFailed => l10n.errReportFailed,
+  AppErrorCode.featureUnavailable => l10n.errFeatureUnavailable,
   AppErrorCode.emailVerificationRequired => l10n.errEmailVerificationRequired,
   AppErrorCode.passwordResetRequested => l10n.errPasswordResetRequested,
   AppErrorCode.accountUpgradeComplete => l10n.errAccountUpgradeComplete,
-  AppErrorCode.reportSubmitted => l10n.errReportSubmitted,
 };

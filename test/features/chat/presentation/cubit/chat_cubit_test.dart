@@ -102,7 +102,7 @@ void main() {
       final cubit = ChatCubit(repository);
       await cubit.start(roomId: 'room-1', roundId: 'round-1');
 
-      await cubit.setMuted(playerId: 'player-b', muted: true);
+      expect(await cubit.mute('player-b'), isNull);
       realtime.add(message('m3', playerId: 'player-b'));
       await pumpEventQueue();
 
@@ -113,6 +113,23 @@ void main() {
       await realtime.close();
     },
   );
+
+  test('a suspended account is told so, not "could not send"', () async {
+    final repository = FakeChatRepository(
+      pages: const [ChatPage(messages: [], nextCursor: null)],
+      sendError: Exception('ACCOUNT_SUSPENDED'),
+    );
+    final cubit = ChatCubit(repository);
+    await cubit.start(roomId: 'room-1', roundId: 'round-1');
+
+    expect(await cubit.send('hello'), isFalse);
+
+    expect(
+      (cubit.state as ChatLoaded).messageCode,
+      AppErrorCode.accountSuspended,
+    );
+    await cubit.close();
+  });
 
   test('rate-limit server errors map to player-safe copy', () async {
     final repository = FakeChatRepository(
@@ -194,12 +211,6 @@ class FakeChatRepository implements ChatRepository {
     requestedCursors.add(before);
     return _pages.removeFirst();
   }
-
-  @override
-  Future<void> reportMessage({
-    required String messageId,
-    required String reason,
-  }) async {}
 
   @override
   Future<ChatMessage> sendMessage({
