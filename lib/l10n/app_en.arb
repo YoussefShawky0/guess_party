@@ -988,7 +988,7 @@
   "appIconUse": "Use it",
   "appIconInUse": "In use",
   "appIconPackSoon": "The pack is coming soon",
-  "appIconNote": "If the game is on your home screen, you may need to add it again.",
+  "appIconNote": "The game will close to change its icon. Just open it again. If it is on your home screen, you may need to add it again.",
   "appIconFailed": "Couldn't change the icon. Try again.",
   "appIconChanged": "Icon changed. It may take a few seconds to show.",
   "appIconClassic": "Classic",

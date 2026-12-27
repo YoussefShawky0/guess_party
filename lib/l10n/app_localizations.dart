@@ -5171,7 +5171,7 @@ abstract class AppLocalizations {
   /// No description provided for @appIconNote.
   ///
   /// In en, this message translates to:
-  /// **'If the game is on your home screen, you may need to add it again.'**
+  /// **'The game will close to change its icon. Just open it again. If it is on your home screen, you may need to add it again.'**
   String get appIconNote;
 
   /// No description provided for @appIconFailed.

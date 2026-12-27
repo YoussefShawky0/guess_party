@@ -3295,7 +3295,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appIconNote =>
-      'لو كنت حاطط اللعبة على الشاشة الرئيسية، ممكن تحتاج تحطها تاني.';
+      'اللعبة هتقفل عشان الأيقونة تتغيّر، افتحها تاني عادي. ولو كنت حاططها على الشاشة الرئيسية، ممكن تحتاج تحطها تاني.';
 
   @override
   String get appIconFailed => 'ماقدرناش نغيّر الأيقونة. جرّب تاني.';

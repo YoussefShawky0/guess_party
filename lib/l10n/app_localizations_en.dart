@@ -3204,7 +3204,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appIconNote =>
-      'If the game is on your home screen, you may need to add it again.';
+      'The game will close to change its icon. Just open it again. If it is on your home screen, you may need to add it again.';
 
   @override
   String get appIconFailed => 'Couldn\'t change the icon. Try again.';
