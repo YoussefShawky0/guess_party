@@ -1,7 +1,7 @@
 # Store privacy answers
 
 What to enter in Google Play Console and App Store Connect, and what is still
-missing before submitting. Based on the code at app version 1.0.3 and on the
+missing before submitting. Based on the code at app version 1.1.0 and on the
 store rules read on December 27, 2026. Update this file and the
 [privacy policy](https://youssefshawky0.github.io/guess-party-privacy/)
 together whenever an SDK, a table with user data, or an ad setting changes.
