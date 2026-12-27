@@ -18,6 +18,7 @@ import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
 import 'package:guess_party/features/rewards/presentation/own_frame_builder.dart';
 import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
+import 'package:guess_party/features/season/presentation/own_name_color_builder.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
@@ -180,12 +181,15 @@ class _ProfileViewState extends State<ProfileView> {
     final friends = context.read<FriendsCubit?>();
 
     Widget stage(String? code) => OwnFrameBuilder(
-      builder: (context, frame) => ProfileStage(
-        userInfo: user,
-        friendCode: code,
-        frameId: frame,
-        onEditAvatar: () =>
-            unawaited(_avatarFlow.pick(context, homeCubit, user)),
+      builder: (context, frame) => OwnNameColorBuilder(
+        builder: (context, nameColor) => ProfileStage(
+          userInfo: user,
+          friendCode: code,
+          frameId: frame,
+          nameColor: nameColor,
+          onEditAvatar: () =>
+              unawaited(_avatarFlow.pick(context, homeCubit, user)),
+        ),
       ),
     );
 

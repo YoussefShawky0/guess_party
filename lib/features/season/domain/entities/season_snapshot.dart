@@ -141,7 +141,7 @@ class SeasonSnapshot extends Equatable {
   /// The road the next step would move, or null when none can move.
   final String? roadSeasonId;
 
-  /// Kept for a later screen: nothing draws them yet.
+  /// What the account has switched on, or null.
   final String? nameColor;
   final String? victoryId;
   final List<String> extras;

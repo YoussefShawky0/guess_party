@@ -30,6 +30,15 @@ class SeasonRepositoryImpl implements SeasonRepository {
   }, SeasonSnapshotModel.fromJson);
 
   @override
+  ResultFuture<SeasonSnapshot> setExtras({
+    String? nameColor,
+    String? victoryId,
+  }) => _rpc('set_my_extras', {
+    'p_name_color': nameColor,
+    'p_victory_id': victoryId,
+  }, SeasonSnapshotModel.fromJson);
+
+  @override
   ResultFuture<SeasonAlbum> friendAlbum(String userId) => _rpc(
     'get_friend_album',
     {'p_user_id': userId},

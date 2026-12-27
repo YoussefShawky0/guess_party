@@ -974,5 +974,11 @@
   "seasonBuyPays": "You pay",
   "seasonBuyKeep": "You keep",
   "seasonWorn": "Wearing {name}",
-  "@seasonWorn": {"placeholders": {"name": {"type": "String"}}}
+  "@seasonWorn": {"placeholders": {"name": {"type": "String"}}},
+  "seasonSwitchOn": "On",
+  "seasonSwitchOff": "Off",
+  "seasonNameColorTitle": "Your name colour",
+  "seasonNameColorNormal": "Normal",
+  "seasonNameColorGold": "Gold",
+  "seasonStep10": "Step 10 of the month road"
 }

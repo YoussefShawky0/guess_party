@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/victory_move.dart';
 
 import 'game_over_header.dart';
 import 'game_over_ranking.dart';
@@ -37,8 +38,25 @@ class GameOverResults extends StatelessWidget {
   Widget build(BuildContext context) {
     // Nobody scored: no podium, just the players.
     final hasWinner = standings.isNotEmpty && standings.first.score > 0;
-    final top3 = hasWinner ? standings.take(3).toList() : <RankedPlayer>[];
-    final rest = standings.skip(top3.length).toList();
+    // Online Mode only: a Shared-Device seat never brings a dance or a name
+    // colour.
+    final seats = online
+        ? standings
+        : [
+            for (final entry in standings)
+              (
+                player: entry.player.withoutExtras(),
+                place: entry.place,
+                score: entry.score,
+              ),
+          ];
+    final ordered = online && hasWinner ? dancingWinnerFirst(seats) : seats;
+    final dance =
+        online &&
+        hasWinner &&
+        ordered.first.player.victoryMove == VictoryMove.pyramid;
+    final top3 = hasWinner ? ordered.take(3).toList() : <RankedPlayer>[];
+    final rest = ordered.skip(top3.length).toList();
     final headline = gameOverHeadline(
       context.l10n,
       standings,
@@ -56,6 +74,7 @@ class GameOverResults extends StatelessWidget {
                 standings: top3,
                 currentUserId: currentUserId,
                 reserveFriendControl: online,
+                dance: dance,
                 friendControlBuilder: friendControlBuilder,
                 optionsBuilder: optionsBuilder,
               ),

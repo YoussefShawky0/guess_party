@@ -1,4 +1,6 @@
 import 'package:guess_party/shared/design/frame_id.dart';
+import 'package:guess_party/shared/design/name_color.dart';
+import 'package:guess_party/shared/design/victory_move.dart';
 
 import '../../domain/entities/player.dart';
 
@@ -15,6 +17,8 @@ class PlayerModel extends Player {
     super.createdAt,
     super.avatarId,
     super.frameId,
+    super.nameColor,
+    super.victoryMove,
   });
 
   Player toEntity() => Player(
@@ -29,6 +33,8 @@ class PlayerModel extends Player {
     createdAt: createdAt,
     avatarId: avatarId,
     frameId: frameId,
+    nameColor: nameColor,
+    victoryMove: victoryMove,
   );
 
   /// Parses a Postgres timestamp as a UTC instant. Handles `timestamptz`
@@ -74,6 +80,14 @@ class PlayerModel extends Player {
         final String id => id,
         _ => null,
       }),
+      nameColor: NameColor.fromId(switch (json['name_color']) {
+        final String id => id,
+        _ => null,
+      }),
+      victoryMove: VictoryMove.fromId(switch (json['victory_id']) {
+        final String id => id,
+        _ => null,
+      }),
     );
   }
 
@@ -90,6 +104,8 @@ class PlayerModel extends Player {
       'created_at': createdAt?.toIso8601String(),
       'avatar_id': avatarId,
       'frame_id': frameId.name,
+      'name_color': nameColor.name,
+      'victory_id': victoryMove.name,
     };
   }
 }

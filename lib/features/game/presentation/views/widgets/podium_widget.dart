@@ -9,6 +9,9 @@ import 'game_over_control_slot.dart';
 import 'game_over_player.dart';
 import 'game_over_ranking.dart';
 import 'podium_effects.dart';
+import 'victory_dance/dance_clock.dart';
+import 'victory_dance/dance_painters.dart';
+import 'victory_dance/pyramid_stage.dart';
 
 class PodiumWidget extends StatefulWidget {
   const PodiumWidget({
@@ -16,12 +19,16 @@ class PodiumWidget extends StatefulWidget {
     required this.standings,
     required this.currentUserId,
     required this.reserveFriendControl,
+    this.dance = false,
     this.friendControlBuilder,
     this.optionsBuilder,
   });
 
   /// At most three, already ranked. The first one has scored.
   final List<RankedPlayer> standings;
+
+  /// The first one dances on a pyramid. See [dancingWinnerFirst].
+  final bool dance;
   final String? currentUserId;
   final bool reserveFriendControl;
   final Widget Function(Player player)? friendControlBuilder;
@@ -37,18 +44,48 @@ class PodiumWidget extends StatefulWidget {
 const _columns = [1, 0, 2];
 
 class _PodiumWidgetState extends State<PodiumWidget>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _entrance = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1200),
   );
+
+  /// Starts when the podium has risen and stops on its own: the still pose.
+  late final AnimationController _dance = AnimationController(
+    vsync: this,
+    duration: danceDuration,
+  );
   bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _entrance.addStatusListener((status) {
+      if (status == AnimationStatus.completed && widget.dance) {
+        _dance.forward();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(PodiumWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The players may be read again after the podium has risen.
+    if (widget.dance && !oldWidget.dance && _entrance.isCompleted) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _dance.value = 1;
+      } else {
+        _dance.forward();
+      }
+    }
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
       _entrance.value = 1;
+      _dance.value = 1;
     } else if (!_started) {
       _entrance.forward();
     }
@@ -57,6 +94,7 @@ class _PodiumWidgetState extends State<PodiumWidget>
 
   @override
   void dispose() {
+    _dance.dispose();
     _entrance.dispose();
     super.dispose();
   }
@@ -67,20 +105,31 @@ class _PodiumWidgetState extends State<PodiumWidget>
     if (standings.isEmpty) return const SizedBox.shrink();
     final tokens = GameTokens.of(context);
     return Stack(
+      // The rays of the dance reach past the sides.
+      clipBehavior: widget.dance ? Clip.none : Clip.hardEdge,
       children: [
         Positioned.fill(
           child: RepaintBoundary(
             child: CustomPaint(
-              painter: PodiumRaysPainter(tokens.reward.gold, [
-                for (final (column, index) in _columns.indexed)
-                  if (index < standings.length && standings[index].place == 1)
-                    Directionality.of(context) == TextDirection.ltr
-                        ? column
-                        : 2 - column,
-              ]),
+              painter: widget.dance
+                  ? DanceRaysPainter(_dance, PyramidStage.faceCenter)
+                  : PodiumRaysPainter(tokens.reward.gold, [
+                      for (final (column, index) in _columns.indexed)
+                        if (index < standings.length &&
+                            standings[index].place == 1)
+                          Directionality.of(context) == TextDirection.ltr
+                              ? column
+                              : 2 - column,
+                    ]),
             ),
           ),
         ),
+        if (widget.dance && !MediaQuery.disableAnimationsOf(context))
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(painter: DanceConfettiPainter(_dance)),
+            ),
+          ),
         if (!MediaQuery.disableAnimationsOf(context))
           Positioned.fill(
             child: ClipRect(
@@ -108,6 +157,10 @@ class _PodiumWidgetState extends State<PodiumWidget>
                         entry: standings[index],
                         index: index,
                         entrance: _entrance,
+                        dance: widget.dance && index == 0 ? _dance : null,
+                        tied: standings
+                            .skip(1)
+                            .any((other) => other.place == 1),
                         isMe: _isMe(standings[index].player),
                         reserveFriendControl: widget.reserveFriendControl,
                         friendControl: widget.friendControlBuilder?.call(
@@ -135,6 +188,8 @@ class _PodiumPlace extends StatelessWidget {
     required this.entry,
     required this.index,
     required this.entrance,
+    required this.dance,
+    required this.tied,
     required this.isMe,
     required this.reserveFriendControl,
     required this.friendControl,
@@ -145,6 +200,12 @@ class _PodiumPlace extends StatelessWidget {
   final RankedPlayer entry;
   final int index;
   final Animation<double> entrance;
+
+  /// Set for the first place of a pyramid dance.
+  final Animation<double>? dance;
+
+  /// Another place is first too.
+  final bool tied;
   final bool isMe;
   final bool reserveFriendControl;
   final Widget? friendControl;
@@ -181,7 +242,7 @@ class _PodiumPlace extends StatelessWidget {
     );
     final crownDrop = Interval(.49, .73, curve: tokens.motion.bounce);
     final nameStyle = textTheme.titleLarge!.copyWith(
-      color: colors.textPrimary,
+      color: entry.player.nameColor.on(colors.background) ?? colors.textPrimary,
       fontSize: 14,
       height: 1.2,
     );
@@ -195,122 +256,151 @@ class _PodiumPlace extends StatelessWidget {
           Semantics(
             label: gameOverPlayerLabel(context, entry, isMe),
             excludeSemantics: true,
-            child: Column(
-              children: [
-                Stack(
+            child: switch (dance) {
+              final animation? => PyramidStage(
+                face: Stack(
                   alignment: Alignment.topCenter,
                   clipBehavior: Clip.none,
                   children: [
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(top: winner ? 16 : 0),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: GameOverAvatar(entry: entry, size: avatarSize),
-                      ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: GameOverAvatar(entry: entry, size: avatarSize),
                     ),
-                    // On the avatar, so it moves no name and no block.
                     if (isMe)
                       const Positioned(bottom: -6, child: GameOverYouTag()),
-                    if (winner)
-                      AnimatedBuilder(
-                        animation: entrance,
-                        child: Icon(
-                          Icons.workspace_premium_rounded,
-                          size: 30,
-                          color: face,
-                        ),
-                        builder: (context, child) => Opacity(
-                          opacity: const Interval(
-                            .49,
-                            .57,
-                          ).transform(entrance.value),
-                          child: Transform.translate(
-                            offset: Offset(
-                              0,
-                              -18 * (1 - crownDrop.transform(entrance.value)),
-                            ),
-                            child: child,
-                          ),
-                        ),
-                      ),
                   ],
                 ),
-                SizedBox(height: tokens.spacing.xs),
-                // Reserve two lines so ties stay level with long and short names.
-                SizedBox(
-                  height: MediaQuery.textScalerOf(context).scale(14) * 1.2 * 2,
-                  child: Center(
-                    child: Text(
-                      entry.player.username,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      strutStyle: StrutStyle.fromTextStyle(
-                        nameStyle,
-                        forceStrutHeight: true,
+                name: entry.player.username,
+                nameColor: entry.player.nameColor,
+                score: entry.score,
+                entrance: entrance,
+                dance: animation,
+                rise: rise,
+                crownDrop: crownDrop,
+                gap: tokens.spacing.sm,
+                depth: tokens.button.depth,
+                tied: tied,
+              ),
+              null => Column(
+                children: [
+                  Stack(
+                    alignment: Alignment.topCenter,
+                    clipBehavior: Clip.none,
+                    children: [
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          top: winner ? 16 : 0,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: GameOverAvatar(entry: entry, size: avatarSize),
+                        ),
                       ),
-                      style: nameStyle,
+                      // On the avatar, so it moves no name and no block.
+                      if (isMe)
+                        const Positioned(bottom: -6, child: GameOverYouTag()),
+                      if (winner)
+                        AnimatedBuilder(
+                          animation: entrance,
+                          child: Icon(
+                            Icons.workspace_premium_rounded,
+                            size: 30,
+                            color: face,
+                          ),
+                          builder: (context, child) => Opacity(
+                            opacity: const Interval(
+                              .49,
+                              .57,
+                            ).transform(entrance.value),
+                            child: Transform.translate(
+                              offset: Offset(
+                                0,
+                                -18 * (1 - crownDrop.transform(entrance.value)),
+                              ),
+                              child: child,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: tokens.spacing.xs),
+                  // Reserve two lines so ties stay level with long and short names.
+                  SizedBox(
+                    height:
+                        MediaQuery.textScalerOf(context).scale(14) * 1.2 * 2,
+                    child: Center(
+                      child: Text(
+                        entry.player.username,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        strutStyle: StrutStyle.fromTextStyle(
+                          nameStyle,
+                          forceStrutHeight: true,
+                        ),
+                        style: nameStyle,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(height: tokens.spacing.xs),
-                ClipRect(
-                  child: AnimatedBuilder(
-                    animation: entrance,
-                    child: Container(
-                      width: double.infinity,
-                      height: blockHeight,
-                      padding: EdgeInsetsDirectional.only(
-                        bottom: tokens.button.depth,
-                      ),
-                      decoration: BoxDecoration(
-                        color: edge,
-                        borderRadius: radius,
-                      ),
-                      child: DecoratedBox(
+                  SizedBox(height: tokens.spacing.xs),
+                  ClipRect(
+                    child: AnimatedBuilder(
+                      animation: entrance,
+                      child: Container(
+                        width: double.infinity,
+                        height: blockHeight,
+                        padding: EdgeInsetsDirectional.only(
+                          bottom: tokens.button.depth,
+                        ),
                         decoration: BoxDecoration(
-                          color: face,
+                          color: edge,
                           borderRadius: radius,
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.all(tokens.spacing.sm),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  '${entry.place}',
-                                  style: textTheme.headlineMedium?.copyWith(
-                                    color: ink,
-                                    fontSize: winner ? 48 : 38,
-                                    height: 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: face,
+                            borderRadius: radius,
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.all(tokens.spacing.sm),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${entry.place}',
+                                    style: textTheme.headlineMedium?.copyWith(
+                                      color: ink,
+                                      fontSize: winner ? 48 : 38,
+                                      height: 1,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  context.l10n.scorePoints(entry.score),
-                                  style: textTheme.titleLarge?.copyWith(
-                                    color: ink,
-                                    fontSize: 14,
+                                  Text(
+                                    context.l10n.scorePoints(entry.score),
+                                    style: textTheme.titleLarge?.copyWith(
+                                      color: ink,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    builder: (context, child) => Transform.translate(
-                      offset: Offset(
-                        0,
-                        blockHeight * (1 - rise.transform(entrance.value)),
+                      builder: (context, child) => Transform.translate(
+                        offset: Offset(
+                          0,
+                          blockHeight * (1 - rise.transform(entrance.value)),
+                        ),
+                        child: child,
                       ),
-                      child: child,
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            },
           ),
           if (reserveFriendControl)
             GameOverControlSlot(

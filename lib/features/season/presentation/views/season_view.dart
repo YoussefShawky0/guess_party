@@ -118,6 +118,14 @@ class _SeasonViewState extends State<SeasonView> {
     }
   }
 
+  Future<void> _switch(SeasonItem item, bool on) async {
+    final refusal = await context.read<SeasonCubit>().setExtras(
+      victoryId: on ? item.lookId : 'none',
+    );
+    if (!mounted || refusal == null) return;
+    _say(context.l10n.seasonActionFailed);
+  }
+
   Future<void> _wear(SeasonItem item, String name, WearAvatar wear) async {
     // The snack bar outlives the page that showed it.
     if (!mounted) return;
@@ -188,6 +196,10 @@ class _SeasonViewState extends State<SeasonView> {
                               name: widget.name,
                               avatarId: widget.avatarId,
                               onTap: (item) => unawaited(_tap(snapshot, item)),
+                              victoryId: snapshot.victoryId,
+                              canSwitch: !state.isSaving,
+                              onSwitch: (item, on) =>
+                                  unawaited(_switch(item, on)),
                             ),
                     ),
                   ),
@@ -219,6 +231,9 @@ class _Shop extends StatelessWidget {
     required this.name,
     required this.avatarId,
     required this.onTap,
+    required this.victoryId,
+    required this.canSwitch,
+    required this.onSwitch,
   });
 
   final Season season;
@@ -227,6 +242,9 @@ class _Shop extends StatelessWidget {
   final String name;
   final String? avatarId;
   final ValueChanged<SeasonItem> onTap;
+  final String? victoryId;
+  final bool canSwitch;
+  final void Function(SeasonItem item, bool on) onSwitch;
 
   @override
   Widget build(BuildContext context) {
@@ -255,6 +273,8 @@ class _Shop extends StatelessWidget {
                         item: item,
                         coins: coins,
                         onTap: () => onTap(item),
+                        switchedOn: victoryId == item.lookId,
+                        onSwitch: canSwitch ? (on) => onSwitch(item, on) : null,
                       ),
                     ),
                   if (sold.length - i == 1) const Spacer(),

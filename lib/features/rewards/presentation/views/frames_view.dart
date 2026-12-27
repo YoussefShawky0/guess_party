@@ -9,10 +9,13 @@ import 'package:guess_party/features/rewards/domain/entities/rewards_snapshot.da
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/features/rewards/presentation/views/widgets/flame_card.dart';
 import 'package:guess_party/features/rewards/presentation/views/widgets/frame_tile.dart';
+import 'package:guess_party/features/rewards/presentation/views/widgets/name_color_choice.dart';
+import 'package:guess_party/features/season/domain/repositories/season_repository.dart';
 import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/frame_id.dart';
+import 'package:guess_party/shared/design/name_color.dart';
 import 'package:guess_party/shared/design/page_header.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
@@ -72,6 +75,22 @@ class _FramesViewState extends State<FramesView> {
     _save((cubit) => cubit.selectFrame(frame), (it) => it?.frameId == frame),
   );
 
+  void _selectNameColor(NameColor color) => unawaited(_saveExtras(color));
+
+  Future<void> _saveExtras(NameColor color) async {
+    if (_saving) return;
+    final cubit = context.read<SeasonCubit>();
+    setState(() => _saving = true);
+    SeasonRefusal? refusal;
+    try {
+      refusal = await cubit.setExtras(nameColor: color.name);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+    if (!mounted || refusal == null) return;
+    ErrorSnackBar.show(context, context.l10n.framesSaveFailed);
+  }
+
   void _toggleFlame(bool enabled) => unawaited(
     _save(
       (cubit) => cubit.selectFlame(enabled),
@@ -119,6 +138,7 @@ class _FramesViewState extends State<FramesView> {
                         canChoose: canChoose,
                         onFrame: _selectFrame,
                         onFlame: _toggleFlame,
+                        onNameColor: _selectNameColor,
                         onRetry: () =>
                             unawaited(context.read<RewardsCubit>().refresh()),
                       ),
@@ -228,6 +248,7 @@ class _Body extends StatelessWidget {
     required this.canChoose,
     required this.onFrame,
     required this.onFlame,
+    required this.onNameColor,
     required this.onRetry,
   });
 
@@ -238,6 +259,7 @@ class _Body extends StatelessWidget {
   final bool canChoose;
   final ValueChanged<FrameId> onFrame;
   final ValueChanged<bool> onFlame;
+  final ValueChanged<NameColor> onNameColor;
   final VoidCallback onRetry;
 
   FrameId get _current => snapshot?.frameId ?? FrameId.plain;
@@ -369,6 +391,30 @@ class _Body extends StatelessWidget {
     );
   }
 
+  /// The name colour. Only while seasons are available.
+  Widget _nameColorSection(BuildContext context) {
+    final season = context.read<SeasonCubit?>();
+    if (season == null) return const SizedBox.shrink();
+    return BlocBuilder<SeasonCubit, SeasonState>(
+      bloc: season,
+      builder: (context, state) {
+        final seasons = state.snapshot;
+        if (seasons == null) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Header(title: context.l10n.seasonNameColorTitle),
+            NameColorChoice(
+              current: NameColor.fromId(seasons.nameColor),
+              ownsGold: seasons.extras.contains(NameColor.gold.name),
+              onChoose: !state.isSaving ? (color) => onNameColor(color) : null,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _row(List<Widget> tiles) => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: IntrinsicHeight(
@@ -421,6 +467,7 @@ class _Body extends StatelessWidget {
           _soon(context, FrameId.flowers),
         ]),
         _royalSection(context),
+        _nameColorSection(context),
         _Header(title: l10n.framesFlameSection),
         Padding(
           padding: const EdgeInsets.only(top: 8),

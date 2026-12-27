@@ -94,9 +94,11 @@ class LeaderboardListWidget extends StatelessWidget {
                           player.username,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleLarge?.copyWith(fontSize: 16),
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontSize: 16,
+                                color: player.nameColor.on(colors.surface),
+                              ),
                         );
                         if (!isMe) return name;
                         if (constraints.maxWidth < 96 &&

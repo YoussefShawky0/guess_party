@@ -62,6 +62,8 @@ def main() -> None:
     browser = sys.argv[1]
     for name, cell in cells(shoot(browser, "crew", 600, 760, 3), POSES, 4, 450, 570):
         save(cell, ASSETS / "images/crew" / f"{name}.png")
+    for name, cell in cells(shoot(browser, "dancers", 300, 190, 3), ("tall_grin", "round_grin"), 2, 450, 570):
+        save(cell, ASSETS / "images/crew" / f"{name}.png")
     for name, cell in cells(shoot(browser, "cards", 300, 120, 3), ("card_word", "card_imposter"), 2, 360, 360):
         save(cell, ASSETS / "images/crew" / f"{name}.png")
     save(shoot(browser, "group", 625, 311, 2), ASSETS / "images/crew/group.png")
