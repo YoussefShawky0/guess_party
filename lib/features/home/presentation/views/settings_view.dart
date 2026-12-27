@@ -233,6 +233,12 @@ class _SettingsViewState extends State<SettingsView> {
                 ),
               ),
             SettingsRow(
+              key: const Key('settings-rules'),
+              title: l10n.rulesFullTitle,
+              icon: GameFeature.flag,
+              onTap: () => context.push(AppRoutes.rules),
+            ),
+            SettingsRow(
               title: l10n.privacyPolicy,
               icon: GameFeature.lock,
               onTap: () => _open(_privacyPolicyUri),

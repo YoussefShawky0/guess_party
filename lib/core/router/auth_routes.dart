@@ -15,8 +15,10 @@ List<RouteBase> authRoutes() => [
   //splash screen
   GoRoute(
     path: AppRoutes.splash,
-    builder: (context, state) =>
-        SplashScreen(session: sl<AuthSessionService>()),
+    builder: (context, state) => SplashScreen(
+      session: sl<AuthSessionService>(),
+      gateDecides: state.uri.queryParameters.containsKey('from'),
+    ),
   ),
   //auth flow
   GoRoute(

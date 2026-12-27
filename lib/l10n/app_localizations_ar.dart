@@ -2672,4 +2672,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get badgeOnlineOnlyNote => 'بيتحسب من الأونلاين بس';
+
+  @override
+  String get rulesTitle => 'قواعد الشلة';
+
+  @override
+  String get rulesSubtitle => '4 حاجات بس عشان الكل ينبسط';
+
+  @override
+  String get rulesPointJokes => 'خلّي الهزار من غير شتيمة';
+
+  @override
+  String get rulesPointHarass => 'ماتضايقش حد ولا تهدده';
+
+  @override
+  String get rulesPointDetails => 'ماتكتبش بياناتك ولا بيانات غيرك';
+
+  @override
+  String get rulesPointSuspend => 'اللي يخالف ممكن نوقف حسابه';
+
+  @override
+  String get rulesReadFull => 'اقرا القواعد كاملة';
+
+  @override
+  String get rulesUsageSubtitle =>
+      'اختياري: تقارير الاستخدام والأعطال، من غير الشات ولا الكلمات';
+
+  @override
+  String get rulesAgree => 'موافق على القواعد';
+
+  @override
+  String get rulesDecline => 'مش موافق';
+
+  @override
+  String get rulesDeclineTitle => 'من غير الموافقة مش هنقدر نلعب';
+
+  @override
+  String get rulesDeclineBodyAccount =>
+      'القواعد بتحمي كل اللي في الأوضة، وحسابك زي ما هو.';
+
+  @override
+  String get rulesDeclineBodyGuest => 'القواعد بتحمي كل اللي في الأوضة.';
+
+  @override
+  String get rulesBackToRules => 'ارجع للقواعد';
+
+  @override
+  String get rulesSignOut => 'اخرج من الحساب';
+
+  @override
+  String get rulesDeleteMyAccount => 'امسح حسابي';
+
+  @override
+  String get rulesFullTitle => 'قواعد اللعب';
+
+  @override
+  String get rulesBack => 'رجوع';
+
+  @override
+  String get rulesBannedTitle => 'ممنوع تكتب إيه';
+
+  @override
+  String get rulesBannedBody =>
+      'الشتيمة، والتحرش، والتهديد، والكلام الجنسي، والعنصرية أو السخرية من دين أو شكل أو إعاقة، والروابط والإعلانات المزعجة.';
+
+  @override
+  String get rulesScopeTitle => 'القواعد دي على إيه';
+
+  @override
+  String get rulesScopeBody =>
+      'اسمك، والشات، والتلميحات، وأسماء الكاسات، وأسماء اللاعبين على الموبايل الواحد.';
+
+  @override
+  String get rulesPrivacyTitle => 'خصوصيتك وخصوصية غيرك';
+
+  @override
+  String get rulesPrivacyBody =>
+      'ماتكتبش رقم تليفون أو عنوان أو باسورد، وماتنتحلش شخصية حد.';
+
+  @override
+  String get rulesBotheredTitle => 'لو حد ضايقك';
+
+  @override
+  String get rulesBotheredBody =>
+      'دوس على رسالته واعمل بلاغ أو كتم، وتقدر تعمل له حظر.';
+
+  @override
+  String get rulesBreakersTitle => 'لو حد خالف';
+
+  @override
+  String get rulesBreakersBody =>
+      'بنراجع البلاغات، وممكن نمسح الكلام أو نوقف الحساب.';
+
+  @override
+  String get rulesAgeTitle => 'السن';
+
+  @override
+  String get rulesAgeBody => 'اللعبة لسن 13 سنة أو أكبر.';
 }

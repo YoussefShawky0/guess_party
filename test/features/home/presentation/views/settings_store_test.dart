@@ -213,6 +213,7 @@ void main() {
         _en.storeTitle,
         _en.checkForUpdates,
         _en.adPrivacyChoices,
+        _en.rulesFullTitle,
         _en.privacyPolicy,
       ]);
       expect(find.text('More'), findsNothing);

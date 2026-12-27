@@ -4225,6 +4225,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Counts Online games only'**
   String get badgeOnlineOnlyNote;
+
+  /// No description provided for @rulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crew rules'**
+  String get rulesTitle;
+
+  /// No description provided for @rulesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Just 4 things so everyone has fun'**
+  String get rulesSubtitle;
+
+  /// No description provided for @rulesPointJokes.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the jokes free of insults'**
+  String get rulesPointJokes;
+
+  /// No description provided for @rulesPointHarass.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t harass or threaten anyone'**
+  String get rulesPointHarass;
+
+  /// No description provided for @rulesPointDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t share your details or anyone else\'s'**
+  String get rulesPointDetails;
+
+  /// No description provided for @rulesPointSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaking the rules can suspend your account'**
+  String get rulesPointSuspend;
+
+  /// No description provided for @rulesReadFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the full rules'**
+  String get rulesReadFull;
+
+  /// No description provided for @rulesUsageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: usage and crash reports, no chat or words'**
+  String get rulesUsageSubtitle;
+
+  /// No description provided for @rulesAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the rules'**
+  String get rulesAgree;
+
+  /// No description provided for @rulesDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t agree'**
+  String get rulesDecline;
+
+  /// No description provided for @rulesDeclineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Without agreeing, we can\'t play'**
+  String get rulesDeclineTitle;
+
+  /// No description provided for @rulesDeclineBodyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules protect everyone in the room, and your account stays as it is.'**
+  String get rulesDeclineBodyAccount;
+
+  /// No description provided for @rulesDeclineBodyGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'The rules protect everyone in the room.'**
+  String get rulesDeclineBodyGuest;
+
+  /// No description provided for @rulesBackToRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the rules'**
+  String get rulesBackToRules;
+
+  /// No description provided for @rulesSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get rulesSignOut;
+
+  /// No description provided for @rulesDeleteMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get rulesDeleteMyAccount;
+
+  /// No description provided for @rulesFullTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing rules'**
+  String get rulesFullTitle;
+
+  /// No description provided for @rulesBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get rulesBack;
+
+  /// No description provided for @rulesBannedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can\'t write'**
+  String get rulesBannedTitle;
+
+  /// No description provided for @rulesBannedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Insults, harassment, threats, sexual talk, racism or mocking someone\'s religion, looks or disability, and spam links and ads.'**
+  String get rulesBannedBody;
+
+  /// No description provided for @rulesScopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What these rules cover'**
+  String get rulesScopeTitle;
+
+  /// No description provided for @rulesScopeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, chat, hints, cup names, and player names on a shared phone.'**
+  String get rulesScopeBody;
+
+  /// No description provided for @rulesPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy and other people\'s'**
+  String get rulesPrivacyTitle;
+
+  /// No description provided for @rulesPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t write a phone number, address or password, and don\'t pretend to be someone else.'**
+  String get rulesPrivacyBody;
+
+  /// No description provided for @rulesBotheredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If someone bothers you'**
+  String get rulesBotheredTitle;
+
+  /// No description provided for @rulesBotheredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap their message to report or mute it. You can also block them.'**
+  String get rulesBotheredBody;
+
+  /// No description provided for @rulesBreakersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If someone breaks the rules'**
+  String get rulesBreakersTitle;
+
+  /// No description provided for @rulesBreakersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We review reports. We may delete the text or suspend the account.'**
+  String get rulesBreakersBody;
+
+  /// No description provided for @rulesAgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Age'**
+  String get rulesAgeTitle;
+
+  /// No description provided for @rulesAgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The game is for ages 13 and up.'**
+  String get rulesAgeBody;
 }
 
 class _AppLocalizationsDelegate

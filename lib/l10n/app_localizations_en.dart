@@ -2595,4 +2595,101 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgeOnlineOnlyNote => 'Counts Online games only';
+
+  @override
+  String get rulesTitle => 'Crew rules';
+
+  @override
+  String get rulesSubtitle => 'Just 4 things so everyone has fun';
+
+  @override
+  String get rulesPointJokes => 'Keep the jokes free of insults';
+
+  @override
+  String get rulesPointHarass => 'Don\'t harass or threaten anyone';
+
+  @override
+  String get rulesPointDetails => 'Don\'t share your details or anyone else\'s';
+
+  @override
+  String get rulesPointSuspend => 'Breaking the rules can suspend your account';
+
+  @override
+  String get rulesReadFull => 'Read the full rules';
+
+  @override
+  String get rulesUsageSubtitle =>
+      'Optional: usage and crash reports, no chat or words';
+
+  @override
+  String get rulesAgree => 'I agree to the rules';
+
+  @override
+  String get rulesDecline => 'I don\'t agree';
+
+  @override
+  String get rulesDeclineTitle => 'Without agreeing, we can\'t play';
+
+  @override
+  String get rulesDeclineBodyAccount =>
+      'The rules protect everyone in the room, and your account stays as it is.';
+
+  @override
+  String get rulesDeclineBodyGuest => 'The rules protect everyone in the room.';
+
+  @override
+  String get rulesBackToRules => 'Back to the rules';
+
+  @override
+  String get rulesSignOut => 'Sign out';
+
+  @override
+  String get rulesDeleteMyAccount => 'Delete my account';
+
+  @override
+  String get rulesFullTitle => 'Playing rules';
+
+  @override
+  String get rulesBack => 'Back';
+
+  @override
+  String get rulesBannedTitle => 'What you can\'t write';
+
+  @override
+  String get rulesBannedBody =>
+      'Insults, harassment, threats, sexual talk, racism or mocking someone\'s religion, looks or disability, and spam links and ads.';
+
+  @override
+  String get rulesScopeTitle => 'What these rules cover';
+
+  @override
+  String get rulesScopeBody =>
+      'Your name, chat, hints, cup names, and player names on a shared phone.';
+
+  @override
+  String get rulesPrivacyTitle => 'Your privacy and other people\'s';
+
+  @override
+  String get rulesPrivacyBody =>
+      'Don\'t write a phone number, address or password, and don\'t pretend to be someone else.';
+
+  @override
+  String get rulesBotheredTitle => 'If someone bothers you';
+
+  @override
+  String get rulesBotheredBody =>
+      'Tap their message to report or mute it. You can also block them.';
+
+  @override
+  String get rulesBreakersTitle => 'If someone breaks the rules';
+
+  @override
+  String get rulesBreakersBody =>
+      'We review reports. We may delete the text or suspend the account.';
+
+  @override
+  String get rulesAgeTitle => 'Age';
+
+  @override
+  String get rulesAgeBody => 'The game is for ages 13 and up.';
 }
