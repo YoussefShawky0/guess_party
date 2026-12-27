@@ -26,13 +26,17 @@ begin
   insert into public.rooms (id, host_id, category, max_rounds, max_players,
     round_duration, current_round, room_code, status, game_mode)
   values (v_room, 'a5500000-0000-4000-8000-000000000001', 'animals', 3, 4, 60, p_rounds,
-    (928000 + p_n)::text, p_status, p_mode);
+    (928000 + p_n)::text, 'waiting', p_mode);
   insert into public.players (room_id, user_id, username, is_host, avatar_id)
   values (v_room, 'a5500000-0000-4000-8000-000000000001', 'Owner', true, 'a49')
   returning id into v_owner_player;
   insert into public.players (room_id, user_id, username, is_host)
   select v_room, gen_random_uuid(), 'Seat ' || seat, false
   from generate_series(2, p_accounts + case when p_last_played then 0 else 1 end) seat;
+  -- Seats can only be added while waiting; the look freezes after that.
+  if p_status <> 'waiting' then
+    update public.rooms set status = p_status where id = v_room;
+  end if;
   for n in 1..p_rounds loop
     insert into public.rounds (room_id, character_id, imposter_player_id, round_number,
       phase, phase_end_time, imposter_revealed, scores_finalized_at)
@@ -40,9 +44,11 @@ begin
       'results', now(), true,
       case when p_last_finalized or n < p_rounds then '2026-01-01'::timestamptz end)
     returning id into v_round;
-    insert into public.round_participants (round_id, player_id)
-    select v_round, id from public.players
-    where room_id = v_room and (p_last_played or n < p_rounds or id <> v_owner_player);
+    -- Inserting a round already records everyone who is online.
+    if n = p_rounds and not p_last_played then
+      delete from public.round_participants
+      where round_id = v_round and player_id = v_owner_player;
+    end if;
   end loop;
 end;
 $$;
@@ -94,7 +100,7 @@ select pg_temp.add_reward_room(34, 'online', 'waiting', 3, 3);
 select pg_temp.add_reward_room(35, 'online', 'finished', 3, 3, true, false);
 select pg_temp.add_reward_room(36, 'online', 'active', 3, 3);
 
-select is((select avatar_id from public.players where room_id = pg_temp.reward_room_id(1) and is_host), 'a01', 'raw Flame is replaced even on insert into a finished room');
+select is((select avatar_id from public.players where room_id = pg_temp.reward_room_id(1) and is_host), 'a01', 'raw Flame is replaced when a seat is added');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"a5500000-0000-4000-8000-000000000001","role":"authenticated"}', true);
 select is(public.get_my_rewards() - 'server_now', $json$
