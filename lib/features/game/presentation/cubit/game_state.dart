@@ -1,4 +1,10 @@
-part of 'game_cubit.dart';
+import 'package:equatable/equatable.dart';
+import 'package:guess_party/core/error/app_error_code.dart';
+import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/game/domain/entities/game_state.dart'
+    as entity;
+
+typedef GameStateEntity = entity.GameState;
 
 sealed class GameState extends Equatable {
   const GameState();
