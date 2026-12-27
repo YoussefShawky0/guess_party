@@ -12,6 +12,7 @@ import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
+import 'package:guess_party/core/services/app_icon_service.dart';
 import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
@@ -33,6 +34,7 @@ import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../helpers/app_icon_fakes.dart';
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../../helpers/home_shell_harness.dart';
 import '../../../../helpers/recording_analytics.dart';
@@ -149,6 +151,7 @@ Future<_H> _pump(
   Size size = const Size(800, 1600),
   ThemeData? theme,
   RewardsCubit? rewards,
+  AppIconService? appIcons,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -190,6 +193,7 @@ Future<_H> _pump(
         storeService: store ?? FakeStoreService(availableSnapshot()),
         trialService: trial ?? FakeAvatarTrialService(),
         analytics: analytics ?? RecordingAnalytics(),
+        appIcons: appIcons,
       ),
     },
     pages: [
@@ -205,6 +209,7 @@ Future<_H> _pump(
         AppRoutes.settings,
         AppRoutes.accountUpgrade,
         AppRoutes.frames,
+        AppRoutes.appIcon,
       ])
         GoRoute(path: route, builder: (_, __) => stub(route)),
     ],
@@ -502,6 +507,41 @@ void main() {
       expect(h.router.state.uri.path, AppRoutes.frames);
     });
 
+    testWidgets('the App icon row follows the frames row and opens its page', (
+      tester,
+    ) async {
+      final h = await _pump(tester, appIcons: FakeAppIconService());
+      final frames = tester.getTopLeft(find.byKey(const Key('profile-frames')));
+      final icon = tester.getTopLeft(find.byKey(const Key('profile-app-icon')));
+      final stats = tester.getTopLeft(find.byKey(const Key('profile-stats')));
+      expect(frames.dy, lessThan(icon.dy));
+      expect(icon.dy, lessThan(stats.dy));
+      expect(find.text(_en.appIconTitle), findsOneWidget);
+
+      await _tap(tester, 'profile-app-icon');
+      expect(h.router.state.uri.path, AppRoutes.appIcon);
+    });
+
+    testWidgets('the App icon row is in Arabic', (tester) async {
+      await _pump(
+        tester,
+        locale: const Locale('ar'),
+        appIcons: FakeAppIconService(),
+      );
+      expect(find.text(_ar.appIconTitle), findsOneWidget);
+      expect(_ar.appIconTitle, 'أيقونة التطبيق');
+    });
+
+    testWidgets('no App icon row where the icon cannot change', (tester) async {
+      await _pump(tester, appIcons: FakeAppIconService(isSupported: false));
+      expect(find.byKey(const Key('profile-app-icon')), findsNothing);
+    });
+
+    testWidgets('no App icon row without a service', (tester) async {
+      await _pump(tester);
+      expect(find.byKey(const Key('profile-app-icon')), findsNothing);
+      expect(find.byKey(const Key('profile-frames')), findsOneWidget);
+    });
     testWidgets('the row says "Your frame" in Arabic', (tester) async {
       await _pump(tester, locale: const Locale('ar'));
       expect(find.text(_ar.framesTitle), findsOneWidget);

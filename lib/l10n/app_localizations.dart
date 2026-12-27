@@ -5125,6 +5125,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step 10 of the month road'**
   String get seasonStep10;
+
+  /// No description provided for @appIconTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App icon'**
+  String get appIconTitle;
+
+  /// No description provided for @appIconFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get appIconFree;
+
+  /// No description provided for @appIconPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery Collection'**
+  String get appIconPack;
+
+  /// No description provided for @appIconSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get appIconSoon;
+
+  /// No description provided for @appIconUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use it'**
+  String get appIconUse;
+
+  /// No description provided for @appIconInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get appIconInUse;
+
+  /// No description provided for @appIconPackSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The pack is coming soon'**
+  String get appIconPackSoon;
+
+  /// No description provided for @appIconNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The game will close to change its icon. Just open it again. If it is on your home screen, you may need to add it again.'**
+  String get appIconNote;
+
+  /// No description provided for @appIconFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the icon. Try again.'**
+  String get appIconFailed;
+
+  /// No description provided for @appIconChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon changed. It may take a few seconds to show.'**
+  String get appIconChanged;
+
+  /// No description provided for @appIconClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get appIconClassic;
+
+  /// No description provided for @appIconSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get appIconSunset;
+
+  /// No description provided for @appIconNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get appIconNight;
+
+  /// No description provided for @appIconDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind the Door'**
+  String get appIconDoor;
+
+  /// No description provided for @appIconFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Disguise'**
+  String get appIconFace;
+
+  /// No description provided for @appIconShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow'**
+  String get appIconShadow;
+
+  /// No description provided for @appIconLens.
+  ///
+  /// In en, this message translates to:
+  /// **'The Lens'**
+  String get appIconLens;
 }
 
 class _AppLocalizationsDelegate

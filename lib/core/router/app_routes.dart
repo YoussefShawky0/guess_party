@@ -22,6 +22,7 @@ class AppRoutes {
   static const String friends = '/friends';
   static const String store = '/store';
   static const String frames = '/frames';
+  static const String appIcon = '/app-icon';
   static const String road = '/road';
   static const String season = '/season';
   static const String album = '/album';

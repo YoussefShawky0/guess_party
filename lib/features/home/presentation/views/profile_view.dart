@@ -5,9 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
+import 'package:guess_party/core/di/injection_container.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
+import 'package:guess_party/core/services/app_icon_service.dart';
 import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friends_cubit.dart';
@@ -42,6 +44,7 @@ class ProfileView extends StatefulWidget {
     this.storeService = const DisabledStoreService(),
     this.trialService,
     this.analytics,
+    this.appIcons,
   });
 
   /// Decides the Store row and which avatars may be picked.
@@ -52,6 +55,9 @@ class ProfileView extends StatefulWidget {
 
   /// Null: the app-wide one.
   final AnalyticsService? analytics;
+
+  /// Decides the App icon row. Null: the app-wide one, if there is one.
+  final AppIconService? appIcons;
 
   @override
   State<ProfileView> createState() => _ProfileViewState();
@@ -117,6 +123,11 @@ class _ProfileViewState extends State<ProfileView> {
     // Forget the cached trophy count of the user who just left.
     if (homeCubit.state is HomeSignedOut) unawaited(badges.clear());
   }
+
+  /// Null when the app has none, which hides the row.
+  AppIconService? get _appIcons =>
+      widget.appIcons ??
+      (sl.isRegistered<AppIconService>() ? sl<AppIconService>() : null);
 
   @override
   Widget build(BuildContext context) {
@@ -263,6 +274,13 @@ class _ProfileViewState extends State<ProfileView> {
                         label: l10n.framesTitle,
                         onTap: () => router.push<void>(AppRoutes.frames),
                       ),
+                      if (_appIcons case final icons? when icons.isSupported)
+                        ProfileRow(
+                          key: const Key('profile-app-icon'),
+                          feature: GameFeature.mask,
+                          label: l10n.appIconTitle,
+                          onTap: () => router.push<void>(AppRoutes.appIcon),
+                        ),
                       _seasonRows(context, router),
                       ProfileRow(
                         key: const Key('profile-stats'),

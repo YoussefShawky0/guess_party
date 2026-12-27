@@ -3180,4 +3180,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seasonStep10 => 'Step 10 of the month road';
+
+  @override
+  String get appIconTitle => 'App icon';
+
+  @override
+  String get appIconFree => 'Free';
+
+  @override
+  String get appIconPack => 'Mystery Collection';
+
+  @override
+  String get appIconSoon => 'Soon';
+
+  @override
+  String get appIconUse => 'Use it';
+
+  @override
+  String get appIconInUse => 'In use';
+
+  @override
+  String get appIconPackSoon => 'The pack is coming soon';
+
+  @override
+  String get appIconNote =>
+      'The game will close to change its icon. Just open it again. If it is on your home screen, you may need to add it again.';
+
+  @override
+  String get appIconFailed => 'Couldn\'t change the icon. Try again.';
+
+  @override
+  String get appIconChanged =>
+      'Icon changed. It may take a few seconds to show.';
+
+  @override
+  String get appIconClassic => 'Classic';
+
+  @override
+  String get appIconSunset => 'Sunset';
+
+  @override
+  String get appIconNight => 'Midnight';
+
+  @override
+  String get appIconDoor => 'Behind the Door';
+
+  @override
+  String get appIconFace => 'Disguise';
+
+  @override
+  String get appIconShadow => 'Shadow';
+
+  @override
+  String get appIconLens => 'The Lens';
 }

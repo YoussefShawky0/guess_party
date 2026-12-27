@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/home_view_harness.dart';
+import 'theme_gallery_app_icon_screens.dart';
 import 'theme_gallery_game_screens.dart';
 import 'theme_gallery_home_screens.dart';
 import 'theme_gallery_room_screens.dart';
@@ -33,6 +34,7 @@ void main() {
       addGameScreens();
       addHomeScreens();
       addSeasonScreens();
+      addAppIconScreens();
     },
   );
 }
