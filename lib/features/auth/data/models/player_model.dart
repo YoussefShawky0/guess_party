@@ -1,3 +1,5 @@
+import 'package:guess_party/shared/design/frame_id.dart';
+
 import '../../domain/entities/player.dart';
 
 class PlayerModel extends Player {
@@ -12,6 +14,7 @@ class PlayerModel extends Player {
     super.lastSeenAt,
     super.createdAt,
     super.avatarId,
+    super.frameId,
   });
 
   Player toEntity() => Player(
@@ -25,6 +28,7 @@ class PlayerModel extends Player {
     lastSeenAt: lastSeenAt,
     createdAt: createdAt,
     avatarId: avatarId,
+    frameId: frameId,
   );
 
   /// Parses a Postgres timestamp as a UTC instant. Handles `timestamptz`
@@ -66,6 +70,10 @@ class PlayerModel extends Player {
           ? null
           : _tryParseUtc(json['created_at'].toString()),
       avatarId: json['avatar_id'] as String?,
+      frameId: FrameId.fromId(switch (json['frame_id']) {
+        final String id => id,
+        _ => null,
+      }),
     );
   }
 
@@ -81,6 +89,7 @@ class PlayerModel extends Player {
       'last_seen_at': lastSeenAt?.toIso8601String(),
       'created_at': createdAt?.toIso8601String(),
       'avatar_id': avatarId,
+      'frame_id': frameId.name,
     };
   }
 }

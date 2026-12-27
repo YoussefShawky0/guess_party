@@ -1,5 +1,5 @@
 begin;
-select plan(42);
+select plan(48);
 
 select has_table('public', 'rooms', 'rooms table exists');
 select has_table('public', 'players', 'players table exists');
@@ -148,6 +148,13 @@ select is(
   ]::name[],
   'Realtime publication holds exactly the tables the app listens to'
 );
+
+select has_table('private', 'player_rewards', 'earned rewards are stored privately');
+select has_table('private', 'player_looks', 'equipped looks are stored privately');
+select has_column('public', 'players', 'frame_id', 'player rows carry a frame snapshot');
+select has_function('public', 'get_my_rewards', array[]::text[], 'rewards snapshot RPC exists');
+select has_function('public', 'set_my_frame', array['text'], 'frame selection RPC exists');
+select has_function('public', 'set_my_flame', array['boolean', 'text'], 'Flame selection RPC exists');
 
 select * from finish();
 rollback;

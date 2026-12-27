@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/room/data/datasources/room_remote_data_source.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
@@ -14,11 +15,12 @@ void main() {
       expect(AvatarCatalog.assetFor('a07'), 'assets/avatars/a07.png');
     });
 
-    test('has 48 ids a01..a48, free then disguises then animals', () {
-      expect(AvatarCatalog.allIds, hasLength(48));
-      expect(AvatarCatalog.allIds.toSet(), hasLength(48));
+    test('has 49 ids a01..a49: free, disguises, animals, then rewards', () {
+      expect(AvatarCatalog.allIds, hasLength(49));
+      expect(AvatarCatalog.allIds.toSet(), hasLength(49));
       expect(AvatarCatalog.allIds.first, 'a01');
-      expect(AvatarCatalog.allIds.last, 'a48');
+      expect(AvatarCatalog.allIds.last, 'a49');
+      expect(AvatarCatalog.rewardIds, ['a49']);
       expect(AvatarCatalog.disguiseIds, hasLength(12));
       expect(AvatarCatalog.disguiseIds.first, 'a25');
       expect(AvatarCatalog.disguiseIds.last, 'a36');
@@ -29,7 +31,29 @@ void main() {
         ...AvatarCatalog.freeIds,
         ...AvatarCatalog.disguiseIds,
         ...AvatarCatalog.animalIds,
+        ...AvatarCatalog.rewardIds,
       ]);
+    });
+
+    test('a reward avatar is shown but is nobody\'s to pick for now', () {
+      const id = 'a49';
+      expect(AvatarCatalog.isValid(id), isTrue);
+      expect(AvatarCatalog.isFree(id), isFalse);
+      expect(AvatarCatalog.disguiseIds, isNot(contains(id)));
+      expect(AvatarCatalog.animalIds, isNot(contains(id)));
+      expect(StoreSnapshot.productForAvatar(id), isNull);
+      expect(const StoreSnapshot().canUseAvatar(id), isFalse);
+      expect(
+        StoreSnapshot(owned: StoreProduct.values.toSet()).canUseAvatar(id),
+        isFalse,
+      );
+      expect(
+        PlayerAvatar.backgroundFor(name: 'Sam', avatarId: id),
+        AvatarCatalog.backgroundOf(id),
+      );
+      for (var i = 0; i < 500; i++) {
+        expect(AvatarCatalog.defaultFor('seed-$i'), isNot(id));
+      }
     });
 
     test('every id has its picture in assets/avatars', () {
@@ -88,7 +112,8 @@ void main() {
       expect(AvatarCatalog.isValid('a01'), isTrue);
       expect(AvatarCatalog.isValid('a24'), isTrue);
       expect(AvatarCatalog.isValid('a48'), isTrue);
-      expect(AvatarCatalog.isValid('a49'), isFalse);
+      expect(AvatarCatalog.isValid('a49'), isTrue);
+      expect(AvatarCatalog.isValid('a50'), isFalse);
       expect(AvatarCatalog.isValid('a00'), isFalse);
       expect(AvatarCatalog.isValid('../a01'), isFalse);
       expect(AvatarCatalog.isValid(''), isFalse);

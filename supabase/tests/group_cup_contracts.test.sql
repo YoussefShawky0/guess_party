@@ -372,7 +372,7 @@ select is((current_setting('gc.main_detail')::jsonb - 'ends_in_seconds'), jsonb_
   'id', pg_temp.gc_cup(1), 'name', 'Friday', 'code', current_setting('gc.main_code'), 'games', 6,
   'members', (
     select jsonb_agg(jsonb_build_object(
-      'id', m.id, 'display_name', expected.name, 'avatar_id', 'a03', 'is_me', expected.n = 1,
+      'id', m.id, 'display_name', expected.name, 'avatar_id', 'a03', 'frame_id', 'plain', 'is_me', expected.n = 1,
       'active', true, 'played', expected.played, 'points', expected.points,
       'place', expected.place, 'champion', false
     ) order by expected.ord)
@@ -485,7 +485,7 @@ select set_config('request.jwt.claim.sub', pg_temp.gc_user(3)::text, true);
 select is((
   select m from jsonb_array_elements(public.get_cup(pg_temp.gc_cup(103)) -> 'members') j(m)
   where m ->> 'id' = current_setting('gc.ben_member')
-), jsonb_build_object('id', current_setting('gc.ben_member'), 'display_name', null, 'avatar_id', null,
+), jsonb_build_object('id', current_setting('gc.ben_member'), 'display_name', null, 'avatar_id', null, 'frame_id', 'plain',
   'is_me', false, 'active', false, 'played', 2, 'points', 6, 'place', 1, 'champion', true),
   'deleted account keeps its points and title under an anonymous member id');
 select is((

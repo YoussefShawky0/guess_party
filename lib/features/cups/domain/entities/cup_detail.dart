@@ -1,10 +1,12 @@
 import 'package:equatable/equatable.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 
 class CupMember extends Equatable {
   const CupMember({
     required this.id,
     required this.displayName,
     required this.avatarId,
+    this.frameId = FrameId.plain,
     required this.isMe,
     required this.active,
     required this.played,
@@ -19,6 +21,7 @@ class CupMember extends Equatable {
   /// Null for a deleted account: show an anonymous line.
   final String? displayName;
   final String? avatarId;
+  final FrameId frameId;
   final bool isMe;
 
   /// False after leaving. Results stay and still count.
@@ -41,6 +44,7 @@ class CupMember extends Equatable {
     id,
     displayName,
     avatarId,
+    frameId,
     isMe,
     active,
     played,

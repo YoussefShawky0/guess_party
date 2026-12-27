@@ -5,6 +5,7 @@ import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/blue_stage.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/presentation/code_actions.dart';
@@ -21,10 +22,14 @@ class ProfileStage extends StatelessWidget {
     required this.userInfo,
     required this.onEditAvatar,
     this.friendCode,
+    this.frameId = FrameId.plain,
   });
 
   final UserInfo userInfo;
   final VoidCallback onEditAvatar;
+
+  /// Replaces the white ring and gets its own room above and below.
+  final FrameId frameId;
 
   /// Null while missing or failed: no pill then.
   final String? friendCode;
@@ -51,7 +56,19 @@ class ProfileStage extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _AvatarButton(userInfo: userInfo, onTap: onEditAvatar),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: PlayerAvatar.roomFor(
+                          _avatarSize - _ring * 2,
+                          frameId,
+                        ),
+                      ),
+                      child: _AvatarButton(
+                        userInfo: userInfo,
+                        onTap: onEditAvatar,
+                        frameId: frameId,
+                      ),
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       userInfo.username,
@@ -85,10 +102,15 @@ class ProfileStage extends StatelessWidget {
 
 /// The whole avatar is the button; the gold "Change" badge sits on its corner.
 class _AvatarButton extends StatelessWidget {
-  const _AvatarButton({required this.userInfo, required this.onTap});
+  const _AvatarButton({
+    required this.userInfo,
+    required this.onTap,
+    required this.frameId,
+  });
 
   final UserInfo userInfo;
   final VoidCallback onTap;
+  final FrameId frameId;
 
   @override
   Widget build(BuildContext context) {
@@ -113,8 +135,10 @@ class _AvatarButton extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(_ring),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: frameId == FrameId.plain
+                      ? Colors.white
+                      : Colors.transparent,
                   shape: BoxShape.circle,
                 ),
                 child: PlayerAvatar(
@@ -124,6 +148,7 @@ class _AvatarButton extends StatelessWidget {
                     userInfo.avatarId,
                     seed: userInfo.id,
                   ),
+                  frameId: frameId,
                 ),
               ),
               PositionedDirectional(

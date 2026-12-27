@@ -1,10 +1,12 @@
 import 'package:guess_party/features/friends/domain/entities/friend_person.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 
 class FriendPersonModel extends FriendPerson {
   const FriendPersonModel._({
     required super.userId,
     required super.displayName,
     required super.avatarId,
+    required super.frameId,
   });
 
   factory FriendPersonModel.fromJson(Object? json) {
@@ -17,6 +19,10 @@ class FriendPersonModel extends FriendPerson {
         userId: userId,
         displayName: displayName,
         avatarId: avatarId,
+        frameId: FrameId.fromId(switch ((json as Map)['frame_id']) {
+          final String id => id,
+          _ => null,
+        }),
       );
     }
     throw const FormatException('Invalid friend person');
