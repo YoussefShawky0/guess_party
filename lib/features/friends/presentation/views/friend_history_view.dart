@@ -11,6 +11,7 @@ import 'package:guess_party/features/friends/domain/entities/friend_history.dart
 import 'package:guess_party/features/friends/domain/entities/friend_person.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_history_cubit.dart';
 import 'package:guess_party/features/friends/presentation/views/widgets/friend_history_widgets.dart';
+import 'package:guess_party/features/season/presentation/widgets/album_link.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/page_header.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
@@ -107,6 +108,17 @@ class _FriendHistoryViewState extends State<FriendHistoryView> {
                         24,
                       ),
                       children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 600),
+                            child: AlbumLink(
+                              onTap: () => context.push<void>(
+                                AppRoutes.friendAlbum(history.friend.userId),
+                                extra: history.friend,
+                              ),
+                            ),
+                          ),
+                        ),
                         Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 600),

@@ -6,6 +6,7 @@ import '../helpers/home_view_harness.dart';
 import 'theme_gallery_game_screens.dart';
 import 'theme_gallery_home_screens.dart';
 import 'theme_gallery_room_screens.dart';
+import 'theme_gallery_season_screens.dart';
 import 'theme_gallery_support.dart';
 
 /// Not a test of behaviour: it draws the real screens in Arabic at 390x844,
@@ -31,6 +32,7 @@ void main() {
       addRoomScreens();
       addGameScreens();
       addHomeScreens();
+      addSeasonScreens();
     },
   );
 }

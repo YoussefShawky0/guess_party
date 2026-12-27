@@ -29,6 +29,17 @@ void main() {
     'name missing hint': (AppColors.warningOnLight, light.background, 4.5),
     'cup rank': (light.textPrimary, light.surface, 4.5),
     'frame caption': (light.textSecondary, light.surface, 4.5),
+    'season gold text on a card': (
+      AppColors.warningOnLight,
+      light.surface,
+      4.5,
+    ),
+    'season gold text on the page': (
+      AppColors.warningOnLight,
+      light.background,
+      4.5,
+    ),
+    'season "yours"': (AppColors.stageInnocent, light.surface, 4.5),
     'muted text on card': (light.textMuted, light.cardBg, 4.5),
     'character card subtext': (
       light.characterCardSubtext,

@@ -9,6 +9,7 @@ import 'package:guess_party/features/rewards/domain/entities/rewards_snapshot.da
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/features/rewards/presentation/views/widgets/flame_card.dart';
 import 'package:guess_party/features/rewards/presentation/views/widgets/frame_tile.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/frame_id.dart';
@@ -324,6 +325,50 @@ class _Body extends StatelessWidget {
     );
   }
 
+  /// The Royal frame of the month road. Only while seasons are available:
+  /// worn when owned, otherwise locked with where it comes from.
+  Widget _royalSection(BuildContext context) {
+    final season = context.read<SeasonCubit?>();
+    if (season == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return BlocBuilder<SeasonCubit, SeasonState>(
+      bloc: season,
+      builder: (context, state) {
+        final seasons = state.snapshot;
+        if (seasons == null) return const SizedBox.shrink();
+        final owned = seasons.ownsFrame(FrameId.royal.name);
+        final inUse = owned && _current == FrameId.royal;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Header(title: l10n.seasonRoadTitle),
+            _row([
+              _tile(
+                context,
+                FrameId.royal,
+                title: l10n.frameName(FrameId.royal),
+                caption: !owned
+                    ? l10n.seasonStep20
+                    : inUse
+                    ? l10n.framesInUse
+                    : l10n.badgeYours,
+                spoken: owned
+                    ? null
+                    : '${l10n.framesLocked}, ${l10n.seasonStep20}',
+                dimmed: !owned,
+                onTap: owned && canChoose && !inUse
+                    ? () => onFrame(FrameId.royal)
+                    : null,
+              ),
+              const SizedBox.shrink(),
+              const SizedBox.shrink(),
+            ]),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _row(List<Widget> tiles) => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: IntrinsicHeight(
@@ -375,6 +420,7 @@ class _Body extends StatelessWidget {
           _soon(context, FrameId.ice),
           _soon(context, FrameId.flowers),
         ]),
+        _royalSection(context),
         _Header(title: l10n.framesFlameSection),
         Padding(
           padding: const EdgeInsets.only(top: 8),

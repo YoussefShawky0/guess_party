@@ -2988,4 +2988,269 @@ class AppLocalizationsAr extends AppLocalizations {
   String reportBlockedNotice(String name) {
     return 'تم حظر $name';
   }
+
+  @override
+  String get seasonFrameRoyal => 'الفريم الملكي';
+
+  @override
+  String get seasonRoadTitle => 'طريق الشهر';
+
+  @override
+  String get seasonAlbumTitle => 'ألبوم المواسم';
+
+  @override
+  String get seasonPharaohsName => 'موسم الفراعنة';
+
+  @override
+  String get seasonPharaohsShort => 'الفراعنة';
+
+  @override
+  String get seasonItemMummy => 'المومياء الشقية';
+
+  @override
+  String get seasonItemHippo => 'سيد قشطة الأزرق';
+
+  @override
+  String get seasonItemCroc => 'تمساح النيل';
+
+  @override
+  String get seasonItemPyramid => 'رقصة الهرم';
+
+  @override
+  String get seasonItemCat => 'القط الفرعوني';
+
+  @override
+  String seasonStepsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فاضلك $count خطوة على شنطة الكوينز',
+      many: 'فاضلك $count خطوة على شنطة الكوينز',
+      few: 'فاضلك $count خطوات على شنطة الكوينز',
+      two: 'فاضلك خطوتين على شنطة الكوينز',
+      one: 'فاضلك خطوة على شنطة الكوينز',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seasonRoadDone => 'خلصت الطريق وخدت الشنطة';
+
+  @override
+  String get seasonRuleDaily => 'افتح اللعبة كل يوم';
+
+  @override
+  String get seasonRuleDailyGain => 'خطوة و3 كوينز';
+
+  @override
+  String get seasonRuleWeekend => 'العب أونلاين في الويك إند';
+
+  @override
+  String get seasonRuleWeekendGain => 'لحد خطوتين زيادة';
+
+  @override
+  String seasonRoadSummary(int step) {
+    return 'إنت في الخطوة $step من 30. الجوايز في الخطوات 7 و10 و14 و20 و21 و30';
+  }
+
+  @override
+  String get seasonRoadWhich => 'الطريق اللي بيتحرك';
+
+  @override
+  String get seasonRoadChangeFailed => 'مقدرناش نغيّر الطريق، جرّب تاني';
+
+  @override
+  String seasonGainCoins(int coins) {
+    return 'اتضافلك $coins كوينز';
+  }
+
+  @override
+  String seasonGainSteps(int steps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$steps خطوة',
+      many: '$steps خطوة',
+      few: '$steps خطوات',
+      two: 'خطوتين',
+      one: 'خطوة',
+    );
+    return 'اتضافلك $_temp0';
+  }
+
+  @override
+  String seasonGainBoth(int coins, int steps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$steps خطوة',
+      many: '$steps خطوة',
+      few: '$steps خطوات',
+      two: 'خطوتين',
+      one: 'خطوة',
+    );
+    return 'اتضافلك $coins كوينز و$_temp0';
+  }
+
+  @override
+  String get seasonUnavailable => 'المواسم مش متاحة دلوقتي';
+
+  @override
+  String seasonStartsOn(int day, String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'يناير',
+      '2': 'فبراير',
+      '3': 'مارس',
+      '4': 'أبريل',
+      '5': 'مايو',
+      '6': 'يونيو',
+      '7': 'يوليو',
+      '8': 'أغسطس',
+      '9': 'سبتمبر',
+      '10': 'أكتوبر',
+      '11': 'نوفمبر',
+      '12': 'ديسمبر',
+      'other': '',
+    });
+    return 'بيبدأ $day $_temp0';
+  }
+
+  @override
+  String get seasonNotStarted => 'الموسم لسه مبدأش';
+
+  @override
+  String get seasonNoRoad => 'مفيش طريق شغال دلوقتي';
+
+  @override
+  String get seasonLegendaryHint =>
+      'أسطوري، بيفتح لما تكمّل المجموعة وطريق الشهر';
+
+  @override
+  String get seasonOwned => 'معاك';
+
+  @override
+  String get seasonRoyalNote => 'هدية في الخطوة 20 من طريق الشهر';
+
+  @override
+  String get seasonStep20 => 'الخطوة 20 من طريق الشهر';
+
+  @override
+  String get seasonBuyAll => 'هات المجموعة كلها';
+
+  @override
+  String get seasonSoon => 'قريب';
+
+  @override
+  String get seasonLegendaryNote => 'القط الفرعوني مش بيتباع، بتكسبه من اللعب';
+
+  @override
+  String seasonItemForSale(String name, int price) {
+    return '$name، $price كوينز';
+  }
+
+  @override
+  String seasonItemOwned(String name) {
+    return '$name، معاك';
+  }
+
+  @override
+  String seasonBuyTitle(String name) {
+    return 'تشتري $name؟';
+  }
+
+  @override
+  String get seasonBuyConfirm => 'اشتري';
+
+  @override
+  String seasonBought(String name) {
+    return 'بقى معاك $name';
+  }
+
+  @override
+  String get seasonWearNow => 'البسه دلوقتي';
+
+  @override
+  String get seasonWearFailed => 'مقدرناش نغيّر الصورة، جرّب تاني';
+
+  @override
+  String seasonNeedMore(int missing) {
+    return 'ناقصك $missing كوينز';
+  }
+
+  @override
+  String get seasonPriceChanged => 'السعر اتغيّر. راجع السعر وجرّب تاني';
+
+  @override
+  String get seasonAlreadyOwned => 'ده معاك بالفعل';
+
+  @override
+  String get seasonActionFailed => 'حصلت مشكلة، جرّب تاني';
+
+  @override
+  String get seasonAvatarSection => 'شخصيات المواسم';
+
+  @override
+  String get seasonAlbumTagline => 'كمّل موسم، ومعاه شخصية أسطورية';
+
+  @override
+  String get seasonComplete => 'كامل';
+
+  @override
+  String seasonOwnedCount(int owned, int total) {
+    return '$owned من $total';
+  }
+
+  @override
+  String seasonAlbumCard(String name, int owned, int total) {
+    return '$name، $owned من $total';
+  }
+
+  @override
+  String seasonAlbumCardComplete(String name) {
+    return '$name، كامل';
+  }
+
+  @override
+  String get seasonAlbumUnavailable => 'الألبوم ده مش متاح';
+
+  @override
+  String seasonCoinsBalance(int coins) {
+    return '$coins كوينز';
+  }
+
+  @override
+  String seasonMilestoneCoins(int coins) {
+    return 'خدت $coins كوينز';
+  }
+
+  @override
+  String seasonMilestoneBody(int step) {
+    return 'وصلت الخطوة $step من طريق الشهر';
+  }
+
+  @override
+  String get seasonMilestoneGold => 'اسمك بقى دهبي';
+
+  @override
+  String get seasonMilestoneRoyal => 'الفريم الملكي بقى معاك';
+
+  @override
+  String get seasonLegendaryEarned => 'القط الفرعوني بقى معاك';
+
+  @override
+  String get seasonLegendaryEarnedBody => 'كمّلت المجموعة وطريق الشهر';
+
+  @override
+  String get seasonNameSticker => 'اسمك';
+
+  @override
+  String get seasonBuyPays => 'هتدفع';
+
+  @override
+  String get seasonBuyKeep => 'هيفضلك';
+
+  @override
+  String seasonWorn(String name) {
+    return 'لبست $name';
+  }
 }

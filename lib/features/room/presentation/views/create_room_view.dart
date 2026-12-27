@@ -15,6 +15,7 @@ import 'package:guess_party/features/room/domain/local_roster.dart';
 import 'package:guess_party/features/room/domain/room_setup.dart';
 import 'package:guess_party/features/room/domain/surprise_category.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 
@@ -131,7 +132,11 @@ class _CreateRoomViewState extends State<CreateRoomView> {
   }
 
   void _useSavedGroup(LocalGroup group) {
-    _roster.fill(group, canUse: widget.storeService.current.canUseAvatar);
+    _roster.fill(
+      group,
+      canUse: widget.storeService.current.canUseAvatar,
+      canUseOwn: context.read<SeasonCubit?>()?.ownsAvatar ?? (_) => false,
+    );
   }
 
   void _submit() {

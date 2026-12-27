@@ -100,7 +100,11 @@ Widget galleryApp(bool light, Widget home) =>
     );
 
 /// Registers a picture: [pump] runs once per theme.
-void galleryShot(String name, GalleryPump pump) {
+void galleryShot(
+  String name,
+  GalleryPump pump, {
+  String dir = 'build/theme-gallery',
+}) {
   testWidgets(name, (tester) async {
     final shots = <ui.Image>[];
     for (final light in [true, false]) {
@@ -112,7 +116,7 @@ void galleryShot(String name, GalleryPump pump) {
       expect(tester.takeException(), isNull);
       shots.add(await _capture(tester));
     }
-    await _writeSideBySide(tester, name, shots[0], shots[1]);
+    await _writeSideBySide(tester, dir, name, shots[0], shots[1]);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
@@ -126,6 +130,7 @@ Future<ui.Image> _capture(WidgetTester tester) async {
 
 Future<void> _writeSideBySide(
   WidgetTester tester,
+  String dir,
   String name,
   ui.Image light,
   ui.Image dark,
@@ -143,7 +148,7 @@ Future<void> _writeSideBySide(
       ..drawImage(dark, Offset(light.width + gap.toDouble(), 0), Paint());
     final sheet = await recorder.endRecording().toImage(width, light.height);
     final bytes = await sheet.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('build/theme-gallery/$name.png');
+    final file = File('$dir/$name.png');
     file.parent.createSync(recursive: true);
     file.writeAsBytesSync(bytes!.buffer.asUint8List());
     sheet.dispose();

@@ -17,6 +17,7 @@ extension FrameLocalizations on AppLocalizations {
     FrameId.crown => frameCrown,
     FrameId.ice => frameIce,
     FrameId.flowers => frameFlowers,
+    FrameId.royal => seasonFrameRoyal,
   };
 }
 

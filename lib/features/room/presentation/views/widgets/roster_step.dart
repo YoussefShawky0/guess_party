@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
@@ -6,6 +7,7 @@ import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/room/domain/local_roster.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
 import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_sheet.dart';
 import 'package:guess_party/l10n/l10n.dart';
@@ -51,11 +53,17 @@ class _RosterStepState extends State<RosterStep> {
 
   Future<void> _pickAvatar(RosterRow row) async {
     final store = widget.storeService.current;
+    // Only the first seat is the account's own: other people at the table
+    // never wear what the account owns through a season.
+    final own = identical(row, _roster.rows.first)
+        ? context.read<SeasonCubit?>()?.ownedAvatarIds ?? const <String>[]
+        : const <String>[];
     final picked = await showAvatarPicker(
       context,
       selectedId: row.avatarId,
-      canUse: store.canUseAvatar,
+      canUse: (id) => store.canUseAvatar(id) || own.contains(id),
       storeAvailable: store.availability != StoreAvailability.unavailable,
+      seasonIds: own,
     );
     if (!mounted || picked == null) return;
     switch (picked) {

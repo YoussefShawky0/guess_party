@@ -22,6 +22,7 @@ import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/features/room/presentation/views/create_room_view.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/category_strip.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/category_table_scene.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 
 /// Twelve categories in the order the server lists them.
@@ -312,6 +313,7 @@ Future<CreateRoomRig> pumpCreateRoom(
   String username = 'Sam',
   String? userId,
   StoreService? storeService,
+  SeasonCubit? season,
   List<RouteBase> extraRoutes = const [],
   bool settle = true,
 }) async {
@@ -378,7 +380,9 @@ Future<CreateRoomRig> pumpCreateRoom(
       ),
     ),
   );
-  await tester.pumpWidget(app);
+  await tester.pumpWidget(
+    season == null ? app : BlocProvider.value(value: season, child: app),
+  );
   if (settle) {
     await tester.pumpAndSettle();
   } else {

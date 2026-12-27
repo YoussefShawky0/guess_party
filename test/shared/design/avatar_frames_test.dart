@@ -45,6 +45,7 @@ const _framed = [
   FrameId.crown,
   FrameId.ice,
   FrameId.flowers,
+  FrameId.royal,
 ];
 
 final _frameImage = find.byWidgetPredicate(
@@ -178,6 +179,7 @@ void main() {
         'crown',
         'ice',
         'flowers',
+        'royal',
       ]);
       for (final frame in FrameId.values) {
         expect(FrameId.fromId(frame.name), frame);

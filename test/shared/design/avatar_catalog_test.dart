@@ -15,11 +15,11 @@ void main() {
       expect(AvatarCatalog.assetFor('a07'), 'assets/avatars/a07.png');
     });
 
-    test('has 49 ids a01..a49: free, disguises, animals, then rewards', () {
-      expect(AvatarCatalog.allIds, hasLength(49));
-      expect(AvatarCatalog.allIds.toSet(), hasLength(49));
+    test('has 53 ids a01..a53: free, packs, rewards, then seasons', () {
+      expect(AvatarCatalog.allIds, hasLength(53));
+      expect(AvatarCatalog.allIds.toSet(), hasLength(53));
       expect(AvatarCatalog.allIds.first, 'a01');
-      expect(AvatarCatalog.allIds.last, 'a49');
+      expect(AvatarCatalog.allIds.last, 'a53');
       expect(AvatarCatalog.rewardIds, ['a49']);
       expect(AvatarCatalog.disguiseIds, hasLength(12));
       expect(AvatarCatalog.disguiseIds.first, 'a25');
@@ -32,7 +32,29 @@ void main() {
         ...AvatarCatalog.disguiseIds,
         ...AvatarCatalog.animalIds,
         ...AvatarCatalog.rewardIds,
+        ...AvatarCatalog.seasonIds,
       ]);
+      expect(AvatarCatalog.seasonIds, ['a50', 'a51', 'a52', 'a53']);
+    });
+
+    test('a season avatar is never free, never in a pack, never usable', () {
+      for (final id in AvatarCatalog.seasonIds) {
+        expect(AvatarCatalog.isValid(id), isTrue);
+        expect(AvatarCatalog.isSeason(id), isTrue);
+        expect(AvatarCatalog.isFree(id), isFalse);
+        expect(AvatarCatalog.disguiseIds, isNot(contains(id)));
+        expect(AvatarCatalog.animalIds, isNot(contains(id)));
+        expect(StoreSnapshot.productForAvatar(id), isNull);
+        expect(
+          StoreSnapshot(owned: StoreProduct.values.toSet()).canUseAvatar(id),
+          isFalse,
+        );
+        for (var i = 0; i < 500; i++) {
+          expect(AvatarCatalog.defaultFor('seed-$i'), isNot(id));
+        }
+      }
+      expect(AvatarCatalog.isSeason('a49'), isFalse);
+      expect(AvatarCatalog.isSeason(null), isFalse);
     });
 
     test('a reward avatar is shown but is nobody\'s to pick for now', () {
@@ -113,7 +135,8 @@ void main() {
       expect(AvatarCatalog.isValid('a24'), isTrue);
       expect(AvatarCatalog.isValid('a48'), isTrue);
       expect(AvatarCatalog.isValid('a49'), isTrue);
-      expect(AvatarCatalog.isValid('a50'), isFalse);
+      expect(AvatarCatalog.isValid('a53'), isTrue);
+      expect(AvatarCatalog.isValid('a54'), isFalse);
       expect(AvatarCatalog.isValid('a00'), isFalse);
       expect(AvatarCatalog.isValid('../a01'), isFalse);
       expect(AvatarCatalog.isValid(''), isFalse);

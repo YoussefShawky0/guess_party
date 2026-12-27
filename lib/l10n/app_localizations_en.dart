@@ -2903,4 +2903,263 @@ class AppLocalizationsEn extends AppLocalizations {
   String reportBlockedNotice(String name) {
     return 'Blocked: $name';
   }
+
+  @override
+  String get seasonFrameRoyal => 'Royal frame';
+
+  @override
+  String get seasonRoadTitle => 'Month road';
+
+  @override
+  String get seasonAlbumTitle => 'Season album';
+
+  @override
+  String get seasonPharaohsName => 'Pharaohs season';
+
+  @override
+  String get seasonPharaohsShort => 'Pharaohs';
+
+  @override
+  String get seasonItemMummy => 'Cheeky Mummy';
+
+  @override
+  String get seasonItemHippo => 'Blue Hippo';
+
+  @override
+  String get seasonItemCroc => 'Nile Crocodile';
+
+  @override
+  String get seasonItemPyramid => 'Pyramid Dance';
+
+  @override
+  String get seasonItemCat => 'Pharaoh Cat';
+
+  @override
+  String seasonStepsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps left to the coin bag',
+      one: '1 step left to the coin bag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seasonRoadDone => 'You finished the road and got the bag';
+
+  @override
+  String get seasonRuleDaily => 'Open the game every day';
+
+  @override
+  String get seasonRuleDailyGain => '1 step and 3 coins';
+
+  @override
+  String get seasonRuleWeekend => 'Play online on the weekend';
+
+  @override
+  String get seasonRuleWeekendGain => 'up to 2 extra steps';
+
+  @override
+  String seasonRoadSummary(int step) {
+    return 'You are on step $step of 30. Prizes are on steps 7, 10, 14, 20, 21 and 30';
+  }
+
+  @override
+  String get seasonRoadWhich => 'The road that moves';
+
+  @override
+  String get seasonRoadChangeFailed => 'Could not change the road. Try again.';
+
+  @override
+  String seasonGainCoins(int coins) {
+    return 'You got $coins coins';
+  }
+
+  @override
+  String seasonGainSteps(int steps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$steps steps',
+      one: '1 step',
+    );
+    return 'You got $_temp0';
+  }
+
+  @override
+  String seasonGainBoth(int coins, int steps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      steps,
+      locale: localeName,
+      other: '$steps steps',
+      one: '1 step',
+    );
+    return 'You got $coins coins and $_temp0';
+  }
+
+  @override
+  String get seasonUnavailable => 'Seasons are not available right now';
+
+  @override
+  String seasonStartsOn(int day, String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'January',
+      '2': 'February',
+      '3': 'March',
+      '4': 'April',
+      '5': 'May',
+      '6': 'June',
+      '7': 'July',
+      '8': 'August',
+      '9': 'September',
+      '10': 'October',
+      '11': 'November',
+      '12': 'December',
+      'other': '',
+    });
+    return 'Starts $day $_temp0';
+  }
+
+  @override
+  String get seasonNotStarted => 'This season has not started yet';
+
+  @override
+  String get seasonNoRoad => 'No road is open right now';
+
+  @override
+  String get seasonLegendaryHint =>
+      'Legendary. It opens when you finish the set and the month road';
+
+  @override
+  String get seasonOwned => 'Yours';
+
+  @override
+  String get seasonRoyalNote => 'A gift at step 20 of the month road';
+
+  @override
+  String get seasonStep20 => 'Step 20 of the month road';
+
+  @override
+  String get seasonBuyAll => 'Get the whole set';
+
+  @override
+  String get seasonSoon => 'Soon';
+
+  @override
+  String get seasonLegendaryNote =>
+      'The Pharaoh Cat is not for sale. You earn it by playing';
+
+  @override
+  String seasonItemForSale(String name, int price) {
+    return '$name, $price coins';
+  }
+
+  @override
+  String seasonItemOwned(String name) {
+    return '$name, yours';
+  }
+
+  @override
+  String seasonBuyTitle(String name) {
+    return 'Buy $name?';
+  }
+
+  @override
+  String get seasonBuyConfirm => 'Buy';
+
+  @override
+  String seasonBought(String name) {
+    return '$name is yours now';
+  }
+
+  @override
+  String get seasonWearNow => 'Wear it now';
+
+  @override
+  String get seasonWearFailed => 'Could not change your picture. Try again.';
+
+  @override
+  String seasonNeedMore(int missing) {
+    return 'You need $missing more coins';
+  }
+
+  @override
+  String get seasonPriceChanged => 'The price changed. Check it and try again';
+
+  @override
+  String get seasonAlreadyOwned => 'You already have this';
+
+  @override
+  String get seasonActionFailed => 'Something went wrong. Try again.';
+
+  @override
+  String get seasonAvatarSection => 'Season characters';
+
+  @override
+  String get seasonAlbumTagline =>
+      'Finish a season and get a legendary character';
+
+  @override
+  String get seasonComplete => 'Complete';
+
+  @override
+  String seasonOwnedCount(int owned, int total) {
+    return '$owned of $total';
+  }
+
+  @override
+  String seasonAlbumCard(String name, int owned, int total) {
+    return '$name, $owned of $total';
+  }
+
+  @override
+  String seasonAlbumCardComplete(String name) {
+    return '$name, complete';
+  }
+
+  @override
+  String get seasonAlbumUnavailable => 'This album is not available';
+
+  @override
+  String seasonCoinsBalance(int coins) {
+    return '$coins coins';
+  }
+
+  @override
+  String seasonMilestoneCoins(int coins) {
+    return 'You got $coins coins';
+  }
+
+  @override
+  String seasonMilestoneBody(int step) {
+    return 'You reached step $step of the month road';
+  }
+
+  @override
+  String get seasonMilestoneGold => 'Your name is gold now';
+
+  @override
+  String get seasonMilestoneRoyal => 'You got the Royal frame';
+
+  @override
+  String get seasonLegendaryEarned => 'You got the Pharaoh Cat';
+
+  @override
+  String get seasonLegendaryEarnedBody =>
+      'You finished the set and the month road';
+
+  @override
+  String get seasonNameSticker => 'Name';
+
+  @override
+  String get seasonBuyPays => 'You pay';
+
+  @override
+  String get seasonBuyKeep => 'You keep';
+
+  @override
+  String seasonWorn(String name) {
+    return 'Wearing $name';
+  }
 }

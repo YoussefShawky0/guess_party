@@ -14,17 +14,24 @@ import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/theme/theme_cubit.dart';
 import 'package:guess_party/features/cups/presentation/cubit/cup_cubit.dart';
 import 'package:guess_party/features/cups/presentation/views/cup_view.dart';
+import 'package:guess_party/features/friends/domain/entities/friend_person.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_history_cubit.dart';
 import 'package:guess_party/features/friends/presentation/views/friend_history_view.dart';
 import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
 import 'package:guess_party/features/home/presentation/views/settings_view.dart';
+import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/features/rewards/presentation/views/frames_view.dart';
+import 'package:guess_party/features/season/presentation/season_wear.dart';
+import 'package:guess_party/features/season/presentation/views/album_view.dart';
+import 'package:guess_party/features/season/presentation/views/road_view.dart';
+import 'package:guess_party/features/season/presentation/views/season_view.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_player.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
 import 'package:guess_party/features/store/presentation/views/store_view.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 List<RouteBase> socialRoutes() => [
@@ -95,6 +102,67 @@ List<RouteBase> socialRoutes() => [
         userId: session.currentUserId ?? '',
         name: session.currentUsername,
         avatarId: _savedAvatarId(),
+      );
+    },
+  ),
+  GoRoute(
+    path: AppRoutes.road,
+    builder: (context, state) {
+      final session = sl<AuthSessionService>();
+      final router = GoRouter.of(context);
+      return RoadView(
+        userId: session.currentUserId ?? '',
+        name: session.currentUsername,
+        avatarId: _savedAvatarId(),
+        onOpenSeason: () => router.push<void>(AppRoutes.season),
+      );
+    },
+  ),
+  GoRoute(
+    path: AppRoutes.season,
+    builder: (context, state) {
+      final session = sl<AuthSessionService>();
+      final userId = session.currentUserId ?? '';
+      return SeasonView(
+        userId: userId,
+        name: session.currentUsername,
+        avatarId: _savedAvatarId(),
+        // The shell's Home cubit is not reachable from here: the account is
+        // saved directly, and Home re-reads it when it is in front again.
+        onWear: (avatarId) => wearOwnedAvatar(
+          avatarId,
+          userId: userId,
+          save: (id) async =>
+              (await sl<HomeRepository>().updateAvatar(id)).isRight(),
+          rewards: sl<RewardsCubit>(),
+        ),
+      );
+    },
+  ),
+  GoRoute(
+    path: AppRoutes.album,
+    builder: (context, state) {
+      final session = sl<AuthSessionService>();
+      return AlbumView(
+        userId: session.currentUserId ?? '',
+        name: session.currentUsername,
+        avatarId: _savedAvatarId(),
+      );
+    },
+  ),
+  GoRoute(
+    path: AppRoutes.friendAlbumTemplate,
+    builder: (context, state) {
+      final friendId = state.pathParameters['userId']!;
+      final friend = state.extra is FriendPerson
+          ? state.extra! as FriendPerson
+          : null;
+      return AlbumView(
+        userId: friendId,
+        friendId: friendId,
+        name: friend?.displayName ?? '',
+        avatarId: friend?.avatarId,
+        frame: friend?.frameId ?? FrameId.plain,
       );
     },
   ),

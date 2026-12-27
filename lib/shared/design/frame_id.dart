@@ -7,7 +7,10 @@ enum FrameId {
   moon,
   crown,
   ice,
-  flowers;
+  flowers,
+
+  /// Step 20 of a season's month road.
+  royal;
 
   /// Null, or an id this build does not know, becomes [plain].
   static FrameId fromId(String? id) =>

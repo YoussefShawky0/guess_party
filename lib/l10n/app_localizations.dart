@@ -4717,6 +4717,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Blocked: {name}'**
   String reportBlockedNotice(String name);
+
+  /// No description provided for @seasonFrameRoyal.
+  ///
+  /// In en, this message translates to:
+  /// **'Royal frame'**
+  String get seasonFrameRoyal;
+
+  /// No description provided for @seasonRoadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Month road'**
+  String get seasonRoadTitle;
+
+  /// No description provided for @seasonAlbumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Season album'**
+  String get seasonAlbumTitle;
+
+  /// No description provided for @seasonPharaohsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharaohs season'**
+  String get seasonPharaohsName;
+
+  /// No description provided for @seasonPharaohsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharaohs'**
+  String get seasonPharaohsShort;
+
+  /// No description provided for @seasonItemMummy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheeky Mummy'**
+  String get seasonItemMummy;
+
+  /// No description provided for @seasonItemHippo.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue Hippo'**
+  String get seasonItemHippo;
+
+  /// No description provided for @seasonItemCroc.
+  ///
+  /// In en, this message translates to:
+  /// **'Nile Crocodile'**
+  String get seasonItemCroc;
+
+  /// No description provided for @seasonItemPyramid.
+  ///
+  /// In en, this message translates to:
+  /// **'Pyramid Dance'**
+  String get seasonItemPyramid;
+
+  /// No description provided for @seasonItemCat.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharaoh Cat'**
+  String get seasonItemCat;
+
+  /// No description provided for @seasonStepsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step left to the coin bag} other{{count} steps left to the coin bag}}'**
+  String seasonStepsLeft(int count);
+
+  /// No description provided for @seasonRoadDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished the road and got the bag'**
+  String get seasonRoadDone;
+
+  /// No description provided for @seasonRuleDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the game every day'**
+  String get seasonRuleDaily;
+
+  /// No description provided for @seasonRuleDailyGain.
+  ///
+  /// In en, this message translates to:
+  /// **'1 step and 3 coins'**
+  String get seasonRuleDailyGain;
+
+  /// No description provided for @seasonRuleWeekend.
+  ///
+  /// In en, this message translates to:
+  /// **'Play online on the weekend'**
+  String get seasonRuleWeekend;
+
+  /// No description provided for @seasonRuleWeekendGain.
+  ///
+  /// In en, this message translates to:
+  /// **'up to 2 extra steps'**
+  String get seasonRuleWeekendGain;
+
+  /// No description provided for @seasonRoadSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on step {step} of 30. Prizes are on steps 7, 10, 14, 20, 21 and 30'**
+  String seasonRoadSummary(int step);
+
+  /// No description provided for @seasonRoadWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'The road that moves'**
+  String get seasonRoadWhich;
+
+  /// No description provided for @seasonRoadChangeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the road. Try again.'**
+  String get seasonRoadChangeFailed;
+
+  /// No description provided for @seasonGainCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'You got {coins} coins'**
+  String seasonGainCoins(int coins);
+
+  /// No description provided for @seasonGainSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'You got {steps, plural, =1{1 step} other{{steps} steps}}'**
+  String seasonGainSteps(int steps);
+
+  /// No description provided for @seasonGainBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'You got {coins} coins and {steps, plural, =1{1 step} other{{steps} steps}}'**
+  String seasonGainBoth(int coins, int steps);
+
+  /// No description provided for @seasonUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasons are not available right now'**
+  String get seasonUnavailable;
+
+  /// No description provided for @seasonStartsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {day} {month, select, 1{January} 2{February} 3{March} 4{April} 5{May} 6{June} 7{July} 8{August} 9{September} 10{October} 11{November} 12{December} other{}}'**
+  String seasonStartsOn(int day, String month);
+
+  /// No description provided for @seasonNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'This season has not started yet'**
+  String get seasonNotStarted;
+
+  /// No description provided for @seasonNoRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'No road is open right now'**
+  String get seasonNoRoad;
+
+  /// No description provided for @seasonLegendaryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Legendary. It opens when you finish the set and the month road'**
+  String get seasonLegendaryHint;
+
+  /// No description provided for @seasonOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get seasonOwned;
+
+  /// No description provided for @seasonRoyalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A gift at step 20 of the month road'**
+  String get seasonRoyalNote;
+
+  /// No description provided for @seasonStep20.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 20 of the month road'**
+  String get seasonStep20;
+
+  /// No description provided for @seasonBuyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the whole set'**
+  String get seasonBuyAll;
+
+  /// No description provided for @seasonSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get seasonSoon;
+
+  /// No description provided for @seasonLegendaryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The Pharaoh Cat is not for sale. You earn it by playing'**
+  String get seasonLegendaryNote;
+
+  /// No description provided for @seasonItemForSale.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {price} coins'**
+  String seasonItemForSale(String name, int price);
+
+  /// No description provided for @seasonItemOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, yours'**
+  String seasonItemOwned(String name);
+
+  /// No description provided for @seasonBuyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy {name}?'**
+  String seasonBuyTitle(String name);
+
+  /// No description provided for @seasonBuyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get seasonBuyConfirm;
+
+  /// No description provided for @seasonBought.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is yours now'**
+  String seasonBought(String name);
+
+  /// No description provided for @seasonWearNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Wear it now'**
+  String get seasonWearNow;
+
+  /// No description provided for @seasonWearFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change your picture. Try again.'**
+  String get seasonWearFailed;
+
+  /// No description provided for @seasonNeedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'You need {missing} more coins'**
+  String seasonNeedMore(int missing);
+
+  /// No description provided for @seasonPriceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The price changed. Check it and try again'**
+  String get seasonPriceChanged;
+
+  /// No description provided for @seasonAlreadyOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this'**
+  String get seasonAlreadyOwned;
+
+  /// No description provided for @seasonActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get seasonActionFailed;
+
+  /// No description provided for @seasonAvatarSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Season characters'**
+  String get seasonAvatarSection;
+
+  /// No description provided for @seasonAlbumTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a season and get a legendary character'**
+  String get seasonAlbumTagline;
+
+  /// No description provided for @seasonComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get seasonComplete;
+
+  /// No description provided for @seasonOwnedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{owned} of {total}'**
+  String seasonOwnedCount(int owned, int total);
+
+  /// No description provided for @seasonAlbumCard.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {owned} of {total}'**
+  String seasonAlbumCard(String name, int owned, int total);
+
+  /// No description provided for @seasonAlbumCardComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, complete'**
+  String seasonAlbumCardComplete(String name);
+
+  /// No description provided for @seasonAlbumUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This album is not available'**
+  String get seasonAlbumUnavailable;
+
+  /// No description provided for @seasonCoinsBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'{coins} coins'**
+  String seasonCoinsBalance(int coins);
+
+  /// No description provided for @seasonMilestoneCoins.
+  ///
+  /// In en, this message translates to:
+  /// **'You got {coins} coins'**
+  String seasonMilestoneCoins(int coins);
+
+  /// No description provided for @seasonMilestoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached step {step} of the month road'**
+  String seasonMilestoneBody(int step);
+
+  /// No description provided for @seasonMilestoneGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name is gold now'**
+  String get seasonMilestoneGold;
+
+  /// No description provided for @seasonMilestoneRoyal.
+  ///
+  /// In en, this message translates to:
+  /// **'You got the Royal frame'**
+  String get seasonMilestoneRoyal;
+
+  /// No description provided for @seasonLegendaryEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'You got the Pharaoh Cat'**
+  String get seasonLegendaryEarned;
+
+  /// No description provided for @seasonLegendaryEarnedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished the set and the month road'**
+  String get seasonLegendaryEarnedBody;
+
+  /// No description provided for @seasonNameSticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get seasonNameSticker;
+
+  /// No description provided for @seasonBuyPays.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay'**
+  String get seasonBuyPays;
+
+  /// No description provided for @seasonBuyKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep'**
+  String get seasonBuyKeep;
+
+  /// No description provided for @seasonWorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Wearing {name}'**
+  String seasonWorn(String name);
 }
 
 class _AppLocalizationsDelegate

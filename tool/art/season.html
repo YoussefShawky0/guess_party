@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:transparent}svg{display:block}</style><body><script src="crew.js"></script><script src="season.js"></script><script>
+/* One picture per page: season.html?name. season.py takes the pictures. */
+const name=location.search.slice(1);
+const draw=(w,h,vb,body)=>`<svg width="${w}" height="${h}" viewBox="${vb}">${body}</svg>`;
+const show=html=>document.body.innerHTML=html;
+const LOOKS=[['mummy','#b4431a'],['hippo','#f59e0b'],['croc','#312e81'],['cat','#4c2a86']];
+if(name=='avatars')show(`<div style="width:1536px;display:flex">${LOOKS.map(([k,c])=>draw(384,384,'-16.28 -16.28 232.56 232.56',`<rect x="-20" y="-20" width="240" height="240" fill="${c}"/>${SEASON[k]()}`)).join('')}</div>`);
+/* The face is 384 of 640 px; the ring leaves a 142 unit hole. */
+if(name=='royal')show(draw(640,640,'-18.33 -18.33 236.66 236.66',royalRing()));
+if(name=='cat')show(Array.from({length:24},(_,i)=>draw(400,400,'-4 -4 208 208',SEASON.cat(i/24))).join(''));
+if(name=='pyramid')show(draw(384,384,'-16 -16 232 232',`<rect x="-20" y="-20" width="240" height="240" fill="#0f766e"/>${pyramidDance()}`));
+if(name=='bag')show(draw(288,288,'-4 16 208 208',bag()));
+if(name=='coin')show(draw(144,144,'-2 -1 104 104',coin()));
+if(name=='pharaohs')show(scene.replace('<svg width="390" height="262">','<svg width="1170" height="786" viewBox="0 0 390 262">'));
+</script></body>

@@ -50,6 +50,8 @@ class RosterController extends ChangeNotifier {
     }
   }
 
+  static bool _never(String id) => false;
+
   static const minRows = RoomSetupLimits.minPlayers;
   static const maxRows = RoomSetupLimits.maxPlayers;
 
@@ -108,7 +110,13 @@ class RosterController extends ChangeNotifier {
       id: created,
       defaultAvatar: fallback,
       name: name,
-      avatarId: AvatarCatalog.isValid(avatarId) ? avatarId! : fallback,
+      // A season avatar belongs to the account: only the first seat may
+      // start with one.
+      avatarId:
+          AvatarCatalog.isValid(avatarId) &&
+              (_rows.isEmpty || !AvatarCatalog.isSeason(avatarId))
+          ? avatarId!
+          : fallback,
     );
     row.controller.addListener(_changed);
     row.focusNode.addListener(() {
@@ -159,8 +167,13 @@ class RosterController extends ChangeNotifier {
   }
 
   /// Fills the table with a saved group. An avatar this phone may no longer
-  /// use falls back to the seat's default.
-  void fill(LocalGroup group, {required bool Function(String id) canUse}) {
+  /// use falls back to the seat's default. [canUseOwn] adds what only the
+  /// account's own, first seat may wear.
+  void fill(
+    LocalGroup group, {
+    required bool Function(String id) canUse,
+    bool Function(String id) canUseOwn = _never,
+  }) {
     final count = group.names.length.clamp(minRows, maxRows);
     while (_rows.length < count) {
       _addRow();
@@ -169,7 +182,9 @@ class RosterController extends ChangeNotifier {
       final row = _rows[i];
       if (i >= group.names.length) continue;
       final saved = i < group.avatarIds.length ? group.avatarIds[i] : null;
-      row.avatarId = AvatarCatalog.isValid(saved) && canUse(saved!)
+      row.avatarId =
+          AvatarCatalog.isValid(saved) &&
+              (canUse(saved!) || (i == 0 && canUseOwn(saved)))
           ? saved
           : row.defaultAvatar;
       row.controller.text = group.names[i];

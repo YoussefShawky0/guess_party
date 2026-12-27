@@ -19,11 +19,17 @@ abstract final class AvatarCatalog {
   /// owns them (see `StoreSnapshot.canUseAvatar`).
   static final List<String> rewardIds = _range(49, 49);
 
+  /// Season avatars: bought with coins or earned on a season's road. Never
+  /// free, never in a paid pack, never offered by the trial. Only the account
+  /// that owns one may wear it, and only on its own picture.
+  static final List<String> seasonIds = _range(50, 53);
+
   static final List<String> allIds = List.unmodifiable([
     ...freeIds,
     ...disguiseIds,
     ...animalIds,
     ...rewardIds,
+    ...seasonIds,
   ]);
 
   static List<String> _range(int from, int to) => List.unmodifiable([
@@ -36,6 +42,8 @@ abstract final class AvatarCatalog {
   static bool isValid(String? id) => id != null && allIds.contains(id);
 
   static bool isFree(String id) => freeIds.contains(id);
+
+  static bool isSeason(String? id) => id != null && seasonIds.contains(id);
 
   /// Stable pick from [seed], so someone who never chose still looks the same.
   static String defaultFor(String seed) =>
@@ -54,7 +62,8 @@ abstract final class AvatarCatalog {
       return Color(_freeBackgrounds[index % _freeBackgrounds.length]);
     }
     if (index < 48) return Color(_packBackgrounds[index - 24]);
-    return Color(_rewardBackgrounds[index - 48]);
+    if (index < 49) return Color(_rewardBackgrounds[index - 48]);
+    return Color(_seasonBackgrounds[index - 49]);
   }
 
   /// a01..a24 repeat these 8.
@@ -99,4 +108,12 @@ abstract final class AvatarCatalog {
 
   /// a49.
   static const _rewardBackgrounds = <int>[0xFF312E81];
+
+  /// a50..a53: mummy, hippo, crocodile, cat.
+  static const _seasonBackgrounds = <int>[
+    0xFFB4431A,
+    0xFFF59E0B,
+    0xFF312E81,
+    0xFF4C2A86,
+  ];
 }

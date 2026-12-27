@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/config/app_config.dart';
@@ -16,6 +17,9 @@ import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
 import 'package:guess_party/features/home/presentation/views/profile_view.dart';
+import 'package:guess_party/features/season/domain/entities/season_snapshot.dart';
+import 'package:guess_party/features/season/domain/repositories/season_repository.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/app_localizations_en.dart';
@@ -24,6 +28,7 @@ import 'package:guess_party/shared/design/avatar_catalog.dart';
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../../helpers/home_shell_harness.dart';
 import '../../../../helpers/recording_analytics.dart';
+import '../../../../helpers/season_fakes.dart';
 import '../../../../helpers/stats_fakes.dart';
 import '../../../store/fake_avatar_trial_service.dart';
 import '../../../store/fake_store_service.dart';
@@ -97,6 +102,7 @@ Future<(_Repo, _Pushed)> _pump(
   Locale locale = const Locale('en'),
   double textScale = 1,
   Size size = const Size(800, 1600),
+  SeasonCubit? season,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -148,21 +154,21 @@ Future<(_Repo, _Pushed)> _pump(
   addTearDown(router.dispose);
   _router = router;
 
-  await tester.pumpWidget(
-    MaterialApp.router(
-      routerConfig: router,
-      theme: AppTheme.darkTheme,
-      locale: locale,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
-      ),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+  Widget app = MaterialApp.router(
+    routerConfig: router,
+    theme: AppTheme.darkTheme,
+    locale: locale,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child!,
     ),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
   );
+  if (season != null) app = BlocProvider.value(value: season, child: app);
+  await tester.pumpWidget(app);
   await _settle(tester);
   return (repo, pushed);
 }
@@ -518,6 +524,175 @@ void main() {
       await _advance(tester);
       await _settle(tester);
       expect(repo.saved, [expected], reason: 'noticed when Home is back');
+    });
+  });
+
+  group('season avatars', () {
+    /// A season cubit that has finished its first read, or has none.
+    Future<SeasonCubit> seasonWith(FakeSeasonRepository repository) async {
+      final cubit = await loadedSeason(repository, users: FixedSeasonUser());
+      addTearDown(cubit.close);
+      return cubit;
+    }
+
+    testWidgets('an owned season avatar stays', (tester) async {
+      final season = await seasonWith(
+        FakeSeasonRepository.answering(seasonSnapshot()),
+      );
+      final (repo, _) = await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        user: _user(avatarId: 'a50'),
+        season: season,
+      );
+      expect(season.ownsAvatar('a50'), isTrue);
+      expect(repo.saved, isEmpty);
+    });
+
+    testWidgets('nothing loaded never takes the avatar away', (tester) async {
+      final season = await seasonWith(
+        FakeSeasonRepository(
+          () => FakeSeasonRepository.refusing(SeasonRefusal.unavailable),
+        ),
+      );
+      final (repo, _) = await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        user: _user(avatarId: 'a50'),
+        season: season,
+      );
+      expect(season.state.isAvailable, isFalse);
+      expect(repo.saved, isEmpty);
+    });
+
+    testWidgets('a server without seasons never takes it away either', (
+      tester,
+    ) async {
+      final season = await seasonWith(
+        FakeSeasonRepository(
+          () => FakeSeasonRepository.refusing(SeasonRefusal.missing),
+        ),
+      );
+      final (repo, _) = await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        user: _user(avatarId: 'a53'),
+        season: season,
+      );
+      expect(repo.saved, isEmpty);
+    });
+
+    testWidgets('an answer that does not list it leaves it alone', (
+      tester,
+    ) async {
+      // A season this build cannot read is left out when the answer is read.
+      final silent = seasonSnapshot();
+      final season = await seasonWith(
+        FakeSeasonRepository.answering(
+          SeasonSnapshot(
+            serverNow: silent.serverNow,
+            coins: silent.coins,
+            roadSeasonId: null,
+            nameColor: null,
+            victoryId: null,
+            extras: const [],
+            delta: const SeasonDelta(),
+            seasons: const [],
+          ),
+        ),
+      );
+      final (repo, _) = await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        user: _user(avatarId: 'a50'),
+        season: season,
+      );
+      expect(season.state.isAvailable, isTrue);
+      expect(repo.saved, isEmpty);
+    });
+
+    testWidgets('no season cubit at all leaves it alone', (tester) async {
+      final (repo, _) = await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        user: _user(avatarId: 'a51'),
+      );
+      expect(repo.saved, isEmpty);
+    });
+
+    testWidgets('a loaded answer that says "not owned" resets it', (
+      tester,
+    ) async {
+      final season = await seasonWith(
+        FakeSeasonRepository.answering(seasonSnapshot()),
+      );
+      final (repo, _) = await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        user: _user(avatarId: 'a51'),
+        season: season,
+      );
+      expect(repo.saved, [AvatarCatalog.defaultFor('u1')]);
+    });
+
+    testWidgets('the picker lists owned season avatars only, and saves one', (
+      tester,
+    ) async {
+      final season = await seasonWith(
+        FakeSeasonRepository.answering(seasonSnapshot()),
+      );
+      final (repo, _) = await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        user: _user(avatarId: 'a07'),
+        season: season,
+      );
+      await _openProfile(tester);
+      await tester.tap(find.byKey(const Key('profile-avatar-edit')));
+      await _advance(tester);
+
+      final owned = find.byKey(const Key('avatar-option-a50'));
+      await tester.scrollUntilVisible(
+        owned,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text(_en.seasonAvatarSection), findsOneWidget);
+      expect(find.byKey(const Key('avatar-option-a51')), findsNothing);
+      expect(find.byKey(const Key('avatar-option-a53')), findsNothing);
+      expect(
+        find.descendant(
+          of: owned,
+          matching: find.byKey(const Key('avatar-lock-badge')),
+        ),
+        findsNothing,
+      );
+
+      await tester.ensureVisible(owned);
+      await tester.pump();
+      await tester.tap(owned);
+      await _advance(tester);
+      expect(repo.saved, ['a50']);
+    });
+
+    testWidgets('without any, the picker has no season section', (
+      tester,
+    ) async {
+      final season = await seasonWith(
+        FakeSeasonRepository.answering(seasonSnapshot(owned: {})),
+      );
+      await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        user: _user(avatarId: 'a07'),
+        season: season,
+      );
+      await _openProfile(tester);
+      await tester.tap(find.byKey(const Key('profile-avatar-edit')));
+      await _advance(tester);
+
+      expect(find.text(_en.seasonAvatarSection), findsNothing);
+      expect(find.byKey(const Key('avatar-option-a50')), findsNothing);
     });
   });
 
