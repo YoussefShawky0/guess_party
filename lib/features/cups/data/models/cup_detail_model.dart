@@ -1,11 +1,13 @@
 import 'package:guess_party/features/cups/data/models/cup_json.dart';
 import 'package:guess_party/features/cups/domain/entities/cup_detail.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 
 class CupMemberModel extends CupMember {
   const CupMemberModel._({
     required super.id,
     required super.displayName,
     required super.avatarId,
+    required super.frameId,
     required super.isMe,
     required super.active,
     required super.played,
@@ -40,6 +42,10 @@ class CupMemberModel extends CupMember {
           id: id,
           displayName: name as String?,
           avatarId: avatar as String?,
+          frameId: FrameId.fromId(switch (json['frame_id']) {
+            final String id => id,
+            _ => null,
+          }),
           isMe: isMe,
           active: active,
           played: played,

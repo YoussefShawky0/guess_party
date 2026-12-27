@@ -42,7 +42,7 @@ void main() {
   });
 
   test('backgroundOf refuses an id that is not in the catalog', () {
-    expect(() => AvatarCatalog.backgroundOf('a49'), throwsArgumentError);
+    expect(() => AvatarCatalog.backgroundOf('a50'), throwsArgumentError);
   });
 
   test('backgroundFor: the table colour, else the letter colour', () {

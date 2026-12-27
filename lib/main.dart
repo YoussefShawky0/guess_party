@@ -8,6 +8,7 @@ import 'package:guess_party/core/observability/telemetry_scrubber.dart';
 import 'package:guess_party/core/router/app_router.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/core/theme/theme_cubit.dart';
+import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -132,6 +133,7 @@ class GuessParty extends StatefulWidget {
 
 class _GuessPartyState extends State<GuessParty> {
   late final AuthNavigationCoordinator _authNavigationCoordinator;
+  late final AppLifecycleListener _rewardsLifecycle;
 
   @override
   void initState() {
@@ -143,6 +145,9 @@ class _GuessPartyState extends State<GuessParty> {
       onIntentionalSignedOut: () => _navigateAfterFrame(AppRoutes.auth),
       onPasswordRecovery: () => _navigateAfterFrame(AppRoutes.resetPassword),
     )..start();
+    _rewardsLifecycle = AppLifecycleListener(
+      onResume: () => unawaited(di.sl<RewardsCubit>().refresh()),
+    );
     // The consent form needs an attached Activity, so start after first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(di.sl<InterstitialAdService>().initialize());
@@ -158,6 +163,7 @@ class _GuessPartyState extends State<GuessParty> {
 
   @override
   void dispose() {
+    _rewardsLifecycle.dispose();
     unawaited(_authNavigationCoordinator.close());
     super.dispose();
   }
@@ -166,8 +172,11 @@ class _GuessPartyState extends State<GuessParty> {
   Widget build(BuildContext context) {
     return RepositoryProvider<GameFeedback>.value(
       value: di.sl<GameFeedback>(),
-      child: BlocProvider.value(
-        value: di.sl<ThemeCubit>(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: di.sl<ThemeCubit>()),
+          BlocProvider.value(value: di.sl<RewardsCubit>()),
+        ],
         child: BlocBuilder<ThemeCubit, ThemeMode>(
           builder: (context, themeMode) {
             return BlocBuilder<LocaleCubit, Locale?>(

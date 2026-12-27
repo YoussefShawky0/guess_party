@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
@@ -17,6 +19,7 @@ import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/views/game_over_view.dart';
 import 'package:guess_party/features/game/presentation/views/game_view.dart';
 import 'package:guess_party/features/game/presentation/views/local_mode_game_screen.dart';
+import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 import 'package:guess_party/features/room/presentation/cubit/rematch_invite_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
@@ -84,7 +87,13 @@ List<RouteBase> gameRoutes() => [
         gameMode: gameMode is String ? gameMode : GameConstants.gameModeOnline,
         currentUserId: currentUserId,
         roomRepository: sl<RoomRepository>(),
-        createPlayerStatsCubit: () => sl<PlayerStatsCubit>(),
+        createPlayerStatsCubit: () {
+          // Online results refresh rewards after the weekly challenge sync.
+          if (gameMode == GameConstants.gameModeLocal) {
+            unawaited(sl<RewardsCubit>().refresh());
+          }
+          return sl<PlayerStatsCubit>();
+        },
         createRematchInviteCubit: currentUserId == null
             ? null
             : () => sl<RematchInviteCubit>(

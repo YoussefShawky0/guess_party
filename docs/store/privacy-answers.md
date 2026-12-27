@@ -65,7 +65,7 @@ The iPhone build has no ads and no store (`registerStoreAndAds` and
 | Name | Yes | No | App functionality |
 | Email address | Yes | No | App functionality |
 | Emails or text messages (chat) | Yes | No | App functionality |
-| Gameplay content | Yes | No | App functionality |
+| Gameplay content (includes earned rewards and equipped appearance) | Yes | No | App functionality |
 | Other user content (hints, reports) | Yes | No | App functionality |
 | User ID | Yes | No | App functionality |
 | Device ID (analytics installation ID) | Yes | No | Analytics |
@@ -76,6 +76,12 @@ The iPhone build has no ads and no store (`registerStoreAndAds` and
 
 Analytics and crash rows are marked as linked because they carry an
 installation or device identifier. That is the cautious answer.
+
+Supabase stores earned items with award dates, the source week for streak rewards,
+Flame expiry and equipped appearance for app functionality. Google Play covers
+these records under App interactions. App Store Connect covers them under
+Gameplay content. Reward and appearance records are deleted with the account.
+Room player rows carry the appearance for that game.
 
 ## What the policy covers
 

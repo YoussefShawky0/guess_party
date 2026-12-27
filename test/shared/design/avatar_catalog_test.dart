@@ -88,7 +88,7 @@ void main() {
       expect(AvatarCatalog.isValid('a01'), isTrue);
       expect(AvatarCatalog.isValid('a24'), isTrue);
       expect(AvatarCatalog.isValid('a48'), isTrue);
-      expect(AvatarCatalog.isValid('a49'), isFalse);
+      expect(AvatarCatalog.isValid('a50'), isFalse);
       expect(AvatarCatalog.isValid('a00'), isFalse);
       expect(AvatarCatalog.isValid('../a01'), isFalse);
       expect(AvatarCatalog.isValid(''), isFalse);

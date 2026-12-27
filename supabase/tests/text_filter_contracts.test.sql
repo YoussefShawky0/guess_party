@@ -92,7 +92,7 @@ select is_empty(
   'every character name in either language passes the filter'
 );
 select is(
-  private.friend_person('af100000-0000-4000-8000-000000000004', '{"display_name":"f.u.c.k","username":"Mona","avatar_id":"a02"}'), '{"user_id":"af100000-0000-4000-8000-000000000004","display_name":"Player","avatar_id":"a02"}'::jsonb,
+  private.friend_person('af100000-0000-4000-8000-000000000004', '{"display_name":"f.u.c.k","username":"Mona","avatar_id":"a02"}'), '{"user_id":"af100000-0000-4000-8000-000000000004","display_name":"Player","avatar_id":"a02","frame_id":"plain"}'::jsonb,
   'metadata with a blocked display name uses a neutral name'
 );
 select is(

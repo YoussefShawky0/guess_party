@@ -90,7 +90,7 @@ set local role authenticated;
 select is(
   public.get_friend_history('d7000000-0000-4000-8000-000000000002'),
   '{
-    "friend":{"user_id":"d7000000-0000-4000-8000-000000000002","display_name":"Bob","avatar_id":"a03"},
+    "friend":{"user_id":"d7000000-0000-4000-8000-000000000002","display_name":"Bob","avatar_id":"a03","frame_id":"plain"},
     "games":0,"rounds":0,"comparable_games":0,"ahead_me":0,"ahead_friend":0,"level":0,
     "identified":0,"friend_imposter_rounds":0,"last_played_at":null,"recent":[]
   }'::jsonb,
@@ -258,7 +258,7 @@ select ok(
 from (select public.get_friend_history('d7000000-0000-4000-8000-000000000002') as h) result;
 select is(
   public.get_friend_history('d7000000-0000-4000-8000-000000000002') -> 'friend',
-  '{"user_id":"d7000000-0000-4000-8000-000000000002","display_name":"Bobby","avatar_id":"a09"}'::jsonb,
+  '{"user_id":"d7000000-0000-4000-8000-000000000002","display_name":"Bobby","avatar_id":"a09","frame_id":"plain"}'::jsonb,
   'friend uses live name and avatar metadata and has no email key'
 );
 
