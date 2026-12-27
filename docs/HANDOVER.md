@@ -65,6 +65,8 @@ history.
 | Season receipts | Written when an online room finishes. An error there never stops the game, so check receipts, not only the final screen. |
 | Words | A room avoids words it has used. A new room starts fresh, so friends can meet a word again the next evening. |
 | Heartbeats | Stored in a private table, so they cost no Realtime messages. |
+| Leaving the app | Never reported as offline, except after the last round's results. Other phones mark a silent player offline after 90 seconds, in the game only. The waiting room never does, so a host can go and send the room code. |
+| Empty rooms | The server finishes a room when its last player goes offline. If everyone closes the app in the middle of a game, nobody is left to report it and the room stays open. A server-side expiry is proposed, not built. |
 | Launcher icon | One `activity-alias` per icon. The seven names are permanent: a phone may hold any of them after an update. Android closes the app when the icon changes. |
 | Avatars and frames | An id a build does not know falls back to a safe picture, so old and new builds can share a room. |
 
@@ -112,7 +114,8 @@ flutter build apk --release --flavor development --split-per-abi --dart-define-f
 
 | Build | Can share a room with today's build? |
 |---|---|
-| 27 December (1.1.0) | Yes. Only looks differ. |
+| 28 December (1.1.1) | Yes. Use this one. |
+| 27 December (1.1.0) | It can join, but it still reports itself offline when its player switches apps. Better to update. |
 | 23 and 24 December (1.0.3) | No. An online guest can stay behind when the host starts the next round. Update first. |
 
 There is no minimum-version check outside Google Play yet.
@@ -135,7 +138,8 @@ the friends' test.
 
 ## 8. Next, in order
 
-1. Friends' online test, and the fixes it brings.
+1. Friends' online test, and the fixes it brings. Include: everyone switches to
+   another app together, a long wait before starting, and a host who leaves.
 2. Google Play account and closed test, started at the same time: a new
    personal account needs 12 testers for 14 days in a row.
 3. Watch the season start on 1 January.

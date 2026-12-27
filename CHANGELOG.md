@@ -9,6 +9,15 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 ## Unreleased
 
+## 1.1.1 (build of 28 December 2026)
+
+- Switching to another app, or pulling the notification shade, no longer marks
+  a player offline at once, moves the host role or ends the group's game. A
+  player counts as gone after about 90 seconds away.
+- The waiting room now keeps its players alive. Before, a wait of more than
+  90 seconds could mark players offline when the game started.
+- The phone's back button leaves a waiting room properly.
+- A new host continues the round when its time ran out before the handover.
 - Choose the app's icon from the profile (Android): Classic and Sunset are
   free, the five icons of the Mystery Collection are shown as coming soon (69).
 
