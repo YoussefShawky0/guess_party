@@ -17,6 +17,7 @@ class GameOverResults extends StatelessWidget {
     required this.currentUserId,
     required this.friendControlBuilder,
     required this.footer,
+    this.optionsBuilder,
   });
 
   final List<RankedPlayer> standings;
@@ -28,6 +29,9 @@ class GameOverResults extends StatelessWidget {
   final String? currentUserId;
   final Widget Function(Player)? friendControlBuilder;
   final Widget footer;
+
+  /// The ⋮ of a player (Online Mode only).
+  final Widget? Function(Player)? optionsBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +57,7 @@ class GameOverResults extends StatelessWidget {
                 currentUserId: currentUserId,
                 reserveFriendControl: online,
                 friendControlBuilder: friendControlBuilder,
+                optionsBuilder: optionsBuilder,
               ),
             ),
           ),
@@ -66,6 +71,7 @@ class GameOverResults extends StatelessWidget {
                 currentUserId: currentUserId,
                 reserveFriendControl: online,
                 friendControlBuilder: friendControlBuilder,
+                optionsBuilder: optionsBuilder,
               ),
             ),
           ),

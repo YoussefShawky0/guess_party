@@ -159,6 +159,8 @@ class FakeChatRepository implements ChatRepository {
   final sent = <String>[];
   final targets = <({String? asked, String? reply})>[];
   Object? sendError;
+  bool muteFails = false;
+  final muteCalls = <String>[];
   final incoming = StreamController<ChatMessage>.broadcast();
 
   @override
@@ -171,12 +173,6 @@ class FakeChatRepository implements ChatRepository {
     loads++;
     return ChatPage(messages: messages, nextCursor: null);
   }
-
-  @override
-  Future<void> reportMessage({
-    required String messageId,
-    required String reason,
-  }) async {}
 
   @override
   Future<ChatMessage> sendMessage({
@@ -204,7 +200,10 @@ class FakeChatRepository implements ChatRepository {
     required String roomId,
     required String playerId,
     required bool muted,
-  }) async {}
+  }) async {
+    muteCalls.add('$playerId:$muted');
+    if (muteFails) throw Exception('mute failed');
+  }
 
   @override
   Stream<ChatMessage> watchNewMessages({

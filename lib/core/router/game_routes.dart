@@ -19,6 +19,8 @@ import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/views/game_over_view.dart';
 import 'package:guess_party/features/game/presentation/views/game_view.dart';
 import 'package:guess_party/features/game/presentation/views/local_mode_game_screen.dart';
+import 'package:guess_party/features/report/domain/repositories/report_repository.dart';
+import 'package:guess_party/features/report/presentation/player_reporting.dart';
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 import 'package:guess_party/features/room/presentation/cubit/rematch_invite_cubit.dart';
@@ -33,8 +35,13 @@ List<RouteBase> gameRoutes() => [
       final roomId = state.pathParameters['roomId']!;
       final extra = state.extra as Map<String, dynamic>?;
       final preservedScores = extra?['playerScores'] as Map<String, int>?;
-      return RepositoryProvider<ChatRepository>.value(
-        value: sl<ChatRepository>(),
+      return MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<ChatRepository>.value(value: sl<ChatRepository>()),
+          RepositoryProvider<ReportRepository>.value(
+            value: sl<ReportRepository>(),
+          ),
+        ],
         child: GameView(
           roomId: roomId,
           preservedScores: preservedScores,
@@ -87,6 +94,10 @@ List<RouteBase> gameRoutes() => [
         gameMode: gameMode is String ? gameMode : GameConstants.gameModeOnline,
         currentUserId: currentUserId,
         roomRepository: sl<RoomRepository>(),
+        reporting: PlayerReporting(
+          reports: sl<ReportRepository>(),
+          chat: sl<ChatRepository>(),
+        ),
         createPlayerStatsCubit: () {
           // Online results refresh rewards after the weekly challenge sync.
           if (gameMode == GameConstants.gameModeLocal) {

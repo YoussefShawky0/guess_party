@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/chat/domain/entities/chat_message.dart';
+import 'package:guess_party/features/report/presentation/widgets/player_options_button.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
@@ -19,6 +20,7 @@ class ChatMessageBubble extends StatelessWidget {
     this.questionLabel,
     this.quote,
     this.senderFrame = FrameId.plain,
+    this.onOptions,
   });
 
   final ChatMessage message;
@@ -28,6 +30,9 @@ class ChatMessageBubble extends StatelessWidget {
   final String? questionLabel;
   final String? quote;
   final FrameId senderFrame;
+
+  /// The ⋮ beside someone else's message; null shows none.
+  final VoidCallback? onOptions;
 
   @override
   Widget build(BuildContext context) {
@@ -152,6 +157,12 @@ class ChatMessageBubble extends StatelessWidget {
                 ),
                 const SizedBox(width: 9),
                 Flexible(child: bubble),
+                if (onOptions case final options?)
+                  PlayerOptionsButton(
+                    key: Key('chat-options-${message.id}'),
+                    name: message.username,
+                    onPressed: options,
+                  ),
               ],
             ),
     );

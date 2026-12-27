@@ -22,6 +22,7 @@ class ChatLoaded extends ChatState {
   const ChatLoaded({
     required this.messages,
     required this.mutedPlayerIds,
+    this.blockedPlayerIds = const {},
     this.nextCursor,
     this.isLoadingOlder = false,
     this.isSending = false,
@@ -30,6 +31,9 @@ class ChatLoaded extends ChatState {
 
   final List<ChatMessage> messages;
   final Set<String> mutedPlayerIds;
+
+  /// Kept apart from the mutes: a mute can be undone, a block is not.
+  final Set<String> blockedPlayerIds;
   final ChatCursor? nextCursor;
   final bool isLoadingOlder;
   final bool isSending;
@@ -40,6 +44,7 @@ class ChatLoaded extends ChatState {
   ChatLoaded copyWith({
     List<ChatMessage>? messages,
     Set<String>? mutedPlayerIds,
+    Set<String>? blockedPlayerIds,
     ChatCursor? nextCursor,
     bool clearNextCursor = false,
     bool? isLoadingOlder,
@@ -50,6 +55,7 @@ class ChatLoaded extends ChatState {
     return ChatLoaded(
       messages: messages ?? this.messages,
       mutedPlayerIds: mutedPlayerIds ?? this.mutedPlayerIds,
+      blockedPlayerIds: blockedPlayerIds ?? this.blockedPlayerIds,
       nextCursor: clearNextCursor ? null : nextCursor ?? this.nextCursor,
       isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
       isSending: isSending ?? this.isSending,
@@ -75,10 +81,23 @@ class ChatLoaded extends ChatState {
     );
   }
 
+  ChatLoaded withBlock(String playerId) => copyWith(
+    blockedPlayerIds: {...blockedPlayerIds, playerId},
+    messages: messages
+        .where((m) => m.playerId != playerId)
+        .toList(growable: false),
+    clearErrorMessage: true,
+  );
+
+  /// Whether messages of [playerId] must not be shown.
+  bool hides(String playerId) =>
+      mutedPlayerIds.contains(playerId) || blockedPlayerIds.contains(playerId);
+
   @override
   List<Object?> get props => [
     messages,
     mutedPlayerIds,
+    blockedPlayerIds,
     nextCursor,
     isLoadingOlder,
     isSending,

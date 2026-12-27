@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/features/chat/domain/entities/chat_message.dart';
+import 'package:guess_party/features/chat/domain/mute_room_player.dart';
 import 'package:guess_party/features/chat/domain/repositories/chat_repository.dart';
 import 'package:guess_party/features/chat/presentation/cubit/chat_history.dart';
 import 'package:guess_party/features/chat/presentation/cubit/chat_state.dart';
@@ -97,9 +98,7 @@ class ChatCubit extends Cubit<ChatState> {
       emit(
         latest.copyWith(
           messages: mergeChatHistory(
-            page.messages.where(
-              (m) => !latest.mutedPlayerIds.contains(m.playerId),
-            ),
+            page.messages.where((m) => !latest.hides(m.playerId)),
             latest.messages,
           ),
           nextCursor: page.nextCursor,
@@ -175,43 +174,30 @@ class ChatCubit extends Cubit<ChatState> {
     }
   }
 
-  Future<void> setMuted({required String playerId, required bool muted}) async {
-    final current = state;
+  /// Null when the mute worked, else why not. The caller says so.
+  Future<AppErrorCode?> mute(String playerId) async {
     final roomId = _roomId;
-    if (current is! ChatLoaded || roomId == null) return;
-
-    final generation = _generation;
-    try {
-      await _repository.setMuted(
-        roomId: roomId,
-        playerId: playerId,
-        muted: muted,
-      );
-      if (!_isCurrent(generation)) return;
-      emit((state as ChatLoaded).withMute(playerId, muted: muted));
-    } catch (_) {
-      if (!_isCurrent(generation)) return;
-      _showNotice(AppErrorCode.chatMuteFailed);
+    if (state is! ChatLoaded || roomId == null) {
+      return AppErrorCode.chatMuteFailed;
     }
+    final generation = _generation;
+    final error = await muteRoomPlayer(
+      _repository,
+      roomId: roomId,
+      playerId: playerId,
+    );
+    final latest = state;
+    if (error == null && _isCurrent(generation) && latest is ChatLoaded) {
+      emit(latest.withMute(playerId, muted: true));
+    }
+    return error;
   }
 
-  Future<void> report({
-    required String messageId,
-    required String reason,
-  }) async {
+  /// The server already blocked [playerId]: drop what is on screen, and
+  /// ignore what is still on its way.
+  void block(String playerId) {
     final current = state;
-    final trimmed = reason.trim();
-    if (current is! ChatLoaded || trimmed.isEmpty) return;
-
-    final generation = _generation;
-    try {
-      await _repository.reportMessage(messageId: messageId, reason: trimmed);
-      if (!_isCurrent(generation)) return;
-      _showNotice(AppErrorCode.reportSubmitted);
-    } catch (_) {
-      if (!_isCurrent(generation)) return;
-      _showNotice(AppErrorCode.reportFailed);
-    }
+    if (!isClosed && current is ChatLoaded) emit(current.withBlock(playerId));
   }
 
   void acknowledgeMessage() {
@@ -223,10 +209,7 @@ class ChatCubit extends Cubit<ChatState> {
 
   void _handleRealtimeMessage(ChatMessage message) {
     final current = state;
-    if (current is! ChatLoaded ||
-        current.mutedPlayerIds.contains(message.playerId)) {
-      return;
-    }
+    if (current is! ChatLoaded || current.hides(message.playerId)) return;
     emit(
       current.copyWith(messages: mergeChatHistory(current.messages, [message])),
     );
@@ -242,7 +225,8 @@ class ChatCubit extends Cubit<ChatState> {
     return code == AppErrorCode.chatRateLimited ||
             code == AppErrorCode.invalidChatContent ||
             code == AppErrorCode.invalidChatTarget ||
-            code == AppErrorCode.contentNotAllowed
+            code == AppErrorCode.contentNotAllowed ||
+            code == AppErrorCode.accountSuspended
         ? code
         : AppErrorCode.chatSendFailed;
   }

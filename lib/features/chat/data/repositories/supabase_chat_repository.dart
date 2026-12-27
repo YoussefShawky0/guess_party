@@ -131,17 +131,6 @@ class SupabaseChatRepository implements ChatRepository {
     );
   }
 
-  @override
-  Future<void> reportMessage({
-    required String messageId,
-    required String reason,
-  }) async {
-    await client.rpc(
-      'report_chat_message',
-      params: {'p_message_id': messageId, 'p_reason': reason},
-    );
-  }
-
   Future<void> _emitInsertedMessage(
     Map<String, dynamic> row,
     String roomId,

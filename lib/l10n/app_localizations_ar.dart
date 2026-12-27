@@ -375,12 +375,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get secureYourAccount => 'تأمين حسابك';
 
   @override
-  String get mutePlayer => 'اكتم اللاعب ده';
-
-  @override
-  String get reportMessage => 'بلّغ عن الرسالة';
-
-  @override
   String get chat => 'الشات';
 
   @override
@@ -861,9 +855,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get finalizingResults => 'بنحسب النتيجة...';
 
   @override
-  String get reportReasonHint => 'قولنا إيه اللي حصل';
-
-  @override
   String get noMessages => 'لسه مفيش رسايل';
 
   @override
@@ -971,9 +962,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errInvalidChatContent => 'الرسالة لازم تكون 500 حرف بالكتير.';
 
   @override
-  String get errInvalidReportReason => 'اكتب المشكلة عشان نقدر نراجعها.';
-
-  @override
   String get errPlayerColumnUpdateForbidden => 'التعديل ده مش مسموح.';
 
   @override
@@ -1044,7 +1032,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errAccountUpgradeComplete => 'حسابك بقى متأمّن.';
 
   @override
-  String get errReportSubmitted => 'البلاغ وصل وهنراجعه.';
+  String get errAccountSuspended =>
+      'اللعب أونلاين متوقف مؤقتًا، لكن اللعب على جهاز واحد شغّال زي ما هو.';
+
+  @override
+  String get errReportRateLimited =>
+      'بلاغات كتير اتبعتت في وقت قصير. المحاولة تاني بعد شوية.';
+
+  @override
+  String get errReportTargetUnavailable =>
+      'البلاغ عن اللاعب أو الرسالة دي مش متاح دلوقتي.';
+
+  @override
+  String get errFeatureUnavailable => 'ده لسه مش متاح.';
 
   @override
   String playerLeftGame(String name) {
@@ -2769,4 +2769,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rulesAgeBody => 'اللعبة لسن 13 سنة أو أكبر.';
+
+  @override
+  String playerOptionsLabel(String name) {
+    return 'خيارات $name';
+  }
+
+  @override
+  String get reportMuteTitle => 'كتم الرسايل';
+
+  @override
+  String get reportMuteBody => 'الرسايل بتختفي عندك بس، واللعب بيكمل عادي';
+
+  @override
+  String get reportSendTitle => 'إرسال بلاغ';
+
+  @override
+  String get reportSendBody => 'البلاغ سري، واللاعب مش هيعرف مين بعته';
+
+  @override
+  String get reportBlockTitle => 'حظر';
+
+  @override
+  String get reportBlockBody => 'الرسايل مش بتظهر، ومفيش إضافة أو دعوات بينكم';
+
+  @override
+  String get reportClose => 'قفل';
+
+  @override
+  String get reportBack => 'رجوع';
+
+  @override
+  String get reportReasonsTitle => 'إيه المشكلة؟';
+
+  @override
+  String get reportReasonAbuse => 'شتيمة أو كلام جارح';
+
+  @override
+  String get reportReasonHarassment => 'تحرش أو تهديد';
+
+  @override
+  String get reportReasonName => 'اسم مش لايق';
+
+  @override
+  String get reportReasonSpam => 'إزعاج أو إعلانات';
+
+  @override
+  String get reportReasonOther => 'حاجة تانية';
+
+  @override
+  String get reportSendButton => 'إرسال بلاغ';
+
+  @override
+  String get reportSentTitle => 'وصلنا البلاغ';
+
+  @override
+  String get reportSentBody => 'هنراجع البلاغ، والحظر بيخفي الرسايل.';
+
+  @override
+  String get reportKeepOpen => 'لأ، كده كفاية';
+
+  @override
+  String reportMutedNotice(String name) {
+    return 'تم كتم رسايل $name';
+  }
+
+  @override
+  String reportBlockedNotice(String name) {
+    return 'تم حظر $name';
+  }
 }

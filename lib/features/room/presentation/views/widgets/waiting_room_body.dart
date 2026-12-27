@@ -26,6 +26,8 @@ class WaitingRoomBody extends StatefulWidget {
     this.playersListBuilder,
     this.onInviteFriends,
     this.cupSection,
+    this.onPlayerOptions,
+    this.myUserId,
   });
 
   final Widget header;
@@ -36,6 +38,10 @@ class WaitingRoomBody extends StatefulWidget {
   final Widget Function(String roomId)? playersListBuilder;
   final VoidCallback? onInviteFriends;
   final Widget? cupSection;
+
+  /// Online Mode only; see [PlayersList.onPlayerOptions].
+  final void Function(Player player)? onPlayerOptions;
+  final String? myUserId;
 
   @override
   State<WaitingRoomBody> createState() => _WaitingRoomBodyState();
@@ -86,7 +92,12 @@ class _WaitingRoomBodyState extends State<WaitingRoomBody> {
                       if (playersListBuilder case final buildPlayers?)
                         SizedBox(height: 220, child: buildPlayers(room.id))
                       else
-                        PlayersList(room: room, players: widget.players),
+                        PlayersList(
+                          room: room,
+                          players: widget.players,
+                          onPlayerOptions: widget.onPlayerOptions,
+                          myUserId: widget.myUserId,
+                        ),
                       if (widget.cupSection case final cup?) cup,
                       if (widget.isHost) const InvitedPlayersScope(),
                     ],

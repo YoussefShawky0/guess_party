@@ -5,7 +5,7 @@ import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
-import 'friend_add_control.dart';
+import 'game_over_control_slot.dart';
 import 'game_over_player.dart';
 import 'game_over_ranking.dart';
 import 'podium_effects.dart';
@@ -17,6 +17,7 @@ class PodiumWidget extends StatefulWidget {
     required this.currentUserId,
     required this.reserveFriendControl,
     this.friendControlBuilder,
+    this.optionsBuilder,
   });
 
   /// At most three, already ranked. The first one has scored.
@@ -24,6 +25,9 @@ class PodiumWidget extends StatefulWidget {
   final String? currentUserId;
   final bool reserveFriendControl;
   final Widget Function(Player player)? friendControlBuilder;
+
+  /// The ⋮ of a player; null result for me. Online Mode only.
+  final Widget? Function(Player player)? optionsBuilder;
 
   @override
   State<PodiumWidget> createState() => _PodiumWidgetState();
@@ -109,6 +113,10 @@ class _PodiumWidgetState extends State<PodiumWidget>
                         friendControl: widget.friendControlBuilder?.call(
                           standings[index].player,
                         ),
+                        options: widget.optionsBuilder?.call(
+                          standings[index].player,
+                        ),
+                        reserveOptions: widget.optionsBuilder != null,
                       ),
               ),
             ],
@@ -130,6 +138,8 @@ class _PodiumPlace extends StatelessWidget {
     required this.isMe,
     required this.reserveFriendControl,
     required this.friendControl,
+    required this.options,
+    required this.reserveOptions,
   });
 
   final RankedPlayer entry;
@@ -138,6 +148,8 @@ class _PodiumPlace extends StatelessWidget {
   final bool isMe;
   final bool reserveFriendControl;
   final Widget? friendControl;
+  final Widget? options;
+  final bool reserveOptions;
 
   @override
   Widget build(BuildContext context) {
@@ -301,9 +313,10 @@ class _PodiumPlace extends StatelessWidget {
             ),
           ),
           if (reserveFriendControl)
-            SizedBox.square(
-              dimension: friendAddControlSize,
-              child: friendControl,
+            GameOverControlSlot(
+              friend: friendControl,
+              options: options,
+              reserveOptions: reserveOptions,
             ),
         ],
       ),

@@ -6,12 +6,15 @@ import 'package:guess_party/core/router/route_message_page.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/core/services/room_query_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/features/chat/domain/repositories/chat_repository.dart';
 import 'package:guess_party/features/cups/presentation/cubit/room_cup_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_invites_cubit.dart';
 import 'package:guess_party/features/friends/presentation/cubit/invite_friends_cubit.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
 import 'package:guess_party/features/game/presentation/cubit/local_role_reveal_cubit.dart';
 import 'package:guess_party/features/game/presentation/views/local_role_reveal_view.dart';
+import 'package:guess_party/features/report/domain/repositories/report_repository.dart';
+import 'package:guess_party/features/report/presentation/player_reporting.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 import 'package:guess_party/features/room/domain/room_setup.dart';
@@ -89,6 +92,10 @@ List<RouteBase> roomRoutes() => [
           // Also only for Online rooms; "Play again" sends its cup along.
           createRoomCupCubit: () => sl<RoomCupCubit>(param1: roomId),
           initialCupId: state.extra is String ? state.extra as String : null,
+          reporting: PlayerReporting(
+            reports: sl<ReportRepository>(),
+            chat: sl<ChatRepository>(),
+          ),
         ),
       );
     },

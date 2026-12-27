@@ -9,6 +9,7 @@ import 'package:guess_party/features/cups/presentation/views/widgets/waiting_roo
 import 'package:guess_party/features/friends/presentation/cubit/invite_friends_cubit.dart';
 import 'package:guess_party/features/friends/presentation/views/widgets/invite_friends_sheet.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/report/presentation/player_reporting.dart';
 import 'package:guess_party/features/room/presentation/cubit/room_cubit.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
@@ -29,6 +30,9 @@ class WaitingRoomView extends StatefulWidget {
   final RoomCupCubit Function()? createRoomCupCubit;
   final String? initialCupId;
 
+  /// Without it there is no ⋮ on the seats. Used only for Online rooms.
+  final PlayerReporting? reporting;
+
   const WaitingRoomView({
     super.key,
     required this.roomId,
@@ -37,6 +41,7 @@ class WaitingRoomView extends StatefulWidget {
     this.createInviteFriendsCubit,
     this.createRoomCupCubit,
     this.initialCupId,
+    this.reporting,
   });
 
   @override
@@ -216,6 +221,14 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
           players: players,
           isHost: player.isHost,
           playersListBuilder: widget.playersListBuilder,
+          myUserId: player.userId,
+          onPlayerOptions: online && widget.reporting != null
+              ? (other) => widget.reporting!.open(
+                  context,
+                  roomId: widget.roomId,
+                  player: other,
+                )
+              : null,
           onInviteFriends: online && widget.createInviteFriendsCubit != null
               ? _openInviteFriends
               : null,

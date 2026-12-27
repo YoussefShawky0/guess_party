@@ -227,6 +227,72 @@ void main() {
     });
   });
 
+  group('moderation codes', () {
+    test('a suspended account is recognised however the error arrives', () {
+      expect(
+        appErrorCodeFrom(
+          const PostgrestException(message: 'ACCOUNT_SUSPENDED', code: 'P0001'),
+        ),
+        AppErrorCode.accountSuspended,
+      );
+      // Data sources wrap the original error in an Exception.
+      expect(
+        appErrorCodeFrom(
+          Exception(
+            'join failed: PostgrestException(message: ACCOUNT_SUSPENDED)',
+          ),
+        ),
+        AppErrorCode.accountSuspended,
+      );
+    });
+
+    test('rate limit and unavailable target have their own codes', () {
+      expect(
+        appErrorCodeFrom(
+          const PostgrestException(
+            message: 'REPORT_RATE_LIMITED',
+            code: 'P0001',
+          ),
+        ),
+        AppErrorCode.reportRateLimited,
+      );
+      expect(
+        appErrorCodeFrom(
+          const PostgrestException(
+            message: 'REPORT_TARGET_UNAVAILABLE',
+            code: '42501',
+          ),
+        ),
+        AppErrorCode.reportTargetUnavailable,
+      );
+    });
+
+    test('a suspension is one friendly sentence, never the raw code', () {
+      for (final locale in const [Locale('en'), Locale('ar')]) {
+        final text = localizedErrorMessage(
+          lookupAppLocalizations(locale),
+          AppErrorCode.accountSuspended,
+        );
+        expect(text, isNot(contains('SUSPENDED')));
+        expect(text, isNot(contains('ACCOUNT')));
+      }
+      expect(
+        localizedErrorMessage(
+          lookupAppLocalizations(const Locale('ar')),
+          AppErrorCode.accountSuspended,
+        ),
+        startsWith('اللعب أونلاين متوقف مؤقتًا'),
+      );
+      expect(
+        localizedErrorMessage(
+          lookupAppLocalizations(const Locale('en')),
+          AppErrorCode.accountSuspended,
+        ),
+        startsWith('Online access is temporarily restricted'),
+      );
+    });
+  });
+
   group('localizedErrorMessage', () {
     test('every AppErrorCode has a non-empty en and ar message', () {
       for (final locale in const [Locale('en'), Locale('ar')]) {
