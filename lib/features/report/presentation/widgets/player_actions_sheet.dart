@@ -10,6 +10,7 @@ import 'package:guess_party/features/report/presentation/cubit/report_state.dart
 import 'package:guess_party/features/report/presentation/widgets/report_actions_step.dart';
 import 'package:guess_party/features/report/presentation/widgets/report_reasons_step.dart';
 import 'package:guess_party/features/report/presentation/widgets/report_sent_step.dart';
+import 'package:guess_party/features/report/presentation/widgets/report_sheet_parts.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
 /// Lets the screen that opened the sheet close it. A change of page already
