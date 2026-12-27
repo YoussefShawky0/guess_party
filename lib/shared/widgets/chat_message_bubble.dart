@@ -36,6 +36,10 @@ class ChatMessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Someone else's bubble is a card on the light page, so it needs dark text.
+    final onCard =
+        !isCurrentUser && Theme.of(context).brightness == Brightness.light;
+    final colors = AppColors.of(context);
     final bubble = GestureDetector(
       onLongPress: onLongPress,
       behavior: HitTestBehavior.translucent,
@@ -50,7 +54,11 @@ class ChatMessageBubble extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             constraints: const BoxConstraints(maxWidth: 245),
             decoration: BoxDecoration(
-              color: isCurrentUser ? AppColors.primary : AppColors.surface,
+              color: isCurrentUser
+                  ? AppColors.primary
+                  : onCard
+                  ? colors.cardBg
+                  : AppColors.surface,
               borderRadius: BorderRadiusDirectional.only(
                 topStart: const Radius.circular(18),
                 topEnd: const Radius.circular(18),
@@ -74,7 +82,9 @@ class ChatMessageBubble extends StatelessWidget {
                         context,
                         size: 14,
                         weight: 700,
-                        color: AppColors.rewardGold,
+                        color: onCard
+                            ? AppColors.warningOnLight
+                            : AppColors.rewardGold,
                       ),
                     ),
                   )
@@ -85,7 +95,9 @@ class ChatMessageBubble extends StatelessWidget {
                       context,
                       size: 13,
                       weight: 700,
-                      color: AppColors.textMuted,
+                      color: onCard
+                          ? colors.textSecondary
+                          : AppColors.textMuted,
                     ),
                   ),
                 if (quote case final text?)
@@ -108,7 +120,9 @@ class ChatMessageBubble extends StatelessWidget {
                         context,
                         size: 14,
                         weight: 500,
-                        color: AppColors.talkQuote,
+                        color: onCard
+                            ? colors.textSecondary
+                            : AppColors.talkQuote,
                       ),
                     ),
                   ),
@@ -118,7 +132,7 @@ class ChatMessageBubble extends StatelessWidget {
                     context,
                     size: 16,
                     weight: 500,
-                    color: AppColors.textPrimary,
+                    color: onCard ? colors.textPrimary : AppColors.textPrimary,
                   ),
                 ),
               ],

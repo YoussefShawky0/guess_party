@@ -111,7 +111,10 @@ class _CupStanding extends StatelessWidget {
     final l10n = context.l10n;
     final tokens = GameTokens.of(context);
     final theme = Theme.of(context).textTheme;
-    final gold = tokens.reward.gold;
+    // Gold is too pale to read on the light card.
+    final gold = Theme.of(context).brightness == Brightness.dark
+        ? tokens.reward.gold
+        : AppColors.of(context).textPrimary;
 
     if (cup.champion) {
       return Text(

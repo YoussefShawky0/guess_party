@@ -366,7 +366,9 @@ class _Body extends StatelessWidget {
         _Header(
           title: l10n.framesPackSection,
           note: l10n.framesSoon,
-          noteColor: frameGold(context),
+          noteColor: Theme.of(context).brightness == Brightness.dark
+              ? frameGold(context)
+              : AppColors.of(context).textSecondary,
         ),
         _row([
           _soon(context, FrameId.crown),

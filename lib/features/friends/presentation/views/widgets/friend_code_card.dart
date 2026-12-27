@@ -15,6 +15,8 @@ class FriendCodeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final shape = BorderRadius.circular(18);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     return Row(
       key: const Key('friend-code-card'),
       children: [
@@ -27,7 +29,7 @@ class FriendCodeCard extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Material(
-            color: AppColors.textPrimary,
+            color: dark ? AppColors.textPrimary : colors.cardBg,
             borderRadius: shape,
             child: Semantics(
               button: true,
@@ -48,7 +50,7 @@ class FriendCodeCard extends StatelessWidget {
                         style: softText(
                           context,
                           size: 13,
-                          color: AppColors.info,
+                          color: dark ? AppColors.info : colors.textSecondary,
                         ),
                       ),
                       Directionality(

@@ -86,7 +86,7 @@ class SetupBottomBar extends StatelessWidget {
                           context,
                           color: isDark
                               ? AppColors.warning
-                              : AppColors.warningDark,
+                              : AppColors.warningOnLight,
                         ),
                       ),
                     ),

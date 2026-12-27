@@ -73,6 +73,7 @@ class AppTheme {
         centerTitle: true,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(
+          fontFamily: headingFontFamily,
           color: AppColors.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.bold,
@@ -124,6 +125,7 @@ class AppTheme {
         centerTitle: true,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(
+          fontFamily: headingFontFamily,
           color: textDark,
           fontSize: 20,
           fontWeight: FontWeight.bold,

@@ -46,6 +46,8 @@ class AppColors {
 
   static const Color warning = Color(0xFFF59E0B); // Amber/Orange
   static const Color warningDark = Color(0xFFD97706); // Dark amber
+  // Amber text on the light page, where warningDark is too pale to read.
+  static const Color warningOnLight = Color(0xFF92400E);
 
   static const Color info = Color(0xFF3F72AF); // Medium Blue
 
@@ -195,7 +197,8 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme> {
     textPrimary: Color(0xFF112D4E),
     // Dark enough to read on the light cards (5:1 on surface).
     textSecondary: Color(0xFF335F97),
-    textMuted: Color(0xFF3F72AF),
+    // 4.5:1 on the card colour, for small text.
+    textMuted: Color(0xFF376599),
     cardBg: Color(0xFFDBE2EF),
     cardBorder: Color(0xFF3F72AF),
     buttonSecondary: Color(0xFFDBE2EF),
@@ -204,7 +207,7 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme> {
     characterCardBg: Color(0xFFDBE2EF),
     characterCardBorder: Color(0xFF3F72AF),
     characterCardText: Color(0xFF112D4E),
-    characterCardSubtext: Color(0xFF3F72AF),
+    characterCardSubtext: Color(0xFF376599),
     characterCardIcon: Color(0xFF3F72AF),
     timerBg: Color(0xFFDBE2EF),
     voteUnselectedBg: Color(0xFFDBE2EF),

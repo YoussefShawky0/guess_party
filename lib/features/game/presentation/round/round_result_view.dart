@@ -366,7 +366,9 @@ class _RankRow extends StatelessWidget {
                 key: Key('gain-${player.id}'),
                 style: textTheme.titleLarge?.copyWith(
                   fontSize: 16,
-                  color: AppColors.success,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.success
+                      : AppColors.stageInnocent,
                 ),
               ),
             ),
