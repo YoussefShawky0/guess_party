@@ -65,14 +65,14 @@ class _Cubit extends RoomCubit {
   void setState(RoomState state) => emit(state);
 }
 
-Room _room(String gameMode) => Room(
+Room _room(String gameMode, {String status = 'waiting'}) => Room(
   id: 'room-1',
   hostId: 'u1',
   category: 'movies',
   maxRounds: 3,
   currentRound: 0,
   roomCode: '123456',
-  status: 'waiting',
+  status: status,
   usedCharacterIds: const [],
   maxPlayers: 6,
   roundDuration: 60,
@@ -413,6 +413,35 @@ void main() {
       await room.wait(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
       expect(room.repository.leaves, 1);
+      expect(find.text('Home'), findsOneWidget);
+
+      // It lands after all, so the player is taken out again.
+      room.repository.holdStatus!.complete();
+      await tester.pumpAndSettle();
+      expect(room.repository.leaves, 2);
+    });
+
+    testWidgets('a game that starts during the leave does not pull back', (
+      tester,
+    ) async {
+      final room = await _open(tester);
+      await room.show(_roster());
+      room.repository.holdLeave = Completer<void>();
+      await room.systemBack();
+
+      final roster = _roster();
+      await room.show(
+        RoomDetailsLoaded(
+          _room('online', status: 'active'),
+          players: roster.players,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Home'), findsNothing);
+      expect(find.byType(WaitingRoomView), findsOneWidget);
+
+      room.repository.holdLeave!.complete();
+      await tester.pumpAndSettle();
       expect(find.text('Home'), findsOneWidget);
     });
 

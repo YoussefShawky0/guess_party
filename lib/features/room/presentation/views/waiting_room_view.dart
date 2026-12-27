@@ -52,6 +52,7 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
   String? _currentPlayerId;
   bool _isHost = false;
   bool _isOnlineMode = false;
+  bool _isLeaving = false;
   bool _hasNavigatedToCountdown = false;
   bool _hasHandledFinishedRoom = false;
   InviteFriendsCubit? _inviteFriendsCubit;
@@ -171,11 +172,14 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
       playerId: _currentPlayerId,
       isHost: _isHost,
       isOnlineMode: _isOnlineMode,
+      onLeaving: () => _isLeaving = true,
       builder: (context, leave) => _buildScaffold(leave),
     );
   }
 
   void _onState(BuildContext context, RoomState state) {
+    // The game may start while the leave is on its way.
+    if (_isLeaving) return;
     _syncIdentity(state);
     _syncCup(state);
     if (state is RoomError) {

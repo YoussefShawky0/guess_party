@@ -20,6 +20,9 @@ class RoomLifecycleManager extends StatefulWidget {
   final bool isOnlineMode;
   final Widget Function(BuildContext context, VoidCallback leave) builder;
 
+  /// Called once, as soon as the player chooses to leave.
+  final VoidCallback onLeaving;
+
   const RoomLifecycleManager({
     super.key,
     required this.roomId,
@@ -27,6 +30,7 @@ class RoomLifecycleManager extends StatefulWidget {
     required this.isHost,
     required this.isOnlineMode,
     required this.builder,
+    required this.onLeaving,
   });
 
   @override
@@ -132,6 +136,7 @@ class _RoomLifecycleManagerState extends State<RoomLifecycleManager>
   void _leave() {
     if (_leaving) return;
     _leaving = true;
+    widget.onLeaving();
     _finishLeaving();
   }
 
@@ -144,14 +149,25 @@ class _RoomLifecycleManagerState extends State<RoomLifecycleManager>
     try {
       if (playerId != null) {
         // A heartbeat that lands after the leave would bring the player back.
-        await Future.wait(
-          _inFlight.toList(),
-        ).timeout(_inFlightWait, onTimeout: () => const []);
-        await cubit.leaveRoomSession(
+        final pending = Future.wait(_inFlight.toList());
+        Future<void> leaveRoom() => cubit.leaveRoomSession(
           playerId: playerId,
           roomId: roomId,
           isHost: isHost,
         );
+        var stillPending = false;
+        await pending.timeout(
+          _inFlightWait,
+          onTimeout: () {
+            stillPending = true;
+            return const [];
+          },
+        );
+        if (stillPending) {
+          // Too slow to wait for: leave again once it has landed.
+          unawaited(pending.then((_) => leaveRoom()).catchError((_) {}));
+        }
+        await leaveRoom();
       }
     } catch (_) {
       // The player still goes home; the server closes the seat when it
