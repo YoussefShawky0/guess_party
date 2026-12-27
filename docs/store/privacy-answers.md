@@ -34,13 +34,13 @@ data to them is "collected", not "shared". AdMob data is both.
 | Data type | Collected | Shared | Optional | Purposes | Source |
 | --- | --- | --- | --- | --- | --- |
 | Approximate location (from IP) | Yes | Yes | No | Analytics, advertising, fraud prevention | AdMob, Analytics |
-| Name (display name) | Yes | No | No | App functionality, account management | Supabase |
+| Name (display name) | Yes | No | No | App functionality, account management, safety | Supabase |
 | Email address | Yes | No | Yes | Account management | Supabase |
-| User IDs | Yes | No | No | App functionality, account management | Supabase |
+| User IDs | Yes | No | No | App functionality, account management, safety | Supabase |
 | Purchase history | See note | No | Yes | App functionality | Google Play Billing |
 | Other in-app messages (chat) | Yes | No | Yes | App functionality, fraud prevention and safety | Supabase |
 | App interactions | Yes | Yes | No | App functionality, analytics, advertising, fraud prevention | Supabase, Analytics, AdMob |
-| Other user-generated content (hints, cup names, reports) | Yes | No | Yes | App functionality | Supabase |
+| Other user-generated content (hints, cup names, reports) | Yes | No | Yes | App functionality, safety | Supabase |
 | Crash logs | Yes | No | Yes | Analytics | Sentry |
 | Diagnostics | Yes | Yes | No | Analytics, advertising, fraud prevention | Sentry, AdMob |
 | Device or other IDs | Yes | Yes | No | Analytics, advertising, fraud prevention | AdMob, Analytics |
@@ -99,6 +99,21 @@ Gameplay content. Reward and appearance records are deleted with the account.
 Room player rows carry the appearance for that game. On a shared device only
 the account owner's own seat carries one. The Frames page only reads and
 changes these same records, so it adds no new data type.
+
+## Player reports and safety
+
+Supabase stores the linked reporter and reported account IDs, the reported
+display name, the room and optional message ID, the report category or legacy
+reason, and review dates and status. A report about a chat message also saves
+the message text for the owner to review. These records support player safety
+and abuse review. The owner can record a suspension reason and expiry against
+the account.
+
+Reports are eligible for removal after 90 days. Each new report clears up to
+200 older reports, and the owner can clear the backlog manually. If the
+reported account is deleted, reports about it and its suspension are deleted. If the
+reporting account is deleted, its ID is removed from the reports it filed and
+the evidence stays until cleanup. See the [owner's report guide](player-reports.md).
 
 ## What the policy covers
 

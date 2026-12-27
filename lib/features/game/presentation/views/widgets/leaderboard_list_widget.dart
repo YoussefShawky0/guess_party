@@ -4,7 +4,7 @@ import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/l10n/l10n.dart';
 
-import 'friend_add_control.dart';
+import 'game_over_control_slot.dart';
 import 'game_over_player.dart';
 import 'game_over_ranking.dart';
 
@@ -16,6 +16,7 @@ class LeaderboardListWidget extends StatelessWidget {
     required this.reserveFriendControl,
     this.showPlaces = true,
     this.friendControlBuilder,
+    this.optionsBuilder,
   });
 
   final List<RankedPlayer> standings;
@@ -25,6 +26,9 @@ class LeaderboardListWidget extends StatelessWidget {
   final String? currentUserId;
   final bool reserveFriendControl;
   final Widget Function(Player player)? friendControlBuilder;
+
+  /// The ⋮ of a player; null result for me. Online Mode only.
+  final Widget? Function(Player player)? optionsBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -130,9 +134,10 @@ class LeaderboardListWidget extends StatelessWidget {
             ),
           ),
           if (reserveFriendControl)
-            SizedBox.square(
-              dimension: friendAddControlSize,
-              child: friendControlBuilder?.call(player),
+            GameOverControlSlot(
+              friend: friendControlBuilder?.call(player),
+              options: optionsBuilder?.call(player),
+              reserveOptions: optionsBuilder != null,
             ),
         ],
       ),

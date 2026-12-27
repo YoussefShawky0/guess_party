@@ -81,7 +81,7 @@ void main() {
       );
       final paging = cubit.loadOlder();
       repository.incoming.add(chatMessageFrom('m3', 'p1', 'Karim', 'New'));
-      await cubit.setMuted(playerId: 'p2', muted: true);
+      expect(await cubit.mute('p2'), isNull);
       expect(await cubit.send('During pagination'), isTrue);
       repository.older.complete(
         ChatPage(
@@ -98,6 +98,47 @@ void main() {
       expect(loaded().nextCursor, isNull);
     },
   );
+
+  test('a block drops what is shown and ignores pages and events that come '
+      'later, even after an unmute', () async {
+    final first = chatMessageFrom('m2', 'p0', 'Me', 'First page');
+    await start(
+      messages: [first, chatMessageFrom('m3', 'p2', 'Ali', 'Before')],
+      nextCursor: ChatCursor(createdAt: first.createdAt, id: first.id),
+    );
+    final paging = cubit.loadOlder();
+
+    cubit.block('p2');
+    repository.incoming.add(chatMessageFrom('m4', 'p2', 'Ali', 'Live'));
+    repository.incoming.add(chatMessageFrom('m5', 'p1', 'Karim', 'Kept'));
+    repository.older.complete(
+      ChatPage(
+        messages: [
+          chatMessageFrom('m0', 'p2', 'Ali', 'Late page'),
+          chatMessageFrom('m1', 'p1', 'Karim', 'Old'),
+        ],
+        nextCursor: null,
+      ),
+    );
+    await paging;
+    await pumpEventQueue();
+
+    expect(loaded().messages.map((m) => m.id), ['m1', 'm2', 'm5']);
+    expect(loaded().blockedPlayerIds, {'p2'});
+
+    // A block is not a mute: unmuting never brings the messages back.
+    expect(await cubit.mute('p2'), isNull);
+    expect(loaded().withMute('p2', muted: false).hides('p2'), isTrue);
+  });
+
+  test('a failed mute reports the reason and changes nothing', () async {
+    repository.muteFails = true;
+    await start(messages: [chatMessageFrom('m1', 'p2', 'Ali', 'Hi')]);
+
+    expect(await cubit.mute('p2'), AppErrorCode.chatMuteFailed);
+    expect(loaded().mutedPlayerIds, isEmpty);
+    expect(loaded().messages, hasLength(1));
+  });
 
   test(
     'sends either an ask or a reply and rejects a conflicting target',

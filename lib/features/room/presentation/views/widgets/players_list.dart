@@ -5,6 +5,8 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/constants/game_constants.dart';
 import 'package:guess_party/core/design/game_tokens.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/report/presentation/player_reporting.dart';
+import 'package:guess_party/features/report/presentation/widgets/player_options_button.dart';
 import 'package:guess_party/features/room/domain/entities/room.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
@@ -21,10 +23,17 @@ class PlayersList extends StatelessWidget {
     required this.room,
     required this.players,
     this.frameOf = _frameOf,
+    this.onPlayerOptions,
+    this.myUserId,
   });
 
   final Room room;
   final List<Player> players;
+
+  /// Online Mode only: opens the ⋮ sheet of a seat. Null shows no ⋮. The
+  /// callback is only given seats of someone else.
+  final void Function(Player player)? onPlayerOptions;
+  final String? myUserId;
 
   /// The frame around a player's face: the one the room says, unless the
   /// caller knows better.
@@ -74,10 +83,13 @@ class PlayersList extends StatelessWidget {
                   SizedBox(
                     width: width,
                     child: index < players.length
-                        ? _OccupiedSeat(
-                            player: players[index],
-                            size: size,
-                            frameId: frameOf(players[index]),
+                        ? _withOptions(
+                            players[index],
+                            _OccupiedSeat(
+                              player: players[index],
+                              size: size,
+                              frameId: frameOf(players[index]),
+                            ),
                           )
                         : _EmptySeat(
                             size: size,
@@ -89,6 +101,26 @@ class PlayersList extends StatelessWidget {
               ],
             );
           },
+        ),
+      ],
+    );
+  }
+
+  /// The ⋮ sits over the face, outside the seat's own label, so a screen
+  /// reader finds both.
+  Widget _withOptions(Player player, Widget seat) {
+    final open = onPlayerOptions;
+    if (open == null || !PlayerReporting.canOpen(player, myUserId: myUserId)) {
+      return seat;
+    }
+    return Stack(
+      alignment: Alignment.topCenter,
+      children: [
+        seat,
+        PlayerOptionsButton(
+          key: Key('seat-options-${player.id}'),
+          name: player.username,
+          onPressed: () => open(player),
         ),
       ],
     );

@@ -361,12 +361,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get secureYourAccount => 'Secure your account';
 
   @override
-  String get mutePlayer => 'Mute this player';
-
-  @override
-  String get reportMessage => 'Report message';
-
-  @override
   String get chat => 'Chat';
 
   @override
@@ -854,9 +848,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finalizingResults => 'Finalizing Results...';
 
   @override
-  String get reportReasonHint => 'Tell us what happened';
-
-  @override
   String get noMessages => 'No messages yet';
 
   @override
@@ -965,10 +956,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errInvalidChatContent => 'Message must be 500 characters or less.';
 
   @override
-  String get errInvalidReportReason =>
-      'Please describe the problem so we can review it.';
-
-  @override
   String get errPlayerColumnUpdateForbidden =>
       'That player change is not allowed.';
 
@@ -1042,7 +1029,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errAccountUpgradeComplete => 'Your account upgrade is complete.';
 
   @override
-  String get errReportSubmitted => 'Report submitted for review.';
+  String get errAccountSuspended =>
+      'Online access is temporarily restricted, but Shared-Device Mode still works.';
+
+  @override
+  String get errReportRateLimited =>
+      'Lots of reports were sent in a short time. Please try again a little later.';
+
+  @override
+  String get errReportTargetUnavailable =>
+      'This player or message can\'t be reported right now.';
+
+  @override
+  String get errFeatureUnavailable => 'This isn\'t available yet.';
 
   @override
   String playerLeftGame(String name) {
@@ -2823,4 +2822,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get framesUseIt => 'Use it';
+
+  @override
+  String playerOptionsLabel(String name) {
+    return 'Options for $name';
+  }
+
+  @override
+  String get reportMuteTitle => 'Mute messages';
+
+  @override
+  String get reportMuteBody =>
+      'Only you stop seeing them. The game goes on as usual.';
+
+  @override
+  String get reportSendTitle => 'Send a report';
+
+  @override
+  String get reportSendBody =>
+      'Reports are private. The player isn\'t told who sent it.';
+
+  @override
+  String get reportBlockTitle => 'Block';
+
+  @override
+  String get reportBlockBody =>
+      'Messages stay hidden, and there are no friend requests or invites between you.';
+
+  @override
+  String get reportClose => 'Close';
+
+  @override
+  String get reportBack => 'Back';
+
+  @override
+  String get reportReasonsTitle => 'What\'s the problem?';
+
+  @override
+  String get reportReasonAbuse => 'Insults or hurtful words';
+
+  @override
+  String get reportReasonHarassment => 'Harassment or threats';
+
+  @override
+  String get reportReasonName => 'Inappropriate name';
+
+  @override
+  String get reportReasonSpam => 'Spam or ads';
+
+  @override
+  String get reportReasonOther => 'Something else';
+
+  @override
+  String get reportSendButton => 'Send report';
+
+  @override
+  String get reportSentTitle => 'Report sent';
+
+  @override
+  String get reportSentBody =>
+      'We\'ll review it. Blocking also hides the messages.';
+
+  @override
+  String get reportKeepOpen => 'No, that\'s enough';
+
+  @override
+  String reportMutedNotice(String name) {
+    return 'Messages from $name are muted';
+  }
+
+  @override
+  String reportBlockedNotice(String name) {
+    return 'Blocked: $name';
+  }
 }

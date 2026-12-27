@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
@@ -11,9 +13,11 @@ import 'package:guess_party/features/chat/presentation/cubit/chat_state.dart';
 import 'package:guess_party/features/chat/presentation/widgets/chat_message_list.dart';
 import 'package:guess_party/features/chat/presentation/widgets/chat_player_row.dart';
 import 'package:guess_party/features/chat/presentation/widgets/chat_prompt.dart';
+import 'package:guess_party/features/report/domain/repositories/report_repository.dart';
+import 'package:guess_party/features/report/presentation/widgets/player_actions_sheet.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/widgets/chat_input.dart';
-import 'package:guess_party/shared/widgets/chat_message_actions.dart';
 
 class ChatWidget extends StatelessWidget {
   const ChatWidget({
@@ -60,10 +64,13 @@ class _ChatPanelState extends State<_ChatPanel> {
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   final _questions = ChatQuestions();
+  final _sheet = PlayerActionsHandle();
   String? _askedPlayerId;
 
   @override
   void dispose() {
+    // The round moved on (to voting, say): the sheet would cover the vote.
+    _sheet.close();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -106,19 +113,29 @@ class _ChatPanelState extends State<_ChatPanel> {
     _followNewMessages();
   }
 
-  Future<void> _showMessageActions(ChatCubit cubit, ChatMessage message) async {
-    final action = await showChatMessageActions(
-      context,
-      isCurrentUser: message.playerId == widget.chat.currentPlayerId,
-    );
-    if (!mounted || action == null) return;
-    if (action == 'mute') {
-      await cubit.setMuted(playerId: message.playerId, muted: true);
-      return;
+  void _showMessageActions(ChatCubit cubit, ChatMessage message) {
+    if (message.playerId == widget.chat.currentPlayerId) return;
+    Player? sender;
+    for (final player in widget.chat.players) {
+      if (player.id == message.playerId) sender = player;
     }
-    final reason = await askChatReportReason(context);
-    if (!mounted || reason == null || reason.trim().isEmpty) return;
-    await cubit.report(messageId: message.id, reason: reason);
+    unawaited(
+      showPlayerActionsSheet(
+        context,
+        target: (
+          playerId: message.playerId,
+          name: message.username,
+          avatarId: sender == null
+              ? null
+              : AvatarCatalog.resolve(sender.avatarId, seed: sender.userId),
+        ),
+        messageId: message.id,
+        handle: _sheet,
+        repository: context.read<ReportRepository>(),
+        onMute: () => cubit.mute(message.playerId),
+        onBlocked: () => cubit.block(message.playerId),
+      ),
+    );
   }
 
   @override

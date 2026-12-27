@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +18,8 @@ import 'package:guess_party/features/cups/presentation/cubit/game_over_cup_cubit
 import 'package:guess_party/features/cups/presentation/views/widgets/game_over_cup_card.dart';
 import 'package:guess_party/features/friends/domain/entities/friend_relation.dart';
 import 'package:guess_party/features/friends/presentation/cubit/room_friends_cubit.dart';
+import 'package:guess_party/features/report/presentation/player_reporting.dart';
+import 'package:guess_party/features/report/presentation/widgets/player_options_button.dart';
 import 'package:guess_party/features/room/domain/entities/rematch_seed.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 import 'package:guess_party/features/room/presentation/cubit/rematch_invite_cubit.dart';
@@ -67,6 +71,10 @@ class GameOverView extends StatefulWidget {
   /// Mode, even when set. The view loads and closes it; failures stay silent.
   final GameOverCupCubit Function()? createGameOverCupCubit;
 
+  /// Without it there is no ⋮ next to the players. Online Mode only: never
+  /// used in Shared-Device Mode, even when set.
+  final PlayerReporting? reporting;
+
   /// Without it there is no "Remove ads" line. With it, the line shows only
   /// when an ad had already appeared by the time this screen opened.
   final StoreService? storeService;
@@ -86,6 +94,7 @@ class GameOverView extends StatefulWidget {
     this.createChallengesCubit,
     this.createGameOverCupCubit,
     this.storeService,
+    this.reporting,
   });
 
   @override
@@ -225,6 +234,34 @@ class _GameOverViewState extends State<GameOverView> {
     );
   }
 
+  /// The ⋮ for [player], or null for me, for anyone without an account, and
+  /// when reporting is off. Blocking ends the friendship, so the friend
+  /// controls load again.
+  Widget? Function(Player)? get _optionsBuilder {
+    final reporting = widget.reporting;
+    final roomId = widget.roomId;
+    if (reporting == null ||
+        roomId == null ||
+        widget.gameMode != GameConstants.gameModeOnline) {
+      return null;
+    }
+    return (player) =>
+        PlayerReporting.canOpen(player, myUserId: widget.currentUserId)
+        ? PlayerOptionsButton(
+            key: Key('game-over-options-${player.id}'),
+            name: player.username,
+            onPressed: () => unawaited(
+              reporting.open(
+                context,
+                roomId: roomId,
+                player: player,
+                onBlocked: () => unawaited(_extras.friends?.load()),
+              ),
+            ),
+          )
+        : null;
+  }
+
   Future<void> _addFriend(RoomFriendsCubit cubit, Player player) async {
     final result = await cubit.add(player.id);
     if (!mounted) return;
@@ -281,6 +318,7 @@ class _GameOverViewState extends State<GameOverView> {
               online: online,
               currentUserId: online ? widget.currentUserId : null,
               friendControlBuilder: _friendControlBuilder,
+              optionsBuilder: _optionsBuilder,
               footer: _footer(context),
             ),
           ),
