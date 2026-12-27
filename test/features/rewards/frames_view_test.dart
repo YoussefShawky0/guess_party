@@ -115,6 +115,7 @@ void main() {
       expect(find.text('2 of 4 weeks'), findsOneWidget);
       // The pack header and its three cards.
       expect(find.text(_en.framesSoon), findsNWidgets(4));
+      expect(find.text(_en.framesOnlineOnly), findsOneWidget);
       expect(find.text(_en.framesFlameLockedTitle), findsOneWidget);
       expect(
         find.text('Two challenges each week unlock it for 15 days'),

@@ -2677,7 +2677,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rulesBotheredBody =>
-      'Tap their message to report or mute it. You can also block them.';
+      'Tap the dots next to their name or message to report, mute or block them.';
 
   @override
   String get rulesBreakersTitle => 'If someone breaks the rules';
@@ -2697,6 +2697,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get framesEarnSection => 'Earn it by playing';
+
+  @override
+  String get framesOnlineOnly => 'Online only';
 
   @override
   String get framesPackSection => 'Crowns pack';

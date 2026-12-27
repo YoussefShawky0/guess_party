@@ -357,7 +357,7 @@ class _Body extends StatelessWidget {
               ],
             ),
           ),
-        _Header(title: l10n.framesEarnSection),
+        _Header(title: l10n.framesEarnSection, note: l10n.framesOnlineOnly),
         _row([
           _plain(context),
           _earned(context, RewardId.laurel, FrameId.laurel),
@@ -421,16 +421,9 @@ class _Header extends StatelessWidget {
             ),
           ),
           if (note != null)
-            ExcludeSemantics(
-              child: Text(
-                note!,
-                style: softText(
-                  context,
-                  size: 15,
-                  weight: 700,
-                  color: noteColor,
-                ),
-              ),
+            Text(
+              note!,
+              style: softText(context, size: 15, weight: 700, color: noteColor),
             ),
         ],
       ),
