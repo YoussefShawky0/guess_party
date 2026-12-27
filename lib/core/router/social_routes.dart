@@ -8,6 +8,7 @@ import 'package:guess_party/core/services/ad_consent_service.dart';
 import 'package:guess_party/core/services/usage_consent_service.dart';
 import 'package:guess_party/core/services/analytics_service.dart'
     show StoreSource;
+import 'package:guess_party/core/services/app_icon_service.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/core/services/resettable_store.dart';
 import 'package:guess_party/core/services/store_service.dart';
@@ -18,6 +19,7 @@ import 'package:guess_party/features/friends/domain/entities/friend_person.dart'
 import 'package:guess_party/features/friends/presentation/cubit/friend_history_cubit.dart';
 import 'package:guess_party/features/friends/presentation/views/friend_history_view.dart';
 import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
+import 'package:guess_party/features/home/presentation/views/app_icon_view.dart';
 import 'package:guess_party/features/home/presentation/views/settings_view.dart';
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/features/rewards/presentation/views/frames_view.dart';
@@ -104,6 +106,10 @@ List<RouteBase> socialRoutes() => [
         avatarId: _savedAvatarId(),
       );
     },
+  ),
+  GoRoute(
+    path: AppRoutes.appIcon,
+    builder: (context, state) => AppIconView(service: sl<AppIconService>()),
   ),
   GoRoute(
     path: AppRoutes.road,

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:guess_party/core/services/app_icon_service.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/app_localizations_en.dart';
 import 'package:guess_party/shared/design/frame_id.dart';
@@ -18,6 +19,18 @@ extension FrameLocalizations on AppLocalizations {
     FrameId.ice => frameIce,
     FrameId.flowers => frameFlowers,
     FrameId.royal => seasonFrameRoyal,
+  };
+}
+
+extension LauncherIconLocalizations on AppLocalizations {
+  String launcherIconName(LauncherIcon icon) => switch (icon) {
+    LauncherIcon.classic => appIconClassic,
+    LauncherIcon.sunset => appIconSunset,
+    LauncherIcon.night => appIconNight,
+    LauncherIcon.door => appIconDoor,
+    LauncherIcon.face => appIconFace,
+    LauncherIcon.shadow => appIconShadow,
+    LauncherIcon.lens => appIconLens,
   };
 }
 

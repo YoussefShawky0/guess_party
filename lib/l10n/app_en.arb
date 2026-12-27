@@ -980,5 +980,22 @@
   "seasonNameColorTitle": "Your name colour",
   "seasonNameColorNormal": "Normal",
   "seasonNameColorGold": "Gold",
-  "seasonStep10": "Step 10 of the month road"
+  "seasonStep10": "Step 10 of the month road",
+  "appIconTitle": "App icon",
+  "appIconFree": "Free",
+  "appIconPack": "Mystery Collection",
+  "appIconSoon": "Soon",
+  "appIconUse": "Use it",
+  "appIconInUse": "In use",
+  "appIconPackSoon": "The pack is coming soon",
+  "appIconNote": "If the game is on your home screen, you may need to add it again.",
+  "appIconFailed": "Couldn't change the icon. Try again.",
+  "appIconChanged": "Icon changed. It may take a few seconds to show.",
+  "appIconClassic": "Classic",
+  "appIconSunset": "Sunset",
+  "appIconNight": "Midnight",
+  "appIconDoor": "Behind the Door",
+  "appIconFace": "Disguise",
+  "appIconShadow": "Shadow",
+  "appIconLens": "The Lens"
 }

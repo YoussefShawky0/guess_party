@@ -3271,4 +3271,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get seasonStep10 => 'الخطوة 10 في طريق الشهر';
+
+  @override
+  String get appIconTitle => 'أيقونة التطبيق';
+
+  @override
+  String get appIconFree => 'ببلاش';
+
+  @override
+  String get appIconPack => 'باقة الغموض';
+
+  @override
+  String get appIconSoon => 'قريب';
+
+  @override
+  String get appIconUse => 'استخدمها';
+
+  @override
+  String get appIconInUse => 'مستخدمة';
+
+  @override
+  String get appIconPackSoon => 'الباقة نازلة قريب';
+
+  @override
+  String get appIconNote =>
+      'لو كنت حاطط اللعبة على الشاشة الرئيسية، ممكن تحتاج تحطها تاني.';
+
+  @override
+  String get appIconFailed => 'ماقدرناش نغيّر الأيقونة. جرّب تاني.';
+
+  @override
+  String get appIconChanged => 'الأيقونة اتغيّرت. ممكن تاخد ثواني تظهر.';
+
+  @override
+  String get appIconClassic => 'الأصلي';
+
+  @override
+  String get appIconSunset => 'الغروب';
+
+  @override
+  String get appIconNight => 'نص الليل';
+
+  @override
+  String get appIconDoor => 'ورا الباب';
+
+  @override
+  String get appIconFace => 'الوش التاني';
+
+  @override
+  String get appIconShadow => 'الضل';
+
+  @override
+  String get appIconLens => 'العدسة';
 }

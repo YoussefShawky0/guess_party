@@ -858,5 +858,22 @@
   "seasonNameColorTitle": "لون اسمك",
   "seasonNameColorNormal": "العادي",
   "seasonNameColorGold": "دهبي",
-  "seasonStep10": "الخطوة 10 في طريق الشهر"
+  "seasonStep10": "الخطوة 10 في طريق الشهر",
+  "appIconTitle": "أيقونة التطبيق",
+  "appIconFree": "ببلاش",
+  "appIconPack": "باقة الغموض",
+  "appIconSoon": "قريب",
+  "appIconUse": "استخدمها",
+  "appIconInUse": "مستخدمة",
+  "appIconPackSoon": "الباقة نازلة قريب",
+  "appIconNote": "لو كنت حاطط اللعبة على الشاشة الرئيسية، ممكن تحتاج تحطها تاني.",
+  "appIconFailed": "ماقدرناش نغيّر الأيقونة. جرّب تاني.",
+  "appIconChanged": "الأيقونة اتغيّرت. ممكن تاخد ثواني تظهر.",
+  "appIconClassic": "الأصلي",
+  "appIconSunset": "الغروب",
+  "appIconNight": "نص الليل",
+  "appIconDoor": "ورا الباب",
+  "appIconFace": "الوش التاني",
+  "appIconShadow": "الضل",
+  "appIconLens": "العدسة"
 }
