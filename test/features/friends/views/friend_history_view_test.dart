@@ -6,8 +6,11 @@ import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/features/friends/data/models/friend_history_model.dart';
 import 'package:guess_party/features/friends/presentation/cubit/friend_history_cubit.dart';
 import 'package:guess_party/features/friends/presentation/views/friend_history_view.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/game_ui_helpers.dart';
+import '../../../helpers/season_fakes.dart';
 import '../data/friend_history_test_data.dart';
 import 'friends_view_fakes.dart';
 
@@ -32,6 +35,7 @@ Future<_FakeHistoryCubit> _pump(
   Locale locale = const Locale('en'),
   double textScale = 1,
   Size size = const Size(800, 3000),
+  SeasonCubit? season,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -44,11 +48,16 @@ Future<_FakeHistoryCubit> _pump(
       value: cubit,
       child: const FriendHistoryView(myUserId: 'me'),
     ),
-    pages: [AppRoutes.createRoom, AppRoutes.friends],
+    pages: [
+      AppRoutes.createRoom,
+      AppRoutes.friends,
+      AppRoutes.friendAlbumTemplate,
+    ],
   );
   addTearDown(router.dispose);
+  final app = routerApp(router, locale: locale, textScale: textScale);
   await tester.pumpWidget(
-    routerApp(router, locale: locale, textScale: textScale),
+    season == null ? app : BlocProvider.value(value: season, child: app),
   );
   await tester.pump();
   return cubit;
@@ -95,6 +104,25 @@ String _text(WidgetTester tester, String key) =>
 
 void main() {
   setUpAll(loadGameFonts);
+
+  testWidgets('the season album of the friend opens from here', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final season = await loadedSeason(
+      FakeSeasonRepository.answering(seasonSnapshot()),
+    );
+    addTearDown(season.close);
+    await _pump(tester, _data(historyJson()), season: season);
+
+    await tester.tap(find.byKey(const Key('friend-album-link')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('page:${AppRoutes.friendAlbumTemplate}'), findsOneWidget);
+  });
+
+  testWidgets('without seasons the page has no album row', (tester) async {
+    await _pump(tester, _data(historyJson()));
+    expect(find.byKey(const Key('friend-album-link')), findsNothing);
+  });
 
   testWidgets('3 or more comparable games lead with the higher score', (
     tester,

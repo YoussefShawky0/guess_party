@@ -9,6 +9,7 @@ import 'package:guess_party/core/router/app_router.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/core/theme/theme_cubit.dart';
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -136,7 +137,10 @@ class _GuessPartyState extends State<GuessParty> {
       onPasswordRecovery: () => _navigateAfterFrame(AppRoutes.resetPassword),
     )..start();
     _rewardsLifecycle = AppLifecycleListener(
-      onResume: () => unawaited(di.sl<RewardsCubit>().refresh()),
+      onResume: () {
+        unawaited(di.sl<RewardsCubit>().refresh());
+        di.sl<SeasonCubit>().onResume();
+      },
     );
     // The consent form needs an attached Activity, so start after first frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -166,6 +170,7 @@ class _GuessPartyState extends State<GuessParty> {
         providers: [
           BlocProvider.value(value: di.sl<ThemeCubit>()),
           BlocProvider.value(value: di.sl<RewardsCubit>()),
+          BlocProvider.value(value: di.sl<SeasonCubit>()),
         ],
         child: BlocBuilder<ThemeCubit, ThemeMode>(
           builder: (context, themeMode) {

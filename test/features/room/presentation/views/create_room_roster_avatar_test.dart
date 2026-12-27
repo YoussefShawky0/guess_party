@@ -7,7 +7,10 @@ import 'package:guess_party/core/services/analytics_service.dart'
     show StoreSource;
 import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+
+import '../../../../helpers/season_fakes.dart';
 
 import '../../../store/fake_avatar_trial_service.dart';
 import '../../../store/fake_store_service.dart';
@@ -37,6 +40,7 @@ Future<CreateRoomRig> _pump(
   Locale locale = const Locale('en'),
   double textScale = 1,
   Size size = const Size(800, 3000),
+  SeasonCubit? season,
 }) async {
   _pushed = [];
   final rig = await pumpCreateRoom(
@@ -45,6 +49,7 @@ Future<CreateRoomRig> _pump(
     locale: locale,
     textScale: textScale,
     size: size,
+    season: season,
     extraRoutes: [_storeRoute()],
   );
   await goToRoster(tester);
@@ -103,6 +108,72 @@ void main() {
     expect(ids[3], 'a41');
     expect(AvatarCatalog.isFree(ids[0]), isTrue);
     expect(AvatarCatalog.isFree(ids[2]), isTrue);
+  });
+
+  group('season avatars', () {
+    Future<SeasonCubit> owning() async {
+      final cubit = await loadedSeason(
+        FakeSeasonRepository.answering(seasonSnapshot()),
+      );
+      addTearDown(cubit.close);
+      return cubit;
+    }
+
+    testWidgets('the account\'s own seat may wear one it owns', (tester) async {
+      final rig = await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        season: await owning(),
+      );
+      await typeNames(tester, ['Ann', 'Bob', 'Cy', 'Dee']);
+      await _pickFor(tester, 0, 'a50');
+      await tapPrimary(tester);
+
+      expect(_sentAvatars(rig).first, 'a50');
+    });
+
+    testWidgets('the seats of other people never see season avatars', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        season: await owning(),
+      );
+      await tester.tap(find.byKey(const Key('local-avatar-1')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Season characters'), findsNothing);
+      expect(find.byKey(const Key('avatar-option-a50')), findsNothing);
+    });
+
+    testWidgets('the own seat lists only what is owned', (tester) async {
+      await _pump(
+        tester,
+        FakeStoreService(availableSnapshot()),
+        season: await owning(),
+      );
+      await tester.tap(find.byKey(const Key('local-avatar-0')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('avatar-option-a50')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+
+      expect(find.text('Season characters'), findsOneWidget);
+      expect(find.byKey(const Key('avatar-option-a51')), findsNothing);
+    });
+
+    testWidgets('no season cubit: nothing season-like is offered', (
+      tester,
+    ) async {
+      await _pump(tester, FakeStoreService(availableSnapshot()));
+      await tester.tap(find.byKey(const Key('local-avatar-0')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Season characters'), findsNothing);
+    });
   });
 
   testWidgets('without a store only free avatars are offered', (tester) async {

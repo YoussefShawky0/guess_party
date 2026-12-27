@@ -13,6 +13,7 @@ import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_sheet.dart';
 import 'package:guess_party/features/rewards/domain/entities/rewards_snapshot.dart';
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
 
@@ -40,7 +41,9 @@ class AvatarChangeFlow {
   ) async {
     // Read now, so a pack bought a minute ago is usable.
     final rewards = context.read<RewardsCubit?>();
+    final season = context.read<SeasonCubit?>();
     final look = rewards?.snapshotFor(user.id);
+    final ownedSeason = season?.snapshotFor(user.id)?.ownedAvatarIds ?? [];
     final snapshot = storeService.current;
     final trialNow = trial.current;
     final trialId = trialNow.active?.avatarId;
@@ -55,8 +58,11 @@ class AvatarChangeFlow {
       // Owned avatars and the running trial are usable.
       canUse: (id) => id == 'a49'
           ? look?.item(RewardId.a49)?.owned == true
-          : snapshot.canUseAvatar(id) || trialNow.isActive(id),
+          : snapshot.canUseAvatar(id) ||
+                trialNow.isActive(id) ||
+                ownedSeason.contains(id),
       includeEarned: true,
+      seasonIds: ownedSeason,
       storeAvailable: snapshot.availability != StoreAvailability.unavailable,
       trialId: trialId != null && !snapshot.canUseAvatar(trialId)
           ? trialId
@@ -81,7 +87,13 @@ class AvatarChangeFlow {
           }
           return;
         }
-        await _selectOrdinaryAvatar(homeCubit, state.userInfo, id, rewards);
+        await _selectOrdinaryAvatar(
+          homeCubit,
+          state.userInfo,
+          id,
+          rewards,
+          season,
+        );
     }
   }
 
@@ -132,6 +144,7 @@ class AvatarChangeFlow {
           state.userInfo,
           avatarId,
           rewards,
+          context.read<SeasonCubit?>(),
         );
     }
   }
@@ -141,6 +154,7 @@ class AvatarChangeFlow {
     UserInfo user,
     String avatarId,
     RewardsCubit? rewards,
+    SeasonCubit? season,
   ) async {
     if (avatarId != user.avatarId) {
       await rewards?.rememberPermanentAvatar(user.id, user.avatarId);
@@ -152,7 +166,9 @@ class AvatarChangeFlow {
     if (rewards?.snapshotFor(user.id)?.flameEquipped == true) {
       await rewards?.selectFlame(
         false,
-        fallbackAvatarId: storeService.current.canUseAvatar(avatarId)
+        fallbackAvatarId:
+            storeService.current.canUseAvatar(avatarId) ||
+                season?.snapshotFor(user.id)?.ownsAvatar(avatarId) == true
             ? avatarId
             : null,
       );

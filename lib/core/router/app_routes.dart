@@ -22,10 +22,14 @@ class AppRoutes {
   static const String friends = '/friends';
   static const String store = '/store';
   static const String frames = '/frames';
+  static const String road = '/road';
+  static const String season = '/season';
+  static const String album = '/album';
 
   // ── Route templates (GoRouter path: definitions — keep :roomId syntax) ──
   static const String cupTemplate = '/cups/:cupId';
   static const String friendHistoryTemplate = '/friends/:userId/history';
+  static const String friendAlbumTemplate = '/album/:userId';
   static const String roomWaitingTemplate = '/room/:roomId/waiting';
   static const String roomCountdownTemplate = '/room/:roomId/countdown';
   static const String roomRoleRevealTemplate = '/room/:roomId/role-reveal';
@@ -37,6 +41,8 @@ class AppRoutes {
   static String cup(String cupId) => '/cups/${Uri.encodeComponent(cupId)}';
   static String friendHistory(String userId) =>
       '/friends/${Uri.encodeComponent(userId)}/history';
+  static String friendAlbum(String userId) =>
+      '/album/${Uri.encodeComponent(userId)}';
   static String roomWaiting(String roomId) => '/room/$roomId/waiting';
   static String roomCountdown(String roomId) => '/room/$roomId/countdown';
   static String roomRoleReveal(String roomId) => '/room/$roomId/role-reveal';

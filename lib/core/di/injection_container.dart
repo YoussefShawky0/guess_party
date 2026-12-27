@@ -32,6 +32,7 @@ import 'package:guess_party/core/di/register_game.dart';
 import 'package:guess_party/core/di/register_home.dart';
 import 'package:guess_party/core/di/register_room.dart';
 import 'package:guess_party/core/di/register_rewards.dart';
+import 'package:guess_party/core/di/register_season.dart';
 import 'package:guess_party/core/di/register_stats.dart';
 import 'package:guess_party/core/services/ad_consent_service.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
@@ -213,6 +214,7 @@ Future<void> init({required AppConfig config}) async {
   registerHomeFeature(sl);
   registerRoomFeature(sl);
   registerFriendsFeature(sl);
+  registerSeasonFeature(sl);
   registerRewardsFeature(sl);
   registerChallengesFeature(sl);
   registerCupsFeature(sl);

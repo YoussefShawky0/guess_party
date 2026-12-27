@@ -11,6 +11,7 @@ import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
 import 'package:guess_party/core/services/server_clock.dart';
 import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/shared/design/avatar_catalog.dart';
 
 const _allowed = StoreSnapshot(ownership: OwnershipStatus.confirmed);
 const _empty = AvatarTrialSnapshot(ready: true);
@@ -151,6 +152,10 @@ void main() {
     await service.initialize();
     expect(service.canOffer('a01'), isFalse);
     expect(service.canOffer('unknown'), isFalse);
+    // Season avatars are earned or bought with coins, never tried.
+    for (final id in AvatarCatalog.seasonIds) {
+      expect(service.canOffer(id), isFalse, reason: id);
+    }
     for (final snapshot in [
       const StoreSnapshot(),
       _allowed.copyWith(owned: {_pack}),

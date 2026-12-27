@@ -268,6 +268,35 @@ void main() {
     expect(repo.fallback, 'a37');
   });
 
+  test(
+    'an owned season avatar is a valid fallback, an unowned one not',
+    () async {
+      final repo = _Repository(() async => Right(_snapshot()));
+      var owned = <String>{};
+      final cubit = RewardsCubit(
+        repository: repo,
+        users: users,
+        currentAvatarId: () => 'a50',
+        ownsAvatar: owned.contains,
+      );
+      addTearDown(cubit.close);
+
+      await cubit.selectFlame(true, fallbackAvatarId: 'a50');
+      expect(repo.fallback, AvatarCatalog.defaultFor('first'));
+
+      owned = {'a50'};
+      final owning = RewardsCubit(
+        repository: repo,
+        users: users,
+        currentAvatarId: () => 'a50',
+        ownsAvatar: owned.contains,
+      );
+      addTearDown(owning.close);
+      await owning.selectFlame(true, fallbackAvatarId: 'a50');
+      expect(repo.fallback, 'a50');
+    },
+  );
+
   test('refreshes at the expiry relative to server time', () async {
     final expiry = DateTime.utc(2027, 1, 8, 12, 0, 0, 20);
     var next = _snapshot(flameExpires: expiry);

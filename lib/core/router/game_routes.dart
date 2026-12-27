@@ -22,6 +22,7 @@ import 'package:guess_party/features/game/presentation/views/local_mode_game_scr
 import 'package:guess_party/features/report/domain/repositories/report_repository.dart';
 import 'package:guess_party/features/report/presentation/player_reporting.dart';
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
 import 'package:guess_party/features/room/presentation/cubit/rematch_invite_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
@@ -99,6 +100,8 @@ List<RouteBase> gameRoutes() => [
           chat: sl<ChatRepository>(),
         ),
         createPlayerStatsCubit: () {
+          // The room is finished: the server has written its receipts.
+          unawaited(sl<SeasonCubit>().sync());
           // Online results refresh rewards after the weekly challenge sync.
           if (gameMode == GameConstants.gameModeLocal) {
             unawaited(sl<RewardsCubit>().refresh());

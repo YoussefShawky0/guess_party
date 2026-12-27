@@ -7,6 +7,7 @@ import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 
@@ -117,6 +118,11 @@ mixin HomeAvatarHonesty<T extends StatefulWidget>
     final look = context.read<RewardsCubit?>()?.snapshotFor(user.id);
     if (saved == 'a49') {
       if (look == null || look.flameEquipped) return;
+    } else if (AvatarCatalog.isSeason(saved)) {
+      // Only a loaded answer that lists the avatar as not owned takes it away.
+      // Missing, failed, or silent about it: the avatar is never touched.
+      final season = context.read<SeasonCubit?>()?.snapshotFor(user.id);
+      if (season == null || !season.lacksAvatar(saved)) return;
     } else if (!AvatarCatalog.isValid(saved) ||
         store.canUseAvatar(saved) ||
         trial.isActive(saved)) {

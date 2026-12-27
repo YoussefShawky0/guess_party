@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/features/season/presentation/widgets/season_banner.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
 import 'package:guess_party/features/store/presentation/views/widgets/store_content.dart';
 import 'package:guess_party/features/store/presentation/views/widgets/store_notes.dart';
@@ -102,6 +105,9 @@ class StoreView extends StatelessWidget {
               child: Column(
                 children: [
                   PageHeader(title: l10n.storeTitle),
+                  SeasonBanner(
+                    onOpen: () => context.push<void>(AppRoutes.season),
+                  ),
                   Expanded(
                     child: BlocBuilder<StoreCubit, StoreState>(builder: _body),
                   ),

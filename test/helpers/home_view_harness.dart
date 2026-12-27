@@ -17,6 +17,7 @@ import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
 import 'package:guess_party/features/home/presentation/views/profile_view.dart';
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 
@@ -62,6 +63,7 @@ Future<GoRouter> pumpHome(
   WeeklyChallenge? challenge,
   double topInset = 24,
   RewardsCubit? rewards,
+  SeasonCubit? season,
   List<RouteBase> extraPages = const [],
 }) async {
   tester.view.physicalSize = size;
@@ -116,9 +118,20 @@ Future<GoRouter> pumpHome(
     ],
   );
   addTearDown(router.dispose);
-  Widget app(Widget child) => rewards == null
-      ? child
-      : BlocProvider<RewardsCubit>.value(value: rewards, child: child);
+  Widget app(Widget child) {
+    var wrapped = child;
+    if (season != null) {
+      wrapped = BlocProvider<SeasonCubit>.value(value: season, child: wrapped);
+    }
+    if (rewards != null) {
+      wrapped = BlocProvider<RewardsCubit>.value(
+        value: rewards,
+        child: wrapped,
+      );
+    }
+    return wrapped;
+  }
+
   await tester.pumpWidget(
     RepaintBoundary(
       key: homeShotKey,

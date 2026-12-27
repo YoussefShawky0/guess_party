@@ -4,6 +4,7 @@ import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/rewards/data/repositories/rewards_repository_impl.dart';
 import 'package:guess_party/features/rewards/domain/repositories/rewards_repository.dart';
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void registerRewardsFeature(GetIt sl) {
@@ -19,7 +20,10 @@ void registerRewardsFeature(GetIt sl) {
             sl<SupabaseClient>().auth.currentUser?.userMetadata?['avatar_id'];
         return id is String ? id : null;
       },
-      ownsAvatar: (id) => sl<StoreService>().current.canUseAvatar(id),
+      // A season avatar the player owns is a valid Flame fallback too.
+      ownsAvatar: (id) =>
+          sl<StoreService>().current.canUseAvatar(id) ||
+          sl<SeasonCubit>().ownsAvatar(id),
     ),
     dispose: (cubit) => cubit.close(),
   );

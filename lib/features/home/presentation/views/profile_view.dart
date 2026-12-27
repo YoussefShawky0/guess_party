@@ -17,6 +17,7 @@ import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/home/presentation/shell/shell_tab.dart';
 import 'package:guess_party/features/rewards/presentation/own_frame_builder.dart';
+import 'package:guess_party/features/season/presentation/cubit/season_cubit.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
@@ -140,6 +141,36 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
+  /// The month road and the album, next to the frames. Hidden until the
+  /// server has answered for seasons, and always when it cannot.
+  Widget _seasonRows(BuildContext context, GoRouter router) {
+    final season = context.read<SeasonCubit?>();
+    if (season == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return BlocBuilder<SeasonCubit, SeasonState>(
+      bloc: season,
+      buildWhen: (before, now) => before.isAvailable != now.isAvailable,
+      builder: (context, state) => !state.isAvailable
+          ? const SizedBox.shrink()
+          : Column(
+              children: [
+                ProfileRow(
+                  key: const Key('profile-road'),
+                  feature: GameFeature.flag,
+                  label: l10n.seasonRoadTitle,
+                  onTap: () => router.push<void>(AppRoutes.road),
+                ),
+                ProfileRow(
+                  key: const Key('profile-album'),
+                  feature: GameFeature.cup,
+                  label: l10n.seasonAlbumTitle,
+                  onTap: () => router.push<void>(AppRoutes.album),
+                ),
+              ],
+            ),
+    );
+  }
+
   Widget _buildPage(BuildContext context, UserInfo user, HomeCubit homeCubit) {
     final l10n = context.l10n;
     final tokens = GameTokens.of(context);
@@ -228,6 +259,7 @@ class _ProfileViewState extends State<ProfileView> {
                         label: l10n.framesTitle,
                         onTap: () => router.push<void>(AppRoutes.frames),
                       ),
+                      _seasonRows(context, router),
                       ProfileRow(
                         key: const Key('profile-stats'),
                         feature: GameFeature.stats,

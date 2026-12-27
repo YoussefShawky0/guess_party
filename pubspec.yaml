@@ -51,6 +51,7 @@ flutter:
     - assets/icons/category/
     - assets/images/
     - assets/images/crew/
+    - assets/images/season/
     - assets/sounds/
     - assets/avatars/
     - assets/frames/

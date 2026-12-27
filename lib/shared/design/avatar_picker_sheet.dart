@@ -42,6 +42,7 @@ Future<AvatarPickerResult?> showAvatarPicker(
   bool storeAvailable = false,
   String? trialId,
   bool includeEarned = false,
+  List<String> seasonIds = const [],
 }) {
   return showModalBottomSheet<AvatarPickerResult>(
     context: context,
@@ -55,6 +56,7 @@ Future<AvatarPickerResult?> showAvatarPicker(
       storeAvailable: storeAvailable,
       trialId: trialId,
       includeEarned: includeEarned,
+      seasonIds: seasonIds,
     ),
   );
 }
@@ -67,6 +69,7 @@ class AvatarPickerSheet extends StatelessWidget {
     this.storeAvailable = false,
     this.trialId,
     this.includeEarned = false,
+    this.seasonIds = const [],
   });
 
   final String? selectedId;
@@ -77,6 +80,10 @@ class AvatarPickerSheet extends StatelessWidget {
   /// Also lists the avatar that is earned by playing. Only the account's own
   /// picture can use it, not a seat that is picked for someone else.
   final bool includeEarned;
+
+  /// The season avatars this picture may wear. Only owned ones are listed,
+  /// never a locked tile, and the section is hidden when there are none.
+  final List<String> seasonIds;
 
   static const _columns = 4;
 
@@ -100,6 +107,7 @@ class AvatarPickerSheet extends StatelessWidget {
       // Earned, never sold: locked until the player owns it.
       if (includeEarned)
         (l10n.framesFlameSection, AvatarCatalog.rewardIds, false),
+      if (seasonIds.isNotEmpty) (l10n.seasonAvatarSection, seasonIds, false),
     ];
 
     return SafeArea(
