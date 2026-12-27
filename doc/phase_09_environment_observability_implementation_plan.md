@@ -49,7 +49,7 @@ Use compile-time Dart defines for every non-local build. Define:
 | `SUPABASE_URL` | Yes | Valid HTTPS URL except local development may use loopback HTTP |
 | `SUPABASE_PUBLISHABLE_KEY` | Yes | Public/publishable client key only |
 | `SENTRY_DSN` | No | Empty disables Sentry cleanly |
-| `SENTRY_TRACES_SAMPLE_RATE` | No | Default `0.1`, clamped to `0.0–1.0` |
+| `SENTRY_TRACES_SAMPLE_RATE` | No | Default `0.0`, clamped to `0.0–1.0` |
 | `SENTRY_RELEASE` | Production/staging | CI-generated immutable release name |
 | `SENTRY_DIST` | Production/staging | CI build number/distribution |
 

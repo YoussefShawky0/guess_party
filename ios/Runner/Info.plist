@@ -9,6 +9,9 @@
 		<!-- Google's test AdMob app ID; ads are not enabled on iOS yet. The SDK crashes at launch without this key. -->
 		<key>GADApplicationIdentifier</key>
 		<string>ca-app-pub-3940256099942544~1458002511</string>
+		<!-- Privacy: analytics is off until the player agrees; the app turns it on. -->
+		<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+		<false/>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>

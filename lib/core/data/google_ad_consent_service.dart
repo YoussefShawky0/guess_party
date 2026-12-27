@@ -19,8 +19,12 @@ class GoogleAdConsentService implements AdConsentService {
 
   final AdConsentGateway _gateway;
   final Duration _timeout;
+  final _changes = StreamController<bool>.broadcast();
   Future<bool>? _gathering;
   Future<void>? _showingPrivacyOptions;
+
+  @override
+  Stream<bool> get changes => _changes.stream;
 
   @override
   Future<bool> gather() => _gathering ??= _gather();
@@ -58,10 +62,12 @@ class GoogleAdConsentService implements AdConsentService {
       await _gathering;
       if (await privacyOptionsRequired()) {
         await _gateway.showPrivacyOptions();
-        _gathering = _gateway
+        final allowed = _gateway
             .canRequestAds()
             .timeout(_timeout)
             .then((allowed) => allowed, onError: (Object _) => false);
+        _gathering = allowed;
+        _changes.add(await allowed);
       }
     } catch (_) {
       // The app continues if UMP cannot present a form.
@@ -74,6 +80,8 @@ class _GoogleAdConsentGateway implements AdConsentGateway {
   Future<void> updateAndShowForm() async {
     final updated = Completer<bool>();
     ConsentInformation.instance.requestConsentInfoUpdate(
+      // tagForUnderAgeOfConsent stays unset on purpose: the app does not know
+      // anyone's age, and must not claim players are adults or minors.
       ConsentRequestParameters(),
       () => updated.complete(true),
       (_) => updated.complete(false),

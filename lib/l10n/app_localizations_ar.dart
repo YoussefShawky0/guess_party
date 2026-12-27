@@ -1979,6 +1979,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adPrivacyChoices => 'خيارات خصوصية الإعلانات';
 
   @override
+  String get usageDataTitle => 'ساعدنا نحسّن اللعبة';
+
+  @override
+  String get usageDataSubtitle =>
+      'ابعت تقارير الاستخدام والأعطال، من غير الشات ولا الكلمات';
+
+  @override
   String get storePassTitle => 'باقة الشلة';
 
   @override

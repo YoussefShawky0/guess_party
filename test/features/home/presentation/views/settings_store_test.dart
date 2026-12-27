@@ -33,6 +33,9 @@ class _Consent implements AdConsentService {
   Future<bool> gather() async => true;
 
   @override
+  Stream<bool> get changes => const Stream.empty();
+
+  @override
   Future<bool> privacyOptionsRequired() async => required;
 
   @override

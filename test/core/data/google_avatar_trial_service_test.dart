@@ -58,7 +58,8 @@ void main() {
     now = DateTime.utc(2026, 12, 23, 12);
     sdkReady = Completer<void>()..complete();
     sdkStarts = 0;
-    coordinator = MobileAdsCoordinator(
+    coordinator = MobileAdsCoordinator.withSdk(
+      configure: (_) async {},
       initialize: () {
         sdkStarts++;
         return sdkReady.future;

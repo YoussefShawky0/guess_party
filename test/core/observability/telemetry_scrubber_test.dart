@@ -35,8 +35,7 @@ void main() {
         contains(TelemetryScrubber.redacted),
       );
       expect(scrubbed.message!.formatted, isNot(contains('sb_secret_hidden')));
-      expect(scrubbed.extra!['room_id'], startsWith('id_'));
-      expect(scrubbed.extra!['room_id'], isNot('room-1'));
+      expect(scrubbed.extra!['room_id'], TelemetryScrubber.redacted);
       expect(scrubbed.extra!['password'], TelemetryScrubber.redacted);
       expect(scrubbed.extra!['authorization'], TelemetryScrubber.redacted);
       final nested = scrubbed.extra!['nested'] as Map;
@@ -45,6 +44,58 @@ void main() {
       expect((list.first as Map)['chat_content'], TelemetryScrubber.redacted);
       expect(list.last, contains(TelemetryScrubber.redacted));
       expect(list.last, isNot(contains('eyJabc.def.ghi')));
+    });
+
+    test('keeps ids and names out of game breadcrumbs', () {
+      final breadcrumb = Breadcrumb(
+        category: 'game',
+        message: 'loadGameState:start',
+        data: {
+          'roomId': 'a1b2c3d4-0000-4000-8000-123456789abc',
+          'roundId': 'r1',
+          'playerId': 'p1',
+          'voter_id': 'p2',
+          'voterIds': ['p2', 'p3'],
+          'username': 'Sara',
+          'displayName': 'Sara',
+          'roundNumber': 2,
+          'attempt': 1,
+          'isOnline': true,
+        },
+      );
+
+      final data = scrubber.scrubBreadcrumb(breadcrumb, Hint())!.data!;
+
+      for (final key in [
+        'roomId',
+        'roundId',
+        'playerId',
+        'voter_id',
+        'voterIds',
+        'username',
+        'displayName',
+      ]) {
+        expect(data[key], TelemetryScrubber.redacted, reason: key);
+      }
+      expect(data['roundNumber'], 2);
+      expect(data['attempt'], 1);
+      expect(data['isOnline'], true);
+    });
+
+    test('removes ids from error text', () {
+      final event = SentryEvent(
+        exceptions: [
+          SentryException(
+            type: 'PostgrestException',
+            value: 'no row for a1b2c3d4-0000-4000-8000-123456789abc',
+          ),
+        ],
+      );
+
+      final scrubbed = scrubber.scrubEvent(event, Hint())!;
+
+      expect(scrubbed.exceptions!.single.value, 'no row for [redacted]');
+      expect(scrubbed.exceptions!.single.type, 'PostgrestException');
     });
 
     test('redacts sensitive breadcrumb messages and data', () {

@@ -14,6 +14,7 @@ import 'package:guess_party/core/services/analytics_service.dart'
 import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/services/update_service.dart';
+import 'package:guess_party/core/services/usage_consent_service.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/core/theme/theme_cubit.dart';
 import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
@@ -38,6 +39,7 @@ class SettingsView extends StatefulWidget {
     required this.homeRepository,
     this.storeService = const DisabledStoreService(),
     this.adConsent = const NoAdConsentService(),
+    this.usageConsent,
     this.session,
     this.avatarId,
     super.key,
@@ -53,6 +55,9 @@ class SettingsView extends StatefulWidget {
 
   /// The Ad privacy choices row shows only when Google says it is required.
   final AdConsentService adConsent;
+
+  /// The usage data switch shows only when this is given.
+  final UsageConsentService? usageConsent;
 
   /// Who is signed in, for the account card. Defaults to the app's session;
   /// without any session there is no card.
@@ -213,6 +218,19 @@ class _SettingsViewState extends State<SettingsView> {
                 title: l10n.adPrivacyChoices,
                 icon: GameFeature.shield,
                 onTap: () => unawaited(widget.adConsent.showPrivacyOptions()),
+              ),
+            if (widget.usageConsent case final usage?)
+              StreamBuilder<UsageConsent>(
+                stream: usage.changes,
+                initialData: usage.current,
+                builder: (context, _) => SettingsRow(
+                  key: const Key('settings-usage-data'),
+                  title: l10n.usageDataTitle,
+                  subtitle: l10n.usageDataSubtitle,
+                  icon: GameFeature.shield,
+                  switchValue: usage.agreed,
+                  onTap: () => unawaited(usage.choose(agreed: !usage.agreed)),
+                ),
               ),
             SettingsRow(
               title: l10n.privacyPolicy,

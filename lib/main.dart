@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:guess_party/core/observability/telemetry_scrubber.dart';
 import 'package:guess_party/core/router/app_router.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/core/theme/theme_cubit.dart';
@@ -15,6 +15,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/app_config.dart';
+import 'core/data/usage_data_controller.dart';
 import 'core/di/injection_container.dart' as di;
 import 'core/localization/locale_cubit.dart';
 import 'core/router/app_routes.dart';
@@ -44,18 +45,17 @@ void main() async {
   await di.init(config: config);
   unawaited(di.sl<StoreService>().initialize());
 
-  final sentryDsn = config.sentryDsn;
-  const telemetryScrubber = TelemetryScrubber();
-
+  // Sentry runs only while the player agrees; until then these handlers
+  // only print to the console.
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
-    if (sentryDsn != null) {
+    if (Sentry.isEnabled) {
       Sentry.captureException(details.exception, stackTrace: details.stack);
     }
   };
 
   PlatformDispatcher.instance.onError = (error, stackTrace) {
-    if (sentryDsn != null) {
+    if (Sentry.isEnabled) {
       Sentry.captureException(error, stackTrace: stackTrace);
     }
     return false;
@@ -63,23 +63,13 @@ void main() async {
 
   await runZonedGuarded(
     () async {
-      if (sentryDsn != null) {
-        await SentryFlutter.init((options) {
-          options.dsn = sentryDsn;
-          options.environment = config.environment.name;
-          options.release = config.sentryRelease;
-          options.dist = config.sentryDist;
-          options.tracesSampleRate = config.sentryTracesSampleRate;
-          options.sendDefaultPii = false;
-          options.beforeSend = telemetryScrubber.scrubEvent;
-          options.beforeBreadcrumb = telemetryScrubber.scrubBreadcrumb;
-        }, appRunner: () => runApp(const GuessParty()));
-      } else {
-        runApp(const GuessParty());
-      }
+      runApp(const GuessParty());
+      // Never awaited: the app must not wait for Firebase or Sentry.
+      unawaited(di.sl<UsageDataController>().start());
     },
     (error, stackTrace) {
-      if (sentryDsn != null) {
+      if (kDebugMode) debugPrint('Uncaught error: $error\n$stackTrace');
+      if (Sentry.isEnabled) {
         Sentry.captureException(error, stackTrace: stackTrace);
       }
     },

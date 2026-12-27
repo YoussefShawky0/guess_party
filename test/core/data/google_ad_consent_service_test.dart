@@ -58,11 +58,29 @@ void main() {
     await service.showPrivacyOptions();
     expect(gateway.forms, 1);
   });
+
+  test('announces what the ad privacy form decided', () async {
+    final gateway = _ConsentGateway()..required = true;
+    final service = GoogleAdConsentService(gateway: gateway);
+    final changes = <bool>[];
+    service.changes.listen(changes.add);
+
+    gateway.form.complete();
+    await service.showPrivacyOptions();
+    gateway.allowed = false;
+    gateway.form = Completer<void>()..complete();
+    await service.showPrivacyOptions();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(changes, [true, false]);
+    expect(await service.gather(), isFalse);
+  });
 }
 
 class _ConsentGateway implements AdConsentGateway {
   final update = Completer<void>();
-  final form = Completer<void>();
+  var form = Completer<void>();
+  bool allowed = true;
   int updates = 0;
   int reads = 0;
   int forms = 0;
@@ -80,7 +98,7 @@ class _ConsentGateway implements AdConsentGateway {
   Future<bool> canRequestAds() async {
     reads++;
     if (failReads) throw StateError('read');
-    return true;
+    return allowed;
   }
 
   @override

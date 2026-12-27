@@ -145,7 +145,8 @@ class AppConfig {
     final parsedSampleRate = double.tryParse(
       _optional(values, 'SENTRY_TRACES_SAMPLE_RATE') ?? '',
     );
-    final sampleRate = (parsedSampleRate ?? 0.1).clamp(0.0, 1.0);
+    // Performance tracing stays off unless a build asks for it.
+    final sampleRate = (parsedSampleRate ?? 0.0).clamp(0.0, 1.0);
 
     if (appEnvironment != AppEnvironment.development) {
       if (sentryRelease == null) {
