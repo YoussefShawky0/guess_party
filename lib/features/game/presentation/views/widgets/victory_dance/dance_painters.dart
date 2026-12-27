@@ -8,6 +8,10 @@ const _gold = Color(0xFFF5B83D);
 const _teal = Color(0xFF14B8A6);
 const _tau = 2 * math.pi;
 
+/// How far the rays and the confetti go up past the podium, behind the
+/// headline, as in the drawing.
+const _reach = 125.0;
+
 /// Twelve gold and teal rays that turn one ray-step per loop, from the
 /// winner's face. The origin is the face centre, measured in this canvas.
 class DanceRaysPainter extends CustomPainter {
@@ -17,14 +21,19 @@ class DanceRaysPainter extends CustomPainter {
   final double originY;
 
   static const _rays = 12;
-  static const _fadeIn = 28.0;
+  static const _fadeIn = 40.0;
   static const _fadeOut = 70.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Sideways the rays reach the edges of the screen. Up under the headline
-    // and down under the podium they fade out instead of ending in a line.
-    final bounds = Rect.fromLTRB(-1000, 0, size.width + 1000, size.height);
+    // Sideways the rays reach the edges of the screen. At the top of the page
+    // and under the podium they fade out instead of ending in a line.
+    final bounds = Rect.fromLTRB(
+      -1000,
+      -_reach,
+      size.width + 1000,
+      size.height,
+    );
     canvas.saveLayer(bounds, Paint());
     final phase = dancePhase(dance.value);
     final origin = Offset(size.width / 2, originY);
@@ -63,7 +72,12 @@ class DanceRaysPainter extends CustomPainter {
               Color(0xFF000000),
               Color(0x00000000),
             ],
-            stops: [0, _fadeIn / size.height, 1 - _fadeOut / size.height, 1],
+            stops: [
+              0,
+              _fadeIn / bounds.height,
+              1 - _fadeOut / bounds.height,
+              1,
+            ],
           ).createShader(bounds),
       )
       ..restore();
@@ -97,7 +111,8 @@ class DanceConfettiPainter extends CustomPainter {
     final paint = Paint();
     for (var k = 0; k < _pieces; k++) {
       final x = ((k * 67 + 20) % 380 + 5) / 390 * size.width;
-      final y = (((k * 53) % 440 + phase * 440) % 440) / 440 * size.height;
+      final fall = (((k * 53) % 440 + phase * 440) % 440) / 440;
+      final y = fall * (size.height + _reach) - _reach;
       paint.color = _colors[k % _colors.length];
       canvas
         ..save()

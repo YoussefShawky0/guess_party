@@ -205,8 +205,8 @@ class PyramidStage extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         for (final (asset, side, turn) in [
-          ('tall_look', -1, sway),
-          ('round_look', 1, -sway),
+          ('tall_grin', -1, sway),
+          ('round_grin', 1, -sway),
         ])
           Positioned(
             left:

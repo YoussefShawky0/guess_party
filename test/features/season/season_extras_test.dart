@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/services/game_feedback.dart';
@@ -88,6 +89,33 @@ void main() {
       expect(find.byKey(const Key('season-item-pyramid')), findsOneWidget);
       expect(pyramidSwitch, findsNothing);
       expect(find.byType(Switch), findsNothing);
+    });
+
+    testWidgets('a screen reader reaches the switch', (tester) async {
+      final handle = tester.ensureSemantics();
+      final season = await _season(
+        FakeSeasonRepository.answering(seasonSnapshot(owned: {'pyramid'})),
+      );
+      await _show(
+        tester,
+        const SeasonView(userId: 'u1', name: 'Sam'),
+        season: season,
+      );
+      final owner = tester.binding.renderViews.first.owner!.semanticsOwner!;
+      final switches = <SemanticsData>[];
+      void visit(SemanticsNode node) {
+        final data = node.getSemanticsData();
+        if (data.value == 'Off') switches.add(data);
+        node.visitChildren((child) {
+          visit(child);
+          return true;
+        });
+      }
+
+      visit(owner.rootSemanticsNode!);
+      expect(switches, hasLength(1));
+      expect(switches.single.hasAction(SemanticsAction.tap), isTrue);
+      handle.dispose();
     });
 
     for (final (locale, on, off) in [

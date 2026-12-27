@@ -36,12 +36,16 @@ class SeasonItemTile extends StatelessWidget {
     final name = SeasonArt.itemName(l10n, item.id);
     final affordable = coins >= price;
     final radius = BorderRadius.circular(22);
+    // The switch keeps its own node; everything else is one spoken line.
+    final hasSwitch = item.owned && item.kind == SeasonItemKind.victory;
     return Semantics(
+      container: true,
+      explicitChildNodes: hasSwitch,
       button: !item.owned,
       label: item.owned
           ? l10n.seasonItemOwned(name)
           : l10n.seasonItemForSale(name, price),
-      excludeSemantics: true,
+      excludeSemantics: !hasSwitch,
       onTap: item.owned ? null : onTap,
       child: Material(
         color: colors.surface,
@@ -55,31 +59,35 @@ class SeasonItemTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 6,
               children: [
-                SeasonLook(item: item, size: 104),
-                Text(
-                  name,
-                  textAlign: TextAlign.center,
-                  style: seasonText(
-                    context,
-                    size: 16.5,
-                    weight: 700,
-                    color: colors.textPrimary,
+                ExcludeSemantics(child: SeasonLook(item: item, size: 104)),
+                ExcludeSemantics(
+                  child: Text(
+                    name,
+                    textAlign: TextAlign.center,
+                    style: seasonText(
+                      context,
+                      size: 16.5,
+                      weight: 700,
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
                 if (item.owned) ...[
                   Padding(
                     padding: const EdgeInsets.all(4),
-                    child: Text(
-                      l10n.seasonOwned,
-                      style: seasonText(
-                        context,
-                        size: 16,
-                        weight: 800,
-                        color: SeasonPalette.ownedText(context),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        l10n.seasonOwned,
+                        style: seasonText(
+                          context,
+                          size: 16,
+                          weight: 800,
+                          color: SeasonPalette.ownedText(context),
+                        ),
                       ),
                     ),
                   ),
-                  if (item.kind == SeasonItemKind.victory)
+                  if (hasSwitch)
                     _VictorySwitch(
                       key: Key('season-switch-${item.id}'),
                       name: name,

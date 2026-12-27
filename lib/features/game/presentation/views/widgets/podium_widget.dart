@@ -126,10 +126,8 @@ class _PodiumWidgetState extends State<PodiumWidget>
         ),
         if (widget.dance && !MediaQuery.disableAnimationsOf(context))
           Positioned.fill(
-            child: ClipRect(
-              child: RepaintBoundary(
-                child: CustomPaint(painter: DanceConfettiPainter(_dance)),
-              ),
+            child: RepaintBoundary(
+              child: CustomPaint(painter: DanceConfettiPainter(_dance)),
             ),
           ),
         if (!MediaQuery.disableAnimationsOf(context))
