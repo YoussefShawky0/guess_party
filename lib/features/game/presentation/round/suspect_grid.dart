@@ -141,6 +141,8 @@ class _SuspectTile extends StatelessWidget {
                           player.avatarId,
                           seed: player.userId,
                         ),
+                        frameId: player.frameId,
+                        fitFrame: true,
                       ),
                       SizedBox(height: tokens.spacing.sm),
                       Text(

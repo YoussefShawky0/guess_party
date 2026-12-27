@@ -5,6 +5,7 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/error/app_error_localizer.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/widgets/error_screen.dart';
+import 'package:guess_party/features/rewards/presentation/own_frame_builder.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_player.dart';
 import 'package:guess_party/features/stats/presentation/views/widgets/badge_grid.dart';
@@ -110,7 +111,14 @@ class _StatsBody extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
         children: [
-          StatsStage(stats: state.stats, player: player, onBack: onBack),
+          OwnFrameBuilder(
+            builder: (context, frame) => StatsStage(
+              stats: state.stats,
+              player: player,
+              frameId: frame,
+              onBack: onBack,
+            ),
+          ),
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),

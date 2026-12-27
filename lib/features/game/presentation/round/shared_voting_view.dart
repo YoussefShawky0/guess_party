@@ -219,6 +219,8 @@ class _VotingTurn extends StatelessWidget {
           name: voter.username,
           size: 64,
           avatarId: AvatarCatalog.resolve(voter.avatarId, seed: voter.userId),
+          frameId: voter.frameId,
+          fitFrame: true,
         ),
         SizedBox(width: spacing.md),
         Expanded(

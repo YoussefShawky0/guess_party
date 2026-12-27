@@ -41,6 +41,7 @@ Future<AvatarPickerResult?> showAvatarPicker(
   bool Function(String id) canUse = AvatarCatalog.isFree,
   bool storeAvailable = false,
   String? trialId,
+  bool includeEarned = false,
 }) {
   return showModalBottomSheet<AvatarPickerResult>(
     context: context,
@@ -53,6 +54,7 @@ Future<AvatarPickerResult?> showAvatarPicker(
       canUse: canUse,
       storeAvailable: storeAvailable,
       trialId: trialId,
+      includeEarned: includeEarned,
     ),
   );
 }
@@ -64,12 +66,17 @@ class AvatarPickerSheet extends StatelessWidget {
     this.canUse = AvatarCatalog.isFree,
     this.storeAvailable = false,
     this.trialId,
+    this.includeEarned = false,
   });
 
   final String? selectedId;
   final bool Function(String id) canUse;
   final bool storeAvailable;
   final String? trialId;
+
+  /// Also lists the avatar that is earned by playing. Only the account's own
+  /// picture can use it, not a seat that is picked for someone else.
+  final bool includeEarned;
 
   static const _columns = 4;
 
@@ -90,6 +97,9 @@ class AvatarPickerSheet extends StatelessWidget {
       (l10n.avatarSectionFree, AvatarCatalog.freeIds, false),
       (l10n.avatarSectionDisguises, AvatarCatalog.disguiseIds, true),
       (l10n.avatarSectionAnimals, AvatarCatalog.animalIds, true),
+      // Earned, never sold: locked until the player owns it.
+      if (includeEarned)
+        (l10n.framesFlameSection, AvatarCatalog.rewardIds, false),
     ];
 
     return SafeArea(

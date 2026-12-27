@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
@@ -22,15 +23,20 @@ import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/home/presentation/views/profile_view.dart';
+import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/app_localizations_ar.dart';
 import 'package:guess_party/l10n/app_localizations_en.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../../helpers/home_shell_harness.dart';
 import '../../../../helpers/recording_analytics.dart';
+import '../../../../helpers/rewards_fakes.dart';
 import '../../../../helpers/stats_fakes.dart';
 import '../../../friends/cubit/friends_fakes.dart' show failed;
 import '../../../store/fake_avatar_trial_service.dart';
@@ -125,6 +131,9 @@ AvatarTrialSnapshot _trialOf(String id) => AvatarTrialSnapshot(
   tried: {id},
 );
 
+Widget _withRewards(RewardsCubit? rewards, Widget app) =>
+    rewards == null ? app : BlocProvider.value(value: rewards, child: app);
+
 Future<_H> _pump(
   WidgetTester tester, {
   UserInfo? user,
@@ -139,6 +148,7 @@ Future<_H> _pump(
   double textScale = 1,
   Size size = const Size(800, 1600),
   ThemeData? theme,
+  RewardsCubit? rewards,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -194,6 +204,7 @@ Future<_H> _pump(
         AppRoutes.stats,
         AppRoutes.settings,
         AppRoutes.accountUpgrade,
+        AppRoutes.frames,
       ])
         GoRoute(path: route, builder: (_, __) => stub(route)),
     ],
@@ -201,18 +212,21 @@ Future<_H> _pump(
   addTearDown(router.dispose);
 
   await tester.pumpWidget(
-    MaterialApp.router(
-      routerConfig: router,
-      theme: theme ?? AppTheme.darkTheme,
-      locale: locale,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
+    _withRewards(
+      rewards,
+      MaterialApp.router(
+        routerConfig: router,
+        theme: theme ?? AppTheme.darkTheme,
+        locale: locale,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
       ),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
     ),
   );
   await tester.pumpAndSettle();
@@ -447,6 +461,143 @@ void main() {
       expect(find.byKey(const Key('profile-stats')), findsOneWidget);
       expect(find.text('Sam'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('frames and the flame picture', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    final expires = rewardsNow.add(const Duration(days: 12));
+
+    Future<void> release(WidgetTester tester, RewardsCubit rewards) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(rewards.close);
+    }
+
+    Future<void> openFlameTile(WidgetTester tester) async {
+      await _tap(tester, 'profile-avatar-edit');
+      final flame = find.byKey(const Key('avatar-option-a49'));
+      await tester.scrollUntilVisible(
+        flame,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(flame);
+      await tester.pump();
+    }
+
+    testWidgets('the Your frame row sits between badges and stats', (
+      tester,
+    ) async {
+      final h = await _pump(tester);
+      final badges = tester.getTopLeft(find.byKey(const Key('profile-badges')));
+      final frames = tester.getTopLeft(find.byKey(const Key('profile-frames')));
+      final stats = tester.getTopLeft(find.byKey(const Key('profile-stats')));
+      expect(badges.dy, lessThan(frames.dy));
+      expect(frames.dy, lessThan(stats.dy));
+      expect(find.text(_en.framesTitle), findsOneWidget);
+
+      await _tap(tester, 'profile-frames');
+      expect(find.text('page:${AppRoutes.frames}'), findsOneWidget);
+      expect(h.router.state.uri.path, AppRoutes.frames);
+    });
+
+    testWidgets('the row says "Your frame" in Arabic', (tester) async {
+      await _pump(tester, locale: const Locale('ar'));
+      expect(find.text(_ar.framesTitle), findsOneWidget);
+      expect(_ar.framesTitle, 'إطار صورتك');
+    });
+
+    testWidgets('the picture wears the frame of the account', (tester) async {
+      final rewards = await loadedRewards(
+        FakeRewardsRepository.answering(
+          rewardsSnapshot(frame: FrameId.moon, moon: true),
+        ),
+      );
+      await _pump(tester, rewards: rewards);
+      final face = tester.widget<PlayerAvatar>(
+        find.descendant(
+          of: find.byKey(const Key('profile-avatar-edit')),
+          matching: find.byType(PlayerAvatar),
+        ),
+      );
+      expect(face.frameId, FrameId.moon);
+      await release(tester, rewards);
+    });
+
+    testWidgets('the flame tile is there but locked until it is earned', (
+      tester,
+    ) async {
+      final repo = FakeRewardsRepository.answering(rewardsSnapshot());
+      final rewards = await loadedRewards(repo);
+      await _pump(tester, rewards: rewards);
+      await openFlameTile(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('avatar-option-a49')),
+          matching: find.byKey(const Key('avatar-lock-badge')),
+        ),
+        findsOneWidget,
+      );
+
+      // Tapping it shows how to earn it, and picks nothing.
+      await tester.tap(find.byKey(const Key('avatar-option-a49')));
+      await tester.pumpAndSettle();
+      expect(find.text('page:${AppRoutes.frames}'), findsOneWidget);
+      expect(repo.flames, isEmpty);
+      await release(tester, rewards);
+    });
+
+    testWidgets('an owned flame is used through the flame switch', (
+      tester,
+    ) async {
+      final repo = FakeRewardsRepository.answering(
+        rewardsSnapshot(flameExpires: expires),
+      );
+      final rewards = await loadedRewards(repo);
+      final h = await _pump(tester, rewards: rewards);
+      await openFlameTile(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('avatar-option-a49')),
+          matching: find.byKey(const Key('avatar-lock-badge')),
+        ),
+        findsNothing,
+      );
+
+      repo.save = () async =>
+          Right(rewardsSnapshot(flameExpires: expires, flameEquipped: true));
+      await tester.tap(find.byKey(const Key('avatar-option-a49')));
+      await tester.pumpAndSettle();
+      expect(repo.flames, [true]);
+      // The saved avatar of the account is not touched.
+      expect(h.repo.saved, isEmpty);
+      await release(tester, rewards);
+    });
+
+    testWidgets('choosing another avatar turns the flame off', (tester) async {
+      final repo = FakeRewardsRepository.answering(
+        rewardsSnapshot(flameExpires: expires, flameEquipped: true),
+      );
+      final rewards = await loadedRewards(repo);
+      final h = await _pump(tester, rewards: rewards);
+      await _tap(tester, 'profile-avatar-edit');
+      repo.save = () async => Right(rewardsSnapshot(flameExpires: expires));
+      await tester.tap(find.byKey(const Key('avatar-option-a03')));
+      await tester.pumpAndSettle();
+
+      expect(h.repo.saved, ['a03']);
+      expect(repo.flames, [false]);
+      expect(rewards.state.snapshot?.flameEquipped, isFalse);
+      await release(tester, rewards);
+    });
+
+    testWidgets('without the rewards the picker still works', (tester) async {
+      final h = await _pump(tester);
+      await _tap(tester, 'profile-avatar-edit');
+      await tester.tap(find.byKey(const Key('avatar-option-a03')));
+      await tester.pumpAndSettle();
+      expect(h.repo.saved, ['a03']);
     });
   });
 

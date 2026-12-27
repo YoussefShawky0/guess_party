@@ -5,6 +5,8 @@ import 'package:guess_party/features/cups/domain/entities/cup_detail.dart';
 import 'package:guess_party/features/cups/presentation/cup_text.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 
 import 'cup_card.dart' show cupTimeText;
@@ -100,7 +102,14 @@ class CupStage extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          CupMemberAvatar(member: champion, size: 48),
+                          Padding(
+                            // Room on every side: champions can be tied, one
+                            // under the other.
+                            padding: EdgeInsets.all(
+                              PlayerAvatar.roomFor(48, champion.frameId),
+                            ),
+                            child: CupMemberAvatar(member: champion, size: 48),
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -198,7 +207,13 @@ class _PodiumPlace extends StatelessWidget {
                     border: Border.all(color: gold, width: 4),
                   )
                 : null,
-            child: CupMemberAvatar(member: member, size: winner ? 62 : 50),
+            // The winner's gold ring is the mark of first place.
+            child: CupMemberAvatar(
+              member: member,
+              size: winner ? 62 : 50,
+              frameId: winner ? FrameId.plain : null,
+              fitFrame: true,
+            ),
           ),
           const SizedBox(height: 5),
           Text(

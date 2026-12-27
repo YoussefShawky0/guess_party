@@ -3,6 +3,7 @@ import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 
@@ -209,17 +210,28 @@ class ChatRingedFace extends StatelessWidget {
   final Color ring;
 
   @override
-  Widget build(BuildContext context) => Container(
-    foregroundDecoration: BoxDecoration(
-      shape: BoxShape.circle,
-      border: Border.all(color: ring, width: 3),
-    ),
-    child: PlayerAvatar(
-      name: name,
-      size: size,
-      avatarId: player == null
-          ? null
-          : AvatarCatalog.resolve(player!.avatarId, seed: player!.userId),
-    ),
-  );
+  Widget build(BuildContext context) {
+    // The ring says who is asked, so it stays; the face shrinks so that the
+    // frame around it ends where the ring used to.
+    final frame = player?.frameId ?? FrameId.plain;
+    return SizedBox.square(
+      dimension: size,
+      child: Center(
+        child: Container(
+          foregroundDecoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: ring, width: 3),
+          ),
+          child: PlayerAvatar(
+            name: name,
+            size: PlayerAvatar.faceIn(size, frame),
+            avatarId: player == null
+                ? null
+                : AvatarCatalog.resolve(player!.avatarId, seed: player!.userId),
+            frameId: frame,
+          ),
+        ),
+      ),
+    );
+  }
 }

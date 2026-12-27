@@ -96,7 +96,9 @@ Supabase stores earned items with award dates, the source week for streak reward
 Flame expiry and equipped appearance for app functionality. Google Play covers
 these records under App interactions. App Store Connect covers them under
 Gameplay content. Reward and appearance records are deleted with the account.
-Room player rows carry the appearance for that game.
+Room player rows carry the appearance for that game. On a shared device only
+the account owner's own seat carries one. The Frames page only reads and
+changes these same records, so it adds no new data type.
 
 ## What the policy covers
 

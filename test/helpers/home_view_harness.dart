@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/config/app_config.dart';
@@ -15,6 +16,7 @@ import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/views/home_view.dart';
 import 'package:guess_party/features/home/presentation/views/profile_view.dart';
+import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 
@@ -59,6 +61,8 @@ Future<GoRouter> pumpHome(
   CupSummary? cup,
   WeeklyChallenge? challenge,
   double topInset = 24,
+  RewardsCubit? rewards,
+  List<RouteBase> extraPages = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -108,25 +112,31 @@ Future<GoRouter> pumpHome(
           path: path,
           builder: (_, state) => Scaffold(body: Text(state.uri.path)),
         ),
+      ...extraPages,
     ],
   );
   addTearDown(router.dispose);
+  Widget app(Widget child) => rewards == null
+      ? child
+      : BlocProvider<RewardsCubit>.value(value: rewards, child: child);
   await tester.pumpWidget(
     RepaintBoundary(
       key: homeShotKey,
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        routerConfig: router,
-        theme: light ? AppTheme.lightTheme : AppTheme.darkTheme,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScale),
-            disableAnimations: reduceMotion,
+      child: app(
+        MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          routerConfig: router,
+          theme: light ? AppTheme.lightTheme : AppTheme.darkTheme,
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reduceMotion,
+            ),
+            child: child!,
           ),
-          child: child!,
         ),
       ),
     ),

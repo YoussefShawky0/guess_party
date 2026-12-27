@@ -311,12 +311,20 @@ class _RankRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: tokens.spacing.sm),
-          PlayerAvatar(
-            name: player.username,
-            size: 40,
-            avatarId: AvatarCatalog.resolve(
-              player.avatarId,
-              seed: player.userId,
+          // The row is tall enough above and below; only the sides need room
+          // for the frame.
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: PlayerAvatar.roomFor(40, player.frameId),
+            ),
+            child: PlayerAvatar(
+              name: player.username,
+              size: 40,
+              avatarId: AvatarCatalog.resolve(
+                player.avatarId,
+                seed: player.userId,
+              ),
+              frameId: player.frameId,
             ),
           ),
           SizedBox(width: tokens.spacing.sm),

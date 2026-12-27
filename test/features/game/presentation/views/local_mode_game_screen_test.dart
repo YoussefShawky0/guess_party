@@ -35,7 +35,9 @@ import 'package:guess_party/features/game/presentation/views/widgets/game_loadin
 import 'package:guess_party/features/game/presentation/round/round_result_view.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
 import 'package:guess_party/l10n/l10n.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
 
 import '../../../../helpers/game_test_fixtures.dart';
 import '../../../../helpers/game_ui_helpers.dart';
@@ -593,6 +595,101 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  group('frames on a shared phone', () {
+    // Every seat has a frame on the server's row; only the account owner's
+    // own seat ('local-user') may show it.
+    List<Player> framedSeats() => [
+      for (final (i, player) in _players(4).indexed)
+        Player(
+          id: player.id,
+          roomId: player.roomId,
+          userId: i == 1 ? 'local-user' : player.userId,
+          username: player.username,
+          score: 0,
+          isHost: player.isHost,
+          frameId: FrameId.laurel,
+        ),
+    ];
+
+    final frameImages = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName.startsWith('assets/frames/'),
+    );
+
+    for (final phase in GamePhase.values) {
+      testWidgets('only the owner wears one in ${phase.name}', (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        cubit.emit(
+          GameLoaded(_game(_round(phase)).copyWith(players: framedSeats())),
+        );
+        await mount(tester);
+        await tester.pump();
+
+        expect(frameImages, findsWidgets);
+        for (final element in frameImages.evaluate()) {
+          final avatar = tester.widget<PlayerAvatar>(
+            find
+                .ancestor(
+                  of: find.byWidget(element.widget),
+                  matching: find.byType(PlayerAvatar),
+                )
+                .first,
+          );
+          expect(avatar.name, 'Player 2', reason: avatar.name);
+        }
+      });
+    }
+
+    testWidgets('the final scores keep the other seats plain too', (
+      tester,
+    ) async {
+      List<Player>? finalPlayers;
+      final router = GoRouter(
+        initialLocation: '/shared',
+        routes: [
+          GoRoute(path: '/shared', builder: (_, _) => screen),
+          GoRoute(
+            path: AppRoutes.roomGameOverTemplate,
+            builder: (_, state) {
+              final data = state.extra! as Map<String, Object>;
+              finalPlayers = data['players']! as List<Player>;
+              return const Scaffold(body: Text('Final scores'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      cubit.show(_round(GamePhase.results));
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.darkTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) =>
+              BlocProvider<GameCubit>.value(value: cubit, child: child!),
+        ),
+      );
+      await tester.pump();
+
+      cubit.emit(GameEnded(players: framedSeats(), playerScores: const {}));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Final scores'), findsOneWidget);
+      expect(
+        {for (final player in finalPlayers!) player.username: player.frameId},
+        {
+          'Player 1': FrameId.plain,
+          'Player 2': FrameId.laurel,
+          'Player 3': FrameId.plain,
+          'Player 4': FrameId.plain,
+        },
+      );
+    });
+  });
   testWidgets('stage and system back both ask before leaving', (tester) async {
     cubit.show(_round(GamePhase.hints));
     final router = GoRouter(

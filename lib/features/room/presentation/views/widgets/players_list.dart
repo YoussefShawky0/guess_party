@@ -13,20 +13,21 @@ import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 
-FrameId _noFrame(Player player) => FrameId.plain;
+FrameId _frameOf(Player player) => player.frameId;
 
 class PlayersList extends StatelessWidget {
   const PlayersList({
     super.key,
     required this.room,
     required this.players,
-    this.frameOf = _noFrame,
+    this.frameOf = _frameOf,
   });
 
   final Room room;
   final List<Player> players;
 
-  /// The frame around a player's face.
+  /// The frame around a player's face: the one the room says, unless the
+  /// caller knows better.
   final FrameId Function(Player player) frameOf;
 
   @override
@@ -65,11 +66,6 @@ class PlayersList extends StatelessWidget {
           builder: (context, constraints) {
             final width = (constraints.maxWidth - 16) / 5;
             final size = math.min(54.0, width);
-            // Between the face and the name, so a frame's bow or icicles stay
-            // off the name. Every seat gets it, so the names stay in line.
-            final below = players
-                .map((player) => PlayerAvatar.roomFor(size, frameOf(player)))
-                .fold(0.0, math.max);
             return Wrap(
               spacing: 4,
               runSpacing: 17,
@@ -82,7 +78,6 @@ class PlayersList extends StatelessWidget {
                             player: players[index],
                             size: size,
                             frameId: frameOf(players[index]),
-                            below: below,
                           )
                         : _EmptySeat(
                             size: size,
@@ -105,15 +100,14 @@ class _OccupiedSeat extends StatelessWidget {
     required this.player,
     required this.size,
     required this.frameId,
-    required this.below,
   });
 
   final Player player;
+
+  /// The room a seat's face takes. A framed face is smaller so that its
+  /// frame fits in the same room and never touches the next seat.
   final double size;
   final FrameId frameId;
-
-  /// Extra space between the face and the name.
-  final double below;
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +137,7 @@ class _OccupiedSeat extends StatelessWidget {
                     seed: player.userId,
                   ),
                   frameId: frameId,
+                  fitFrame: true,
                 ),
                 if (player.isHost)
                   const Positioned(
@@ -165,7 +160,7 @@ class _OccupiedSeat extends StatelessWidget {
                   ),
               ],
             ),
-            SizedBox(height: 3 + below),
+            const SizedBox(height: 3),
             Text(
               player.username,
               textAlign: TextAlign.center,

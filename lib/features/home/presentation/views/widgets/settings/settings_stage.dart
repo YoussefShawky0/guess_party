@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/features/rewards/presentation/own_frame_builder.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/blue_stage.dart';
 import 'package:guess_party/shared/design/page_header.dart';
@@ -49,10 +50,13 @@ class SettingsStage extends StatelessWidget {
                   if (account != null && account.currentUserId != null)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-                      child: SettingsAccountCard(
-                        session: account,
-                        avatarId: avatarId,
-                        onSecure: onSecure,
+                      child: OwnFrameBuilder(
+                        builder: (context, frame) => SettingsAccountCard(
+                          session: account,
+                          avatarId: avatarId,
+                          frameId: frame,
+                          onSecure: onSecure,
+                        ),
                       ),
                     ),
                 ],

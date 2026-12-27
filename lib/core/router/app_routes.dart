@@ -21,6 +21,7 @@ class AppRoutes {
   static const String stats = '/stats';
   static const String friends = '/friends';
   static const String store = '/store';
+  static const String frames = '/frames';
 
   // ── Route templates (GoRouter path: definitions — keep :roomId syntax) ──
   static const String cupTemplate = '/cups/:cupId';

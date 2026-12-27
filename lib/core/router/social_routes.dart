@@ -18,6 +18,7 @@ import 'package:guess_party/features/friends/presentation/cubit/friend_history_c
 import 'package:guess_party/features/friends/presentation/views/friend_history_view.dart';
 import 'package:guess_party/features/home/domain/repositories/home_repository.dart';
 import 'package:guess_party/features/home/presentation/views/settings_view.dart';
+import 'package:guess_party/features/rewards/presentation/views/frames_view.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_player.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
@@ -85,6 +86,17 @@ List<RouteBase> socialRoutes() => [
       usageConsent: sl<UsageConsentService>(),
       avatarId: _savedAvatarId(),
     ),
+  ),
+  GoRoute(
+    path: AppRoutes.frames,
+    builder: (context, state) {
+      final session = sl<AuthSessionService>();
+      return FramesView(
+        userId: session.currentUserId ?? '',
+        name: session.currentUsername,
+        avatarId: _savedAvatarId(),
+      );
+    },
   ),
   GoRoute(
     path: AppRoutes.stats,

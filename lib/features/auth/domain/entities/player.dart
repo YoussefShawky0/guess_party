@@ -30,6 +30,20 @@ class Player extends Equatable {
     this.frameId = FrameId.plain,
   });
 
+  /// The same seat without its frame.
+  Player withoutFrame() => Player(
+    id: id,
+    roomId: roomId,
+    userId: userId,
+    username: username,
+    score: score,
+    isHost: isHost,
+    isOnline: isOnline,
+    lastSeenAt: lastSeenAt,
+    createdAt: createdAt,
+    avatarId: avatarId,
+  );
+
   @override
   List<Object?> get props => [
     id,
@@ -45,3 +59,13 @@ class Player extends Equatable {
     frameId,
   ];
 }
+
+/// Shared-Device Mode: the other seats are not accounts, so only the seat of
+/// the account owner may show a frame. Everything the shared screens draw
+/// takes its seats from here.
+List<Player> sharedDeviceSeats(List<Player> players, String? ownerId) => [
+  for (final player in players)
+    ownerId != null && player.userId == ownerId
+        ? player
+        : player.withoutFrame(),
+];

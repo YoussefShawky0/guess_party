@@ -14,7 +14,7 @@ import 'package:guess_party/shared/design/soft_text.dart';
 const double _cell = 74;
 const double _face = 64;
 
-FrameId _noFrame(Player player) => FrameId.plain;
+FrameId _frameOf(Player player) => player.frameId;
 
 /// Who has voted, never for whom. With [voted] null every face is shown alike,
 /// with no tick and no words: online when the server does not say, and on a
@@ -24,7 +24,7 @@ class VoterFaces extends StatelessWidget {
     super.key,
     required this.players,
     required this.voted,
-    this.frameOf = _noFrame,
+    this.frameOf = _frameOf,
   });
 
   final List<Player> players;

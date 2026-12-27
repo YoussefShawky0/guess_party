@@ -10,8 +10,13 @@ import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 import 'package:guess_party/features/stats/presentation/cubit/player_stats_cubit.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_player.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_view.dart';
+import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
+import 'package:guess_party/shared/design/player_avatar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../helpers/rewards_fakes.dart';
 import '../../../../helpers/stats_fakes.dart';
 
 const _veteranish = PlayerStats(
@@ -29,6 +34,7 @@ Future<(PlayerStatsCubit, FakeStatsRepository)> _pump(
   bool isGuest = false,
   bool startAtBadges = false,
   StatsPlayer? player,
+  RewardsCubit? rewards,
 }) async {
   tester.view.physicalSize = const Size(800, 2000);
   tester.view.devicePixelRatio = 1;
@@ -58,20 +64,63 @@ Future<(PlayerStatsCubit, FakeStatsRepository)> _pump(
     ],
   );
   addTearDown(router.dispose);
+  final app = MaterialApp.router(
+    routerConfig: router,
+    theme: AppTheme.darkTheme,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    locale: const Locale('en'),
+  );
   await tester.pumpWidget(
-    MaterialApp.router(
-      routerConfig: router,
-      theme: AppTheme.darkTheme,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('en'),
-    ),
+    rewards == null ? app : BlocProvider.value(value: rewards, child: app),
   );
   await tester.pumpAndSettle();
   return (cubit, repo);
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+  testWidgets('the stage wears the frame the account has chosen', (
+    tester,
+  ) async {
+    final rewards = await loadedRewards(
+      FakeRewardsRepository.answering(
+        rewardsSnapshot(frame: FrameId.moon, moon: true),
+      ),
+    );
+    await _pump(
+      tester,
+      repo: FakeStatsRepository(const Right(_veteranish)),
+      player: const StatsPlayer(name: 'Shawky', id: 'u1', avatarId: 'a07'),
+      rewards: rewards,
+    );
+    final face = tester.widget<PlayerAvatar>(
+      find.ancestor(
+        of: find.byType(Image).first,
+        matching: find.byType(PlayerAvatar),
+      ),
+    );
+    expect(face.name, 'Shawky');
+    expect(face.frameId, FrameId.moon);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(rewards.close);
+  });
+
+  testWidgets('without rewards the stage is as it was', (tester) async {
+    await _pump(
+      tester,
+      repo: FakeStatsRepository(const Right(_veteranish)),
+      player: const StatsPlayer(name: 'Shawky', id: 'u1', avatarId: 'a07'),
+    );
+    final face = tester.widget<PlayerAvatar>(
+      find.ancestor(
+        of: find.byType(Image).first,
+        matching: find.byType(PlayerAvatar),
+      ),
+    );
+    expect(face.frameId, FrameId.plain);
+  });
+
   testWidgets('shows the numbers, the stage line and the medals', (
     tester,
   ) async {

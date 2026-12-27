@@ -178,6 +178,80 @@ void main() {
     },
   );
 
+  test('a reward that was never shown is shown the next time', () async {
+    final snapshot = _snapshot(moon: true);
+    final repo = _Repository(() async => Right(snapshot));
+    final first = RewardsCubit(repository: repo, users: users);
+    await first.refresh();
+    expect(first.state.celebrations.map((i) => i.id), [RewardId.moon]);
+    // The app is closed on the game-over screen: nothing was acknowledged.
+    await first.close();
+
+    final second = RewardsCubit(repository: repo, users: users);
+    addTearDown(second.close);
+    await second.refresh();
+    expect(second.state.celebrations.map((i) => i.id), [RewardId.moon]);
+    second.acknowledgeCelebration();
+    await Future<void>.delayed(Duration.zero);
+
+    final third = RewardsCubit(repository: repo, users: users);
+    addTearDown(third.close);
+    await third.refresh();
+    expect(third.state.celebrations, isEmpty);
+  });
+
+  test('several awards queue and are acknowledged one at a time', () async {
+    final snapshot = _snapshot(
+      moon: true,
+      flameExpires: DateTime.utc(2027, 1, 20),
+    );
+    final repo = _Repository(() async => Right(snapshot));
+    final cubit = RewardsCubit(repository: repo, users: users);
+    addTearDown(cubit.close);
+    await cubit.refresh();
+    expect(cubit.state.celebrations.map((i) => i.id), [
+      RewardId.moon,
+      RewardId.a49,
+    ]);
+
+    cubit.acknowledgeCelebration();
+    expect(cubit.state.celebrations.map((i) => i.id), [RewardId.a49]);
+    expect(cubit.state.snapshot, snapshot);
+
+    // A refresh neither brings the shown one back nor loses the waiting one.
+    await cubit.refresh();
+    expect(cubit.state.celebrations.map((i) => i.id), [RewardId.a49]);
+
+    cubit.acknowledgeCelebration();
+    expect(cubit.state.celebrations, isEmpty);
+    await cubit.refresh();
+    expect(cubit.state.celebrations, isEmpty);
+    cubit.acknowledgeCelebration();
+    expect(cubit.state.celebrations, isEmpty);
+  });
+
+  test('acknowledging keeps the saving flag and the error code', () async {
+    final gate = Completer<RewardsSnapshot>();
+    // The Cubit reads once when it is created; the explicit refresh is the
+    // second read. Only the save waits for the gate.
+    var reads = 0;
+    final repo = _Repository(() async {
+      if (++reads <= 2) return Right(_snapshot(moon: true));
+      return Right(await gate.future);
+    });
+    final cubit = RewardsCubit(repository: repo, users: users);
+    addTearDown(cubit.close);
+    await cubit.refresh();
+    final saving = cubit.selectFrame(FrameId.moon);
+    await Future<void>.delayed(Duration.zero);
+    expect(cubit.state.isSaving, isTrue);
+    cubit.acknowledgeCelebration();
+    expect(cubit.state.isSaving, isTrue);
+    expect(cubit.state.celebrations, isEmpty);
+    gate.complete(_snapshot(frame: FrameId.moon, moon: true));
+    await saving;
+  });
+
   test('fallback uses a permanent selection and excludes a trial', () async {
     final repo = _Repository(() async => Right(_snapshot()));
     final cubit = RewardsCubit(

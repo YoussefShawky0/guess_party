@@ -62,6 +62,7 @@ class TableScene extends StatelessWidget {
                 child: TableSeat(
                   player: players[index],
                   seat: layout.seats[index],
+                  frameId: players[index].frameId,
                 ),
               ),
             Positioned.fill(
