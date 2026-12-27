@@ -12,6 +12,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The server's "now" in the snapshots below: 12 days left of January.
 final seasonNow = DateTime.utc(2027, 1, 20, 18);
 
+/// What `private.season_snapshot` answers before the first season starts: the
+/// season is listed, but it has no items and no road to walk.
+const prelaunchJson = <String, dynamic>{
+  'server_now': '2026-12-28T10:15:30.123456+00:00',
+  'coins': 0,
+  'road_season_id': null,
+  'name_color': null,
+  'victory_id': null,
+  'extras': [],
+  'delta': {'coins': 0, 'steps': 0, 'milestones': []},
+  'seasons': [
+    {
+      'id': 'pharaohs',
+      'starts_at': '2026-12-31T22:00:00+00:00',
+      'ends_at': '2027-01-31T22:00:00+00:00',
+      'status': 'upcoming',
+      'steps': 0,
+      'completed_at': null,
+      'items': [],
+    },
+  ],
+};
+
 /// The exact example of `specs/013-seasons/plan.md`.
 const contractJson = <String, dynamic>{
   'server_now': '2027-01-20T18:00:00+00:00',

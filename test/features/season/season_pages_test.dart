@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
+import 'package:guess_party/features/season/data/models/season_snapshot_model.dart';
 import 'package:guess_party/features/season/domain/entities/season_album.dart';
 import 'package:guess_party/features/season/domain/entities/season_snapshot.dart';
 import 'package:guess_party/features/season/domain/repositories/season_repository.dart';
@@ -98,6 +99,29 @@ FakeSeasonRepository _earningOnce(SeasonDelta delta, {int steps = 13}) {
 }
 
 void main() {
+  testWidgets('the server answer from before the launch opens every page', (
+    tester,
+  ) async {
+    final cubit = await _cubit(
+      tester,
+      FakeSeasonRepository.answering(
+        SeasonSnapshotModel.fromJson(prelaunchJson),
+      ),
+    );
+
+    await _show(tester, cubit, _road());
+    expect(find.byKey(const Key('road-not-started')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _show(tester, cubit, _shop());
+    expect(find.byKey(const Key('season-not-started')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _show(tester, cubit, const AlbumView(userId: 'u1', name: 'Sam'));
+    expect(find.byKey(const Key('album-upcoming-pharaohs')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   setUpAll(loadGameFonts);
 
   group('road page', () {
