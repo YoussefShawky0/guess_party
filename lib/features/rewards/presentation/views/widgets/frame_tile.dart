@@ -57,6 +57,7 @@ class FrameTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final gold = frameGold(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(20);
     final fraction = progress;
     return Semantics(
@@ -113,7 +114,7 @@ class FrameTile extends StatelessWidget {
                         context,
                         size: 13.5,
                         weight: inUse ? 700 : 400,
-                        color: inUse ? gold : colors.textSecondary,
+                        color: inUse && dark ? gold : colors.textSecondary,
                       ),
                     ),
                     if (fraction != null) ...[

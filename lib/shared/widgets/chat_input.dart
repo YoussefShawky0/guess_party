@@ -23,14 +23,16 @@ class ChatInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final textStyle = softText(
       context,
       size: compact ? 14 : 16,
       weight: 500,
-      color: AppColors.textPrimary,
+      color: colors.textPrimary,
     ).copyWith(height: compact ? 1.4 : 1.7);
     return ColoredBox(
-      color: AppColors.talkComposer,
+      color: dark ? AppColors.talkComposer : colors.cardBg,
       child: SafeArea(
         top: false,
         minimum: EdgeInsets.fromLTRB(
@@ -53,14 +55,16 @@ class ChatInput extends StatelessWidget {
                       hintText: hintText,
                       hintMaxLines: 2,
                       hintStyle: textStyle.copyWith(
-                        color: AppColors.talkInputHint,
+                        color: dark
+                            ? AppColors.talkInputHint
+                            : colors.textSecondary,
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide.none,
                       ),
                       filled: true,
-                      fillColor: AppColors.background,
+                      fillColor: dark ? AppColors.background : colors.inputFill,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 15,
                         vertical: compact ? 9 : 14,

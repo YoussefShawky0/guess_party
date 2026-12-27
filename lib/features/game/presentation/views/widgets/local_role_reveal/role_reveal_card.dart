@@ -43,6 +43,12 @@ class RoleRevealCard extends StatelessWidget {
 
   Color get _accent => isImposter ? AppColors.error : AppColors.success;
 
+  /// Role text: the tint colours are too pale to read on the light card.
+  Color _roleText(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? _accent
+      : (isImposter ? AppColors.imposterCardBg : AppColors.stageInnocent);
+
   @override
   Widget build(BuildContext context) {
     final pad = isTablet ? 24.0 : 16.0;
@@ -122,7 +128,7 @@ class RoleRevealCard extends StatelessWidget {
         Text(
           '${context.l10n.youAreThe} ${context.l10n.innocentUpper}',
           textAlign: TextAlign.center,
-          style: textTheme.titleMedium?.copyWith(color: _accent),
+          style: textTheme.titleMedium?.copyWith(color: _roleText(context)),
         ),
         SizedBox(height: isTablet ? 20 : 12),
         Text(
@@ -159,7 +165,7 @@ class RoleRevealCard extends StatelessWidget {
           '${context.l10n.youAreThe} ${context.l10n.imposterUpper}',
           textAlign: TextAlign.center,
           style: (isTablet ? textTheme.displaySmall : textTheme.headlineLarge)
-              ?.copyWith(color: _accent),
+              ?.copyWith(color: _roleText(context)),
         ),
         const SizedBox(height: 10),
         Text(
