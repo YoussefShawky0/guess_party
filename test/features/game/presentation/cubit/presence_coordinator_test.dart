@@ -43,6 +43,7 @@ void main() {
   late PresenceCoordinator coordinator;
   late List<PresenceNotice> notices;
   String? userId;
+  Future<bool>? presenceReply;
 
   PresenceCoordinator build({bool failing = false}) {
     return PresenceCoordinator(
@@ -52,6 +53,7 @@ void main() {
           ({required roomId, required userId, required isOnline}) async {
             presenceCalls.add(isOnline);
             if (failing) throw StateError('boom');
+            return await (presenceReply ?? Future.value(true));
           },
       cleanupStalePlayers: ({required roomId, required staleSeconds}) async {
         expect(staleSeconds, 90);
@@ -73,6 +75,7 @@ void main() {
     timers = [];
     presenceCalls = [];
     cleanupCalls = 0;
+    presenceReply = null;
     intervals = [];
     notices = [];
     userId = 'user-me';
@@ -190,18 +193,15 @@ void main() {
       expect(coordinator.isRunning, isFalse);
     });
 
-    test(
-      'online start sends presence, cleanup and starts the heartbeat',
-      () async {
-        coordinator.setGameMode('online');
-        coordinator.start();
-        await pump();
+    test('online start sends only presence and starts the heartbeat', () async {
+      coordinator.setGameMode('online');
+      coordinator.start();
+      await pump();
 
-        expect(presenceCalls, [true]);
-        expect(cleanupCalls, 1);
-        expect(intervals, [const Duration(seconds: 25)]);
-      },
-    );
+      expect(presenceCalls, [true]);
+      expect(cleanupCalls, 0);
+      expect(intervals, [const Duration(seconds: 25)]);
+    });
 
     test('mode becoming online after start begins presence', () async {
       coordinator.start();
@@ -220,21 +220,23 @@ void main() {
       await pump();
 
       expect(presenceCalls, [true, true, true]);
-      expect(cleanupCalls, 3);
+      expect(cleanupCalls, 2);
     });
 
     test('resume re-sends presence, cleanup and restarts the timer', () async {
       coordinator.setGameMode('online');
       coordinator.start();
       coordinator.onBackgrounded();
+      timers.single.onTick();
       await pump();
-      expect(presenceCalls, [true, false]);
+      expect(presenceCalls, [true]);
+      expect(cleanupCalls, 0);
       expect(timers.single.cancelled, isTrue);
 
       coordinator.onResumed();
       await pump();
-      expect(presenceCalls, [true, false, true]);
-      expect(cleanupCalls, 2);
+      expect(presenceCalls, [true, true]);
+      expect(cleanupCalls, 1);
       expect(timers, hasLength(2));
       expect(timers.last.cancelled, isFalse);
     });
@@ -248,20 +250,18 @@ void main() {
 
       expect(timers.single.cancelled, isTrue);
       expect(presenceCalls, [true]);
-      expect(cleanupCalls, 1);
+      expect(cleanupCalls, 0);
     });
 
-    test(
-      'no presence calls without a signed-in user, cleanup still runs',
-      () async {
-        userId = null;
-        coordinator.setGameMode('online');
-        coordinator.start();
-        await pump();
-        expect(presenceCalls, isEmpty);
-        expect(cleanupCalls, 1);
-      },
-    );
+    test('no presence or cleanup without a signed-in user', () async {
+      userId = null;
+      coordinator.setGameMode('online');
+      coordinator.start();
+      timers.single.onTick();
+      await pump();
+      expect(presenceCalls, isEmpty);
+      expect(cleanupCalls, 0);
+    });
 
     test('repository failures are swallowed', () async {
       final failing = build(failing: true)..setGameMode('online');
@@ -270,6 +270,77 @@ void main() {
       await pump();
       // Reaching here without an unhandled error is the assertion.
       expect(failing.isRunning, isTrue);
+    });
+
+    test('a delayed heartbeat waits for success before cleanup', () async {
+      coordinator.setGameMode('online');
+      coordinator.start();
+      final pending = Completer<bool>();
+      presenceReply = pending.future;
+      timers.single.onTick();
+      await pump();
+      expect(cleanupCalls, 0);
+
+      pending.complete(true);
+      await pump();
+      expect(cleanupCalls, 1);
+    });
+
+    test('failed presence skips cleanup for that cycle', () async {
+      coordinator.setGameMode('online');
+      coordinator.start();
+      presenceReply = Future.value(false);
+      timers.single.onTick();
+      await pump();
+      expect(cleanupCalls, 0);
+
+      presenceReply = Future.value(true);
+      timers.single.onTick();
+      await pump();
+      expect(cleanupCalls, 1);
+    });
+
+    for (final suspend in ['background', 'stop']) {
+      test(
+        '$suspend invalidates pending cleanup even after restarting',
+        () async {
+          coordinator.setGameMode('online');
+          coordinator.start();
+          final pending = Completer<bool>();
+          presenceReply = pending.future;
+          timers.single.onTick();
+          if (suspend == 'background') {
+            coordinator.onBackgrounded();
+          } else {
+            coordinator.stop();
+          }
+          presenceReply = Future.value(false);
+          if (suspend == 'background') {
+            coordinator.onResumed();
+          } else {
+            coordinator.start();
+          }
+
+          pending.complete(true);
+          await pump();
+          expect(cleanupCalls, 0);
+        },
+      );
+    }
+
+    test('start in the background waits for resume', () async {
+      coordinator.setGameMode('online');
+      coordinator.onBackgrounded();
+      coordinator.start();
+      await pump();
+      expect(presenceCalls, isEmpty);
+      expect(timers, isEmpty);
+
+      coordinator.onResumed();
+      await pump();
+      expect(presenceCalls, [true]);
+      expect(cleanupCalls, 1);
+      expect(timers, hasLength(1));
     });
   });
 

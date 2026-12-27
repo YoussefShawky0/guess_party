@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 import 'package:guess_party/features/game/presentation/cubit/presence_coordinator.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
@@ -71,6 +72,19 @@ class _GameLifecycleManagerState extends State<GameLifecycleManager>
 
   void _activate() {
     _isActive = true;
+    switch (WidgetsBinding.instance.lifecycleState) {
+      case AppLifecycleState.resumed:
+        _presence.onResumed();
+        break;
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        _presence.onBackgrounded();
+        break;
+      case AppLifecycleState.inactive:
+      case null:
+        break;
+    }
     _syncFromCubit(_gameCubit.state, notify: false);
     _presence.start();
     _gameStateSubscription?.cancel();
@@ -192,11 +206,18 @@ class _GameLifecycleManagerState extends State<GameLifecycleManager>
 
         unawaited(_refreshGameStateOnResume());
         break;
-      case AppLifecycleState.paused:
       case AppLifecycleState.inactive:
+        break;
+      case AppLifecycleState.paused:
       case AppLifecycleState.detached:
       case AppLifecycleState.hidden:
-        _presence.onBackgrounded();
+        final current = _gameCubit.state;
+        _presence.onBackgrounded(
+          sendOffline:
+              current is GameLoaded &&
+              current.gameState.isLastRound &&
+              current.gameState.currentRound.phase == GamePhase.results,
+        );
         break;
     }
   }
