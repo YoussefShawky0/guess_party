@@ -49,6 +49,7 @@ flutter:
     - assets/icons/
     - assets/icons/feature/
     - assets/icons/category/
+    - assets/icons/launcher/
     - assets/images/
     - assets/images/crew/
     - assets/images/season/

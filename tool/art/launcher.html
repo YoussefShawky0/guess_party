@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:transparent}svg{display:block}</style><body><script src="crew.js"></script><script src="launcher.js"></script><script>
+/* One picture per page: launcher.html?<icon>_<part>. launcher.py takes the pictures. */
+const [id,part]=location.search.slice(1).split('_'),{back,front}=LAUNCHER[id];
+const box=part=='whole'?'50 50 200 200':'0 0 300 300';
+document.body.innerHTML=`<svg width="432" height="432" viewBox="${box}">${part=='front'?'':back}${part=='back'?'':front}</svg>`;
+</script></body>
