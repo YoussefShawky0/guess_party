@@ -5,15 +5,21 @@ import 'package:guess_party/features/cups/domain/entities/cup_detail.dart';
 import 'package:guess_party/features/cups/presentation/cup_text.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 
 /// One line of the standings. A single row: place, avatar, name, points, so the
 /// points always sit next to the name they belong to.
 class CupStandingRow extends StatelessWidget {
-  const CupStandingRow({super.key, required this.member});
+  const CupStandingRow({
+    super.key,
+    required this.member,
+    this.frameId = FrameId.plain,
+  });
 
   final CupMember member;
+  final FrameId frameId;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +68,18 @@ class CupStandingRow extends StatelessWidget {
                     ),
             ),
             SizedBox(width: tokens.spacing.sm),
-            CupMemberAvatar(member: member, size: 40),
+            // The row is tall enough above and below; only the sides need
+            // room, so the frame stays off the place number and the name.
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: PlayerAvatar.roomFor(40, frameId),
+              ),
+              child: CupMemberAvatar(
+                member: member,
+                size: 40,
+                frameId: frameId,
+              ),
+            ),
             SizedBox(width: tokens.spacing.md),
             Expanded(
               child: Column(
@@ -137,15 +154,22 @@ class CupStandingRow extends StatelessWidget {
 }
 
 class CupMemberAvatar extends StatelessWidget {
-  const CupMemberAvatar({super.key, required this.member, required this.size});
+  const CupMemberAvatar({
+    super.key,
+    required this.member,
+    required this.size,
+    this.frameId = FrameId.plain,
+  });
 
   final CupMember member;
   final double size;
+  final FrameId frameId;
 
   @override
   Widget build(BuildContext context) => PlayerAvatar(
     name: member.isDeleted ? '?' : memberName(context.l10n, member),
     size: size,
+    frameId: frameId,
     avatarId: member.isDeleted
         ? null
         : AvatarCatalog.resolve(member.avatarId, seed: member.id),

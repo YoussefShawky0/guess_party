@@ -8,7 +8,7 @@ import 'package:guess_party/shared/design/player_avatar.dart';
 int _channel(double value) => (value * 255).round();
 
 void main() {
-  testWidgets('the table colour is the real PNG pixel for all 48 avatars', (
+  testWidgets('the table colour is the real PNG pixel for all 49 avatars', (
     tester,
   ) async {
     final mismatches = <String>[];

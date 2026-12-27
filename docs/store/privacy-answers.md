@@ -92,6 +92,12 @@ game"). Apple still wants them declared. They are in
 target's own code calls no required reason API, so that list is empty. The
 plugins bring their own manifests.
 
+Supabase stores earned items with award dates, the source week for streak rewards,
+Flame expiry and equipped appearance for app functionality. Google Play covers
+these records under App interactions. App Store Connect covers them under
+Gameplay content. Reward and appearance records are deleted with the account.
+Room player rows carry the appearance for that game.
+
 ## What the policy covers
 
 | Rule | Where |

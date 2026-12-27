@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/small_game_button.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
@@ -14,11 +15,15 @@ class SettingsAccountCard extends StatelessWidget {
     required this.session,
     required this.onSecure,
     this.avatarId,
+    this.frameId = FrameId.plain,
   });
 
   final AuthSessionService session;
   final VoidCallback onSecure;
   final String? avatarId;
+
+  /// Replaces the white ring and gets its own room around the face.
+  final FrameId frameId;
 
   bool get _canSecure =>
       session.isAnonymous || session.isLegacyAccount || session.needsPassword;
@@ -47,6 +52,7 @@ class SettingsAccountCard extends StatelessWidget {
     const avatarSize = 66.0;
     const ring = 3.0;
     const gap = 13.0;
+    final room = PlayerAvatar.roomFor(avatarSize - ring * 2, frameId);
     final label = context.l10n.settingsSecureShort;
     final secure = _canSecure
         ? SmallGameButton(
@@ -84,6 +90,7 @@ class SettingsAccountCard extends StatelessWidget {
         final stack =
             secure != null &&
             avatarSize +
+                    room * 2 +
                     gap * 2 +
                     settingsTextWidth(context, name, nameStyle) +
                     settingsTextWidth(
@@ -98,17 +105,23 @@ class SettingsAccountCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(ring),
-                    child: PlayerAvatar(
-                      name: name,
-                      size: avatarSize - ring * 2,
-                      avatarId: face,
+                Padding(
+                  padding: EdgeInsets.all(room),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: frameId == FrameId.plain
+                          ? Colors.white
+                          : Colors.transparent,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(ring),
+                      child: PlayerAvatar(
+                        name: name,
+                        size: avatarSize - ring * 2,
+                        avatarId: face,
+                        frameId: frameId,
+                      ),
                     ),
                   ),
                 ),
