@@ -385,6 +385,31 @@ select is((select p.score from public.rounds rd join public.players p on p.id = 
 select is((select count(*) from private.season_receipts where room_id = pg_temp.season_room(92)),
   0::bigint, 'stopped Shared-Device votes never write Online receipts');
 
+-- The usual ending: the last vote is counted, then the host's app closes the game.
+select pg_temp.add_season_game(94, array[0,0,0], p_third_user => 4);
+update public.rounds set phase = 'voting', imposter_revealed = false, scores_finalized_at = null
+where room_id = pg_temp.season_room(94) and round_number = 3;
+insert into public.votes (round_id, voter_player_id, voted_player_id)
+select rd.id, p.id, case when p.id <> rd.imposter_player_id then rd.imposter_player_id else (
+  select o.id from public.players o where o.room_id = rd.room_id and o.id <> p.id order by o.id limit 1) end
+from public.rounds rd join public.players p on p.room_id = rd.room_id
+where rd.room_id = pg_temp.season_room(94) and rd.round_number = 3;
+-- Players cannot read this row themselves, so the id is looked up first.
+select set_config('season_test.round', (select id::text from public.rounds
+  where room_id = pg_temp.season_room(94) and round_number = 3), true);
+set local role authenticated;
+select pg_temp.season_auth(1);
+select lives_ok($$select public.finalize_voting(current_setting('season_test.round')::uuid, 'timer')$$, 'the last vote is counted');
+select lives_ok($$select public.finish_game(pg_temp.season_room(94))$$, 'the game then ends');
+reset role;
+select is((select count(*) from private.season_receipts where room_id = pg_temp.season_room(94)),
+  3::bigint, 'a normal ending writes one receipt per player');
+select ok((select count(*) = 2 and bool_and(p.id <> rd.imposter_player_id)
+  from private.season_receipts s
+  join public.players p on p.room_id = s.room_id and p.user_id = s.user_id
+  join public.rounds rd on rd.room_id = s.room_id and rd.round_number = 3
+  where s.room_id = pg_temp.season_room(94) and s.winner), 'winners follow the last vote');
+
 select pg_temp.add_season_game(93, array[20,10,0], p_third_user => 4);
 
 alter table private.season_receipts add constraint test_refuse_receipt
