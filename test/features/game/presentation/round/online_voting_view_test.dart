@@ -79,7 +79,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('suspect-p3')));
     await tester.pump();
-    expect(find.text('Confirm: Player 3'), findsOneWidget);
+    expect(find.text("It's Player 3!"), findsOneWidget);
     expect(h.votes, isEmpty);
 
     await tester.tap(find.byKey(const Key('online-confirm-vote')));

@@ -3179,7 +3179,7 @@ abstract class AppLocalizations {
   /// No description provided for @storePassTitle.
   ///
   /// In en, this message translates to:
-  /// **'Party pack'**
+  /// **'Full pack'**
   String get storePassTitle;
 
   /// No description provided for @storeSaving.
@@ -3215,7 +3215,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeAnimalsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Animals pack'**
+  /// **'Animal world'**
   String get storeAnimalsTitle;
 
   /// No description provided for @storeAnimalsBody.
@@ -3707,8 +3707,14 @@ abstract class AppLocalizations {
   /// No description provided for @roundConfirmVote.
   ///
   /// In en, this message translates to:
-  /// **'Confirm: {name}'**
+  /// **'It\'s {name}!'**
   String roundConfirmVote(String name);
+
+  /// No description provided for @roundConfirmVoteSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your vote: {name} is the imposter'**
+  String roundConfirmVoteSemantics(String name);
 
   /// No description provided for @roundAllVoted.
   ///
@@ -4421,7 +4427,7 @@ abstract class AppLocalizations {
   /// No description provided for @framesPackSection.
   ///
   /// In en, this message translates to:
-  /// **'Crowns pack'**
+  /// **'Crowns'**
   String get framesPackSection;
 
   /// No description provided for @framesFlameSection.

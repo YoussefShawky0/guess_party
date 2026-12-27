@@ -118,7 +118,7 @@ void main() {
       expect(find.byType(Switch), findsNothing);
     });
 
-    testWidgets('an animal avatar shows the Animals pack', (tester) async {
+    testWidgets('an animal avatar shows Animal world', (tester) async {
       await _open(
         tester,
         FakeStoreService(availableSnapshot()),

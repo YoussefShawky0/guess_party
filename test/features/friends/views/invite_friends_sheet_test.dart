@@ -406,7 +406,7 @@ void main() {
       initial: _loaded(invited: const {'u4'}),
     );
     await _pump(tester, invite: invite, locale: const Locale('ar'));
-    expect(find.text('ادعي صاحب'), findsOneWidget);
+    expect(find.text('اعزم صاحب'), findsOneWidget);
     await _openSheet(tester);
 
     expect(find.text('اعزم'), findsOneWidget);
