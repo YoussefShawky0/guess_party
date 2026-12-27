@@ -93,12 +93,23 @@ void main() {
     await road.setRoad('pharaohs');
     expect(calls.single.path, '/rest/v1/rpc/set_my_road');
     expect(jsonDecode(calls.single.body), {'p_season_id': 'pharaohs'});
+
+    calls.clear();
+    final extras = answering(() => ok(contractJson));
+    await extras.setExtras(nameColor: 'gold');
+    expect(calls.single.path, '/rest/v1/rpc/set_my_extras');
+    // A null keeps what is set; the server reads it as "keep".
+    expect(jsonDecode(calls.single.body), {
+      'p_name_color': 'gold',
+      'p_victory_id': null,
+    });
   });
 
   group('refusals', () {
     for (final (code, refusal) in [
       ('ITEM_NOT_FOUND', SeasonRefusal.itemNotFound),
       ('ITEM_OWNED', SeasonRefusal.itemOwned),
+      ('ITEM_LOCKED', SeasonRefusal.itemLocked),
       ('PRICE_CHANGED', SeasonRefusal.priceChanged),
       ('NOT_ENOUGH_COINS', SeasonRefusal.notEnoughCoins),
       ('ROAD_UNAVAILABLE', SeasonRefusal.roadUnavailable),

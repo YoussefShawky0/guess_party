@@ -3162,4 +3162,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String seasonWorn(String name) {
     return 'Wearing $name';
   }
+
+  @override
+  String get seasonSwitchOn => 'On';
+
+  @override
+  String get seasonSwitchOff => 'Off';
+
+  @override
+  String get seasonNameColorTitle => 'Your name colour';
+
+  @override
+  String get seasonNameColorNormal => 'Normal';
+
+  @override
+  String get seasonNameColorGold => 'Gold';
+
+  @override
+  String get seasonStep10 => 'Step 10 of the month road';
 }

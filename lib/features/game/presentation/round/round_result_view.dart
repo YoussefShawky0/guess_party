@@ -338,7 +338,9 @@ class _RankRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.titleLarge?.copyWith(
                     fontSize: 16,
-                    color: colors.textPrimary,
+                    color:
+                        player.nameColor.on(colors.background) ??
+                        colors.textPrimary,
                   ),
                 ),
                 if (votes > 0)

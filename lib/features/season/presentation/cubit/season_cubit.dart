@@ -144,6 +144,14 @@ class SeasonCubit extends Cubit<SeasonState> {
   Future<SeasonRefusal?> chooseRoad(String seasonId) =>
       _submit(() => _repository.setRoad(seasonId), saving: true);
 
+  /// Turns the gold name or the victory dance on or off. A null id keeps the
+  /// setting, 'none' clears it.
+  Future<SeasonRefusal?> setExtras({String? nameColor, String? victoryId}) =>
+      _submit(
+        () => _repository.setExtras(nameColor: nameColor, victoryId: victoryId),
+        saving: true,
+      );
+
   /// A friend's album. Reads only: nothing of the account changes.
   Future<Either<SeasonFailure, SeasonAlbum>> friendAlbum(String userId) async {
     final result = await _repository.friendAlbum(userId);

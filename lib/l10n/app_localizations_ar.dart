@@ -3253,4 +3253,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String seasonWorn(String name) {
     return 'لبست $name';
   }
+
+  @override
+  String get seasonSwitchOn => 'شغّالة';
+
+  @override
+  String get seasonSwitchOff => 'مقفولة';
+
+  @override
+  String get seasonNameColorTitle => 'لون اسمك';
+
+  @override
+  String get seasonNameColorNormal => 'العادي';
+
+  @override
+  String get seasonNameColorGold => 'دهبي';
+
+  @override
+  String get seasonStep10 => 'الخطوة 10 في طريق الشهر';
 }

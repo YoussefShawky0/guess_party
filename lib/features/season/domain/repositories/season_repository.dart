@@ -7,6 +7,12 @@ abstract interface class SeasonRepository {
   ResultFuture<SeasonSnapshot> sync();
   ResultFuture<SeasonSnapshot> buyItem(String itemId, int price);
   ResultFuture<SeasonSnapshot> setRoad(String seasonId);
+
+  /// A null id keeps what is set; 'none' clears it.
+  ResultFuture<SeasonSnapshot> setExtras({
+    String? nameColor,
+    String? victoryId,
+  });
   ResultFuture<SeasonAlbum> friendAlbum(String userId);
 }
 
@@ -23,6 +29,7 @@ enum SeasonRefusal {
   priceChanged,
   notEnoughCoins,
   roadUnavailable,
+  itemLocked,
   albumUnavailable;
 
   static const _codes = {
@@ -31,6 +38,7 @@ enum SeasonRefusal {
     'PRICE_CHANGED': priceChanged,
     'NOT_ENOUGH_COINS': notEnoughCoins,
     'ROAD_UNAVAILABLE': roadUnavailable,
+    'ITEM_LOCKED': itemLocked,
     'ALBUM_UNAVAILABLE': albumUnavailable,
   };
 

@@ -16,11 +16,17 @@ class SeasonItemTile extends StatelessWidget {
     required this.item,
     required this.coins,
     required this.onTap,
+    this.onSwitch,
+    this.switchedOn = false,
   });
 
   final SeasonItem item;
   final int coins;
   final VoidCallback onTap;
+
+  /// The switch of an owned victory dance; null shows none.
+  final ValueChanged<bool>? onSwitch;
+  final bool switchedOn;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +66,7 @@ class SeasonItemTile extends StatelessWidget {
                     color: colors.textPrimary,
                   ),
                 ),
-                if (item.owned)
+                if (item.owned) ...[
                   Padding(
                     padding: const EdgeInsets.all(4),
                     child: Text(
@@ -72,12 +78,67 @@ class SeasonItemTile extends StatelessWidget {
                         color: SeasonPalette.ownedText(context),
                       ),
                     ),
-                  )
-                else
+                  ),
+                  if (item.kind == SeasonItemKind.victory)
+                    _VictorySwitch(
+                      key: Key('season-switch-${item.id}'),
+                      name: name,
+                      on: switchedOn,
+                      onChanged: onSwitch,
+                    ),
+                ] else
                   _PriceChip(price: price, affordable: affordable),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Whether the victory dance goes with the player into the final
+/// leaderboard, in the words of the drawing.
+class _VictorySwitch extends StatelessWidget {
+  const _VictorySwitch({
+    super.key,
+    required this.name,
+    required this.on,
+    required this.onChanged,
+  });
+
+  final String name;
+  final bool on;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final label = on ? l10n.seasonSwitchOn : l10n.seasonSwitchOff;
+    return Semantics(
+      container: true,
+      label: name,
+      value: label,
+      toggled: on,
+      excludeSemantics: true,
+      onTap: onChanged == null ? null : () => onChanged!(!on),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            Text(
+              label,
+              style: seasonText(
+                context,
+                size: 15,
+                weight: 700,
+                color: AppColors.of(context).textPrimary,
+              ),
+            ),
+            Switch(value: on, onChanged: onChanged),
+          ],
         ),
       ),
     );

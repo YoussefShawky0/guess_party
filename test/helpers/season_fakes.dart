@@ -98,15 +98,18 @@ SeasonSnapshot seasonSnapshot({
   SeasonDelta delta = const SeasonDelta(),
   int mummyPrice = 75,
   List<Season> more = const [],
+  String? nameColor,
+  String? victoryId,
+  List<String> extras = const [],
 }) {
   final upcoming = status == SeasonStatus.upcoming;
   return SeasonSnapshot(
     serverNow: now ?? seasonNow,
     coins: coins,
     roadSeasonId: roadSeasonId,
-    nameColor: null,
-    victoryId: null,
-    extras: const [],
+    nameColor: nameColor,
+    victoryId: victoryId,
+    extras: extras,
     delta: delta,
     seasons: [
       Season(
@@ -181,6 +184,7 @@ class FakeSeasonRepository implements SeasonRepository {
   int syncs = 0;
   final bought = <(String, int)>[];
   final roads = <String>[];
+  final extras = <({String? nameColor, String? victoryId})>[];
 
   static ResultFuture<SeasonSnapshot> refusing(SeasonRefusal refusal) async =>
       Left(SeasonFailure(refusal));
@@ -200,6 +204,15 @@ class FakeSeasonRepository implements SeasonRepository {
   @override
   ResultFuture<SeasonSnapshot> setRoad(String seasonId) {
     roads.add(seasonId);
+    return (save ?? read)();
+  }
+
+  @override
+  ResultFuture<SeasonSnapshot> setExtras({
+    String? nameColor,
+    String? victoryId,
+  }) {
+    extras.add((nameColor: nameColor, victoryId: victoryId));
     return (save ?? read)();
   }
 

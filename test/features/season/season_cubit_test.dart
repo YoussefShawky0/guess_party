@@ -22,6 +22,30 @@ FakeSeasonRepository _earningOnce(SeasonDelta delta) {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  test(
+    'setExtras sends the intent and keeps the answer of the server',
+    () async {
+      final repository = FakeSeasonRepository.answering(seasonSnapshot());
+      final cubit = await loadedSeason(repository);
+      addTearDown(cubit.close);
+      repository.save = () async =>
+          Right(seasonSnapshot(extras: const ['gold'], nameColor: 'gold'));
+      expect(await cubit.setExtras(nameColor: 'gold'), isNull);
+      expect(repository.extras, [(nameColor: 'gold', victoryId: null)]);
+      expect(cubit.state.snapshot?.nameColor, 'gold');
+      expect(cubit.state.isSaving, isFalse);
+
+      repository.save = () =>
+          FakeSeasonRepository.refusing(SeasonRefusal.itemLocked);
+      expect(
+        await cubit.setExtras(victoryId: 'pyramid'),
+        SeasonRefusal.itemLocked,
+      );
+      // A refusal changes nothing the player sees.
+      expect(cubit.state.snapshot?.nameColor, 'gold');
+    },
+  );
+
   test('loads when the account is known and is then available', () async {
     final repository = FakeSeasonRepository.answering(seasonSnapshot());
     final cubit = SeasonCubit(repository: repository, users: SwitchableUser());

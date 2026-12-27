@@ -6,6 +6,7 @@ import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/blue_stage.dart';
 import 'package:guess_party/shared/design/frame_id.dart';
+import 'package:guess_party/shared/design/name_color.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
 import 'package:guess_party/shared/presentation/code_actions.dart';
@@ -23,6 +24,7 @@ class ProfileStage extends StatelessWidget {
     required this.onEditAvatar,
     this.friendCode,
     this.frameId = FrameId.plain,
+    this.nameColor = NameColor.none,
   });
 
   final UserInfo userInfo;
@@ -30,6 +32,9 @@ class ProfileStage extends StatelessWidget {
 
   /// Replaces the white ring and gets its own room above and below.
   final FrameId frameId;
+
+  /// The owner's own name colour, from the season answer.
+  final NameColor nameColor;
 
   /// Null while missing or failed: no pill then.
   final String? friendCode;
@@ -77,7 +82,9 @@ class ProfileStage extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall
                           ?.copyWith(
-                            color: Colors.white,
+                            color:
+                                nameColor.on(AppColors.stageTalk) ??
+                                Colors.white,
                             fontSize: 30,
                             height: 1.35,
                           ),

@@ -852,5 +852,11 @@
   "seasonNameSticker": "اسمك",
   "seasonBuyPays": "هتدفع",
   "seasonBuyKeep": "هيفضلك",
-  "seasonWorn": "لبست {name}"
+  "seasonWorn": "لبست {name}",
+  "seasonSwitchOn": "شغّالة",
+  "seasonSwitchOff": "مقفولة",
+  "seasonNameColorTitle": "لون اسمك",
+  "seasonNameColorNormal": "العادي",
+  "seasonNameColorGold": "دهبي",
+  "seasonStep10": "الخطوة 10 في طريق الشهر"
 }

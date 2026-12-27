@@ -18,7 +18,7 @@ abstract final class SeasonCatalog {
     },
   };
 
-  /// Name colours and victory moves that can be kept. Nothing draws them yet.
+  /// Name colours and victory moves that can be kept.
   static const extras = {'gold'};
   static const victoryMoves = {'pyramid'};
 

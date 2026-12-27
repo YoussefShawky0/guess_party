@@ -5089,6 +5089,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wearing {name}'**
   String seasonWorn(String name);
+
+  /// No description provided for @seasonSwitchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get seasonSwitchOn;
+
+  /// No description provided for @seasonSwitchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get seasonSwitchOff;
+
+  /// No description provided for @seasonNameColorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name colour'**
+  String get seasonNameColorTitle;
+
+  /// No description provided for @seasonNameColorNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get seasonNameColorNormal;
+
+  /// No description provided for @seasonNameColorGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get seasonNameColorGold;
+
+  /// No description provided for @seasonStep10.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 10 of the month road'**
+  String get seasonStep10;
 }
 
 class _AppLocalizationsDelegate
