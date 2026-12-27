@@ -100,6 +100,11 @@ Room player rows carry the appearance for that game. On a shared device only
 the account owner's own seat carries one. The Frames page only reads and
 changes these same records, so it adds no new data type.
 
+Seasons records also fall under App interactions in Google Play and Gameplay
+content in App Store Connect. Add this sentence to the privacy policy.
+
+> We store your daily opening dates, coin balance, seasonal road progress, owned and equipped season items, and counted online game results to award coins and track your progress, we show your owned season items to accepted friends, and we delete these records when you delete your account.
+
 ## Player reports and safety
 
 Supabase stores the linked reporter and reported account IDs, the reported
