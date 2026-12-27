@@ -239,8 +239,10 @@ begin
       milestone := v_step;
       coins := case when v_step in (7, 14, 21) then 12 when v_step = 30 then 150 else 0 end;
       insert into private.season_owned_items (user_id, item_id)
-      select p_user_id, case when v_step = 10 then 'gold' else 'royal' end
-      where v_step in (10, 20)
+      select p_user_id, i.id
+      from private.season_items i
+      where (v_step = 10 and i.id = 'gold')
+        or (v_step = 20 and i.season_id = p_season_id and i.kind = 'frame')
       on conflict (user_id, item_id) do nothing;
     end if;
   end if;

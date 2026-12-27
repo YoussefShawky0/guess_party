@@ -81,7 +81,8 @@ insert into private.seasons (id, starts_on, ends_on) values
   ('february', '2027-02-01', '2027-02-28'),
   ('summer', '2027-05-01', '2027-05-31');
 insert into private.season_items (id, season_id, kind, look_id, price, position)
-values ('future', 'february', 'avatar', 'a54', 55, 1);
+values ('future', 'february', 'avatar', 'a54', 55, 1),
+  ('next_frame', 'february', 'frame', 'next_frame', null, 2);
 
 select ok((
   select count(*) = 8 and bool_and(c.relrowsecurity)
@@ -324,6 +325,15 @@ select pg_temp.save_season(public.buy_season_item('pyramid', 204));
 select is(pg_temp.season_item(pg_temp.last_season(), 'cat') -> 'owned', 'true'::jsonb, 'last purchase grants Legendary on a completed road');
 reset role;
 select is(private.season_price(76, date '2027-01-31', date '2027-03-03'), 92, 'price adjustment rounds up');
+
+update private.season_roads set steps = 19 where user_id = pg_temp.season_user(2) and season_id = 'february';
+select set_config('season_test.now', '2027-03-04 12:00:00+00', true);
+set local role authenticated;
+select pg_temp.season_auth(2);
+select pg_temp.save_season(public.sync_my_season());
+select is(pg_temp.season_item(pg_temp.last_season(), 'next_frame') -> 'owned', 'true'::jsonb, 'step 20 grants the frame of its own season');
+select is(pg_temp.season_item(pg_temp.last_season(), 'royal') -> 'owned', 'false'::jsonb, 'another season road never grants Royal');
+reset role;
 
 insert into public.friendships (user_low, user_high, requested_by, status)
 values (pg_temp.season_user(1), pg_temp.season_user(2), pg_temp.season_user(1), 'accepted');

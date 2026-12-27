@@ -12,7 +12,7 @@ The server owns every number. The app sends an intent and draws the answer.
 - **Game coins.** The first 3 counted games of a day pay 5 to a winner and 3 to the others. Later games pay 2 and 1. A winner has the highest final score in the room, above zero. Ties all win.
 - **Weekend steps.** A counted game played Thursday to Saturday gives 1 step, at most 2 per weekend.
 - **Nothing before launch counts.** There are no receipts for older games and none are backfilled.
-- **Road.** 30 steps per season. Steps 7, 14 and 21 give 12 coins, step 10 the gold name colour, step 20 the Royal frame, step 30 gives 150 coins. Every milestone crossed is granted, once.
+- **Road.** 30 steps per season. Steps 7, 14 and 21 give 12 coins, step 10 the gold name colour, step 20 that season's own frame (Royal in January), step 30 gives 150 coins. Every milestone crossed is granted, once.
 - **Which road moves.** Decided for each step when it is settled: the season the player chose, while it is unfinished and has started. Otherwise the current season, then the newest unfinished past season. None: the step is dropped. `road_season_id` is the road the next step would move. Choosing a road settles waiting steps on the old road first.
 - **Shop.** Price is the row price through the Cairo date `ends_on + 30`, then `ceil(price * 1.2)`. An item can be bought once, from `starts_on` on. A null or stale quoted price is refused.
 - **Once only.** Unique keys: `(user, room)`, `(user, Cairo date)`, `(user, season, milestone)`, `(user, item)`. Coins move only with a new claim, in the same transaction. A refusal rolls back everything, the daily opening included.
