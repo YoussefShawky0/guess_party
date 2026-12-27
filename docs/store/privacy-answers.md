@@ -111,7 +111,6 @@ A policy page cannot fix these. They need app work before submitting.
 
 | Gap | Store | Rule |
 | --- | --- | --- |
-| Chat text is not filtered for objectionable words (only usernames are) | Apple | [Guideline 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content) |
 | iOS still uses the AdMob test app ID, and the SDK is linked although unused | Apple | Declare or remove before submitting |
 
 Already in place: message reports, muting, blocking, deleting the account in
@@ -132,6 +131,8 @@ Closed by the consent work:
   sent to the server by `accept_terms` once that function is live, and sent
   again later if it did not get there. A player the server already knows
   (`get_my_terms_version`) is not asked again.
+- Chat, hints, player names and cup names go through a word filter on the
+  server, in Arabic and English (Apple 1.2). It works once its migration is live.
 - Every ad request is marked for teens (`ageRestrictedTreatment` teen, content
   rating T), because the app does not know ages. The under-age-of-consent flag
   stays unset on purpose: nobody is claimed to be an adult or a minor.
