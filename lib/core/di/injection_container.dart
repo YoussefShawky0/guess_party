@@ -18,7 +18,9 @@ import 'package:guess_party/core/data/mobile_ads_coordinator.dart';
 import 'package:guess_party/core/data/sentry_crash_reporter.dart';
 import 'package:guess_party/core/data/shared_prefs_avatar_trial_storage.dart';
 import 'package:guess_party/core/data/store_selection.dart';
+import 'package:guess_party/core/data/stored_terms_service.dart';
 import 'package:guess_party/core/data/stored_usage_consent_service.dart';
+import 'package:guess_party/core/data/supabase_terms_remote.dart';
 import 'package:guess_party/core/data/test_store_service.dart';
 import 'package:guess_party/core/data/usage_data_controller.dart';
 import 'package:guess_party/core/di/register_auth.dart';
@@ -37,10 +39,12 @@ import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/game_feedback.dart';
 import 'package:guess_party/core/services/interstitial_ad_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
+import 'package:guess_party/core/services/terms_service.dart';
 import 'package:guess_party/core/services/usage_consent_service.dart';
 import 'package:guess_party/features/store/presentation/cubit/store_cubit.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 final sl = GetIt.instance;
 
@@ -90,6 +94,21 @@ Future<UsageConsentService> _createUsageConsent() async {
   } catch (_) {
     return StoredUsageConsentService(null);
   }
+}
+
+/// Like the usage choice: broken preferences only cost the memory of it.
+Future<StoredTermsService> _createTerms() async {
+  SharedPreferences? preferences;
+  try {
+    preferences = await SharedPreferences.getInstance();
+  } catch (_) {
+    preferences = null;
+  }
+  return StoredTermsService(
+    preferences: preferences,
+    users: sl<AuthSessionService>(),
+    remote: SupabaseTermsRemote(sl<SupabaseClient>()),
+  );
 }
 
 @visibleForTesting
@@ -187,6 +206,8 @@ Future<void> init({required AppConfig config}) async {
   sl.registerSingleton<GameFeedback>(await _createGameFeedback());
   await registerThemeAndLocale(sl);
   registerSupabaseServices(sl);
+  final terms = await _createTerms();
+  sl.registerSingleton<TermsService>(terms, dispose: (_) => terms.dispose());
   registerAuthFeature(sl);
   registerHomeFeature(sl);
   registerRoomFeature(sl);

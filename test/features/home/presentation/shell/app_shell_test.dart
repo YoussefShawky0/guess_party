@@ -12,6 +12,7 @@ import 'package:guess_party/core/router/app_router.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/auth_navigation_coordinator.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
+import 'package:guess_party/core/services/terms_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/core/utils/typedef.dart';
 import 'package:guess_party/features/arena/presentation/views/arena_view.dart';
@@ -35,6 +36,7 @@ import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubi
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../../helpers/home_shell_harness.dart';
 import '../../../../helpers/stats_fakes.dart';
+import '../../../../helpers/terms_fakes.dart';
 import '../../../friends/cubit/friends_fakes.dart' show FakeFriendsRepository;
 import '../../../friends/views/friends_view_fakes.dart';
 
@@ -126,7 +128,9 @@ class _AppHarness {
     addTearDown(
       tester.binding.platformDispatcher.clearDefaultRouteNameTestValue,
     );
-    final router = AppRouter.create();
+    final router = AppRouter.create(
+      terms: FakeTermsService(TermsStatus.accepted),
+    );
     addTearDown(router.dispose);
     final auth = AuthNavigationCoordinator(
       sessionService: session,

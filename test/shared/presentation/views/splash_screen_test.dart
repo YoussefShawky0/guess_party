@@ -33,15 +33,31 @@ void main() {
       expect(find.text(destination), findsOneWidget);
     });
   }
+
+  testWidgets('stays where it is when the rules gate decides', (tester) async {
+    final router = _buildRouter(
+      const _FakeAuthSessionService(userId: 'user'),
+      gateDecides: true,
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.text('Home destination'), findsNothing);
+    expect(router.routeInformationProvider.value.uri.path, AppRoutes.splash);
+  });
 }
 
-GoRouter _buildRouter(AuthSessionService session) {
+GoRouter _buildRouter(AuthSessionService session, {bool gateDecides = false}) {
   return GoRouter(
     initialLocation: AppRoutes.splash,
     routes: [
       GoRoute(
         path: AppRoutes.splash,
-        builder: (context, state) => SplashScreen(session: session),
+        builder: (context, state) =>
+            SplashScreen(session: session, gateDecides: gateDecides),
       ),
       GoRoute(
         path: AppRoutes.auth,

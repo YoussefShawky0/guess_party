@@ -71,6 +71,10 @@ void main() {
           path: AppRoutes.accountUpgrade,
           builder: (_, _) => const Scaffold(body: Text('Upgrade page')),
         ),
+        GoRoute(
+          path: AppRoutes.rules,
+          builder: (_, _) => const Scaffold(body: Text('Rules page')),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -110,6 +114,22 @@ void main() {
       await expectReachableAction(tester, find.byKey(_secure), size);
     });
   }
+
+  testWidgets('always opens the full rules, beside the privacy policy', (
+    tester,
+  ) async {
+    await pump(tester);
+    const rules = Key('settings-rules');
+    await tester.ensureVisible(find.byKey(rules));
+    await tester.pump();
+
+    expect(find.text('Playing rules'), findsOneWidget);
+    expect(find.text('Privacy'), findsOneWidget);
+    await tester.tap(find.byKey(rules));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rules page'), findsOneWidget);
+  });
 
   testWidgets('shows language and confirms deletion in Arabic', (tester) async {
     await pump(tester);

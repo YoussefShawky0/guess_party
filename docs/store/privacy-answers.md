@@ -111,7 +111,6 @@ A policy page cannot fix these. They need app work before submitting.
 
 | Gap | Store | Rule |
 | --- | --- | --- |
-| No terms or player rules, and nothing asks players to accept them before chat | Google | [User generated content](https://support.google.com/googleplay/android-developer/answer/9876937) |
 | Chat text is not filtered for objectionable words (only usernames are) | Apple | [Guideline 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content) |
 | iOS still uses the AdMob test app ID, and the SDK is linked although unused | Apple | Declare or remove before submitting |
 
@@ -122,6 +121,17 @@ Closed by the consent work:
 
 - Usage analytics and crash reports are off until the player agrees, with a
   switch in Settings (Apple 5.1.1(ii)). Tracing is off.
+- Player rules: a rules page comes before the name page and before sign-in, and
+  nothing else opens until it is accepted (Google user generated content). The
+  full rules are always open from Settings. After signing out the page comes
+  once more before the next sign-in. The same page asks, with a switch
+  that starts off, whether usage and crash reports may be sent. Declining
+  offers only the way back, plus signing out or deleting the account for a
+  player who has one.
+- The acceptance is kept on the phone for each account and version. It is
+  sent to the server by `accept_terms` once that function is live, and sent
+  again later if it did not get there. A player the server already knows
+  (`get_my_terms_version`) is not asked again.
 - Every ad request is marked for teens (`ageRestrictedTreatment` teen, content
   rating T), because the app does not know ages. The under-age-of-consent flag
   stays unset on purpose: nobody is claimed to be an adult or a minor.
@@ -132,6 +142,7 @@ Still open:
 - The iPhone project has not been built since the privacy file was added. On a
   Mac, build it and check that Xcode lists the file under Runner, Copy Bundle
   Resources, and that the archive's privacy report matches the Apple table.
-- No ask screen: until it is built and approved, nobody is asked, so analytics
-  and crash reports stay off for everyone who does not open Settings.
-  `UsageConsentService.needsAnswer` is what that screen checks.
+- The full rules have no contact line for questions or appeals, because the app
+  has no support contact yet. Add one when it does.
+- Until the server migration for `accept_terms` and `get_my_terms_version` is
+  live, acceptance exists only on the phone.
