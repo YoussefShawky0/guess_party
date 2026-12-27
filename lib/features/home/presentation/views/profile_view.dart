@@ -224,7 +224,7 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       ProfileRow(
                         key: const Key('profile-frames'),
-                        feature: GameFeature.shield,
+                        feature: GameFeature.frame,
                         label: l10n.framesTitle,
                         onTap: () => router.push<void>(AppRoutes.frames),
                       ),

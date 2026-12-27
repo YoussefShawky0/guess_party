@@ -4373,7 +4373,7 @@ abstract class AppLocalizations {
   /// No description provided for @rulesBotheredBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap their message to report or mute it. You can also block them.'**
+  /// **'Tap the dots next to their name or message to report, mute or block them.'**
   String get rulesBotheredBody;
 
   /// No description provided for @rulesBreakersTitle.
@@ -4411,6 +4411,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Earn it by playing'**
   String get framesEarnSection;
+
+  /// No description provided for @framesOnlineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Online only'**
+  String get framesOnlineOnly;
 
   /// No description provided for @framesPackSection.
   ///
