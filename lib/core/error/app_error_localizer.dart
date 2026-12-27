@@ -66,6 +66,7 @@ String localizedErrorMessage(
   AppErrorCode.chatLoadFailed => l10n.errChatLoadFailed,
   AppErrorCode.chatLoadOlderFailed => l10n.errChatLoadOlderFailed,
   AppErrorCode.chatSendFailed => l10n.errChatSendFailed,
+  AppErrorCode.contentNotAllowed => l10n.errContentNotAllowed,
   AppErrorCode.chatMuteFailed => l10n.errChatMuteFailed,
   AppErrorCode.chatConnectionInterrupted => l10n.errChatConnectionInterrupted,
   AppErrorCode.reportFailed => l10n.errReportFailed,

@@ -241,7 +241,8 @@ class ChatCubit extends Cubit<ChatState> {
     final code = appErrorCodeFrom(error);
     return code == AppErrorCode.chatRateLimited ||
             code == AppErrorCode.invalidChatContent ||
-            code == AppErrorCode.invalidChatTarget
+            code == AppErrorCode.invalidChatTarget ||
+            code == AppErrorCode.contentNotAllowed
         ? code
         : AppErrorCode.chatSendFailed;
   }

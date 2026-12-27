@@ -66,7 +66,10 @@ class LoginFields extends StatelessWidget {
               autofillHints: isLegacy
                   ? const [AutofillHints.username]
                   : const [AutofillHints.email],
-              validator: isLegacy ? Validators.username : Validators.email,
+              validator: isLegacy
+                  ? (value) =>
+                        Validators.username(value, checkServerTerms: false)
+                  : Validators.email,
             ),
             gap,
             AccountUpgradeField(

@@ -75,6 +75,35 @@ void main() {
   setUpAll(loadGameFonts);
 
   for (final rtl in [false, true]) {
+    testWidgets('blocked chat keeps the ${rtl ? 'Arabic' : 'English'} draft', (
+      tester,
+    ) async {
+      useScreen(tester, const Size(360, 770));
+      final chat = FakeChatRepository()
+        ..sendError = Exception('CONTENT_NOT_ALLOWED');
+      addTearDown(chat.incoming.close);
+      await tester.pumpWidget(_app(chat, language: rtl ? 'ar' : 'en'));
+      await _pump(tester);
+
+      final input = find.byType(TextField);
+      await tester.enterText(input, 'Keep this draft');
+      await tester.tap(_send);
+      await _pump(tester);
+
+      expect(
+        tester.widget<TextField>(input).controller!.text,
+        'Keep this draft',
+      );
+      expect(
+        find.text(
+          rtl
+              ? 'غيّر الكلام وجرّب تاني.'
+              : 'Please change the wording and try again.',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets(
       'player row and question bubbles follow ${rtl ? 'RTL' : 'LTR'}',
       (tester) async {

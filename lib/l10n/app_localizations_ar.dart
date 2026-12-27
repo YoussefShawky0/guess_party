@@ -1021,6 +1021,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errChatSendFailed => 'الرسالة متبعتتش. جرّب تاني.';
 
   @override
+  String get errContentNotAllowed => 'غيّر الكلام وجرّب تاني.';
+
+  @override
   String get errChatMuteFailed => 'معرفناش نغيّر الكتم.';
 
   @override

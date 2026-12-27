@@ -326,6 +326,7 @@
   "errChatLoadFailed": "Unable to load chat. Please try again.",
   "errChatLoadOlderFailed": "Unable to load older messages.",
   "errChatSendFailed": "Unable to send message. Please try again.",
+  "errContentNotAllowed": "Please change the wording and try again.",
   "errChatMuteFailed": "Unable to update mute setting.",
   "errChatConnectionInterrupted": "Chat connection interrupted.",
   "errReportFailed": "Unable to submit report.",

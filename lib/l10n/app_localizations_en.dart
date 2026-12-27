@@ -1019,6 +1019,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errChatSendFailed => 'Unable to send message. Please try again.';
 
   @override
+  String get errContentNotAllowed => 'Please change the wording and try again.';
+
+  @override
   String get errChatMuteFailed => 'Unable to update mute setting.';
 
   @override

@@ -174,6 +174,7 @@ class ScriptedCubit extends RoomCubit {
   }) async {
     rematches.add({
       'previous': seed.previousRoomId,
+      'username': username,
       'category': category,
       'rounds': maxRounds,
       'players': maxPlayers,
@@ -308,6 +309,7 @@ Future<CreateRoomRig> pumpCreateRoom(
   FakeSurprise? surprise,
   ScriptedCubit? cubit,
   RematchSeed? rematch,
+  String username = 'Sam',
   String? userId,
   StoreService? storeService,
   List<RouteBase> extraRoutes = const [],
@@ -332,7 +334,7 @@ Future<CreateRoomRig> pumpCreateRoom(
         builder: (_, _) => BlocProvider<RoomCubit>.value(
           value: theCubit,
           child: CreateRoomView(
-            username: 'Sam',
+            username: username,
             roomQueryService: theQuery,
             rematch: rematch,
             userId: userId,
