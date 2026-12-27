@@ -135,6 +135,8 @@ class _PlayerActionsSheet extends StatelessWidget {
       builder: (context, state) => SafeArea(
         top: false,
         child: SingleChildScrollView(
+          // Each step starts at its top, also after scrolling the last one.
+          key: ValueKey(state.step),
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

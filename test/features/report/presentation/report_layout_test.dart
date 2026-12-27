@@ -119,10 +119,25 @@ void main() {
 
             // The last row and the close button must be reachable.
             await tester.ensureVisible(find.text(l10n.reportClose));
+            await tester.ensureVisible(find.text(l10n.reportSendTitle));
+            await tester.pump();
             await tester.tap(find.text(l10n.reportSendTitle));
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
 
+            // A new step opens at its top, whatever was scrolled before.
+            final scroll = tester.state<ScrollableState>(
+              find
+                  .descendant(
+                    of: find.byType(BottomSheet),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            );
+            expect(scroll.position.pixels, 0);
+
+            await tester.ensureVisible(find.text(l10n.reportReasonSpam));
+            await tester.pump();
             await tester.tap(find.text(l10n.reportReasonSpam));
             await tester.pump();
             await tester.ensureVisible(find.byKey(const Key('report-send')));
