@@ -106,6 +106,31 @@ void main() {
     await c;
   });
 
+  test(
+    'refreshes rewards after a single sync keeps its announcement',
+    () async {
+      var refreshes = 0;
+      final syncingCubit = ChallengesCubit(
+        repository: repository,
+        refreshRewards: () async {
+          refreshes++;
+        },
+      );
+      addTearDown(syncingCubit.close);
+
+      final firstLoad = syncingCubit.load();
+      final overlapping = syncingCubit.load();
+      expect(refreshes, 0);
+
+      repository.calls.single.complete(Right(announcing));
+      await Future.wait([firstLoad, overlapping]);
+      expect(refreshes, 1);
+      expect(syncingCubit.state.announcement?.keys, [
+        ChallengeKey.spotImpostor,
+      ]);
+    },
+  );
+
   test('newly earned is announced and tracked once per key', () async {
     var load = cubit.load();
     repository.calls.last.complete(Right(announcing));

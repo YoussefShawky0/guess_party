@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/domain/entities/character.dart';
@@ -33,7 +34,12 @@ class RoleRevealCard extends StatelessWidget {
     required this.isTablet,
     this.onScratched,
     this.isScratched = false,
+    this.frameId = FrameId.plain,
   });
+
+  /// Around the player's face in the name strip. The card padding already
+  /// holds the frame; only the gap to the name grows.
+  final FrameId frameId;
 
   Color get _accent => isImposter ? AppColors.error : AppColors.success;
 
@@ -82,14 +88,16 @@ class RoleRevealCard extends StatelessWidget {
   }
 
   Widget _nameStrip(BuildContext context) {
+    final size = isTablet ? 40.0 : 32.0;
     return Row(
       children: [
         PlayerAvatar(
           name: player.username,
-          size: isTablet ? 40 : 32,
+          size: size,
           avatarId: AvatarCatalog.resolve(player.avatarId, seed: player.userId),
+          frameId: frameId,
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10 + PlayerAvatar.roomFor(size, frameId)),
         Expanded(
           child: Text(
             player.username,

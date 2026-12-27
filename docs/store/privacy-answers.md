@@ -72,7 +72,7 @@ The iPhone build has no ads and no store (`registerStoreAndAds` and
 | Name | Yes | No | No | App functionality |
 | Email address | Yes | No | Yes | App functionality |
 | Emails or text messages (chat) | Yes | No | No | App functionality |
-| Gameplay content | Yes | No | No | App functionality |
+| Gameplay content (includes earned rewards and equipped appearance) | Yes | No | No | App functionality |
 | Other user content (hints, reports) | Yes | No | No | App functionality |
 | User ID | Yes | No | No | App functionality |
 | Device ID (analytics installation ID) | Yes | No | Yes | Analytics |
@@ -91,6 +91,12 @@ game"). Apple still wants them declared. They are in
 `NSPrivacyTracking` is false and it names no tracking domains. The Runner
 target's own code calls no required reason API, so that list is empty. The
 plugins bring their own manifests.
+
+Supabase stores earned items with award dates, the source week for streak rewards,
+Flame expiry and equipped appearance for app functionality. Google Play covers
+these records under App interactions. App Store Connect covers them under
+Gameplay content. Reward and appearance records are deleted with the account.
+Room player rows carry the appearance for that game.
 
 ## What the policy covers
 

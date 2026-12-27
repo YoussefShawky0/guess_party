@@ -8,7 +8,7 @@ import 'package:guess_party/shared/design/player_avatar.dart';
 int _channel(double value) => (value * 255).round();
 
 void main() {
-  testWidgets('the table colour is the real PNG pixel for all 48 avatars', (
+  testWidgets('the table colour is the real PNG pixel for all 49 avatars', (
     tester,
   ) async {
     final mismatches = <String>[];
@@ -42,7 +42,7 @@ void main() {
   });
 
   test('backgroundOf refuses an id that is not in the catalog', () {
-    expect(() => AvatarCatalog.backgroundOf('a49'), throwsArgumentError);
+    expect(() => AvatarCatalog.backgroundOf('a50'), throwsArgumentError);
   });
 
   test('backgroundFor: the table colour, else the letter colour', () {

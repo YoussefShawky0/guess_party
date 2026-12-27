@@ -1,6 +1,6 @@
 begin;
 
-select plan(21);
+select plan(23);
 
 select has_function(
   'public', 'delete_current_account',
@@ -43,6 +43,11 @@ values (
   '00000000-0000-0000-0000-000000000000',
   'authenticated', 'authenticated', 'delete-me@example.test', '', now(), now()
 );
+
+insert into private.player_rewards (user_id, item_id, earned_at)
+values ('60000000-0000-4000-8000-000000000001', 'laurel', now());
+insert into private.player_looks (user_id, frame_id)
+values ('60000000-0000-4000-8000-000000000001', 'laurel');
 
 insert into public.rooms (
   id, host_id, category, max_rounds, max_players, round_duration,
@@ -273,6 +278,19 @@ select ok(
    from (select lower(p.prosrc) as src from pg_catalog.pg_proc p
          where p.oid = 'public.delete_current_account()'::regprocedure) f),
   'account deletion locks its code attempts row, then rooms, then rounds, then players'
+);
+
+select is(
+  (select count(*) from private.player_rewards
+   where user_id = '60000000-0000-4000-8000-000000000001'),
+  0::bigint,
+  'earned rewards are deleted by cascade'
+);
+select is(
+  (select count(*) from private.player_looks
+   where user_id = '60000000-0000-4000-8000-000000000001'),
+  0::bigint,
+  'equipped looks are deleted by cascade'
 );
 
 select * from finish();

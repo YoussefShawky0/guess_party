@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 
 /// The username's initial in a circle. The color comes from a fixed palette
 /// and only depends on the name, so a player always looks the same.
@@ -11,10 +12,25 @@ class PlayerAvatar extends StatelessWidget {
     this.size = 40,
     this.showDot = false,
     this.avatarId,
+    this.frameId = FrameId.plain,
   });
 
   final String name;
+
+  /// The face diameter. A frame is painted outside this box.
   final double size;
+
+  /// Drawn around the face; the 640 px frame pictures are 1.667 x the avatar
+  /// (the face is 384 px in the middle).
+  final FrameId frameId;
+
+  /// How far a frame reaches past the face on each side, as part of [size].
+  static const frameOverhang = (640 / 384 - 1) / 2;
+
+  /// Layout room to keep free on each side of a face of [size] so that
+  /// [frame] touches nothing. Zero for the plain avatar.
+  static double roomFor(double size, FrameId frame) =>
+      frame == FrameId.plain ? 0 : size * frameOverhang;
 
   /// Catalog id of an illustrated avatar. When null or unknown the letter
   /// avatar is shown instead.
@@ -56,6 +72,8 @@ class PlayerAvatar extends StatelessWidget {
         ? Colors.white
         : AppColors.textDark;
     final dot = size * 0.3;
+    final frameAsset = frameId.asset;
+    final overhang = size * frameOverhang;
 
     return ExcludeSemantics(
       child: SizedBox(
@@ -92,6 +110,23 @@ class PlayerAvatar extends StatelessWidget {
                       ),
                     ),
             ),
+            if (frameAsset != null)
+              Positioned(
+                left: -overhang,
+                top: -overhang,
+                right: -overhang,
+                bottom: -overhang,
+                child: IgnorePointer(
+                  child: Image.asset(
+                    frameAsset,
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.medium,
+                    excludeFromSemantics: true,
+                    // A missing frame must never hide the face.
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
             if (showDot)
               PositionedDirectional(
                 end: -dot * 0.1,

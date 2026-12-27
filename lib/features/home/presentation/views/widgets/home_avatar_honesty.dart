@@ -6,6 +6,7 @@ import 'package:guess_party/core/services/analytics_service.dart';
 import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 import 'package:guess_party/features/store/presentation/avatar_sheet_dependencies.dart';
+import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 
@@ -112,8 +113,11 @@ mixin HomeAvatarHonesty<T extends StatefulWidget>
     if (homeCubit.isSavingAvatar) return;
     final user = state.userInfo;
     final saved = user.avatarId;
-    if (saved == null ||
-        !AvatarCatalog.isValid(saved) ||
+    if (saved == null) return;
+    final look = context.read<RewardsCubit?>()?.snapshotFor(user.id);
+    if (saved == 'a49') {
+      if (look == null || look.flameEquipped) return;
+    } else if (!AvatarCatalog.isValid(saved) ||
         store.canUseAvatar(saved) ||
         trial.isActive(saved)) {
       return;

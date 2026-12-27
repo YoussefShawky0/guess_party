@@ -10,6 +10,7 @@ import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubi
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/feature_icon.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/press_area.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
@@ -17,10 +18,20 @@ import 'package:guess_party/shared/design/soft_text.dart';
 import 'shell_tab.dart';
 
 class HomeTabBar extends StatelessWidget {
-  const HomeTabBar({super.key, required this.selected, required this.onTap});
+  const HomeTabBar({
+    super.key,
+    required this.selected,
+    required this.onTap,
+    this.frameId = FrameId.plain,
+  });
 
   final HomeTab selected;
   final ValueChanged<HomeTab> onTap;
+
+  /// Around the player's face on the last tab. It needs no layout room: the
+  /// 29 px face sits in a 38 px slot under 8 px of padding, and Material does
+  /// not clip.
+  final FrameId frameId;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +153,7 @@ class HomeTabBar extends StatelessWidget {
               : AvatarCatalog.resolve(user.avatarId, seed: user.id),
           showDot: dot,
           size: 29,
+          frameId: frameId,
         ),
         key: const Key('home-profile-chip'),
         detail: dot ? l10n.profileSecureTitle : null,

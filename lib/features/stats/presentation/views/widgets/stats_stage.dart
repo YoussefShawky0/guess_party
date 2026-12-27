@@ -6,6 +6,7 @@ import 'package:guess_party/features/stats/domain/entities/player_stats.dart';
 import 'package:guess_party/features/stats/presentation/views/stats_player.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
+import 'package:guess_party/shared/design/frame_id.dart';
 import 'package:guess_party/shared/design/page_header.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
@@ -18,10 +19,14 @@ class StatsStage extends StatelessWidget {
     required this.stats,
     required this.onBack,
     this.player,
+    this.frameId = FrameId.plain,
   });
 
   final PlayerStats stats;
   final VoidCallback onBack;
+
+  /// Replaces the gold ring of [player] and gets its own room around it.
+  final FrameId frameId;
 
   /// Without it the stage shows only the title and the games line.
   final StatsPlayer? player;
@@ -75,7 +80,11 @@ class StatsStage extends StatelessWidget {
                     ),
                     child: player == null
                         ? line
-                        : _PlayerRow(player: player, line: line),
+                        : _PlayerRow(
+                            player: player,
+                            line: line,
+                            frameId: frameId,
+                          ),
                   ),
                 ],
               ),
@@ -88,10 +97,15 @@ class StatsStage extends StatelessWidget {
 }
 
 class _PlayerRow extends StatelessWidget {
-  const _PlayerRow({required this.player, required this.line});
+  const _PlayerRow({
+    required this.player,
+    required this.line,
+    required this.frameId,
+  });
 
   final StatsPlayer player;
   final Widget line;
+  final FrameId frameId;
 
   static const double _size = 92;
   static const double _ring = 4;
@@ -105,17 +119,28 @@ class _PlayerRow extends StatelessWidget {
 
     return Row(
       children: [
-        Container(
-          width: _size,
-          height: _size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: tokens.reward.gold, width: _ring),
+        Padding(
+          padding: EdgeInsets.all(
+            PlayerAvatar.roomFor(_size - _ring * 2, frameId),
           ),
-          child: PlayerAvatar(
-            name: player.name,
-            size: _size - _ring * 2,
-            avatarId: avatarId,
+          child: Container(
+            width: _size,
+            height: _size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: frameId == FrameId.plain
+                    ? tokens.reward.gold
+                    : Colors.transparent,
+                width: _ring,
+              ),
+            ),
+            child: PlayerAvatar(
+              name: player.name,
+              size: _size - _ring * 2,
+              avatarId: avatarId,
+              frameId: frameId,
+            ),
           ),
         ),
         const SizedBox(width: 16),

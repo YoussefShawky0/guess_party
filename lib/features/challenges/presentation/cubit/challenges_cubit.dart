@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:guess_party/core/error/app_error_code.dart';
@@ -50,12 +52,15 @@ class ChallengesCubit extends Cubit<ChallengesState> {
   ChallengesCubit({
     required ChallengesRepository repository,
     AnalyticsService analytics = const NoopAnalyticsService(),
+    Future<void> Function()? refreshRewards,
   }) : _repository = repository,
        _analytics = analytics,
+       _refreshRewards = refreshRewards,
        super(const ChallengesState());
 
   final ChallengesRepository _repository;
   final AnalyticsService _analytics;
+  final Future<void> Function()? _refreshRewards;
 
   /// Overlapping loads share one request. A response is never dropped as
   /// stale: it may carry `newly_earned`, which the server will not repeat.
@@ -82,6 +87,8 @@ class ChallengesCubit extends Cubit<ChallengesState> {
     );
 
     final result = await _repository.sync();
+    final refresh = _refreshRewards;
+    if (refresh != null) unawaited(refresh());
 
     // Tracked even when the screen is already gone: the server stored these
     // and will not report them again, so this is the only chance.

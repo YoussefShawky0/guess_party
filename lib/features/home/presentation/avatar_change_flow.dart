@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
@@ -10,6 +11,8 @@ import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_cubit.dart';
 import 'package:guess_party/features/home/presentation/cubit/home_state.dart';
 import 'package:guess_party/features/store/presentation/views/widgets/locked_avatar_sheet.dart';
+import 'package:guess_party/features/rewards/domain/entities/rewards_snapshot.dart';
+import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
 import 'package:guess_party/shared/design/avatar_catalog.dart';
 import 'package:guess_party/shared/design/avatar_picker_sheet.dart';
 
@@ -36,14 +39,23 @@ class AvatarChangeFlow {
     UserInfo user,
   ) async {
     // Read now, so a pack bought a minute ago is usable.
+    final rewards = context.read<RewardsCubit?>();
+    final look = rewards?.snapshotFor(user.id);
     final snapshot = storeService.current;
     final trialNow = trial.current;
     final trialId = trialNow.active?.avatarId;
     final picked = await showAvatarPicker(
       context,
-      selectedId: AvatarCatalog.resolve(user.avatarId, seed: user.id),
+      selectedId: AvatarCatalog.resolve(
+        look?.flameEquipped == true
+            ? look?.avatarId
+            : (user.avatarId == 'a49' ? null : user.avatarId),
+        seed: user.id,
+      ),
       // Owned avatars and the running trial are usable.
-      canUse: (id) => snapshot.canUseAvatar(id) || trialNow.isActive(id),
+      canUse: (id) => id == 'a49'
+          ? look?.item(RewardId.a49)?.owned == true
+          : snapshot.canUseAvatar(id) || trialNow.isActive(id),
       storeAvailable: snapshot.availability != StoreAvailability.unavailable,
       trialId: trialId != null && !snapshot.canUseAvatar(trialId)
           ? trialId
@@ -52,10 +64,19 @@ class AvatarChangeFlow {
     if (!context.mounted || picked == null) return;
     switch (picked) {
       case AvatarPickerLocked(:final id):
+        if (id == 'a49') return;
         await openLocked(context, homeCubit, id);
       case AvatarPicked(:final id):
-        if (id == user.avatarId) return;
-        await homeCubit.changeAvatar(id);
+        final state = homeCubit.state;
+        if (state is! HomeLoaded || state.userInfo.id != user.id) return;
+        if (id == 'a49') {
+          if (rewards?.snapshotFor(user.id)?.item(RewardId.a49)?.owned ==
+              true) {
+            await rewards?.selectFlame(true);
+          }
+          return;
+        }
+        await _selectOrdinaryAvatar(homeCubit, state.userInfo, id, rewards);
     }
   }
 
@@ -67,7 +88,9 @@ class AvatarChangeFlow {
     HomeCubit homeCubit,
     String avatarId,
   ) async {
+    if (avatarId == 'a49') return;
     final router = GoRouter.of(context);
+    final rewards = context.read<RewardsCubit?>();
     final opened = homeCubit.state;
     if (opened is! HomeLoaded) return;
     final accountId = opened.userInfo.id;
@@ -99,7 +122,35 @@ class AvatarChangeFlow {
             !trial.current.isActive(avatarId)) {
           return;
         }
-        await homeCubit.changeAvatar(avatarId);
+        await _selectOrdinaryAvatar(
+          homeCubit,
+          state.userInfo,
+          avatarId,
+          rewards,
+        );
+    }
+  }
+
+  Future<void> _selectOrdinaryAvatar(
+    HomeCubit homeCubit,
+    UserInfo user,
+    String avatarId,
+    RewardsCubit? rewards,
+  ) async {
+    if (avatarId != user.avatarId) {
+      await rewards?.rememberPermanentAvatar(user.id, user.avatarId);
+      final state = homeCubit.state;
+      if (state is! HomeLoaded || state.userInfo.id != user.id) return;
+      if (!await homeCubit.changeAvatar(avatarId)) return;
+      await rewards?.rememberPermanentAvatar(user.id, avatarId);
+    }
+    if (rewards?.snapshotFor(user.id)?.flameEquipped == true) {
+      await rewards?.selectFlame(
+        false,
+        fallbackAvatarId: storeService.current.canUseAvatar(avatarId)
+            ? avatarId
+            : null,
+      );
     }
   }
 }
