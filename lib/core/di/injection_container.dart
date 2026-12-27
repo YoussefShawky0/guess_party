@@ -36,6 +36,8 @@ import 'package:guess_party/core/di/register_season.dart';
 import 'package:guess_party/core/di/register_stats.dart';
 import 'package:guess_party/core/services/ad_consent_service.dart';
 import 'package:guess_party/core/services/analytics_service.dart';
+import 'package:guess_party/core/services/android_app_icon_service.dart';
+import 'package:guess_party/core/services/app_icon_service.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/core/services/avatar_trial_service.dart';
 import 'package:guess_party/core/services/game_feedback.dart';
@@ -206,6 +208,7 @@ Future<void> init({required AppConfig config}) async {
     flavor: appFlavor,
   );
   sl.registerSingleton<GameFeedback>(await _createGameFeedback());
+  sl.registerLazySingleton<AppIconService>(() => const AndroidAppIconService());
   await registerThemeAndLocale(sl);
   registerSupabaseServices(sl);
   final terms = await _createTerms();
