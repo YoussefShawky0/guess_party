@@ -145,12 +145,45 @@ class _AppIconViewState extends State<AppIconView> with WidgetsBindingObserver {
     );
   }
 
+  /// Stays on screen: the free icons are at the top of a page longer than most
+  /// phones, and the button must be seen right after picking one.
+  Widget _bottom() {
+    final canApply = _selected.isFree && _selected != _inUse;
+    return SafeArea(
+      top: false,
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(17, 8, 17, 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                if (canApply)
+                  Text(
+                    context.l10n.appIconNote,
+                    key: const Key('app-icon-note'),
+                    textAlign: TextAlign.center,
+                    style: softText(context),
+                  ),
+                _button(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final canApply = _selected.isFree && _selected != _inUse;
     return Scaffold(
       backgroundColor: AppColors.of(context).background,
+      bottomNavigationBar: _bottom(),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,12 +193,7 @@ class _AppIconViewState extends State<AppIconView> with WidgetsBindingObserver {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 600),
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    17,
-                    10,
-                    17,
-                    24 + MediaQuery.paddingOf(context).bottom,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(17, 10, 17, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 10,
@@ -182,17 +210,6 @@ class _AppIconViewState extends State<AppIconView> with WidgetsBindingObserver {
                       ),
                       _row(_packTop),
                       _row(_packBottom),
-                      _button(),
-                      if (canApply)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 7),
-                          child: Text(
-                            l10n.appIconNote,
-                            key: const Key('app-icon-note'),
-                            textAlign: TextAlign.center,
-                            style: softText(context),
-                          ),
-                        ),
                     ],
                   ),
                 ),
