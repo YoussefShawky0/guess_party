@@ -3323,4 +3323,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appIconLens => 'العدسة';
+
+  @override
+  String get updateRequiredTitle => 'اللعبة محتاجة تحديث';
+
+  @override
+  String get updateRequiredBody =>
+      'النسخة اللي معاك قديمة ومش هتعرف تلعب مع أصحابك. حدّثها وكمّل لعب.';
+
+  @override
+  String get updateRequiredAskFriend =>
+      'اطلب النسخة الجديدة من صاحبك اللي بعتلك اللعبة.';
+
+  @override
+  String get updateRequiredUpdateNow => 'حدّث دلوقتي';
+
+  @override
+  String get updateRequiredTryAgain => 'جرّب تاني';
+
+  @override
+  String get updateRequiredStillOld => 'النسخة اللي معاك لسه قديمة.';
+
+  @override
+  String get updateRequiredNoAnswer => 'معرفناش نتأكد دلوقتي. جرّب كمان شوية.';
+
+  @override
+  String get roomClosedNotice => 'الغرفة اتقفلت. هترجع للرئيسية.';
 }

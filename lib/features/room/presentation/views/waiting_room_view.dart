@@ -155,7 +155,9 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
 
     messenger.showSnackBar(
       SnackBar(
-        content: Text(context.l10n.hostClosedRoom),
+        content: Text(
+          _isHost ? context.l10n.roomClosedNotice : context.l10n.hostClosedRoom,
+        ),
         backgroundColor: AppColors.error,
       ),
     );
@@ -191,9 +193,12 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
     if (state is RoomDetailsLoaded && state.room.status == 'active') {
       _goToCountdownOnce(context);
     }
+    // An Online room can be finished by the server while its host is away, so
+    // the host goes home too. A Shared-Device host closed it on purpose.
     if (state is RoomDetailsLoaded &&
         state.room.status == 'finished' &&
-        !_isHost) {
+        !_hasNavigatedToCountdown &&
+        (!_isHost || state.room.gameMode == GameConstants.gameModeOnline)) {
       _handleRoomFinishedOnce(context);
     }
   }

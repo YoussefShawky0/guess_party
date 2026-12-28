@@ -11,6 +11,7 @@ class AppRoutes {
   static const String resetPassword = '/reset-password';
   static const String terms = '/terms';
   static const String rules = '/rules';
+  static const String updateRequired = '/update-required';
   static const String accountUpgrade = '/account-upgrade';
   static const String home = '/home';
   static const String profile = '/profile';
@@ -37,6 +38,32 @@ class AppRoutes {
   static const String roomGameTemplate = '/room/:roomId/game';
   static const String roomLocalGameTemplate = '/room/:roomId/local-game';
   static const String roomGameOverTemplate = '/room/:roomId/game-over';
+
+  /// The pages of a game in progress, in both modes. The update gate never
+  /// interrupts them (see [isPlayPath]).
+  static const List<String> _playTemplates = [
+    roomWaitingTemplate,
+    roomCountdownTemplate,
+    roomRoleRevealTemplate,
+    roomGameTemplate,
+    roomLocalGameTemplate,
+    roomGameOverTemplate,
+  ];
+
+  /// Whether [path] is a waiting room, countdown, role reveal, game or results
+  /// page.
+  static bool isPlayPath(String path) {
+    final parts = path.split('/');
+    return _playTemplates.any((template) {
+      final wanted = template.split('/');
+      if (wanted.length != parts.length) return false;
+      for (var i = 0; i < wanted.length; i++) {
+        final isParam = wanted[i].startsWith(':');
+        if (isParam ? parts[i].isEmpty : wanted[i] != parts[i]) return false;
+      }
+      return true;
+    });
+  }
 
   // ── Route builders (context.go / context.push navigation) ────────────────
   static String cup(String cupId) => '/cups/${Uri.encodeComponent(cupId)}';

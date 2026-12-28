@@ -5227,6 +5227,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The Lens'**
   String get appIconLens;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to update'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your version is too old to play with your friends. Update it and get back to the game.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateRequiredAskFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the friend who sent you the game for the new version.'**
+  String get updateRequiredAskFriend;
+
+  /// No description provided for @updateRequiredUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateRequiredUpdateNow;
+
+  /// No description provided for @updateRequiredTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get updateRequiredTryAgain;
+
+  /// No description provided for @updateRequiredStillOld.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is still too old.'**
+  String get updateRequiredStillOld;
+
+  /// No description provided for @updateRequiredNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check right now. Try again in a moment.'**
+  String get updateRequiredNoAnswer;
+
+  /// No description provided for @roomClosedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The room was closed. Returning to home.'**
+  String get roomClosedNotice;
 }
 
 class _AppLocalizationsDelegate

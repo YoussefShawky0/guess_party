@@ -997,5 +997,13 @@
   "appIconDoor": "Behind the Door",
   "appIconFace": "Disguise",
   "appIconShadow": "Shadow",
-  "appIconLens": "The Lens"
+  "appIconLens": "The Lens",
+  "updateRequiredTitle": "Time to update",
+  "updateRequiredBody": "Your version is too old to play with your friends. Update it and get back to the game.",
+  "updateRequiredAskFriend": "Ask the friend who sent you the game for the new version.",
+  "updateRequiredUpdateNow": "Update now",
+  "updateRequiredTryAgain": "Try again",
+  "updateRequiredStillOld": "This version is still too old.",
+  "updateRequiredNoAnswer": "Couldn't check right now. Try again in a moment.",
+  "roomClosedNotice": "The room was closed. Returning to home."
 }

@@ -33,6 +33,7 @@ import 'package:guess_party/features/home/presentation/views/profile_view.dart';
 import 'package:guess_party/features/stats/domain/badge_summary.dart';
 import 'package:guess_party/features/stats/presentation/cubit/badge_summary_cubit.dart';
 
+import '../../../../helpers/app_version_fakes.dart';
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../../helpers/home_shell_harness.dart';
 import '../../../../helpers/stats_fakes.dart';
@@ -130,6 +131,7 @@ class _AppHarness {
     );
     final router = AppRouter.create(
       terms: FakeTermsService(TermsStatus.accepted),
+      version: FakeAppVersionService(),
     );
     addTearDown(router.dispose);
     final auth = AuthNavigationCoordinator(

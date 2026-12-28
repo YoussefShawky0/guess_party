@@ -875,5 +875,13 @@
   "appIconDoor": "ورا الباب",
   "appIconFace": "الوش التاني",
   "appIconShadow": "الضل",
-  "appIconLens": "العدسة"
+  "appIconLens": "العدسة",
+  "updateRequiredTitle": "اللعبة محتاجة تحديث",
+  "updateRequiredBody": "النسخة اللي معاك قديمة ومش هتعرف تلعب مع أصحابك. حدّثها وكمّل لعب.",
+  "updateRequiredAskFriend": "اطلب النسخة الجديدة من صاحبك اللي بعتلك اللعبة.",
+  "updateRequiredUpdateNow": "حدّث دلوقتي",
+  "updateRequiredTryAgain": "جرّب تاني",
+  "updateRequiredStillOld": "النسخة اللي معاك لسه قديمة.",
+  "updateRequiredNoAnswer": "معرفناش نتأكد دلوقتي. جرّب كمان شوية.",
+  "roomClosedNotice": "الغرفة اتقفلت. هترجع للرئيسية."
 }
