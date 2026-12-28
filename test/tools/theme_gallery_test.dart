@@ -9,6 +9,7 @@ import 'theme_gallery_home_screens.dart';
 import 'theme_gallery_room_screens.dart';
 import 'theme_gallery_season_screens.dart';
 import 'theme_gallery_support.dart';
+import 'theme_gallery_update_screen.dart';
 
 /// Not a test of behaviour: it draws the real screens in Arabic at 390x844,
 /// light on the left and dark on the right, into
@@ -35,6 +36,7 @@ void main() {
       addHomeScreens();
       addSeasonScreens();
       addAppIconScreens();
+      addUpdateScreen();
     },
   );
 }

@@ -3233,4 +3233,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appIconLens => 'The Lens';
+
+  @override
+  String get updateRequiredTitle => 'Time to update';
+
+  @override
+  String get updateRequiredBody =>
+      'Your version is too old to play with your friends. Update it and get back to the game.';
+
+  @override
+  String get updateRequiredAskFriend =>
+      'Ask the friend who sent you the game for the new version.';
+
+  @override
+  String get updateRequiredUpdateNow => 'Update now';
+
+  @override
+  String get updateRequiredTryAgain => 'Try again';
+
+  @override
+  String get updateRequiredStillOld => 'This version is still too old.';
+
+  @override
+  String get updateRequiredNoAnswer =>
+      'Couldn\'t check right now. Try again in a moment.';
+
+  @override
+  String get roomClosedNotice => 'The room was closed. Returning to home.';
 }

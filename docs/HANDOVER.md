@@ -35,6 +35,8 @@ history.
 - Arabic is natural Egyptian, never forced jokes. Texts live in both ARB files.
 - Built screens must equal the approved drawing. Compare side by side.
 - Female characters wear a hijab with a small detail of their own.
+- No religious themes: no Ramadan, mawlid or Eid seasons or items. No new season
+  starts unless the owner asks for it.
 - Season characters are original. No real players' faces, names or kits, and no
   ancient gods.
 - Public rooms are postponed. The release pipeline (one-command upload,
@@ -66,7 +68,8 @@ history.
 | Words | A room avoids words it has used. A new room starts fresh, so friends can meet a word again the next evening. |
 | Heartbeats | Stored in a private table, so they cost no Realtime messages. |
 | Leaving the app | Never reported as offline, except after the last round's results. Other phones mark a silent player offline after 90 seconds, in the game only. The waiting room never does, so a host can go and send the room code. |
-| Empty rooms | The server finishes a room when its last player goes offline. If everyone closes the app in the middle of a game, nobody is left to report it and the room stays open. A server-side expiry is proposed, not built. |
+| Empty rooms | The server finishes a room when its last player goes offline. If everyone closes the app in the middle of a game, nobody is left to report it. A server job closes such rooms after 60 minutes (waiting) or 120 (in a game), once its migration is applied. |
+| Minimum version | `private.app_minimum_versions` holds one x.y.z per platform; `0.0.0` blocks nobody. Compare versions, not build numbers: split APKs change them. Builds before 1.1.2 never ask. Raise it only when players can already get the newer build. |
 | Launcher icon | One `activity-alias` per icon. The seven names are permanent: a phone may hold any of them after an update. Android closes the app when the icon changes. |
 | Avatars and frames | An id a build does not know falls back to a safe picture, so old and new builds can share a room. |
 
@@ -114,11 +117,12 @@ flutter build apk --release --flavor development --split-per-abi --dart-define-f
 
 | Build | Can share a room with today's build? |
 |---|---|
-| 28 December (1.1.1) | Yes. Use this one. |
+| 28 December, evening (1.1.2) | Yes. Use this one. |
+| 28 December (1.1.1) | Yes, but it never asks for the minimum version. |
 | 27 December (1.1.0) | It can join, but it still reports itself offline when its player switches apps. Better to update. |
 | 23 and 24 December (1.0.3) | No. An online guest can stay behind when the host starts the next round. Update first. |
 
-There is no minimum-version check outside Google Play yet.
+Builds from 1.1.2 on ask the server for the minimum version.
 
 ## 7. Where things stand
 
@@ -143,10 +147,8 @@ the friends' test.
 2. Google Play account and closed test, started at the same time: a new
    personal account needs 12 testers for 14 days in a row.
 3. Watch the season start on 1 January.
-4. Minimum-version check, capacity and ten-player tests.
-5. Ramadan season, ready by late January (Ramadan is about 8 February 2027).
-   Several season screens still name the Pharaohs art directly.
-6. Easier first game, room links and sharing.
-7. More words in the small categories, then host-owned word packs.
-8. Permanent coin shop, once players hold spare coins.
-9. Release pipeline, at about 95%.
+4. Capacity and ten-player tests.
+5. Easier first game, room links and sharing.
+6. More words in the small categories, then host-owned word packs.
+7. Permanent coin shop, once players hold spare coins.
+8. Release pipeline, at about 95%.

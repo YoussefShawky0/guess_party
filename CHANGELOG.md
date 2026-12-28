@@ -9,6 +9,15 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 ## Unreleased
 
+## 1.1.2 (build of 28 December 2026)
+
+- An app that is too old to play with others now says so and asks for an
+  update. It never interrupts a game. No version is blocked today.
+- A host who comes back to a waiting room that was closed gets a notice and
+  goes home, instead of staying in a dead room.
+- Server, once applied: an online room that everybody left is closed after 60
+  minutes in the waiting room, or 120 minutes in a game (71).
+
 ## 1.1.1 (build of 28 December 2026)
 
 - Switching to another app, or pulling the notification shade, no longer marks

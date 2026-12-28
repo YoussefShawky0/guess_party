@@ -20,6 +20,7 @@ import 'core/data/usage_data_controller.dart';
 import 'core/di/injection_container.dart' as di;
 import 'core/localization/locale_cubit.dart';
 import 'core/router/app_routes.dart';
+import 'core/services/app_version_service.dart';
 import 'core/services/auth_navigation_coordinator.dart';
 import 'core/services/auth_session_service.dart';
 import 'core/services/avatar_trial_service.dart';
@@ -140,6 +141,7 @@ class _GuessPartyState extends State<GuessParty> {
       onResume: () {
         unawaited(di.sl<RewardsCubit>().refresh());
         di.sl<SeasonCubit>().onResume();
+        di.sl<AppVersionService>().onResume();
       },
     );
     // The consent form needs an attached Activity, so start after first frame.
