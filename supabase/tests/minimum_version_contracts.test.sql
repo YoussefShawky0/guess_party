@@ -44,6 +44,7 @@ select throws_ok($$update private.app_minimum_versions set version = '1.2.10000'
   '23514', null, 'five-digit component is refused');
 
 update private.app_minimum_versions set version = '12.0.9999' where platform = 'android';
+update private.app_minimum_versions set version = '2.3.4' where platform = 'ios';
 set local role anon;
 select is(public.get_minimum_app_version(p_platform => 'android'), '12.0.9999', 'anon reads the configured version');
 select is(public.get_minimum_app_version('web'), '0.0.0', 'unknown platform falls back to 0.0.0');
@@ -53,7 +54,7 @@ reset role;
 set local role authenticated;
 select is(
   array[public.get_minimum_app_version('ios'), public.get_minimum_app_version(null)],
-  array['0.0.0', '0.0.0'], 'authenticated reads the seeded version and the null fallback'
+  array['2.3.4', '0.0.0'], 'authenticated reads the iOS version and the null fallback'
 );
 select throws_ok($$update private.app_minimum_versions set version = '1.0.0'$$,
   '42501', null, 'authenticated cannot change version rows');

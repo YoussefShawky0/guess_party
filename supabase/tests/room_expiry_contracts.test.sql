@@ -1,6 +1,6 @@
 begin;
 set local search_path = public, extensions;
-select plan(39);
+select plan(41);
 
 create or replace function private.season_now()
 returns timestamptz
@@ -42,10 +42,11 @@ $$;
 create function pg_temp.add_expiry_rounds(p_room integer, p_finalized integer)
 returns void language sql as $$
   insert into public.rounds (room_id, character_id, imposter_player_id, round_number,
-    phase, phase_end_time, imposter_revealed, scores_finalized_at)
+    phase, phase_end_time, imposter_revealed, scores_finalized_at, created_at)
   select pg_temp.expiry_id(1, p_room), (select id from public.characters order by id limit 1),
     pg_temp.expiry_id(3, p_room * 10 + 1), n, case when n <= p_finalized then 'results' else 'voting' end,
-    now(), n <= p_finalized, case when n <= p_finalized then now() end
+    now(), n <= p_finalized, case when n <= p_finalized then now() - interval '3 hours' end,
+    now() - interval '3 hours'
   from generate_series(1, p_finalized + 1) n;
 $$;
 
@@ -74,6 +75,7 @@ select ok(not exists (
 select ok(exists (
   select 1 from cron.job
   where jobname = 'expire-abandoned-rooms' and schedule = '*/10 * * * *'
+    and username = 'postgres' and database = current_database()
     and active and command = 'select private.expire_abandoned_rooms()'
 ), 'the active expiry job runs every ten minutes');
 select ok(exists (
@@ -194,6 +196,19 @@ select is(pg_temp.expiry_status(32), 'finished', 'the next room finishes after t
 select is((select count(*) from private.season_receipts where room_id = pg_temp.expiry_id(1, 32)),
   0::bigint, 'an expired active room with only two finalized rounds earns no receipts');
 alter table public.rooms drop constraint expiry_test_reject_finish;
+
+-- Everyone's heartbeat failed, but the game goes on.
+select pg_temp.add_expiry_room(41, interval '4 hours');
+select pg_temp.add_expiry_player(41, n, interval '4 hours') from generate_series(1, 3) n;
+update public.rooms set status = 'active' where id = pg_temp.expiry_id(1, 41);
+select pg_temp.add_expiry_rounds(41, 1);
+update public.rounds set created_at = now() where room_id = pg_temp.expiry_id(1, 41) and round_number = 2;
+select private.expire_abandoned_rooms();
+select is(pg_temp.expiry_status(41), 'active', 'a round that just began protects a room with stale heartbeats');
+update public.rounds set created_at = now() - interval '3 hours' where room_id = pg_temp.expiry_id(1, 41);
+update public.rounds set scores_finalized_at = now() where room_id = pg_temp.expiry_id(1, 41) and round_number = 1;
+select private.expire_abandoned_rooms();
+select is(pg_temp.expiry_status(41), 'active', 'a round that was just scored protects a room with stale heartbeats');
 
 select * from finish();
 rollback;

@@ -24,6 +24,32 @@ $$;
 revoke all on function public.get_minimum_app_version(text) from public, anon, authenticated, service_role;
 grant execute on function public.get_minimum_app_version(text) to anon, authenticated;
 
+-- When a room last showed life: the newest heartbeat of a player marked online,
+-- a round that began or was scored, or, with nobody online, the room's or a
+-- seat's creation. Rounds count because a game can go on while heartbeats fail.
+-- Offline heartbeats do not extend a room's life.
+create function private.room_last_activity(p_room_id uuid)
+returns timestamptz
+language sql stable
+set search_path to ''
+as $$
+  select greatest(
+    coalesce(
+      max(greatest(p.last_seen_at, pp.last_seen_at)) filter (where p.is_online is true),
+      greatest(r.created_at, max(p.created_at))
+    ),
+    (select max(greatest(rd.created_at, rd.scores_finalized_at))
+     from public.rounds rd where rd.room_id = r.id)
+  )
+  from public.rooms r
+  left join public.players p on p.room_id = r.id
+  left join private.player_presence pp on pp.player_id = p.id and p.is_online is true
+  where r.id = p_room_id
+  group by r.id;
+$$;
+
+revoke all on function private.room_last_activity(uuid) from public, anon, authenticated, service_role;
+
 create function private.expire_abandoned_rooms()
 returns integer
 language plpgsql volatile security definer
@@ -34,27 +60,17 @@ declare
   v_room_id uuid;
   v_finished integer := 0;
 begin
-  -- With no online heartbeat, use the latest room or seat creation time.
-  -- Offline heartbeats do not extend the room's lifetime.
   for v_room_id in
     select candidate.id
     from (
       select batch.id
       from (
-        select r.id,
-          coalesce(
-            max(greatest(p.last_seen_at, pp.last_seen_at)) filter (where p.is_online is true),
-            greatest(r.created_at, max(p.created_at))
-          ) as last_activity,
-          v_now - case r.status
-            when 'waiting' then interval '60 minutes' else interval '120 minutes' end as cutoff
+        select r.id, r.status, private.room_last_activity(r.id) as last_activity
         from public.rooms r
-        left join public.players p on p.room_id = r.id
-        left join private.player_presence pp on pp.player_id = p.id and p.is_online is true
         where r.game_mode = 'online' and r.status in ('waiting', 'active')
-        group by r.id
       ) batch
-      where batch.last_activity < batch.cutoff
+      where batch.last_activity < v_now - case batch.status
+        when 'waiting' then interval '60 minutes' else interval '120 minutes' end
       order by batch.last_activity, batch.id
       limit 5
     ) candidate
@@ -74,15 +90,9 @@ begin
       -- A separate statement sees heartbeats committed before the lock.
       perform 1
       from public.rooms r
-      left join public.players p on p.room_id = r.id
-      left join private.player_presence pp on pp.player_id = p.id and p.is_online is true
       where r.id = v_room_id and r.game_mode = 'online' and r.status in ('waiting', 'active')
-      group by r.id
-      having coalesce(
-        max(greatest(p.last_seen_at, pp.last_seen_at)) filter (where p.is_online is true),
-        greatest(r.created_at, max(p.created_at))
-      ) < v_now - case r.status
-        when 'waiting' then interval '60 minutes' else interval '120 minutes' end;
+        and private.room_last_activity(r.id) < v_now - case r.status
+          when 'waiting' then interval '60 minutes' else interval '120 minutes' end;
       if not found then
         continue;
       end if;
