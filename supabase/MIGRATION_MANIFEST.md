@@ -50,6 +50,7 @@ corrected in the canonical schema:
 | `20270104000000_text_filter_and_terms.sql` | Filters chat, hints, player names and cup names using `private.blocked_terms`. Blocked names get neutral fallbacks when copied into invites or new seats, and blocked auth display names render as `Player`. Stores each account’s first rules acceptance per version through `accept_terms` and `get_my_terms_version`. Both tables use RLS with no client grants or Realtime. Reloads the PostgREST schema. |
 | `20270105000000_rewards_and_frames.sql` | Stores account rewards and equipped looks in private RLS tables with account-delete cascades. Adds three authenticated reward RPCs and the frozen player frame snapshot. Laurel uses `idx_players_user`, `rooms_pkey`, `rounds_room_id_round_number_key`, `round_participants_pkey`, and `players_pkey`. Streak reads use `weekly_challenge_results_pkey`. Reward and look reads use their account-keyed primary indexes. |
 | `20270106000000_player_reports.sql` | Moves legacy chat reports into a private evidence queue and adds player reports, owner review, 90-day cleanup and temporary Online restrictions. Adds directional chat blocking and rechecks rematch invites against their original sender. Works in either order with `20270105000000_rewards_and_frames.sql`. |
+| `20270108000000_room_expiry_and_minimum_version.sql` | Adds a public minimum-version reader backed by private Android and iOS settings. Supabase Cron sweeps up to five abandoned Online rooms every ten minutes through presence reconciliation and removes completed Cron run history older than seven days daily. |
 
 ## Legacy SQL Mapping
 
@@ -109,6 +110,8 @@ applied after the canonical chain.
 - `supabase/tests/kept_badges_contracts.test.sql` covers badge storage and routine ACLs, RLS and Realtime exclusion, authentication, thresholds, award retention and idempotency, badge order, caller isolation, deleted accounts, and the historical backfill.
 - `supabase/tests/text_filter_contracts.test.sql` checks the dictionary, seeded catalogue, write paths, legacy names and chat retries and rate limits.
 - `supabase/tests/terms_contracts.test.sql` checks acceptance grants, supported versions, repeat acceptance, highest-version reads, caller isolation and account deletion.
+- `supabase/tests/room_expiry_contracts.test.sql` covers presence cutoffs, isolation by room mode and status, batch order, failure recovery, score and receipt preservation, late heartbeats, and Cron access and schedules.
+- `supabase/tests/minimum_version_contracts.test.sql` covers the reader signature and grants, platform defaults and fallback, private storage privileges, and version validation.
 - Production table ACLs (before the P0 hardening migration) grant the Data API roles access to the exposed tables;
   RLS policies remain the row-authorization boundary. `round_participants` and
   `round_revisions` deliberately expose only `SELECT` to `authenticated` and no
