@@ -65,7 +65,7 @@ class RemoteAppVersionService extends ChangeNotifier
     final timeout = _asked ? laterTimeout : firstTimeout;
     _asked = true;
     try {
-      final installed = await _installedVersion();
+      final installed = await _installedVersion().timeout(timeout);
       if (installed == null || parseAppVersion(installed) == null) return false;
       final answer = await _remote.fetchMinimum(platform).timeout(timeout);
       if (answer is! String || parseAppVersion(answer) == null) return false;

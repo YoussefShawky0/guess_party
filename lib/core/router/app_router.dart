@@ -39,9 +39,10 @@ class AppRouter {
     AppVersionService version,
   ) {
     final gate = GateRedirect(version, terms);
-    return GoRouter(
+    final refresh = VersionRefresh(version, gate);
+    return refresh.router = GoRouter(
       initialLocation: initialLocation,
-      refreshListenable: Listenable.merge([terms, version]),
+      refreshListenable: Listenable.merge([terms, refresh]),
       redirect: (context, state) => gate(state),
       observers: [pages],
       debugLogDiagnostics: kDebugMode,

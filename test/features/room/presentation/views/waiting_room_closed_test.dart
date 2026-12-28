@@ -46,7 +46,11 @@ class _Cubit extends RoomCubit {
   void setState(RoomState state) => emit(state);
 }
 
-RoomDetailsLoaded _room(String gameMode, String status) => RoomDetailsLoaded(
+RoomDetailsLoaded _room(
+  String gameMode,
+  String status, {
+  List<int> seats = const [1, 2],
+}) => RoomDetailsLoaded(
   Room(
     id: 'room-1',
     hostId: 'u1',
@@ -61,7 +65,7 @@ RoomDetailsLoaded _room(String gameMode, String status) => RoomDetailsLoaded(
     gameMode: gameMode,
   ),
   players: [
-    for (final n in [1, 2])
+    for (final n in seats)
       Player(
         id: 'row-$n',
         roomId: 'room-1',
@@ -165,10 +169,16 @@ void main() {
     await open(tester, userId: 'u1');
     await show(tester, _room('online', 'waiting'));
     await show(tester, _room('online', 'finished'));
-    await show(tester, _room('online', 'finished'));
+    // A changed roster, so the second report is not dropped as equal.
+    await show(tester, _room('online', 'finished', seats: [1]));
     expect(find.text(_roomClosed), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+    // A second notice would wait in line and show after the first.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text(_roomClosed), findsNothing);
   });
 
   testWidgets('a host who leaves on purpose gets no notice', (tester) async {

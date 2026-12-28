@@ -163,7 +163,8 @@ class _WaitingRoomViewState extends State<WaitingRoomView> {
     );
 
     Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) router.go(AppRoutes.home);
+      // Leaving by hand meanwhile goes home by itself.
+      if (mounted && !_isLeaving) router.go(AppRoutes.home);
     });
   }
 

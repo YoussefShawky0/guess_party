@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/core/router/terms_redirect.dart';
@@ -22,6 +23,9 @@ class GateRedirect {
   /// page's `extra` when a listenable asks it to check again, and the host
   /// must not be thrown out of the rematch by that.
   String? _rematch;
+
+  /// Whether the last page asked for was the rematch host's create-room page.
+  bool get inRematch => _rematch != null;
 
   String? call(GoRouterState state) {
     final path = state.uri.path;
@@ -52,12 +56,41 @@ class GateRedirect {
   /// page belongs to it.
   bool _inGame(GoRouterState state) {
     final location = state.uri.toString();
-    if (AppRoutes.isPlayPath(state.uri.path)) return true;
     if (state.uri.path != AppRoutes.createRoom) {
       _rematch = null;
-      return false;
+      return AppRoutes.isPlayPath(state.uri.path);
     }
     if (state.extra is RematchSeed) _rematch = location;
     return _rematch == location;
+  }
+}
+
+/// Tells the router to check again when the version gate changes, but not
+/// during a game: the check would also run the game pages' own redirects, and
+/// one of them sends a finished room home before its results are shown. The
+/// next page the player opens is checked anyway.
+class VersionRefresh extends ChangeNotifier {
+  VersionRefresh(this._version, this._gate) {
+    _version.addListener(_onChange);
+  }
+
+  final AppVersionService _version;
+  final GateRedirect _gate;
+
+  /// Set once the router exists: the two need each other.
+  GoRouter? router;
+
+  void _onChange() {
+    final pages = router?.routerDelegate.currentConfiguration.matches ?? [];
+    final playing =
+        _gate.inRematch ||
+        pages.any((page) => AppRoutes.isPlayPath(page.matchedLocation));
+    if (!playing) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _version.removeListener(_onChange);
+    super.dispose();
   }
 }

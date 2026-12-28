@@ -23,6 +23,9 @@ void main() {
   late FakeTermsService terms;
   late GoRouter router;
 
+  /// How often the router asked its redirects.
+  late int checks;
+
   setUp(() {
     version = FakeAppVersionService();
     terms = FakeTermsService(TermsStatus.accepted);
@@ -31,10 +34,16 @@ void main() {
   /// The app's paths with the app's gate, on pages that print where they are.
   Future<void> start(WidgetTester tester, {String initial = '/home'}) async {
     final gate = GateRedirect(version, terms);
-    router = GoRouter(
+    final refresh = VersionRefresh(version, gate);
+    addTearDown(refresh.dispose);
+    checks = 0;
+    router = refresh.router = GoRouter(
       initialLocation: initial,
-      refreshListenable: Listenable.merge([terms, version]),
-      redirect: (context, state) => gate(state),
+      refreshListenable: Listenable.merge([terms, refresh]),
+      redirect: (context, state) {
+        checks++;
+        return gate(state);
+      },
       routes: [
         for (final path in [
           AppRoutes.splash,
@@ -162,10 +171,13 @@ void main() {
       testWidgets('$path is never interrupted', (tester) async {
         await start(tester, initial: path);
         expect(where(), path);
+        final before = checks;
         version.updateRequired = false;
         version.updateRequired = true;
         await tester.pumpAndSettle();
         expect(where(), path);
+        // Not even asked: the game page's own redirect must not run again.
+        expect(checks, before);
       });
     }
 
@@ -194,6 +206,14 @@ void main() {
       await go(tester, AppRoutes.createRoom, extra: _seed);
       await go(tester, AppRoutes.home);
       expect(where(), update(AppRoutes.home));
+      await go(tester, AppRoutes.createRoom);
+      expect(where(), update(AppRoutes.createRoom));
+    });
+
+    testWidgets('playing the rematch forgets it too', (tester) async {
+      await start(tester, initial: '/room/r1/game-over');
+      await go(tester, AppRoutes.createRoom, extra: _seed);
+      await go(tester, '/room/r2/waiting');
       await go(tester, AppRoutes.createRoom);
       expect(where(), update(AppRoutes.createRoom));
     });

@@ -614,14 +614,43 @@ void main() {
     testWidgets('the row is gone once the room is no longer waiting', (
       tester,
     ) async {
-      final harness = await _pump(tester);
+      useSize(tester, const Size(800, 1600));
+      final roomCubit = _TestRoomCubit();
+      addTearDown(roomCubit.close);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, __) => BlocProvider<RoomCubit>.value(
+              value: roomCubit,
+              child: WaitingRoomView(
+                roomId: 'room-1',
+                currentUserIdResolver: () => 'u1',
+                playersListBuilder: (_) => const SizedBox.shrink(),
+                createRoomCupCubit: () => RoomCupCubit(
+                  repository: _hostRepository(),
+                  roomId: 'room-1',
+                ),
+              ),
+            ),
+          ),
+          GoRoute(path: '/home', builder: (_, __) => marker('home')),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(routedApp(router));
+      roomCubit.setRoom(_loaded());
+      await settle(tester);
       expect(find.byKey(_section), findsOneWidget);
 
-      // Not a start (that would navigate), just a room that is not waiting.
-      harness.room.setRoom(_loaded(status: 'finished'));
+      // Not a start, just a room that closed: the page goes home a bit later.
+      roomCubit.setRoom(_loaded(status: 'finished'));
       await settle(tester);
-
       expect(find.byKey(_section), findsNothing);
+
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+      expect(find.text('home'), findsOneWidget);
     });
 
     testWidgets('a call that never ends changes nothing', (tester) async {
