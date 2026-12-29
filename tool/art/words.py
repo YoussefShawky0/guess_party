@@ -21,6 +21,8 @@ LIST = ART.parent.parent / "lib/shared/design/word_picture_ids.dart"
 
 def main() -> None:
     ids = re.findall(r"\['([0-9a-f-]{36})'", (ART / "words.js").read_text(encoding="utf-8"))
+    if len(ids) != len(set(ids)):
+        sys.exit("A word is drawn twice")
     width, height = COLUMNS * CELL, -(-len(ids) // COLUMNS) * CELL
     with tempfile.TemporaryDirectory() as folder:
         target = Path(folder) / "shot.png"
@@ -29,14 +31,17 @@ def main() -> None:
                 sys.argv[1], "--headless=new", "--disable-gpu", "--hide-scrollbars",
                 "--allow-file-access-from-files", "--default-background-color=00000000",
                 f"--window-size={width},{height}", "--virtual-time-budget=3000",
-                f"--screenshot={target}", (ART / "words.html").as_uri(),
+                f"--screenshot={target}", (ART / "words.html").as_uri() + f"?{len(ids)}",
             ],
             check=True, capture_output=True, timeout=120,
         )
         sheet = Image.open(target).convert("RGBA")
         sheet.load()
     for word, cell in cells(sheet, ids, COLUMNS, CELL, CELL):
-        left, top, right, bottom = cell.getchannel("A").getbbox()
+        box = cell.getchannel("A").getbbox()
+        if box is None:
+            sys.exit(f"Nothing drawn for {word}: does every word have its id, once?")
+        left, top, right, bottom = box
         if min(left, top) == 0 or max(right, bottom) == CELL:
             sys.exit(f"The drawing of {word} is cut off")
         # Centre each drawing and let it fill its picture.

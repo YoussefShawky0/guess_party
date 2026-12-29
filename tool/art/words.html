@@ -1,4 +1,7 @@
 <!doctype html><meta charset="utf-8"><style>@font-face{font-family:B;src:url("../../assets/fonts/BalooBhaijaan2-Variable.ttf");font-weight:400 800}body{margin:0;background:transparent;width:3840px;display:flex;flex-wrap:wrap}svg{display:block}</style><body><script src="icons.js"></script><script src="crew.js"></script><script src="words.js"></script><script>
-/* Eight pictures a row, in the order of WORDS. words.py cuts them. */
+/* Eight pictures a row, in the order of WORDS. words.py cuts them.
+   Nothing is drawn unless words.py read the same number of ids (?count) and every
+   word has one: the pictures would move to other words. */
+if(WORDS.length==location.search.slice(1)&&WORDS.every(w=>/^[0-9a-f-]{36}$/.test(w[0])))
 document.body.innerHTML=WORDS.map(w=>`<svg width="480" height="480" viewBox="-20 -20 140 140">${w.at(-1)}</svg>`).join('');
 </script></body>

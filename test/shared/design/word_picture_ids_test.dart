@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guess_party/shared/design/word_picture.dart';
 import 'package:guess_party/shared/design/word_picture_ids.dart';
 
 /// One row of `public.characters` in the seed.
@@ -31,11 +32,8 @@ List<_Row> _seedRows() {
 
 /// A duplicate that is off on the live server (see
 /// `20261124000200_character_english_names.sql`) but still active in the seed.
-/// It has no picture and shows its emoji.
+/// It has no word picture and shows the category picture.
 const _duplicates = {'هالاند'};
-
-/// Categories that are drawn whole: one missing picture is a bug.
-const _drawnCategories = {'football_players', 'islamic_figures'};
 
 void main() {
   final rows = _seedRows();
@@ -58,11 +56,18 @@ void main() {
     expect(wordPictureIds.difference(active), isEmpty);
   });
 
+  test('every drawn category has a category picture', () {
+    for (final category in drawnWordCategories) {
+      final file = File('assets/icons/category/$category.png');
+      expect(file.existsSync(), isTrue, reason: file.path);
+    }
+  });
+
   test('every active word of a drawn category has a picture', () {
     final missing = [
       for (final r in rows)
         if (r.active &&
-            _drawnCategories.contains(r.category) &&
+            drawnWordCategories.contains(r.category) &&
             !_duplicates.contains(r.name) &&
             !wordPictureIds.contains(r.id))
           '${r.category}: ${r.name}',

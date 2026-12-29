@@ -9,10 +9,12 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 ## Unreleased
 
-- Playing on one phone, every footballer and Islamic figure now has its own
-  picture on the word card instead of a repeated emoji. Footballers are a plain
-  shirt with colours and a number; Islamic figures are objects only. Other
-  words keep their emoji for now.
+- Playing on one phone, every footballer, Islamic figure, place and daily
+  product now has its own picture on the word card. Footballers are a plain
+  shirt with colours and a number; Islamic figures are objects only; a place is
+  its best known sight.
+- A new word in one of these categories shows the category picture until it has
+  its own. Other categories keep their emoji.
 
 ## 1.1.2 (build of 28 December 2026)
 
