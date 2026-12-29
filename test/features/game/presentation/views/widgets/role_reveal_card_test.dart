@@ -169,6 +169,35 @@ void main() {
     expect(find.text(_drawnCharacter.emoji), findsNothing);
   });
 
+  testWidgets('the imposter card hides the category picture for a new word', (
+    tester,
+  ) async {
+    const character = Character(
+      id: 'new-word',
+      name: 'New football player',
+      emoji: '⚽',
+      category: 'football_players',
+      difficulty: 'easy',
+      isActive: true,
+    );
+    await _pumpCard(
+      tester,
+      isImposter: true,
+      isScratched: true,
+      character: character,
+    );
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image ==
+                const AssetImage('assets/icons/category/football_players.png'),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('a drawn word fits the card at text scale 2 in Arabic', (
     tester,
   ) async {
