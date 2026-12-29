@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
+import 'package:guess_party/features/game/domain/entities/character.dart';
 import 'package:guess_party/features/game/domain/entities/local_role_reveal_data.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
@@ -51,6 +54,17 @@ class _NoRooms implements RoomRepository {
       throw UnimplementedError('${invocation.memberName}');
 }
 
+/// A word with a picture, for the shared-device role card only.
+const _pictured = Character(
+  id: '38ce6106-f06f-4cc9-83da-b83435b80601',
+  name: 'محمد صلاح',
+  nameEn: 'Mohamed Salah',
+  emoji: '⚽',
+  category: 'football_players',
+  difficulty: 'easy',
+  isActive: true,
+);
+
 class _RevealRepository implements GameRepository {
   @override
   Future<Either<Failure, LocalRoleRevealData>> getLocalRoleRevealData({
@@ -59,7 +73,7 @@ class _RevealRepository implements GameRepository {
     LocalRoleRevealData(
       roundId: 'round-1',
       imposterPlayerId: 'p1',
-      character: onlineTestCharacter,
+      character: _pictured,
       players: onlinePlayers(4),
     ),
   );
@@ -179,7 +193,32 @@ Future<void> _revealStep(WidgetTester tester, bool light, int step) async {
       );
     }
     await tester.pumpAndSettle();
+    await _decodeShownImages(tester);
   }
+}
+
+/// Decodes every picture on screen, at the size it asks, so the screenshot
+/// does not catch it half loaded.
+Future<void> _decodeShownImages(WidgetTester tester) async {
+  final providers = [
+    for (final image in tester.widgetList<Image>(find.byType(Image)))
+      image.image,
+  ];
+  await tester.runAsync(() async {
+    for (final provider in providers) {
+      final done = Completer<void>();
+      provider
+          .resolve(ImageConfiguration.empty)
+          .addListener(
+            ImageStreamListener(
+              (_, _) => done.complete(),
+              onError: (_, _) => done.complete(),
+            ),
+          );
+      await done.future;
+    }
+  });
+  await tester.pumpAndSettle();
 }
 
 void addGameScreens() {

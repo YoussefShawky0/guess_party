@@ -25,6 +25,23 @@ const _character = Character(
   isActive: true,
 );
 
+const _drawnCharacter = Character(
+  id: '38ce6106-f06f-4cc9-83da-b83435b80601',
+  name: 'محمد صلاح',
+  emoji: '⚽',
+  category: 'football_players',
+  difficulty: 'easy',
+  isActive: true,
+);
+
+Finder _findWordImage() => find.byWidgetPredicate(
+  (widget) =>
+      widget is Image &&
+      widget.image is AssetImage &&
+      (widget.image as AssetImage).assetName ==
+          'assets/words/${_drawnCharacter.id}.png',
+);
+
 /// The size the screen gives the card on a phone (5:7).
 const _cardSize = Size(300, 420);
 
@@ -48,13 +65,14 @@ Future<(Size, Border)> _pumpCard(
   WidgetTester tester, {
   required bool isImposter,
   bool isScratched = false,
+  Character character = _character,
 }) async {
   await tester.pumpWidget(
     _app(
       RoleRevealCard(
         player: _player,
         isImposter: isImposter,
-        character: _character,
+        character: character,
         isTablet: false,
         isScratched: isScratched,
       ),
@@ -123,6 +141,55 @@ void main() {
     );
 
     expect(imposterBorder.top.color, isNot(playerBorder.top.color));
+  });
+
+  testWidgets('a drawn word shows its picture and name', (tester) async {
+    await _pumpCard(
+      tester,
+      isImposter: false,
+      isScratched: true,
+      character: _drawnCharacter,
+    );
+
+    expect(_findWordImage(), findsOneWidget);
+    expect(find.text(_drawnCharacter.name), findsOneWidget);
+    expect(find.text(_drawnCharacter.emoji), findsNothing);
+  });
+
+  testWidgets('the imposter card hides the drawn word', (tester) async {
+    await _pumpCard(
+      tester,
+      isImposter: true,
+      isScratched: true,
+      character: _drawnCharacter,
+    );
+
+    expect(_findWordImage(), findsNothing);
+    expect(find.text(_drawnCharacter.name), findsNothing);
+    expect(find.text(_drawnCharacter.emoji), findsNothing);
+  });
+
+  testWidgets('a drawn word fits the card at text scale 2 in Arabic', (
+    tester,
+  ) async {
+    const card = RoleRevealCard(
+      player: _player,
+      isImposter: false,
+      character: _drawnCharacter,
+      isTablet: false,
+    );
+    await tester.pumpWidget(
+      _app(card, locale: const Locale('ar'), textScale: 2),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byWidget(card)), _cardSize);
+    final window = tester.getRect(find.byKey(const Key('scratch-cover')));
+    for (final finder in [_findWordImage(), find.text(_drawnCharacter.name)]) {
+      final bounds = tester.getRect(finder);
+      expect(window.contains(bounds.topLeft), isTrue);
+      expect(window.contains(bounds.bottomRight), isTrue);
+    }
   });
 
   testWidgets('both faces fit the card at text scale 2 in Arabic', (

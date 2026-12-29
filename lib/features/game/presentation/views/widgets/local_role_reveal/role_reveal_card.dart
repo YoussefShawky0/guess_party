@@ -9,6 +9,7 @@ import 'package:guess_party/features/game/presentation/views/widgets/local_role_
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/player_avatar.dart';
 import 'package:guess_party/shared/design/scratch_card.dart';
+import 'package:guess_party/shared/design/word_picture.dart';
 
 /// Reveal step: the face of the playing card. The player's name sits on top;
 /// the role (imposter, or the character to describe) is under a scratch
@@ -131,9 +132,11 @@ class RoleRevealCard extends StatelessWidget {
           style: textTheme.titleMedium?.copyWith(color: _roleText(context)),
         ),
         SizedBox(height: isTablet ? 20 : 12),
-        Text(
-          character.emoji,
-          style: TextStyle(fontSize: isTablet ? 96 : 76, height: 1.1),
+        WordPicture(
+          wordId: character.id,
+          emoji: character.emoji,
+          pictureSize: isTablet ? 140 : 112,
+          emojiSize: isTablet ? 96 : 76,
         ),
         SizedBox(height: isTablet ? 16 : 10),
         Text(

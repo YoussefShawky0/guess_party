@@ -9,6 +9,11 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 ## Unreleased
 
+- Playing on one phone, every footballer and Islamic figure now has its own
+  picture on the word card instead of a repeated emoji. Footballers are a plain
+  shirt with colours and a number; Islamic figures are objects only. Other
+  words keep their emoji for now.
+
 ## 1.1.2 (build of 28 December 2026)
 
 - An app that is too old to play with others now says so and asks for an
