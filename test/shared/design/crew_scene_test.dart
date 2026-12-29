@@ -480,8 +480,8 @@ void main() {
         return -1;
       }
 
-      expect(await firstInkRow(TargetPlatform.iOS), greaterThanOrEqualTo(40));
-      expect(await firstInkRow(TargetPlatform.android), lessThan(5));
+      expect(await firstInkRow(TargetPlatform.iOS), inInclusiveRange(40, 46));
+      expect(await firstInkRow(TargetPlatform.android), inInclusiveRange(0, 4));
     });
 
     testWidgets('the faces turn to the stare only while dark', (tester) async {
