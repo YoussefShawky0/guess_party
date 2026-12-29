@@ -21,12 +21,15 @@ class SessionEndRedirect {
     required Listenable location,
     required bool Function() atSharedTable,
     required void Function() goToSignIn,
+    required bool Function() hasSession,
   }) : _location = location,
        _atSharedTable = atSharedTable,
-       _goToSignIn = goToSignIn;
+       _goToSignIn = goToSignIn,
+       _hasSession = hasSession;
 
   final Listenable _location;
   final bool Function() _atSharedTable;
+  final bool Function() _hasSession;
   final void Function() _goToSignIn;
   bool _waiting = false;
 
@@ -40,8 +43,11 @@ class SessionEndRedirect {
   void _onLocation() {
     if (_atSharedTable()) return;
     dispose();
-    _goToSignIn();
+    if (!_hasSession()) _goToSignIn();
   }
+
+  /// A session exists again (signed in): the waiting move no longer applies.
+  void sessionStarted() => dispose();
 
   void dispose() {
     if (!_waiting) return;

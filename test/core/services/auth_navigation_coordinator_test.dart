@@ -29,6 +29,25 @@ void main() {
     await session.close();
   });
 
+  test('a sign-in event is passed on', () async {
+    final session = FakeAuthSessionService();
+    var signedIn = 0;
+    final coordinator = AuthNavigationCoordinator(
+      sessionService: session,
+      onSignedOut: () {},
+      onIntentionalSignedOut: () {},
+      onPasswordRecovery: () {},
+      onSignedIn: () => signedIn++,
+    )..start();
+
+    session.add(AuthLifecycleEvent.signedIn);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(signedIn, 1);
+    await coordinator.close();
+    await session.close();
+  });
+
   test('password recovery navigation is handled once', () async {
     final session = FakeAuthSessionService();
     var recoveryNavigations = 0;

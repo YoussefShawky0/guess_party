@@ -328,6 +328,21 @@ void main() {
       );
     }
 
+    test('a slow heartbeat does not cause a second leave', () async {
+      coordinator.setGameMode('online');
+      coordinator.start();
+      final pending = Completer<bool>();
+      presenceReply = pending.future;
+      timers.single.onTick();
+      var leaves = 0;
+
+      await coordinator.leaveAfterHeartbeat(() async => leaves++);
+      pending.complete(true);
+      await pump();
+
+      expect(leaves, 1);
+    });
+
     test('start in the background waits for resume', () async {
       coordinator.setGameMode('online');
       coordinator.onBackgrounded();

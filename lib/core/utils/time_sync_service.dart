@@ -9,6 +9,7 @@ class TimeSyncService {
 
   final ServerClock clock;
   final DateTime Function() _wallNow;
+  static const _tolerance = Duration(seconds: 2);
   final _stopwatch = Stopwatch()..start();
 
   DateTime? _wallAnchor;
@@ -24,12 +25,16 @@ class TimeSyncService {
 
     final elapsed = _stopwatch.elapsed;
     final sinceSync = elapsed - _elapsedAnchor;
-    final drift = wall.difference(_wallAnchor!) - sinceSync;
-    if (drift.abs() > const Duration(seconds: 2) && elapsed >= _nextJumpSync) {
+    final wallSince = wall.difference(_wallAnchor!);
+    final drift = wallSince - sinceSync;
+    if (drift.abs() > _tolerance && elapsed >= _nextJumpSync) {
       _nextJumpSync = elapsed + const Duration(seconds: 15);
       unawaited(syncWithServer());
     }
-    return server.add(sinceSync);
+    // The stopwatch can stand still while the phone sleeps, so a wall clock
+    // that is ahead is trusted until the resync lands. A wall clock that is
+    // behind was most likely set back by hand: keep the stopwatch.
+    return server.add(drift > _tolerance ? wallSince : sinceSync);
   }
 
   Future<bool> syncWithServer({int maxRetries = 3}) => _pendingSync ??= _sync(
@@ -40,9 +45,21 @@ class TimeSyncService {
     for (var attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         final before = _stopwatch.elapsed;
+        final wallBefore = _wallNow().toUtc();
         final server = await clock.getServerTime();
         final after = _stopwatch.elapsed;
-        _wallAnchor = _wallNow().toUtc();
+        final wallAfter = _wallNow().toUtc();
+        final disagreement =
+            wallAfter.difference(wallBefore) - (after - before);
+        if (disagreement.abs() > _tolerance) {
+          developer.log(
+            'Time sync sample rejected: clocks disagree',
+            name: 'TimeSyncService',
+            level: 900,
+          );
+          continue;
+        }
+        _wallAnchor = wallAfter;
         _elapsedAnchor = after;
         _serverAnchor = server.toUtc().add((after - before) ~/ 2);
         return true;

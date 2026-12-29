@@ -30,6 +30,39 @@ void main() {
     },
   );
 
+  test(
+    'a body that stalls ends as a network error and keeps its fields',
+    () async {
+      final stalled = StreamController<List<int>>();
+      addTearDown(stalled.close);
+      final client = TimeoutHttpClient(
+        MockClient.streaming((request, _) async {
+          stalled.add([1, 2]);
+          return http.StreamedResponse(
+            stalled.stream,
+            201,
+            headers: {'x-test': 'yes'},
+            reasonPhrase: 'Made',
+            request: request,
+          );
+        }),
+        timeout: limit,
+      );
+
+      final streamed = await client.send(
+        http.Request('GET', Uri.parse('https://example.test/rest')),
+      );
+
+      expect(streamed.statusCode, 201);
+      expect(streamed.headers['x-test'], 'yes');
+      expect(streamed.reasonPhrase, 'Made');
+      await expectLater(
+        streamed.stream.toBytes(),
+        throwsA(isA<TimeoutException>()),
+      );
+    },
+  );
+
   test('a normal response passes through untouched', () async {
     final client = TimeoutHttpClient(
       MockClient((_) async => http.Response('ok', 200)),

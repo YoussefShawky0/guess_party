@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/services/auth_link.dart';
@@ -143,6 +144,15 @@ void main() {
       exchangeFailure = StateError('no verifier on this phone');
       await send('io.supabase.guessparty://login-callback?code=a1');
       expect(errors, 1);
+    });
+
+    test('a code lost to the network works again with the same link', () async {
+      exchangeFailure = const SocketException('offline');
+      await send('io.supabase.guessparty://login-callback?code=a1');
+      exchangeFailure = null;
+      await send('io.supabase.guessparty://login-callback?code=a1');
+      await send('io.supabase.guessparty://login-callback?code=a1');
+      expect(exchanged, ['a1', 'a1']);
     });
 
     test('a failed exchange does not stop later links', () async {

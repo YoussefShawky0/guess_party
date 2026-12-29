@@ -212,29 +212,34 @@ class GoogleInterstitialAdService implements InterstitialAdService {
       finish();
       return;
     }
-    try {
-      await ad.show(
-        onShown: () {
-          _lastShownAt = _now();
-          _gamesSinceLastAd = 0;
-          appearTimer?.cancel();
-          // A watched ad may run long. Only an app that is back in front
-          // for a while without a dismiss call means the call got lost.
-          if (closed.isCompleted) return;
-          lifecycle = AppLifecycleListener(
-            onStateChange: (state) {
-              resumeTimer?.cancel();
-              resumeTimer = state == AppLifecycleState.resumed
-                  ? Timer(_resumeGrace, finish)
-                  : null;
-            },
-          );
-        },
-        onClosed: finish,
-      );
-    } catch (_) {
-      finish();
-    }
+    // Not awaited: a show() that never returns must still end by the limit.
+    unawaited(
+      Future<void>.sync(
+        () => ad.show(
+          onShown: () {
+            _lastShownAt = _now();
+            _gamesSinceLastAd = 0;
+            appearTimer?.cancel();
+            // A watched ad may run long. On Android the ad is its own screen, so
+            // an app that is back in front for a while without a dismiss call
+            // means the call got lost. On iOS the app is resumed under the ad.
+            if (closed.isCompleted ||
+                defaultTargetPlatform != TargetPlatform.android) {
+              return;
+            }
+            lifecycle = AppLifecycleListener(
+              onStateChange: (state) {
+                resumeTimer?.cancel();
+                resumeTimer = state == AppLifecycleState.resumed
+                    ? Timer(_resumeGrace, finish)
+                    : null;
+              },
+            );
+          },
+          onClosed: finish,
+        ),
+      ).catchError((Object _) => finish()),
+    );
     return closed.future;
   }
 

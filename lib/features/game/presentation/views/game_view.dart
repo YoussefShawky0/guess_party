@@ -11,9 +11,11 @@ import 'package:guess_party/core/widgets/error_screen.dart';
 import 'package:guess_party/core/services/auth_session_service.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
+import 'package:guess_party/features/game/presentation/cubit/round_progress.dart';
 import 'package:guess_party/features/game/presentation/feedback/game_feedback_listener.dart';
 import 'package:guess_party/features/game/presentation/reconnect_notice_gate.dart';
 import 'package:guess_party/features/room/domain/repositories/room_repository.dart';
+import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/widgets/error_snackbar.dart';
 import 'widgets/online_game_content.dart';
 import 'widgets/game_lifecycle_manager.dart';
@@ -103,6 +105,9 @@ class _GameViewContentState extends State<GameViewContent>
   (String, GamePhase, DateTime)? _handledTimeout;
   Timer? _timeoutRetry;
   int _timeoutGeneration = 0;
+  bool _waitingForPlayers = false;
+  bool _endingGame = false;
+  bool _quietTimeout = false;
   String? _blockedNextRound;
   bool _leaving = false;
 
@@ -269,7 +274,22 @@ class _GameViewContentState extends State<GameViewContent>
     if (timeout != null && !_matchesTimeout(state, timeout)) {
       _timeoutGeneration++;
       _handledTimeout = null;
+      _waitingForPlayers = false;
       _timeoutRetry?.cancel();
+    } else if (timeout != null &&
+        _waitingForPlayers &&
+        _enoughConnected(state)) {
+      _waitingForPlayers = false;
+      unawaited(
+        _runTimeout(
+          context.read<GameCubit>(),
+          timeout,
+          _timeoutGeneration,
+          0,
+          'timer',
+          quiet: true,
+        ),
+      );
     }
     if (state is GameLoaded &&
         state.gameState.currentRound.phase == GamePhase.results &&
@@ -295,6 +315,9 @@ class _GameViewContentState extends State<GameViewContent>
       }
     }
 
+    if (_quietTimeout && state is GameLoaded && state.nonFatalError != null) {
+      return;
+    }
     if (!_shouldShowFeedback(previous, state)) return;
     if (state is GameError) {
       if (!context.mounted) return;
@@ -348,9 +371,29 @@ class _GameViewContentState extends State<GameViewContent>
         child: _buildStatus(
           context,
           Center(
-            child: Text(
-              context.l10n.roundWaitingToJoin,
-              textAlign: TextAlign.center,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    context.l10n.roundWaitingToJoin,
+                    textAlign: TextAlign.center,
+                  ),
+                  // Only the host can move the room on from here.
+                  if (_isWaitingHost(context.read<GameCubit>(), state)) ...[
+                    const SizedBox(height: 16),
+                    GameButton(
+                      key: const Key('waiting-end-game'),
+                      label: context.l10n.roundEndGame,
+                      variant: GameButtonVariant.reward,
+                      isLoading: _endingGame,
+                      onPressed: () => _endGame(context.read<GameCubit>()),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ),
@@ -358,6 +401,24 @@ class _GameViewContentState extends State<GameViewContent>
     }
 
     return _buildStatus(context, Center(child: Text(context.l10n.preparing)));
+  }
+
+  bool _isWaitingHost(GameCubit cubit, GameWaitingForRound state) =>
+      state.players.any(
+        (p) =>
+            p.isHost &&
+            (p.userId == cubit.currentPlayerId ||
+                p.id == cubit.currentPlayerId),
+      );
+
+  Future<void> _endGame(GameCubit cubit) async {
+    if (_endingGame) return;
+    setState(() => _endingGame = true);
+    try {
+      await cubit.finishGame(widget.roomId);
+    } finally {
+      if (mounted) setState(() => _endingGame = false);
+    }
   }
 
   Widget _buildStatus(BuildContext context, Widget child) => RoundStatusLayout(
@@ -459,6 +520,7 @@ class _GameViewContentState extends State<GameViewContent>
     }
 
     _timeoutRetry?.cancel();
+    _waitingForPlayers = false;
     _handledTimeout = timeout;
     final generation = ++_timeoutGeneration;
     unawaited(_runTimeout(cubit, timeout, generation, 0, reason));
@@ -469,21 +531,39 @@ class _GameViewContentState extends State<GameViewContent>
     (String, GamePhase, DateTime) timeout,
     int generation,
     int attempt,
-    String reason,
-  ) async {
+    String reason, {
+    bool quiet = false,
+  }) async {
     bool isCurrent() =>
         mounted &&
         !_leaving &&
         generation == _timeoutGeneration &&
         _matchesTimeout(cubit.state, timeout);
     if (!isCurrent()) return;
+    // Only the first failure of one deadline tells the player.
+    _quietTimeout = attempt > 0 || quiet;
     final accepted = timeout.$2 == GamePhase.hints
         ? await _advanceToVoting(cubit, timeout.$1)
         : await _finalizeVotingAndProgress(cubit, timeout.$1, reason: reason);
+    _quietTimeout = false;
     if (accepted || !isCurrent()) return;
 
+    // Too few connected players is not a glitch to retry: the warning was
+    // shown once, and the next player to connect wakes this up again.
+    if (timeout.$2 == GamePhase.hints && !_enoughConnected(cubit.state)) {
+      _waitingForPlayers = true;
+      return;
+    }
     _timeoutRetry = Timer(Duration(seconds: 1 << attempt.clamp(0, 4)), () {
       unawaited(_runTimeout(cubit, timeout, generation, attempt + 1, 'timer'));
     });
   }
+
+  bool _enoughConnected(GameState state) =>
+      state is! GameLoaded ||
+      connectedPlayersForRound(
+            game: state.gameState,
+            roundId: state.gameState.currentRound.id,
+          ) >=
+          minConnectedPlayersToAdvance;
 }

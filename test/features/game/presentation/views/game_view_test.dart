@@ -53,6 +53,48 @@ class _PresenceCubit extends FakeGameCubit {
   }) async {}
 }
 
+class _EndingCubit extends FakeGameCubit {
+  _EndingCubit(super.initial, this._me);
+
+  final String _me;
+  final finished = <String>[];
+  final gate = Completer<void>();
+
+  @override
+  String get currentPlayerId => _me;
+
+  @override
+  Future<bool> finishGame(String roomId) async {
+    finished.add(roomId);
+    await gate.future;
+    return true;
+  }
+}
+
+/// Refuses every advance and, like the real cubit, announces why.
+class _RefusingCubit extends FakeGameCubit {
+  _RefusingCubit(super.initial);
+
+  bool refuse = true;
+  AppErrorCode code = AppErrorCode.notEnoughPlayersToAdvance;
+  int _messageId = 0;
+
+  @override
+  Future<bool> progressPhase(String roundId) async {
+    progressCalls.add(roundId);
+    if (!refuse) return true;
+    final current = state as GameLoaded;
+    push(
+      GameLoaded(
+        current.gameState,
+        nonFatalError: code,
+        nonFatalMessageId: ++_messageId,
+      ),
+    );
+    return false;
+  }
+}
+
 class _PresenceRooms extends _NoRooms {
   final staleThresholds = <int>[];
   final leaveGate = Completer<void>();
@@ -112,6 +154,41 @@ void main() {
     expect(find.byKey(const Key('round-leave')), findsOneWidget);
     expect(find.byType(RoundCountdown), findsNothing);
     expect(find.byType(TalkWordCard), findsNothing);
+  });
+
+  group('waiting for the next round', () {
+    for (final (me, isHost) in [('p0', true), ('p2', false)]) {
+      testWidgets('the end-game button is ${isHost ? '' : 'not '}shown', (
+        tester,
+      ) async {
+        final cubit = _EndingCubit(
+          GameWaitingForRound(players: onlinePlayers(4), roundNumber: 2),
+          me,
+        );
+        await tester.pumpWidget(_screen(cubit));
+        expect(
+          find.byKey(const Key('waiting-end-game')),
+          isHost ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
+    testWidgets('the host ends the game once while it runs', (tester) async {
+      final cubit = _EndingCubit(
+        GameWaitingForRound(players: onlinePlayers(4), roundNumber: 2),
+        'p0',
+      );
+      await tester.pumpWidget(_screen(cubit));
+
+      await tester.tap(find.byKey(const Key('waiting-end-game')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('waiting-end-game')));
+      await tester.pump();
+      expect(cubit.finished, ['room-1']);
+
+      cubit.gate.complete();
+      await tester.pump();
+    });
   });
 
   testWidgets(
@@ -409,6 +486,65 @@ void main() {
       expect(cubit.progressCalls, hasLength(2));
     },
   );
+
+  group('a refused timeout', () {
+    GameLoaded withOnline(int online) => onlineLoaded(
+      round: onlineRound(),
+      players: [
+        for (final (i, p) in onlinePlayers(4).indexed)
+          Player(
+            id: p.id,
+            roomId: p.roomId,
+            userId: p.userId,
+            username: p.username,
+            score: 0,
+            isHost: p.isHost,
+            isOnline: i < online,
+          ),
+      ],
+    );
+
+    testWidgets('for too few players warns once and waits for more', (
+      tester,
+    ) async {
+      final cubit = _RefusingCubit(withOnline(1));
+      await tester.pumpWidget(_screen(cubit));
+      await tester.pump(const Duration(milliseconds: 100));
+      _timeUp(tester)();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 40));
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 5));
+      }
+      expect(cubit.progressCalls, hasLength(1));
+      expect(find.byType(SnackBar), findsNothing);
+
+      cubit.refuse = false;
+      cubit.push(withOnline(2));
+      await tester.pump();
+      expect(cubit.progressCalls, hasLength(2));
+      cubit.push(onlineLoaded(round: onlineRound(phase: GamePhase.voting)));
+      await tester.pump();
+    });
+
+    testWidgets('for another reason shows its message only once', (
+      tester,
+    ) async {
+      final cubit = _RefusingCubit(withOnline(4))..code = AppErrorCode.network;
+      await tester.pumpWidget(_screen(cubit));
+      await tester.pump(const Duration(milliseconds: 100));
+      _timeUp(tester)();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 16));
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 5));
+      }
+      expect(cubit.progressCalls.length, greaterThan(2));
+      expect(find.byType(SnackBar), findsNothing);
+      cubit.push(onlineLoaded(round: onlineRound(phase: GamePhase.voting)));
+      await tester.pump();
+    });
+  });
 
   testWidgets('the timer cannot advance hints once the game is in voting', (
     tester,

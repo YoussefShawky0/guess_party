@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/data/google_interstitial_ad_service.dart';
@@ -257,6 +258,40 @@ void main() {
       expect(finished, isTrue);
     });
 
+    testWidgets('that is resumed under the ad on iOS keeps waiting', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        final ad = await loadAd(tester);
+        var finished = false;
+        unawaited(ads.showAfterGameIfReady().then((_) => finished = true));
+        await tester.runAsync(_flush);
+        ad.onShown!();
+        final binding = tester.binding;
+        _away(binding);
+        _back(binding);
+
+        await tester.pump(const Duration(seconds: 30));
+
+        expect(finished, isFalse);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('whose show call hangs still ends by the limit', (
+      tester,
+    ) async {
+      final ad = await loadAd(tester);
+      ad.hang = true;
+      var finished = false;
+      unawaited(ads.showAfterGameIfReady().then((_) => finished = true));
+      await tester.pump(const Duration(seconds: 11));
+
+      expect(finished, isTrue);
+    });
+
     testWidgets('that is hidden again right after a resume keeps waiting', (
       tester,
     ) async {
@@ -384,6 +419,7 @@ class _Ads implements InterstitialAdGateway {
 class _LoadedAd implements LoadedInterstitial {
   int shows = 0;
   int disposals = 0;
+  bool hang = false;
   VoidCallback? onShown;
   VoidCallback? onClosed;
 
@@ -395,6 +431,7 @@ class _LoadedAd implements LoadedInterstitial {
     shows++;
     this.onShown = onShown;
     this.onClosed = onClosed;
+    if (hang) await Completer<void>().future;
   }
 
   @override

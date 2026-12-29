@@ -45,16 +45,19 @@ void main() {
     late _Location location;
     late bool atTable;
     late int signIns;
+    late bool hasSession;
     late SessionEndRedirect redirect;
 
     setUp(() {
       location = _Location();
       atTable = false;
       signIns = 0;
+      hasSession = false;
       redirect = SessionEndRedirect(
         location: location,
         atSharedTable: () => atTable,
         goToSignIn: () => signIns++,
+        hasSession: () => hasSession,
       );
     });
 
@@ -84,6 +87,28 @@ void main() {
 
       location.changed();
       expect(signIns, 1, reason: 'only once');
+    });
+
+    test('a new session cancels the waiting move', () {
+      atTable = true;
+      redirect.sessionEnded();
+
+      redirect.sessionStarted();
+      atTable = false;
+      location.changed();
+
+      expect(signIns, 0);
+    });
+
+    test('a session found right before the move cancels it', () {
+      atTable = true;
+      redirect.sessionEnded();
+
+      atTable = false;
+      hasSession = true;
+      location.changed();
+
+      expect(signIns, 0);
     });
 
     test('a second session end while waiting does not add another', () {

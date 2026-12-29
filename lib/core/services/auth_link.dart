@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:guess_party/core/error/app_error_code.dart';
+
 const _scheme = 'io.supabase.guessparty';
 const _host = 'login-callback';
 // The mail service may add the slash.
@@ -84,7 +86,12 @@ class AuthLinkHandler {
         if (!_seenCodes.add(code)) return;
         try {
           await _exchange(code);
-        } catch (_) {
+        } catch (error) {
+          // A code that never reached the server is still unused: the same
+          // link may be tried again.
+          if (appErrorCodeFrom(error) == AppErrorCode.network) {
+            _seenCodes.remove(code);
+          }
           _onError();
         }
     }

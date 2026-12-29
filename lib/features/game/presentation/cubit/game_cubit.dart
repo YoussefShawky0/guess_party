@@ -179,7 +179,7 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
     int maxRetries = 3,
   }) async {
     if (_isClosed() || roomId != _sessionRoomId || state is GameEnded) return;
-    if (_isOnline) unawaited(timeSyncService.syncWithServer());
+    unawaited(timeSyncService.syncWithServer());
     await _refreshSnapshot(
       roomId,
       maxRetries: maxRetries,
@@ -538,9 +538,38 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
         _isOnline &&
         current is GameLoaded &&
         current.gameState.currentRound.id == roundId) {
-      await _refreshSnapshot(current.gameState.roomId);
+      final roomId = current.gameState.roomId;
+      if (!await _refreshSnapshot(roomId)) {
+        unawaited(_readUntilMovedOn(roomId, roundId, session));
+      }
     }
     return accepted;
+  }
+
+  /// The server accepted the command but the read failed and Realtime may be
+  /// silent: keep reading (never re-sending) until the screen moves on.
+  Future<void> _readUntilMovedOn(
+    String roomId,
+    String roundId,
+    int session,
+  ) async {
+    final shown = state;
+    if (shown is! GameLoaded) return;
+    final phase = shown.gameState.currentRound.phase;
+    for (var attempt = 0; ; attempt++) {
+      await _retryScheduler.wait(
+        Duration(seconds: const [1, 2, 4, 8, 15][attempt.clamp(0, 4)]),
+      );
+      final current = state;
+      if (_isClosed() ||
+          session != _sessionGeneration ||
+          current is! GameLoaded ||
+          current.gameState.currentRound.id != roundId ||
+          current.gameState.currentRound.phase != phase) {
+        return;
+      }
+      if (await _refreshSnapshot(roomId)) return;
+    }
   }
 
   // Create a new round (Host only)

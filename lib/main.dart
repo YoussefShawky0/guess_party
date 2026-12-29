@@ -26,6 +26,7 @@ import 'core/localization/locale_cubit.dart';
 import 'core/router/app_routes.dart';
 import 'core/services/app_version_service.dart';
 import 'core/services/auth_link.dart';
+import 'core/utils/after_next_frame.dart';
 import 'core/services/auth_navigation_coordinator.dart';
 import 'core/services/auth_session_service.dart';
 import 'core/services/avatar_trial_service.dart';
@@ -148,10 +149,12 @@ class _GuessPartyState extends State<GuessParty> {
       },
       goToSignIn: () =>
           _navigateAfterFrame('${AppRoutes.auth}?reason=session-ended'),
+      hasSession: () => di.sl<AuthSessionService>().currentUserId != null,
     );
     _authNavigationCoordinator = AuthNavigationCoordinator(
       sessionService: di.sl<AuthSessionService>(),
       onSignedOut: _sessionEnd.sessionEnded,
+      onSignedIn: _sessionEnd.sessionStarted,
       onIntentionalSignedOut: () => _navigateAfterFrame(AppRoutes.auth),
       onPasswordRecovery: () => _navigateAfterFrame(AppRoutes.resetPassword),
     )..start();
@@ -171,21 +174,21 @@ class _GuessPartyState extends State<GuessParty> {
       },
     );
     // The consent form needs an attached Activity, so start after first frame.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    afterNextFrame(() {
       unawaited(di.sl<InterstitialAdService>().initialize());
       unawaited(di.sl<AvatarTrialService>().initialize());
     });
   }
 
   void _navigateAfterFrame(String location) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    afterNextFrame(() {
       if (mounted) AppRouter.router.go(location);
     });
   }
 
   void _showAuthLinkError() {
     // After a frame: a link that starts the app comes before the first page.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    afterNextFrame(() {
       final context =
           AppRouter.router.routerDelegate.navigatorKey.currentContext;
       if (!mounted || context == null) return;

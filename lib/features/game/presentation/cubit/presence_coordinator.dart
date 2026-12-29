@@ -240,18 +240,12 @@ class PresenceCoordinator {
     if (_leaving) return;
     _leaving = true;
     stop();
-    final pending = Future.wait(_inFlight.toList());
-    final timedOut = await pending
-        .then((_) => false)
-        .timeout(const Duration(seconds: 2), onTimeout: () => true);
-    try {
-      await leave();
-    } finally {
-      if (timedOut) {
-        // A slow heartbeat can restore presence after the first leave.
-        unawaited(pending.then((_) => leave()).catchError((_) {}));
-      }
-    }
+    // A second leave after a slow heartbeat could mark a player who has come
+    // back offline; a ghost seat is cleaned up by the server instead.
+    await Future.wait(_inFlight.toList())
+        .then((_) => null)
+        .timeout(const Duration(seconds: 2), onTimeout: () => null);
+    await leave();
   }
 
   Future<bool> _writePresence(bool isOnline) {
