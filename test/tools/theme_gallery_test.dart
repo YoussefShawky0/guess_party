@@ -27,6 +27,7 @@ void main() {
         (tester, light) => pumpHome(
           tester,
           size: galleryPhone,
+          topInset: galleryInsets.top,
           locale: galleryLocale,
           light: light,
         ),

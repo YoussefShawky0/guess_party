@@ -15,7 +15,20 @@ import '../helpers/game_ui_helpers.dart';
 
 /// Not a test of behaviour: the helpers of `theme_gallery_test.dart`, which
 /// draws the real screens in light and dark side by side.
-const galleryPhone = Size(390, 844);
+///
+/// `GALLERY_ISLAND=1` draws them as an iPhone 16 Pro would show them, with its
+/// Dynamic Island on top, to see that nothing sits under it.
+final bool galleryIsland = Platform.environment['GALLERY_ISLAND'] != null;
+final Size galleryPhone = galleryIsland
+    ? const Size(402, 874)
+    : const Size(390, 844);
+final FakeViewPadding galleryInsets = galleryIsland
+    ? const FakeViewPadding(top: 62, bottom: 34)
+    : const FakeViewPadding(top: 24, bottom: 16);
+final RRect _island = RRect.fromRectAndRadius(
+  const Rect.fromLTWH(138, 14, 126, 37),
+  const Radius.circular(19),
+);
 const galleryLocale = Locale('ar');
 
 /// Puts one screen on the test view in the given theme.
@@ -78,11 +91,11 @@ Future<void> _resolve(ImageProvider provider, ImageConfiguration config) {
 }
 
 /// A phone-sized view, with the status bar and gesture bar insets of a phone.
-void galleryView(WidgetTester tester, {Size size = galleryPhone}) {
-  tester.view.physicalSize = size;
+void galleryView(WidgetTester tester, {Size? size}) {
+  tester.view.physicalSize = size ?? galleryPhone;
   tester.view.devicePixelRatio = 1;
-  tester.view.padding = const FakeViewPadding(top: 24, bottom: 16);
-  tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 16);
+  tester.view.padding = galleryInsets;
+  tester.view.viewPadding = galleryInsets;
   addTearDown(tester.view.reset);
 }
 
@@ -100,11 +113,9 @@ Widget galleryApp(bool light, Widget home) =>
     );
 
 /// Registers a picture: [pump] runs once per theme.
-void galleryShot(
-  String name,
-  GalleryPump pump, {
-  String dir = 'build/theme-gallery',
-}) {
+void galleryShot(String name, GalleryPump pump, {String? dir}) {
+  final folder =
+      dir ?? (galleryIsland ? 'build/island-gallery' : 'build/theme-gallery');
   testWidgets(name, (tester) async {
     final shots = <ui.Image>[];
     for (final light in [true, false]) {
@@ -116,7 +127,7 @@ void galleryShot(
       expect(tester.takeException(), isNull);
       shots.add(await _capture(tester));
     }
-    await _writeSideBySide(tester, dir, name, shots[0], shots[1]);
+    await _writeSideBySide(tester, folder, name, shots[0], shots[1]);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
@@ -139,13 +150,21 @@ Future<void> _writeSideBySide(
     const gap = 24;
     final width = light.width + gap + dark.width;
     final recorder = ui.PictureRecorder();
-    Canvas(recorder)
+    final canvas = Canvas(recorder)
       ..drawRect(
         Rect.fromLTWH(0, 0, width.toDouble(), light.height.toDouble()),
         Paint()..color = const Color(0xFFDFE5EE),
       )
       ..drawImage(light, Offset.zero, Paint())
       ..drawImage(dark, Offset(light.width + gap.toDouble(), 0), Paint());
+    if (galleryIsland) {
+      canvas
+        ..drawRRect(_island, Paint())
+        ..drawRRect(
+          _island.shift(Offset(light.width + gap.toDouble(), 0)),
+          Paint(),
+        );
+    }
     final sheet = await recorder.endRecording().toImage(width, light.height);
     final bytes = await sheet.toByteData(format: ui.ImageByteFormat.png);
     final file = File('$dir/$name.png');

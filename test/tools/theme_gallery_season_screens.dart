@@ -114,7 +114,7 @@ Future<void> _page(
   SeasonSnapshot snapshot,
   Widget page, {
   bool still = true,
-  Size size = galleryPhone,
+  Size? size,
 }) async {
   galleryView(tester, size: size);
   final season = await loadedSeason(FakeSeasonRepository.answering(snapshot));
