@@ -1,75 +1,80 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:guess_party/core/services/server_clock.dart';
 
-/// Handles time synchronization with Supabase server
-/// to ensure consistent timing across all devices in online mode
 class TimeSyncService {
+  TimeSyncService(this.clock, {DateTime Function()? wallNow})
+    : _wallNow = wallNow ?? DateTime.now;
+
   final ServerClock clock;
+  final DateTime Function() _wallNow;
+  static const _tolerance = Duration(seconds: 2);
+  final _stopwatch = Stopwatch()..start();
 
-  TimeSyncService(this.clock);
+  DateTime? _wallAnchor;
+  DateTime? _serverAnchor;
+  Duration _elapsedAnchor = Duration.zero;
+  Duration _nextJumpSync = Duration.zero;
+  Future<bool>? _pendingSync;
 
-  Duration? _timeOffset;
-
-  /// Get the current server time (synchronized)
-  /// Falls back to local time if sync hasn't happened yet
   DateTime get serverTime {
-    if (_timeOffset == null) {
-      return DateTime.now().toUtc();
+    final wall = _wallNow().toUtc();
+    final server = _serverAnchor;
+    if (server == null) return wall;
+
+    final elapsed = _stopwatch.elapsed;
+    final sinceSync = elapsed - _elapsedAnchor;
+    final wallSince = wall.difference(_wallAnchor!);
+    final drift = wallSince - sinceSync;
+    if (drift.abs() > _tolerance && elapsed >= _nextJumpSync) {
+      _nextJumpSync = elapsed + const Duration(seconds: 15);
+      unawaited(syncWithServer());
     }
-    return DateTime.now().toUtc().add(_timeOffset!);
+    // The stopwatch can stand still while the phone sleeps, so a wall clock
+    // that is ahead is trusted until the resync lands. A wall clock that is
+    // behind was most likely set back by hand: keep the stopwatch.
+    return server.add(drift > _tolerance ? wallSince : sinceSync);
   }
 
-  /// Sync time with Supabase server with retry logic.
-  /// Retries up to [maxRetries] times with progressive delay on failure.
-  /// Returns true if sync succeeded, false if all attempts failed.
-  Future<bool> syncWithServer({int maxRetries = 3}) async {
+  Future<bool> syncWithServer({int maxRetries = 3}) => _pendingSync ??= _sync(
+    maxRetries,
+  ).whenComplete(() => _pendingSync = null);
+
+  Future<bool> _sync(int maxRetries) async {
     for (var attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        final beforeLocal = DateTime.now().toUtc();
-
-        // Query server time
-        final serverTime = await clock.getServerTime();
-        final afterLocal = DateTime.now().toUtc();
-
-        // Calculate average local time during the request
-        final avgLocal = beforeLocal.add(
-          Duration(
-            milliseconds:
-                afterLocal.difference(beforeLocal).inMilliseconds ~/ 2,
-          ),
-        );
-
-        // Calculate offset: server time - local time
-        _timeOffset = serverTime.difference(avgLocal);
-
-        developer.log(
-          'TimeSyncService: synced on attempt $attempt, '
-          'offset=${_timeOffset!.inMilliseconds}ms',
-          name: 'TimeSyncService',
-        );
+        final before = _stopwatch.elapsed;
+        final wallBefore = _wallNow().toUtc();
+        final server = await clock.getServerTime();
+        final after = _stopwatch.elapsed;
+        final wallAfter = _wallNow().toUtc();
+        final disagreement =
+            wallAfter.difference(wallBefore) - (after - before);
+        if (disagreement.abs() > _tolerance) {
+          developer.log(
+            'Time sync sample rejected: clocks disagree',
+            name: 'TimeSyncService',
+            level: 900,
+          );
+          continue;
+        }
+        _wallAnchor = wallAfter;
+        _elapsedAnchor = after;
+        _serverAnchor = server.toUtc().add((after - before) ~/ 2);
         return true;
-      } catch (e) {
+      } catch (error) {
         developer.log(
-          'TimeSyncService: attempt $attempt/$maxRetries failed: $e',
+          'Time sync attempt $attempt/$maxRetries failed',
           name: 'TimeSyncService',
-          level: 900, // WARNING level
+          error: error,
+          level: 900,
         );
         if (attempt < maxRetries) {
-          // Progressive delay: 1s, 2s, 3s...
           await Future<void>.delayed(Duration(seconds: attempt));
         }
       }
     }
-
-    // All retries exhausted — fall back to local time
-    _timeOffset = Duration.zero;
-    developer.log(
-      'TimeSyncService: all $maxRetries attempts failed, '
-      'falling back to local time',
-      name: 'TimeSyncService',
-      level: 1000, // SEVERE level
-    );
     return false;
   }
 }

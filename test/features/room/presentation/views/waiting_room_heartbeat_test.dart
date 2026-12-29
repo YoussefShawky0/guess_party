@@ -21,9 +21,11 @@ class _Repository implements RoomRepository {
   final log = <String>[];
   Completer<void>? holdStatus;
   Completer<void>? holdLeave;
+  bool failCleanup = false;
 
   int get statusWrites => log.where((e) => e.startsWith('status')).length;
   int get leaves => log.where((e) => e.startsWith('leave')).length;
+  int get cleanups => log.where((e) => e.startsWith('cleanup')).length;
 
   @override
   ResultFuture<void> updatePlayerStatus({
@@ -51,7 +53,8 @@ class _Repository implements RoomRepository {
     required String roomId,
     required int staleSeconds,
   }) async {
-    log.add('cleanup');
+    log.add('cleanup:$roomId:$staleSeconds');
+    if (failCleanup) throw StateError('offline');
     return const Right(null);
   }
 
@@ -301,18 +304,90 @@ void main() {
       expect(room.repository.log, isEmpty);
       await room.close();
     });
+  });
 
-    testWidgets('the waiting room never asks for a stale cleanup', (
+  // A host who left to share the code must keep the room for minutes, so the
+  // window is 300 s and a client asks at most once a minute.
+  group('stale cleanup', () {
+    const minute = Duration(minutes: 1);
+
+    testWidgets('one request a minute with a 300 s window', (tester) async {
+      final room = await _open(tester);
+      await room.show(_roster());
+      await room.wait(const Duration(seconds: 59));
+      expect(room.repository.cleanups, 0);
+
+      await room.wait(const Duration(seconds: 1));
+      expect(room.repository.log, contains('cleanup:room-1:300'));
+      expect(room.repository.cleanups, 1);
+
+      await room.wait(minute);
+      expect(room.repository.cleanups, 2);
+      await room.close();
+    });
+
+    testWidgets('nothing while the app is in the background', (tester) async {
+      final room = await _open(tester);
+      await room.show(_roster());
+      await room.goToBackground();
+      await room.wait(const Duration(minutes: 5));
+      expect(room.repository.cleanups, 0);
+      await room.close();
+    });
+
+    testWidgets('back in the foreground it waits a full minute again', (
       tester,
     ) async {
       final room = await _open(tester);
       await room.show(_roster());
-      await room.wait(const Duration(minutes: 3));
+      await room.wait(const Duration(seconds: 50));
       await room.goToBackground();
       await room.comeBack();
-      await room.wait(const Duration(minutes: 3));
-      expect(room.repository.log, isNot(contains('cleanup')));
+      await room.wait(const Duration(seconds: 59));
+      expect(room.repository.cleanups, 0);
+
+      await room.wait(const Duration(seconds: 1));
+      expect(room.repository.cleanups, 1);
       await room.close();
+    });
+
+    testWidgets('Shared-Device asks for nothing', (tester) async {
+      final room = await _open(tester);
+      await room.show(_roster(gameMode: 'local'));
+      await room.wait(const Duration(minutes: 3));
+      expect(room.repository.cleanups, 0);
+      await room.close();
+    });
+
+    testWidgets('nothing before the player shows up in the roster', (
+      tester,
+    ) async {
+      final room = await _open(tester);
+      await room.wait(const Duration(minutes: 3));
+      expect(room.repository.cleanups, 0);
+      await room.close();
+    });
+
+    testWidgets('a failed request does not stop the next one', (tester) async {
+      final room = await _open(tester);
+      room.repository.failCleanup = true;
+      await room.show(_roster());
+      await room.wait(minute);
+      await room.wait(minute);
+      expect(room.repository.cleanups, 2);
+      await room.close();
+    });
+
+    testWidgets('nothing once the player has chosen to leave', (tester) async {
+      final room = await _open(tester);
+      await room.show(_roster());
+      room.repository.holdLeave = Completer<void>();
+      await room.systemBack();
+      await room.wait(const Duration(minutes: 3));
+      expect(room.repository.cleanups, 0);
+
+      room.repository.holdLeave!.complete();
+      await tester.pumpAndSettle();
     });
   });
 

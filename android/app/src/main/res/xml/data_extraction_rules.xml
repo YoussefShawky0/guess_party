@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The saved login lives in FlutterSharedPreferences.xml. An old cloud copy
+     restored later could sign the player out, so it stays out of cloud backup.
+     A new phone still gets it by device-to-device transfer: a file with no
+     transfer section there is moved with everything else. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="FlutterSharedPreferences.xml"/>
+    </cloud-backup>
+</data-extraction-rules>

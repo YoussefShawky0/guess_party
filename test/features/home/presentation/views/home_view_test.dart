@@ -31,6 +31,8 @@ import 'package:guess_party/shared/design/crew_scene_lamp.dart';
 import 'package:guess_party/shared/design/crew_scene_lamp_painters.dart';
 import 'package:guess_party/shared/design/crew_scene_title.dart';
 import 'package:guess_party/shared/design/game_button.dart';
+import 'package:guess_party/shared/widgets/game_dialog.dart';
+import 'package:in_app_update/in_app_update.dart';
 
 import '../../../../helpers/game_ui_helpers.dart';
 import '../../../../helpers/home_shell_harness.dart';
@@ -72,6 +74,7 @@ Future<GoRouter> _pump(
   bool light = false,
   double textScale = 1,
   Size size = const Size(360, 640),
+  HomeView? view,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -91,7 +94,7 @@ Future<GoRouter> _pump(
     badges: badges,
     ownsCubits: true,
     tabs: {
-      AppRoutes.home: const HomeView(config: _config),
+      AppRoutes.home: view ?? const HomeView(config: _config),
       AppRoutes.profile: const ProfileView(),
     },
     pages: [
@@ -584,4 +587,52 @@ void main() {
       );
     }
   }
+
+  group('the update offer', () {
+    final available = AppUpdateInfo(
+      updateAvailability: UpdateAvailability.updateAvailable,
+      immediateUpdateAllowed: false,
+      immediateAllowedPreconditions: null,
+      flexibleUpdateAllowed: true,
+      flexibleAllowedPreconditions: null,
+      availableVersionCode: 2,
+      installStatus: InstallStatus.unknown,
+      packageName: 'test',
+      clientVersionStalenessDays: null,
+      updatePriority: 0,
+    );
+
+    testWidgets('opens when Home is the page in front', (tester) async {
+      final check = Completer<AppUpdateInfo?>();
+      await _pump(
+        tester,
+        view: HomeView(config: _config, checkForUpdate: (_) => check.future),
+      );
+
+      check.complete(available);
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(GameDialog), findsOneWidget);
+    });
+
+    testWidgets('waits while a room page covers Home', (tester) async {
+      final check = Completer<AppUpdateInfo?>();
+      final router = await _pump(
+        tester,
+        view: HomeView(config: _config, checkForUpdate: (_) => check.future),
+      );
+      unawaited(router.push(AppRoutes.joinRoom));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      check.complete(available);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(GameDialog), findsNothing);
+
+      router.pop();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(GameDialog), findsOneWidget);
+    });
+  });
 }

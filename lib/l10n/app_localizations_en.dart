@@ -434,11 +434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotStartSafely => 'Could not start safely. Please try again.';
 
   @override
-  String routeLabel(String route) {
-    return 'Route: $route';
-  }
-
-  @override
   String get checkingForUpdates => 'Checking for updates...';
 
   @override
@@ -549,6 +544,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionEnded => 'Your session ended. Please sign in again.';
+
+  @override
+  String get authLinkFailed =>
+      'That link didn\'t work. Ask for a new one and try again.';
 
   @override
   String get authStageTitle => 'Who\'s the imposter?';
@@ -2257,6 +2256,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roundImposterCaught => 'You caught the imposter!';
+
+  @override
+  String get roundImposterDeleted => 'The imposter deleted their account.';
+
+  @override
+  String get roundNeedsMorePlayers =>
+      'You need at least 4 players online to start the next round.';
+
+  @override
+  String get roundEndGame => 'End game';
+
+  @override
+  String get roundWaitingToJoin => 'You’ll join in the next round.';
 
   @override
   String roundImposterVotes(int count, int total) {

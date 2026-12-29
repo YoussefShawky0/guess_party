@@ -130,14 +130,16 @@ class FakeGameCubit extends GameCubit {
   void push(GameState next) => emit(next);
 
   @override
-  Future<void> progressPhase(String roundId) {
+  Future<bool> progressPhase(String roundId) async {
     progressCalls.add(roundId);
-    return progressGate.future;
+    await progressGate.future;
+    return true;
   }
 
   @override
-  Future<void> finalizeVoting(String roundId, String reason) async {
+  Future<bool> finalizeVoting(String roundId, String reason) async {
     finalizeCalls.add('$roundId:$reason');
+    return true;
   }
 
   @override

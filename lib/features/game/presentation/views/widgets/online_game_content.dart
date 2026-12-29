@@ -22,6 +22,7 @@ class OnlineGameContent extends StatefulWidget {
   final GameLoaded state;
   final Player? currentPlayer;
   final bool isFinalizingVoting;
+  final bool nextRoundBlocked;
   final VoidCallback onPhaseTimeUp;
   final VoidCallback onSkipHints;
   final VoidCallback onSkipVoting;
@@ -52,6 +53,7 @@ class OnlineGameContent extends StatefulWidget {
     required this.onVote,
     required this.onLeave,
     this.coverWord = false,
+    this.nextRoundBlocked = false,
     this.onWordRevealed,
   });
 
@@ -181,6 +183,7 @@ class _OnlineGameContentState extends State<OnlineGameContent>
           action: OnlineResultAction(
             isHost: isHost,
             isLastRound: gameState.isLastRound,
+            nextRoundBlocked: widget.nextRoundBlocked,
             onNextRound: widget.onNextRound,
             onGameEnd: widget.onGameEnd,
           ),

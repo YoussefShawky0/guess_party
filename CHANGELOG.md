@@ -9,6 +9,24 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 ## Unreleased
 
+## 1.1.7 (build of 29 December 2026)
+
+- An online game finds its way back after a lost connection: it reads the game
+  again by itself, retries a phase that ended while offline, and shows the
+  final standings if the game ended meanwhile.
+- A player who comes back in the middle of a round sees that they join the next
+  one, and can leave.
+- If the imposter deletes their account, the round still shows its result. With
+  fewer than four players left, the host can end the game.
+- Changing the phone's clock no longer breaks the round timer.
+- Every request gives up after 20 seconds and says so, and an ad that never
+  closes no longer freezes the result page.
+- A sign-in that ends during a Shared-Device round waits until the group
+  finishes. The update question shows only on Home.
+- Only the app's own one-time links can sign in. The saved login stays out of
+  cloud backups.
+- A host whose phone died is replaced in the waiting room after five minutes.
+
 ## 1.1.6 (build of 29 December 2026)
 
 - The game stays upright on phones. Tablets still turn.

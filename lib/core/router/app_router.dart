@@ -46,10 +46,9 @@ class AppRouter {
       redirect: (context, state) => gate(state),
       observers: [pages],
       debugLogDiagnostics: kDebugMode,
-      errorBuilder: (context, state) => RouteMessagePage(
-        title: context.l10n.pageNotFound,
-        detail: context.l10n.routeLabel(state.uri.toString()),
-      ),
+      // The wanted location is never shown: a link could put any text in it.
+      errorBuilder: (context, state) =>
+          RouteMessagePage(title: context.l10n.pageNotFound),
       routes: [
         ...authRoutes(),
         ...termsRoutes(),

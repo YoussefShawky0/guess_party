@@ -64,17 +64,21 @@ class GameEnding {
   /// changed scores while finishing (a Shared-Device game stopped during
   /// voting), so it reads them; on failure or after [_finalScoresTimeout] it
   /// keeps what the screen shows.
-  Future<void> complete(String roomId) {
+  Future<void> complete(String roomId, {List<Player>? snapshotPlayers}) {
     final pending = _ending;
     final session = _readSession();
     if (pending != null && _endingSession == session) {
       return pending;
     }
     _endingSession = session;
-    return _ending = _endWithServerScores(roomId, session);
+    return _ending = _endWithServerScores(roomId, session, snapshotPlayers);
   }
 
-  Future<void> _endWithServerScores(String roomId, int session) async {
+  Future<void> _endWithServerScores(
+    String roomId,
+    int session,
+    List<Player>? snapshotPlayers,
+  ) async {
     final before = _readState();
     if (before is GameLoaded) _tracker.gameFinished(before.gameState);
 
@@ -104,10 +108,16 @@ class GameEnding {
         : before is GameLoaded
         ? before.gameState
         : null;
+    final fallbackPlayers =
+        shown?.players ??
+        snapshotPlayers ??
+        (current is GameWaitingForRound ? current.players : const <Player>[]);
     _onEnded(
       GameEnded(
-        players: shown?.players ?? const <Player>[],
-        playerScores: shown?.playerScores ?? const <String, int>{},
+        players: fallbackPlayers,
+        playerScores:
+            shown?.playerScores ??
+            {for (final player in fallbackPlayers) player.id: player.score},
       ),
     );
   }

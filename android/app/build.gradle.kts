@@ -51,9 +51,7 @@ android {
     val productionAdMobAppId = (keystoreProperties["admobAppId"] as String?)
         ?.takeIf { it.isNotBlank() }
     if (isProductionReleaseTask && productionAdMobAppId == null) {
-        logger.warn(
-            "admobAppId is not set in key.properties: production uses the AdMob test app ID.",
-        )
+        throw GradleException("admobAppId is not set in key.properties.")
     }
 
     flavorDimensions += "environment"

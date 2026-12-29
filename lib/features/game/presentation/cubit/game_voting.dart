@@ -123,8 +123,9 @@ class GameVoting {
     );
   }
 
-  Future<void> finalizeVoting(String roundId, String reason) async {
-    if (_isClosed() || !_finalizingRoundIds.add(roundId)) return;
+  Future<bool> finalizeVoting(String roundId, String reason) async {
+    if (_isClosed() || !_finalizingRoundIds.add(roundId)) return false;
+    final session = _readSession();
     _tracker.addBreadcrumb(
       'finalizeVoting:start',
       data: {'roundId': roundId, 'reason': reason},
@@ -137,21 +138,23 @@ class GameVoting {
       );
       final current = _readState();
       if (_isClosed() ||
+          session != _readSession() ||
           current is! GameLoaded ||
           current.gameState.currentRound.id != roundId) {
-        return;
+        return result.isRight();
       }
 
-      result.fold(
+      return result.fold(
         (failure) {
           _tracker.addBreadcrumb(
             'finalizeVoting:failure',
             data: {'roundId': roundId, 'error': failure.message},
           );
           _onInlineFailure(current, failure.code);
+          return false;
         },
         (finalized) {
-          if (finalized.roundId != roundId) return;
+          if (finalized.roundId != roundId) return false;
           _onLoaded(
             GameLoaded(
               current.gameState.copyWith(
@@ -163,6 +166,7 @@ class GameVoting {
               isReconnecting: current.isReconnecting,
             ),
           );
+          return true;
         },
       );
     } finally {

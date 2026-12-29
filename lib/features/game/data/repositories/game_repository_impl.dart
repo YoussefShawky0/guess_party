@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/utils/error_handler.dart';
 import 'package:guess_party/core/utils/watch_with_retry.dart';
@@ -6,11 +7,11 @@ import 'package:guess_party/features/auth/data/models/player_model.dart';
 import 'package:guess_party/features/auth/domain/entities/player.dart';
 import 'package:guess_party/features/game/data/datasources/game_remote_data_source.dart';
 import 'package:guess_party/features/game/data/models/character_model.dart';
-import 'package:guess_party/features/game/data/models/round_info_model.dart';
 import 'package:guess_party/features/game/domain/entities/finalize_voting_result.dart';
 import 'package:guess_party/features/game/domain/entities/game_state.dart';
 import 'package:guess_party/features/game/domain/entities/local_role_reveal_bundle.dart';
 import 'package:guess_party/features/game/domain/entities/local_role_reveal_data.dart';
+import 'package:guess_party/features/game/domain/entities/online_round_unavailable.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
 import 'package:guess_party/features/room/data/datasources/room_remote_data_source.dart';
@@ -48,6 +49,8 @@ class GameRepositoryImpl implements GameRepository {
       final model = await remoteDataSource.getCurrentRound(roomId: roomId);
       return Right(model.toEntity());
     } catch (error, stackTrace) {
+      final failure = ServerFailure.from(error);
+      if (_isRoundUnavailable(failure)) return Left(failure);
       return Left(
         await _serverFailure(
           'getCurrentRound',
@@ -59,6 +62,10 @@ class GameRepositoryImpl implements GameRepository {
     }
   }
 
+  bool _isRoundUnavailable(Failure failure) =>
+      failure.code == AppErrorCode.roundNotFound ||
+      failure.code == AppErrorCode.roundParticipantRequired;
+
   @override
   Future<Either<Failure, GameState>> getGameState({
     required String roomId,
@@ -66,21 +73,39 @@ class GameRepositoryImpl implements GameRepository {
   }) async {
     try {
       final results = await Future.wait<Object>([
-        remoteDataSource.getCurrentRound(roomId: roomId),
+        getCurrentRound(roomId: roomId),
         remoteDataSource.getRoomPlayers(roomId: roomId),
         remoteDataSource.getPlayerScores(roomId: roomId),
         roomRemoteDataSource.getRoomDetails(roomId: roomId),
       ]);
-      final round = results[0] as RoundInfoModel;
-      final playerModels = results[1] as List<PlayerModel>;
+      final round = results[0] as Either<Failure, RoundInfo>;
+      final players = (results[1] as List<PlayerModel>)
+          .map((model) => model.toEntity())
+          .toList();
       final scores = results[2] as Map<String, int>;
       final room = results[3] as Room;
 
-      return Right(
-        GameState(
+      final finished = room.status == 'finished';
+      final missingRound = round.fold(_isRoundUnavailable, (_) => false);
+      if (room.gameMode == 'online' &&
+          (finished ||
+              (room.status == 'active' &&
+                  missingRound &&
+                  players.any((p) => p.userId == currentPlayerId)))) {
+        return Left(
+          OnlineRoundUnavailable(
+            players: players,
+            finished: finished,
+            roundNumber: room.currentRound,
+          ),
+        );
+      }
+
+      return round.map(
+        (round) => GameState(
           roomId: roomId,
-          currentRound: round.toEntity(),
-          players: playerModels.map((model) => model.toEntity()).toList(),
+          currentRound: round,
+          players: players,
           currentPlayerId: currentPlayerId,
           totalRounds: room.maxRounds,
           roundDuration: room.roundDuration,

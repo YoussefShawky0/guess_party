@@ -275,6 +275,18 @@ class RoomCubit extends Cubit<RoomState> implements RoomSessionCoordinator {
     );
   }
 
+  /// Marks players who stopped sending heartbeats as offline, so a lobby
+  /// never waits for someone who is gone.
+  Future<void> markStalePlayersOffline({
+    required String roomId,
+    required int staleSeconds,
+  }) async {
+    await _repository.markStalePlayersOffline(
+      roomId: roomId,
+      staleSeconds: staleSeconds,
+    );
+  }
+
   Future<void> leaveRoomSession({
     required String playerId,
     required String roomId,

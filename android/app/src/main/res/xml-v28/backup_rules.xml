@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 9 to 11. The saved login (FlutterSharedPreferences.xml) moves only
+     to a new phone by device-to-device transfer, never to cloud backup.
+     With an <include>, nothing else is backed up on these versions. -->
+<full-backup-content>
+    <include domain="sharedpref" path="FlutterSharedPreferences.xml"
+        requireFlags="deviceToDeviceTransfer"/>
+</full-backup-content>

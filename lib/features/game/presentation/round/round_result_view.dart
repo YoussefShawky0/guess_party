@@ -39,8 +39,11 @@ class RoundResultView extends StatelessWidget {
     final imposterId = round.imposterPlayerId;
     final character = round.character;
 
-    // The server fills these in with the result: until then, show progress.
-    if (imposterId == null || character == null) {
+    final missingImposter = round.imposterRevealed && imposterId == null;
+
+    if (round.phase != GamePhase.results ||
+        character == null ||
+        (imposterId == null && !missingImposter)) {
       return RoundLayout(
         stage: RoundStage(
           color: AppColors.stageHidden,
@@ -77,6 +80,7 @@ class RoundResultView extends StatelessWidget {
         onLeave: onLeave,
         child: _Verdict(
           caught: caught,
+          missingImposter: missingImposter,
           imposter: imposter,
           imposterVotes: round.voteCounts[imposterId] ?? 0,
           totalVotes: round.submittedVoteCount,
@@ -99,6 +103,7 @@ class RoundResultView extends StatelessWidget {
 class _Verdict extends StatelessWidget {
   const _Verdict({
     required this.caught,
+    required this.missingImposter,
     required this.imposter,
     required this.imposterVotes,
     required this.totalVotes,
@@ -106,6 +111,7 @@ class _Verdict extends StatelessWidget {
   });
 
   final bool caught;
+  final bool missingImposter;
   final Player? imposter;
   final int imposterVotes;
   final int totalVotes;
@@ -152,7 +158,11 @@ class _Verdict extends StatelessWidget {
           SizedBox(height: spacing.md),
         ],
         Text(
-          caught ? l10n.roundImposterCaught : l10n.roundImposterEscaped,
+          missingImposter
+              ? l10n.roundImposterDeleted
+              : caught
+              ? l10n.roundImposterCaught
+              : l10n.roundImposterEscaped,
           textAlign: TextAlign.center,
           style: textTheme.headlineMedium?.copyWith(color: Colors.white),
         ),
@@ -162,7 +172,7 @@ class _Verdict extends StatelessWidget {
             textAlign: TextAlign.center,
             style: textTheme.titleLarge?.copyWith(color: Colors.white),
           ),
-        if (totalVotes > 0) ...[
+        if (!missingImposter && totalVotes > 0) ...[
           SizedBox(height: spacing.xs),
           Text(
             l10n.roundImposterVotes(imposterVotes, totalVotes),

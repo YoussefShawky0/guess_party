@@ -8,12 +8,15 @@ class AuthNavigationCoordinator {
     required void Function() onSignedOut,
     required void Function() onIntentionalSignedOut,
     required void Function() onPasswordRecovery,
+    void Function()? onSignedIn,
   }) : _sessionService = sessionService,
+       _onSignedIn = onSignedIn,
        _onSignedOut = onSignedOut,
        _onIntentionalSignedOut = onIntentionalSignedOut,
        _onPasswordRecovery = onPasswordRecovery;
 
   final AuthSessionService _sessionService;
+  final void Function()? _onSignedIn;
   final void Function() _onSignedOut;
   final void Function() _onIntentionalSignedOut;
   final void Function() _onPasswordRecovery;
@@ -31,6 +34,7 @@ class AuthNavigationCoordinator {
       case AuthLifecycleEvent.signedIn:
         _signedOutHandled = false;
         _recoveryHandled = false;
+        _onSignedIn?.call();
       case AuthLifecycleEvent.signedOut:
         if (_signedOutHandled) return;
         _signedOutHandled = true;

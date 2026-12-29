@@ -13,6 +13,7 @@ import 'package:guess_party/features/game/domain/entities/game_state.dart'
 import 'package:guess_party/features/game/domain/entities/local_role_reveal_bundle.dart';
 import 'package:guess_party/features/game/domain/entities/local_role_reveal_data.dart';
 import 'package:guess_party/features/game/domain/entities/round_info.dart';
+import 'package:guess_party/features/game/domain/entities/online_round_unavailable.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_cubit.dart';
 
@@ -35,6 +36,168 @@ void main() {
     if (!cubit.isClosed) await cubit.close();
     await repository.dispose();
   });
+
+  test('resume reaches standings when the round is unavailable', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    repository.getGameStateFailures.add(
+      const OnlineRoundUnavailable(
+        players: phase2Players,
+        finished: true,
+        roundNumber: 1,
+      ),
+    );
+    await cubit.refreshGameStateOnResume(roomId: 'room-1', maxRetries: 1);
+    expect(cubit.state, isA<GameEnded>());
+    expect(repository.roomPlayersCalls, 1);
+  });
+
+  test(
+    'resume hides an excluded round and joins when the room advances',
+    () async {
+      await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+      repository.getGameStateFailures.add(
+        const OnlineRoundUnavailable(
+          players: phase2Players,
+          finished: false,
+          roundNumber: 2,
+        ),
+      );
+      await cubit.refreshGameStateOnResume(roomId: 'room-1', maxRetries: 1);
+      expect((cubit.state as GameWaitingForRound).roundNumber, 2);
+      repository.resumeSnapshotGate = Completer<entity.GameState>()
+        ..complete(
+          phase2GameState().copyWith(
+            currentRound: phase2Round(id: 'round-3', roundNumber: 3),
+          ),
+        );
+      repository.roomStatusController.add('active');
+      await Future<void>.delayed(Duration.zero);
+      expect((cubit.state as GameLoaded).gameState.currentRound.id, 'round-3');
+    },
+  );
+
+  test('online resume synchronizes the clock again', () async {
+    final clock = FixedServerClock();
+    final game = GameCubit(
+      gameRepository: repository,
+      timeSyncService: TimeSyncService(clock),
+    );
+    addTearDown(game.close);
+    await game.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    expect(clock.calls, 1);
+    await game.refreshGameStateOnResume(roomId: 'room-1');
+    expect(clock.calls, 2);
+  });
+
+  test('shared-device resume synchronizes the clock again', () async {
+    final clock = FixedServerClock();
+    final game = GameCubit(
+      gameRepository: repository,
+      timeSyncService: TimeSyncService(clock),
+    );
+    addTearDown(game.close);
+    await game.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    game.emit(GameLoaded(phase2GameState().copyWith(gameMode: 'local')));
+    final calls = clock.calls;
+    await game.refreshGameStateOnResume(roomId: 'room-1');
+    expect(clock.calls, calls + 1);
+  });
+
+  test(
+    'a wall-clock set back preserves the estimate and starts a new sync',
+    () async {
+      final clock = FixedServerClock();
+      var wallTime = DateTime.utc(2026, 7, 13);
+      final service = TimeSyncService(clock, wallNow: () => wallTime);
+      await service.syncWithServer();
+      final before = service.serverTime;
+
+      wallTime = wallTime.subtract(const Duration(hours: 1));
+      expect(
+        service.serverTime.difference(before).abs(),
+        lessThan(const Duration(seconds: 2)),
+      );
+      expect(clock.calls, 2);
+      await service.syncWithServer();
+      expect(clock.calls, 2);
+    },
+  );
+
+  test(
+    'a stream error refreshes the snapshot and attaches a new listener',
+    () async {
+      await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+      await Future<void>.delayed(Duration.zero);
+      repository.roundsController.addError(StateError('stream unavailable'));
+      await Future<void>.delayed(Duration.zero);
+
+      expect((cubit.state as GameLoaded).isReconnecting, isTrue);
+      expect(repository.getGameStateCalls, 2);
+      expect(repository.regressionWatchedRoundIds, ['round-1', 'round-1']);
+
+      repository.roundsController.add(phase2Round());
+      await Future<void>.delayed(Duration.zero);
+      expect((cubit.state as GameLoaded).isReconnecting, isFalse);
+    },
+  );
+
+  test('finalize reads the results when realtime is silent', () async {
+    await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+    cubit.emit(
+      GameLoaded(
+        phase2GameState().copyWith(
+          currentRound: phase2Round().copyWith(phase: GamePhase.voting),
+        ),
+      ),
+    );
+    repository.resumeSnapshotGate = Completer<entity.GameState>()
+      ..complete(
+        phase2GameState().copyWith(
+          currentRound: phase2Round().copyWith(phase: GamePhase.results),
+        ),
+      );
+    await cubit.finalizeVoting('round-1', 'timer');
+    expect(
+      (cubit.state as GameLoaded).gameState.currentRound.phase,
+      GamePhase.results,
+    );
+  });
+
+  test(
+    'an accepted finalize keeps reading when the first read fails',
+    () async {
+      await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
+      cubit.emit(
+        GameLoaded(
+          phase2GameState().copyWith(
+            currentRound: phase2Round().copyWith(phase: GamePhase.voting),
+          ),
+        ),
+      );
+      final reads = repository.getGameStateCalls;
+      repository.getGameStateFailures.add(const ServerFailure('read failed'));
+      repository.resumeSnapshotGate = Completer<entity.GameState>()
+        ..complete(
+          phase2GameState().copyWith(
+            currentRound: phase2Round().copyWith(phase: GamePhase.results),
+          ),
+        );
+
+      expect(await cubit.finalizeVoting('round-1', 'timer'), isTrue);
+      expect(
+        (cubit.state as GameLoaded).gameState.currentRound.phase,
+        GamePhase.voting,
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+
+      expect(
+        (cubit.state as GameLoaded).gameState.currentRound.phase,
+        GamePhase.results,
+      );
+      expect(repository.getGameStateCalls, reads + 2);
+      expect(repository.finalizeCalls, 1);
+    },
+  );
 
   test('late resume cannot restore an old round or its subscription', () async {
     await cubit.loadGameState(roomId: 'room-1', currentPlayerId: 'host-user');
@@ -637,7 +800,12 @@ void main() {
 
 class FixedServerClock implements ServerClock {
   @override
-  Future<DateTime> getServerTime() async => DateTime.utc(2026, 7, 13);
+  Future<DateTime> getServerTime() async {
+    calls++;
+    return DateTime.utc(2026, 7, 13);
+  }
+
+  int calls = 0;
 }
 
 class CharacterizationGameRepository implements GameRepository {
@@ -811,6 +979,7 @@ class CharacterizationGameRepository implements GameRepository {
       final subscription = controller.stream.listen(
         multi.add,
         onError: multi.addError,
+        onDone: multi.close,
       );
       multi.onCancel = () {
         onCancel();

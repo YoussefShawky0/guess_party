@@ -119,6 +119,9 @@ if (isProductionTask && !keystorePropertiesFile.exists()) {
 }
 ```
 
+A production release build also fails when `key.properties` has no
+`admobAppId`; the workflow writes it from the `ADMOB_APP_ID` secret.
+
 Do not log paths, aliases, passwords, or store contents. `key.properties`,
 keystores, provisioning profiles, API keys, and service-account JSON remain
 ignored.

@@ -84,13 +84,15 @@ void main() {
         beginLoad: (_, _) => fail('Unexpected initial load'),
         onLoaded: (loaded) => current = loaded,
         onLoadError: (code) => fail('Unexpected failure: $code'),
-        subscribe: (roundId, {required roomId}) => subscriptions.add(roundId),
+        subscribe: (roundId, {required roomId}) => subscriptions.add(roundId!),
+        onUnavailable: (_, _) async => fail('Unexpected unavailable round'),
       );
-      Future<void> resume() => loader.refreshOnResume(
+      Future<void> resume() => loader.refreshSnapshot(
         roomId: 'room-1',
         sessionRoomId: 'room-1',
         currentPlayerId: 'guest-user',
         maxRetries: 1,
+        reconnectOnResume: true,
       );
 
       final first = resume();

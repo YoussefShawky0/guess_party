@@ -866,12 +866,6 @@ abstract class AppLocalizations {
   /// **'Could not start safely. Please try again.'**
   String get couldNotStartSafely;
 
-  /// No description provided for @routeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Route: {route}'**
-  String routeLabel(String route);
-
   /// No description provided for @checkingForUpdates.
   ///
   /// In en, this message translates to:
@@ -1075,6 +1069,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session ended. Please sign in again.'**
   String get sessionEnded;
+
+  /// No description provided for @authLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That link didn\'t work. Ask for a new one and try again.'**
+  String get authLinkFailed;
 
   /// No description provided for @authStageTitle.
   ///
@@ -3757,6 +3757,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You caught the imposter!'**
   String get roundImposterCaught;
+
+  /// No description provided for @roundImposterDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The imposter deleted their account.'**
+  String get roundImposterDeleted;
+
+  /// No description provided for @roundNeedsMorePlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'You need at least 4 players online to start the next round.'**
+  String get roundNeedsMorePlayers;
+
+  /// No description provided for @roundEndGame.
+  ///
+  /// In en, this message translates to:
+  /// **'End game'**
+  String get roundEndGame;
+
+  /// No description provided for @roundWaitingToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll join in the next round.'**
+  String get roundWaitingToJoin;
 
   /// No description provided for @roundImposterVotes.
   ///

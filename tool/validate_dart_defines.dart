@@ -4,13 +4,17 @@ import 'dart:io';
 import 'package:guess_party/core/config/app_config.dart';
 
 void main(List<String> args) {
-  if (args.length != 1) {
-    stderr.writeln('Usage: dart run tool/validate_dart_defines.dart <file>');
+  const playFlag = '--require-play-release';
+  final files = args.where((arg) => arg != playFlag).toList();
+  if (files.length != 1) {
+    stderr.writeln(
+      'Usage: dart run tool/validate_dart_defines.dart <file> [$playFlag]',
+    );
     exitCode = 64;
     return;
   }
 
-  final file = File(args.single);
+  final file = File(files.single);
   if (!file.existsSync()) {
     stderr.writeln('Define file was not found.');
     exitCode = 66;
@@ -25,7 +29,8 @@ void main(List<String> args) {
     final values = decoded.map(
       (key, value) => MapEntry(key.toString(), value?.toString() ?? ''),
     );
-    AppConfig.fromMap(values);
+    final config = AppConfig.fromMap(values);
+    if (args.contains(playFlag)) config.requirePlayRelease();
     stdout.writeln('Define file is valid.');
   } on AppConfigException catch (error) {
     stderr.writeln('Invalid define file: ${error.message}');

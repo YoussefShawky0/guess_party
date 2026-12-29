@@ -448,11 +448,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get couldNotStartSafely => 'معرفناش نبدأ اللعبة. جرّب تاني.';
 
   @override
-  String routeLabel(String route) {
-    return 'المسار: $route';
-  }
-
-  @override
   String get checkingForUpdates => 'بندوّر على تحديثات...';
 
   @override
@@ -563,6 +558,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sessionEnded => 'خرجت من حسابك. سجّل دخول تاني.';
+
+  @override
+  String get authLinkFailed => 'الرابط ده مش شغال. اطلب رابط جديد وجرّب تاني.';
 
   @override
   String get authStageTitle => 'مين الإمبوستر؟';
@@ -2313,6 +2311,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roundImposterCaught => 'مسكتوا الإمبوستر!';
+
+  @override
+  String get roundImposterDeleted => 'الإمبوستر مسح حسابه.';
+
+  @override
+  String get roundNeedsMorePlayers =>
+      'لازم يكون فيه ٤ لاعبين أونلاين على الأقل عشان تبدأ الجولة الجاية.';
+
+  @override
+  String get roundEndGame => 'إنهاء اللعبة';
+
+  @override
+  String get roundWaitingToJoin => 'هتلعب معانا من الجولة الجاية.';
 
   @override
   String roundImposterVotes(int count, int total) {

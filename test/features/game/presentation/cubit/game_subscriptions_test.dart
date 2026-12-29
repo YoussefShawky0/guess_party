@@ -78,6 +78,116 @@ void main() {
     expect(repository.roundIds, ['old']);
     expect(subscriptions.activeCount, 0);
   });
+
+  test(
+    'a room stream that closes without an error requests recovery',
+    () async {
+      final recovered = <bool>[];
+      final connectionChanges = <bool>[];
+      try {
+        await subscriptions.replace(
+          'round',
+          roomId: 'room',
+          isSessionCurrent: () => true,
+          onRound: (_) {},
+          onPlayers: (_) {},
+          onRoomStatus: (_) {},
+          onConnectionChanged: connectionChanges.add,
+          onRecover: (resubscribe) async => recovered.add(resubscribe),
+        );
+        await repository.status['room']!.close();
+        expect(connectionChanges, [true]);
+        expect(recovered, [true]);
+      } finally {
+        await subscriptions.cancel();
+      }
+    },
+  );
+
+  test(
+    'fallback reads are spaced out and stop on events or background',
+    () async {
+      final timers = <_PollTimer>[];
+      await runZoned(
+        () async {
+          final reads = <bool>[];
+          await subscriptions.replace(
+            'round',
+            roomId: 'room',
+            isSessionCurrent: () => true,
+            onRound: (_) {},
+            onPlayers: (_) {},
+            onRoomStatus: (_) {},
+            onRecover: (resubscribe) async => reads.add(resubscribe),
+          );
+          try {
+            expect(timers, isEmpty);
+            final status = repository.status['room']!;
+            status.addError(StateError('stream unavailable'));
+            await Future<void>.delayed(Duration.zero);
+            expect(reads, [true]);
+            expect(timers.single.delay, const Duration(seconds: 15));
+
+            timers.single.fire();
+            await Future<void>.delayed(Duration.zero);
+            expect(reads, [true, false]);
+            expect(timers.last.delay, const Duration(seconds: 15));
+
+            subscriptions.setForeground(false);
+            expect(timers.last.isActive, isFalse);
+            timers.last.fire();
+            expect(reads, [true, false]);
+            subscriptions.setForeground(true);
+            expect(timers.last.delay, const Duration(seconds: 15));
+            timers.last.fire();
+            await Future<void>.delayed(Duration.zero);
+            expect(reads, [true, false, false]);
+
+            status.add('active');
+            await Future<void>.delayed(Duration.zero);
+            expect(subscriptions.isRecovering, isFalse);
+            timers.last.fire();
+            expect(reads, [true, false, false]);
+          } finally {
+            await subscriptions.cancel();
+          }
+        },
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            if (duration == Duration.zero) {
+              return parent.createTimer(zone, duration, callback);
+            }
+            final timer = _PollTimer(duration, zone.bindCallback(callback));
+            timers.add(timer);
+            return timer;
+          },
+        ),
+      );
+    },
+  );
+}
+
+class _PollTimer implements Timer {
+  _PollTimer(this.delay, this.callback);
+
+  final Duration delay;
+  final void Function() callback;
+
+  @override
+  bool isActive = true;
+
+  @override
+  int tick = 0;
+
+  @override
+  void cancel() => isActive = false;
+
+  void fire() {
+    if (!isActive) return;
+    isActive = false;
+    tick++;
+    callback();
+  }
 }
 
 class _Streams implements GameRepository {
