@@ -1,5 +1,5 @@
 // Part 1: N rooms of real clients playing whole games, in load steps.
-import { playRoom } from '../lib/game.js';
+import { playRoom, ROOMS_PER_HOST } from '../lib/game.js';
 import { summarize } from '../lib/metrics.js';
 import { dbStats } from '../lib/db.js';
 import { rngFor } from '../lib/rng.js';
@@ -65,6 +65,13 @@ async function runStep(ctx, rooms, stepIndex) {
     sizes.map((size, i) => playRoom(ctx, rng.child(`room-${i}`), { size, deadlineAt, index: `${stepIndex}_${i}` })),
   );
   clearInterval(sampler);
+  // Normal bots must stay well below the server's 30 new rooms per account and hour
+  // (20270109000000), or the limit would read as a bug in a long load step.
+  const busiest = await ctx.db.one(
+    'select host_id, count(*)::int as n from public.rooms where created_at >= $1 group by host_id order by n desc limit 1',
+    [new Date(started)],
+  );
+  f.expect((busiest?.n ?? 0) <= ROOMS_PER_HOST, 'A bot account made more rooms in one load step than the harness allows', { step: `${rooms} rooms`, busiest, allowed: ROOMS_PER_HOST }, { key: `rooms-per-host-${rooms}` });
   const elapsedMin = (Date.now() - started) / 60000;
   const after = { ...metrics.snapshot(), db: await dbStats(ctx.db), hb: metrics.heartbeatEchoes, hbSent: callBytes(metrics, ['PATCH players']).n,
     timeBytes: callBytes(metrics, ['PATCH players', 'rpc mark_stale_players_offline', 'GET rooms']).bytes };
@@ -147,7 +154,7 @@ export async function gamesScenario(ctx) {
   const steps = [];
   for (const [i, rooms] of ctx.opts.steps.entries()) {
     if (Date.now() > ctx.deadlineAt - 90000) {
-      ctx.findings.info('Load step skipped: run deadline', { rooms });
+      ctx.findings.incomplete('Load step not run: run deadline', { rooms, plannedSteps: ctx.opts.steps }, { key: `step-skip-${rooms}` });
       break;
     }
     steps.push(await runStep(ctx, rooms, i));
