@@ -42,6 +42,28 @@ Environment (all clamped): `STRESS_PROFILE` `pr`|`full`, `STRESS_ROOMS` (e.g.
 small profile: steps of 2 and 5 rooms for 45 s each, one repetition per race,
 a 270 s harness deadline inside a 10 minute job.
 
+**Budget of the pull request profile.** The deadline stays at 270 s. Recent pull
+request runs (before these scenarios) spent about 105 s in the harness step and
+4 min 50 s in the whole 10 minute job, so there is room. The added scenarios
+cost, counted in HTTP calls (estimated by reading the code, not yet measured on a
+runner; the summary table prints the real number per scenario in its `calls`
+column): about 400 for `abuse: season, rewards, social, cup and terms RPCs`
+(22 account sign-ups included), about 110 for `economy` (6 sign-ups), and about
+340 for the four `limits:` scenarios once their migration exists. Whatever the
+real numbers are, a run that hits the deadline is now INCOMPLETE and fails, so
+a too small budget shows up at once instead of silently skipping scenarios.
+
+## Verdict
+
+`PASS`, `FAIL` or `INCOMPLETE` (`results.json` → `verdict`, first line of
+`summary.md`, exit code 1 for the last two). A mandatory scenario, repetition or
+load step that was not run because the deadline came is **INCOMPLETE**: it is
+listed under "Left out", never a pass. A scenario that does not apply to this
+checkout (its migration is not in `supabase/migrations`) is listed as
+`skipped (not applicable)` with the reason and a warning; it is not incomplete.
+At least one real anonymous (guest) sign-in through GoTrue plus one
+authenticated RPC with that real token must succeed, or the run fails.
+
 Locally without Docker only `npm run check` and `npm test` work (pure
 functions: guard, seeded RNG, JWT, metrics, leak scanner, capacity maths, report).
 
@@ -102,6 +124,47 @@ account is not limited; a limited account can still accept a friend invite.
   is also called in the wrong phase, with nulls, with 200 000-character,
   zero-width, RTL-override, NUL and SQL-looking strings, with bad uuids, and
   with out-of-range numbers.
+- The season, rewards, friend, block, report, cup, terms and presence RPCs
+  (`scenarios/abuse-more.js`): `sync_my_season`, `buy_season_item`,
+  `set_my_road`, `set_my_extras`, `get_friend_album`, `get_my_rewards`,
+  `set_my_frame`, `set_my_flame`, `report_player`, `block_room_player`,
+  `block_user`, `unblock_user`, `remove_friend`, `accept_terms`,
+  `get_my_terms_version`, `get_minimum_app_version`, `leave_cup`,
+  `mark_stale_players_offline`, `respond_friend_request`,
+  `send_friend_request_by_code`, `join_cup`, `respond_friend_room_invite`,
+  `respond_rematch_invite`, `create_cup`. With no login, a stranger and a member
+  of another room each call is refused with the message its last SQL definition
+  raises, and the watched tables keep the same hash. A member then sends nulls,
+  200 000-character, zero-width, direction-override, NUL and SQL-looking text,
+  bad uuids, out-of-range numbers and bad booleans, one field at a time; a
+  success is a failure unless the function accepts it by design (no-op
+  `remove_friend`, `unblock_user`, the public minimum version). Also: terms,
+  report limit (5 an hour), blocks, friend requests to someone who blocked me,
+  expired and declined invites, cup limit (5) and the stale cleanup never taking
+  a fresh player offline.
+- Economy (`scenarios/economy.js`): wrong, null, negative, too large and old
+  prices; unknown and unsellable items; not enough coins; two parallel buys of
+  one item with coins for one; two parallel buys of two items with coins for
+  one; 20 parallel syncs pay the daily opening once; frames, extras, flame,
+  fallback avatars and roads that are not owned; the album of a stranger, of
+  nobody, of oneself and of a blocked person (also with a friendship row left
+  behind), and the 1.2x price 30 days after the season (an old-price buy is
+  refused, the new price buys). The season starts on 2027-01-01 by the server
+  clock and a run could cross Cairo midnight, so the scenario always replaces
+  `private.season_now()` of the throwaway database by a fixed instant (inside
+  the season, later one after the season) and restores it afterwards.
+- Pre-launch limits (`scenarios/prelaunch-limits.js`, needs
+  `20270109000000_pre_launch_limits.sql`; reported as skipped until it exists):
+  20 hint or vote changes per player and round answer HTTP 429
+  `TOO_MANY_CHANGES` (SQLSTATE PT429) while identical repeated upserts succeed
+  and leave `round_revisions` alone; 60 online transitions in 10 minutes answer
+  429 while going offline always works; 30 new rooms an hour
+  (`create_room` + `create_rematch` together) answer 429 `TOO_MANY_ROOMS`, a
+  repeated request id is neither refused nor counted; a waiting-room host silent
+  for 100 s is not removed by a member calling with 60. Normal bots stay below
+  these: a host account makes at most 10 rooms before its crew is replaced, a
+  load step fails if one account made more, and a heartbeat every 25 s is 24 a
+  window.
 - Direct REST reads on every public table (no rows outside the caller's
   rooms, no live round, no other player's live vote). Direct REST writes on
   every table and column (insert, update per column, delete). Each table's

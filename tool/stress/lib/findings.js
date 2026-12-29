@@ -77,8 +77,32 @@ export class Findings {
     return ok;
   }
 
+  /**
+   * Something mandatory did not run because time ran out (a skipped scenario,
+   * a skipped repetition or load step). The run is then INCOMPLETE: it must not
+   * report PASS and must exit nonzero. A scenario that is not applicable (its
+   * migration is absent) is NOT incomplete; it is listed as skipped instead.
+   */
+  incomplete(title, evidence, opts) {
+    return this.add('incomplete', title, evidence, opts);
+  }
+
   get failed() {
     return this.items.some((i) => i.severity === 'fail');
+  }
+
+  get isIncomplete() {
+    return this.items.some((i) => i.severity === 'incomplete');
+  }
+
+  /** FAIL beats INCOMPLETE; PASS only when nothing failed and nothing was left out. */
+  get verdict() {
+    if (this.failed) return 'FAIL';
+    return this.isIncomplete ? 'INCOMPLETE' : 'PASS';
+  }
+
+  get passed() {
+    return this.verdict === 'PASS';
   }
 
   bySeverity(severity) {

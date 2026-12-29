@@ -12,7 +12,12 @@ export function renderMarkdown(res) {
   const fails = res.findings.filter((f) => f.severity === 'fail');
   const warns = res.findings.filter((f) => f.severity === 'warn');
   const excs = res.findings.filter((f) => f.severity === 'exception');
-  out.push(`# Server stress: ${fails.length ? 'FAIL' : 'PASS'}`);
+  const left = res.findings.filter((f) => f.severity === 'incomplete');
+  out.push(`# Server stress: ${res.verdict ?? (fails.length ? 'FAIL' : 'PASS')}`);
+  if (left.length) {
+    out.push('## Left out (the run is INCOMPLETE, not a pass)');
+    out.push(table(['scenario', 'what did not run', 'evidence'], left.map((w) => [w.scenario, w.title, w.evidence.slice(0, 300)])));
+  }
   out.push(
     `Seed **${res.options.seed}**, profile ${res.options.profile}, load steps ${res.options.steps.join(', ')} rooms, ` +
       `${res.options.minPlayers}-${res.options.maxPlayers} players. ${res.checks} checks. Token path: ${res.auth?.tokenMode ?? '-'}.`,
@@ -28,7 +33,7 @@ export function renderMarkdown(res) {
     }
   }
   out.push('## Scenarios');
-  out.push(table(['scenario', 'result', 'seconds', 'note'], res.scenarios.map((s) => [s.name, s.result, n(s.seconds), s.note ?? ''])));
+  out.push(table(['scenario', 'result', 'seconds', 'calls', 'note'], res.scenarios.map((s) => [s.name, s.result, n(s.seconds), s.calls ?? '-', s.note ?? ''])));
   if (warns.length) {
     out.push('## Warnings (reported, not failing)');
     out.push(table(['scenario', 'finding', 'count', 'evidence'], warns.map((w) => [w.scenario, w.title, w.count, w.evidence.slice(0, 300)])));
