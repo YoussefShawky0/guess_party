@@ -37,6 +37,14 @@
 --     private.is_safe_display_name, then falls back to 'Player'.
 --  8. private.settle_season pays at most 20 games per account and Cairo day;
 --     later ones are settled with 0 coins. Weekend road credit is unchanged.
+--  9. A new Online host. When the host is gone from an active room whose
+--     latest round is not in results, reconcile prefers the online seats
+--     that take part in that round (oldest first), so a seat that came back
+--     mid-round (not a participant) is not chosen while a participant is
+--     online. With no participant online it chooses as before. Waiting rooms,
+--     rounds in results and a current online host are unchanged. reconcile is
+--     the only place that elects a host; leaving, stale cleanup, account
+--     deletion and room expiry all reach it through the presence trigger.
 --
 -- Lock order (unchanged; the two new rows are always taken last):
 --   code_attempts row -> room advisory lock (several rooms: id order) -> rooms
@@ -1025,6 +1033,128 @@ begin
     update private.season_accounts a set coins = a.coins + v_coins where a.user_id = p_user_id;
   end if;
   return jsonb_build_object('coins', v_coins, 'steps', v_steps, 'milestones', v_milestones);
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- 9. A new Online host takes part in the open round
+-- ---------------------------------------------------------------------------
+
+-- Latest definition is 20261230000000_presence_lock_order.sql. Only the choice
+-- of the new host changes: in an active room whose latest round is not in
+-- results, online participants of that round come first (oldest first). The
+-- round and its participants are only read (no row lock), under the room lock
+-- every round writer takes, so the lock order is unchanged. Same signature,
+-- so security definer settings and grants are kept.
+CREATE OR REPLACE FUNCTION public.reconcile_room_after_presence_change(p_room_id uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_mode text;
+  v_status text;
+  v_online_count integer;
+  v_has_online_host boolean;
+  v_new_host_player_id uuid;
+  v_new_host_user_id uuid;
+  v_round_id uuid;
+  v_round_phase text;
+begin
+  if p_room_id is null then
+    return;
+  end if;
+
+  select r.game_mode, r.status
+    into v_mode, v_status
+  from public.rooms r
+  where r.id = p_room_id;
+
+  if not found or v_mode <> 'online' or v_status = 'finished' then
+    return;
+  end if;
+
+  perform private.lock_room(p_room_id);
+
+  select r.game_mode, r.status
+    into v_mode, v_status
+  from public.rooms r
+  where r.id = p_room_id;
+
+  if not found or v_mode <> 'online' or v_status = 'finished' then
+    return;
+  end if;
+
+  select count(*)
+    into v_online_count
+  from public.players p
+  where p.room_id = p_room_id
+    and p.is_online is true;
+
+  if v_online_count = 0 then
+    update public.rooms
+    set status = 'finished'
+    where id = p_room_id
+      and status <> 'finished';
+    return;
+  end if;
+
+  select exists (
+    select 1
+    from public.players p
+    where p.room_id = p_room_id
+      and p.is_online is true
+      and p.is_host is true
+  ) into v_has_online_host;
+
+  if v_has_online_host then
+    return;
+  end if;
+
+  -- A seat that came back mid-round is not in round_participants and gets no
+  -- round in the app, so it could not move the round on as host.
+  if v_status = 'active' then
+    select rd.id, rd.phase
+      into v_round_id, v_round_phase
+    from public.rounds rd
+    where rd.room_id = p_room_id
+    order by rd.round_number desc
+    limit 1;
+
+    if v_round_id is not null and v_round_phase is distinct from 'results' then
+      select p.id, p.user_id
+        into v_new_host_player_id, v_new_host_user_id
+      from public.players p
+      where p.room_id = p_room_id
+        and p.is_online is true
+        and exists (
+          select 1
+          from public.round_participants rp
+          where rp.round_id = v_round_id
+            and rp.player_id = p.id
+        )
+      order by p.created_at asc, p.id asc
+      limit 1;
+    end if;
+  end if;
+
+  if v_new_host_player_id is null then
+    select p.id, p.user_id
+      into v_new_host_player_id, v_new_host_user_id
+    from public.players p
+    where p.room_id = p_room_id
+      and p.is_online is true
+    order by p.created_at asc, p.id asc
+    limit 1;
+  end if;
+
+  update public.players p
+  set is_host = (p.id = v_new_host_player_id)
+  where p.room_id = p_room_id
+    and p.is_host is distinct from (p.id = v_new_host_player_id);
+
+  update public.rooms r
+  set host_id = v_new_host_user_id
+  where r.id = p_room_id;
 end;
 $$;
 

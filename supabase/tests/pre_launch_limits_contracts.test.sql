@@ -14,6 +14,7 @@ select no_plan();
 --   F (online, waiting)  15 host, 16, 17.
 --   G (online, active)   18 host, 15, 19, 20.
 -- 13 and 14 create rooms; 26-28 join 14's room; 23-25 for seasons and names.
+-- Section M adds users 29-41, rooms 08-11 (H, I, W, R) and seats 81-93.
 
 create function pg_temp.lp_user(p_n text) returns uuid language sql immutable as $$
   select ('b9100000-0000-4000-8000-0000000000' || p_n)::uuid;
@@ -942,6 +943,134 @@ select is(
   (select count(*) from private.action_windows where user_id = pg_temp.lp_user('06')),
   0::bigint,
   'its windows go with it'
+);
+
+-- ---------------------------------------------------------------------------
+-- M. A new Online host takes part in the open round
+-- ---------------------------------------------------------------------------
+-- As postgres. Seats are inserted while the rooms wait (the capacity trigger
+-- refuses new seats in started rooms); a seat offline when its round is
+-- inserted is not a participant and comes back afterwards.
+--   H (active, hints)    81 host, 82 (back late, oldest guest), 83, 84.
+--   I (active, voting)   85 host, 86 (back late), 87 (drops offline).
+--   W (waiting)          88 host, 89 (back late), 90. Old round without 89.
+--   R (active, results)  91 host, 92 (back late), 93.
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, created_at, updated_at)
+select pg_temp.lp_user(n::text), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+       'limits-' || n || '@example.test', '', now(), now()
+from generate_series(29, 41) n;
+
+insert into public.rooms (id, host_id, category, max_rounds, max_players, round_duration, current_round, room_code, status, game_mode)
+values
+  (pg_temp.lp_room('08'), pg_temp.lp_user('29'), 'animals', 3, 6, 60, 1, '941008', 'waiting', 'online'),
+  (pg_temp.lp_room('09'), pg_temp.lp_user('33'), 'animals', 3, 6, 60, 1, '941009', 'waiting', 'online'),
+  (pg_temp.lp_room('10'), pg_temp.lp_user('36'), 'animals', 3, 6, 60, 0, '941010', 'waiting', 'online'),
+  (pg_temp.lp_room('11'), pg_temp.lp_user('39'), 'animals', 3, 6, 60, 1, '941011', 'waiting', 'online');
+
+insert into public.players (id, room_id, user_id, username, is_host, is_online, created_at, last_seen_at)
+values
+  (pg_temp.lp_seat('81'), pg_temp.lp_room('08'), pg_temp.lp_user('29'), 'Hana Host', true, true, '2026-01-01', now()),
+  (pg_temp.lp_seat('82'), pg_temp.lp_room('08'), pg_temp.lp_user('30'), 'Hana Late', false, false, '2026-01-02', now()),
+  (pg_temp.lp_seat('83'), pg_temp.lp_room('08'), pg_temp.lp_user('31'), 'Hana Three', false, true, '2026-01-03', now()),
+  (pg_temp.lp_seat('84'), pg_temp.lp_room('08'), pg_temp.lp_user('32'), 'Hana Four', false, true, '2026-01-04', now()),
+  (pg_temp.lp_seat('85'), pg_temp.lp_room('09'), pg_temp.lp_user('33'), 'Iman Host', true, true, '2026-01-01', now()),
+  (pg_temp.lp_seat('86'), pg_temp.lp_room('09'), pg_temp.lp_user('34'), 'Iman Late', false, false, '2026-01-02', now()),
+  (pg_temp.lp_seat('87'), pg_temp.lp_room('09'), pg_temp.lp_user('35'), 'Iman Three', false, true, '2026-01-03', now()),
+  (pg_temp.lp_seat('88'), pg_temp.lp_room('10'), pg_temp.lp_user('36'), 'Wael Host', true, true, '2026-01-01', now()),
+  (pg_temp.lp_seat('89'), pg_temp.lp_room('10'), pg_temp.lp_user('37'), 'Wael Late', false, false, '2026-01-02', now()),
+  (pg_temp.lp_seat('90'), pg_temp.lp_room('10'), pg_temp.lp_user('38'), 'Wael Three', false, true, '2026-01-03', now()),
+  (pg_temp.lp_seat('91'), pg_temp.lp_room('11'), pg_temp.lp_user('39'), 'Rana Host', true, true, '2026-01-01', now()),
+  (pg_temp.lp_seat('92'), pg_temp.lp_room('11'), pg_temp.lp_user('40'), 'Rana Late', false, false, '2026-01-02', now()),
+  (pg_temp.lp_seat('93'), pg_temp.lp_room('11'), pg_temp.lp_user('41'), 'Rana Three', false, true, '2026-01-03', now());
+
+-- current_round is already 1 in H, I and R, so activation creates no round.
+update public.rooms set status = 'active'
+where id in (pg_temp.lp_room('08'), pg_temp.lp_room('09'), pg_temp.lp_room('11'));
+
+insert into public.rounds (id, room_id, imposter_player_id, character_id, round_number, phase, phase_end_time)
+values
+  ('b9400000-0000-4000-8000-000000000008', pg_temp.lp_room('08'), pg_temp.lp_seat('84'),
+   (select id from public.characters where is_active is true limit 1), 1, 'hints', '2099-01-01'),
+  ('b9400000-0000-4000-8000-000000000009', pg_temp.lp_room('09'), pg_temp.lp_seat('87'),
+   (select id from public.characters where is_active is true limit 1), 1, 'voting', '2099-01-01'),
+  ('b9400000-0000-4000-8000-000000000010', pg_temp.lp_room('10'), pg_temp.lp_seat('90'),
+   (select id from public.characters where is_active is true limit 1), 1, 'hints', '2099-01-01'),
+  ('b9400000-0000-4000-8000-000000000011', pg_temp.lp_room('11'), pg_temp.lp_seat('93'),
+   (select id from public.characters where is_active is true limit 1), 1, 'hints', '2099-01-01');
+update public.rounds set phase = 'results'
+where id = 'b9400000-0000-4000-8000-000000000011';
+
+select is(
+  (select array_agg(player_id order by player_id) from public.round_participants
+   where round_id in ('b9400000-0000-4000-8000-000000000008', 'b9400000-0000-4000-8000-000000000009',
+                      'b9400000-0000-4000-8000-000000000010', 'b9400000-0000-4000-8000-000000000011')),
+  array[pg_temp.lp_seat('81'), pg_temp.lp_seat('83'), pg_temp.lp_seat('84'), pg_temp.lp_seat('85'),
+        pg_temp.lp_seat('87'), pg_temp.lp_seat('88'), pg_temp.lp_seat('90'), pg_temp.lp_seat('91'),
+        pg_temp.lp_seat('93')],
+  'seats offline when their round started are not participants'
+);
+
+update public.players set is_online = true
+where id in (pg_temp.lp_seat('82'), pg_temp.lp_seat('86'), pg_temp.lp_seat('89'), pg_temp.lp_seat('92'));
+update public.players set is_online = false where id = pg_temp.lp_seat('87');
+
+-- H: the late returner is older than a participant and is not chosen.
+update public.players set is_online = false where id = pg_temp.lp_seat('81');
+select is(
+  (select array_agg(id order by id) from public.players where room_id = pg_temp.lp_room('08') and is_host),
+  array[pg_temp.lp_seat('83')],
+  'an active room in hints passes over an older late returner for the oldest online participant'
+);
+select is(
+  (select host_id from public.rooms where id = pg_temp.lp_room('08')),
+  pg_temp.lp_user('31'),
+  'the room host follows the participant seat'
+);
+
+-- I: no participant online, so the late returner is chosen as before.
+update public.players set is_online = false where id = pg_temp.lp_seat('85');
+select is(
+  (select array_agg(id order by id) from public.players where room_id = pg_temp.lp_room('09') and is_host),
+  array[pg_temp.lp_seat('86')],
+  'with no participant online the oldest online seat is chosen'
+);
+select is(
+  (select host_id from public.rooms where id = pg_temp.lp_room('09')),
+  pg_temp.lp_user('34'),
+  'the room host follows that seat'
+);
+-- A participant coming back does not replace a current online host.
+update public.players set is_online = true where id = pg_temp.lp_seat('87');
+select is(
+  (select array_agg(id order by id) from public.players where room_id = pg_temp.lp_room('09') and is_host),
+  array[pg_temp.lp_seat('86')],
+  'a current online host is never replaced by a returning participant'
+);
+
+-- W: a waiting room keeps the oldest online seat, even with an old round.
+update public.players set is_online = false where id = pg_temp.lp_seat('88');
+select is(
+  (select array_agg(id order by id) from public.players where room_id = pg_temp.lp_room('10') and is_host),
+  array[pg_temp.lp_seat('89')],
+  'a waiting room still chooses the oldest online seat'
+);
+select is(
+  (select host_id from public.rooms where id = pg_temp.lp_room('10')),
+  pg_temp.lp_user('37'),
+  'the waiting room host follows that seat'
+);
+
+-- R: a round in results keeps the oldest online seat.
+update public.players set is_online = false where id = pg_temp.lp_seat('91');
+select is(
+  (select array_agg(id order by id) from public.players where room_id = pg_temp.lp_room('11') and is_host),
+  array[pg_temp.lp_seat('92')],
+  'an active room in results still chooses the oldest online seat'
+);
+select is(
+  (select host_id from public.rooms where id = pg_temp.lp_room('11')),
+  pg_temp.lp_user('40'),
+  'the results room host follows that seat'
 );
 
 select * from finish();
