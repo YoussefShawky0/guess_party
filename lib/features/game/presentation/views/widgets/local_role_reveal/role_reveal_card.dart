@@ -135,7 +135,7 @@ class RoleRevealCard extends StatelessWidget {
         WordPicture(
           wordId: character.id,
           emoji: character.emoji,
-          pictureSize: isTablet ? 140 : 112,
+          pictureSize: isTablet ? 190 : 152,
           emojiSize: isTablet ? 96 : 76,
         ),
         SizedBox(height: isTablet ? 16 : 10),

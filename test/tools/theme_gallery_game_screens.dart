@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -197,27 +195,16 @@ Future<void> _revealStep(WidgetTester tester, bool light, int step) async {
   }
 }
 
-/// Decodes every picture on screen, at the size it asks, so the screenshot
-/// does not catch it half loaded.
+/// Decodes every picture on screen, so the screenshot does not catch it half
+/// loaded.
 Future<void> _decodeShownImages(WidgetTester tester) async {
-  final providers = [
-    for (final image in tester.widgetList<Image>(find.byType(Image)))
-      image.image,
-  ];
-  await tester.runAsync(() async {
-    for (final provider in providers) {
-      final done = Completer<void>();
-      provider
-          .resolve(ImageConfiguration.empty)
-          .addListener(
-            ImageStreamListener(
-              (_, _) => done.complete(),
-              onError: (_, _) => done.complete(),
-            ),
-          );
-      await done.future;
-    }
-  });
+  final images = find.byType(Image).evaluate().toList();
+  await tester.runAsync(
+    () => Future.wait([
+      for (final image in images)
+        precacheImage((image.widget as Image).image, image),
+    ]),
+  );
   await tester.pumpAndSettle();
 }
 

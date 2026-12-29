@@ -29,9 +29,10 @@ List<_Row> _seedRows() {
   ];
 }
 
-/// Words that are active in the seed but switched off later by
-/// `20261124000200_character_english_names.sql`, which has no picture.
-const _switchedOffLater = {'هالاند'};
+/// A duplicate that is off on the live server (see
+/// `20261124000200_character_english_names.sql`) but still active in the seed.
+/// It has no picture and shows its emoji.
+const _duplicates = {'هالاند'};
 
 /// Categories that are drawn whole: one missing picture is a bug.
 const _drawnCategories = {'football_players', 'islamic_figures'};
@@ -62,7 +63,7 @@ void main() {
       for (final r in rows)
         if (r.active &&
             _drawnCategories.contains(r.category) &&
-            !_switchedOffLater.contains(r.name) &&
+            !_duplicates.contains(r.name) &&
             !wordPictureIds.contains(r.id))
           '${r.category}: ${r.name}',
     ];
