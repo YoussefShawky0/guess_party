@@ -1,8 +1,23 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'crew_scene_art.dart';
+
+// iOS reports only the top inset. From 55 up the phone has a Dynamic Island,
+// whose lower edge is 11 above the inset's end; the cord starts 5 behind it.
+const _islandInset = 55.0;
+const _islandGap = 11.0;
+const _cordTuck = 5.0;
+
+/// Where the cord of a lamp starts, from the top of the screen: under the
+/// Dynamic Island on iPhones that have one, so the island does not cut it;
+/// 0 elsewhere.
+double lampHangTop(double topInset) =>
+    defaultTargetPlatform == TargetPlatform.iOS && topInset >= _islandInset
+    ? topInset - _islandGap - _cordTuck
+    : 0;
 
 /// Where everything of the scene stands on a canvas of any size.
 ///
@@ -60,6 +75,8 @@ class CrewFrame {
   /// Top of the lamp shade, with a bit of cord always showing under the
   /// status bar.
   double get lampTop => topInset + 8 + 14 * lampScale;
+
+  double get hangTop => lampHangTop(topInset);
 
   /// Where the light cone ends.
   double get coneBottom => top + 322 * scale;

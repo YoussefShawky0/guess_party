@@ -6,10 +6,10 @@ import 'crew_scene_art.dart';
 import 'crew_scene_frame.dart';
 import 'crew_scene_lamp.dart';
 
-/// The whole lamp swings about the point where its cord hangs, at the top
-/// edge of the scene.
+/// The whole lamp swings about the point where its cord starts: the top edge
+/// of the scene, or just under the Dynamic Island.
 void _swing(Canvas canvas, CrewFrame frame, double act) {
-  final hang = Offset(frame.lampX, 0);
+  final hang = Offset(frame.lampX, frame.hangTop);
   canvas.translate(hang.dx, hang.dy);
   canvas.rotate(lampSwing(act) * math.pi / 180);
   canvas.translate(-hang.dx, -hang.dy);
@@ -70,7 +70,7 @@ class CrewLampPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
-      Offset(0, -frame.lampTop / frame.lampScale),
+      Offset(0, (frame.hangTop - frame.lampTop) / frame.lampScale),
       Offset.zero,
       line,
     );

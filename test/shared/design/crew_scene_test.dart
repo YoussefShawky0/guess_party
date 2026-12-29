@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -425,6 +427,61 @@ void main() {
         ).shouldRepaint(CrewShadePainter(lamp: other)),
         isTrue,
       );
+    });
+
+    test('the cord hangs from under the Dynamic Island on iPhones', () {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      double hang(double inset) =>
+          CrewFrame.fit(const Size(390, 600), inset).hangTop;
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(
+        [
+          for (final i in [59.0, 62.0, 68.0]) hang(i),
+        ],
+        [43, 46, 52],
+      );
+      expect(
+        [
+          for (final i in [50.0, 32.0, 0.0]) hang(i),
+        ],
+        [0, 0, 0],
+      );
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(hang(62), 0);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('nothing of the lamp is drawn above the island on iOS', (
+      tester,
+    ) async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final lamp = CrewLamp(tester);
+      addTearDown(lamp.dispose);
+
+      // The first row of the lamp's picture that has any ink.
+      Future<int> firstInkRow(TargetPlatform platform) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final recorder = ui.PictureRecorder();
+        // The frame reads the platform while it paints, so keep it set.
+        CrewLampPainter(
+          lamp: lamp,
+          frame: CrewFrame.fit(const Size(390, 600), 62),
+        ).paint(Canvas(recorder), const Size(390, 600));
+        debugDefaultTargetPlatformOverride = null;
+        final bytes = await tester.runAsync(() async {
+          final image = await recorder.endRecording().toImage(390, 600);
+          return (await image.toByteData())!;
+        });
+        for (var y = 0; y < 600; y++) {
+          for (var x = 0; x < 390; x++) {
+            if (bytes!.getUint8((y * 390 + x) * 4 + 3) > 0) return y;
+          }
+        }
+        return -1;
+      }
+
+      expect(await firstInkRow(TargetPlatform.iOS), inInclusiveRange(40, 46));
+      expect(await firstInkRow(TargetPlatform.android), inInclusiveRange(0, 4));
     });
 
     testWidgets('the faces turn to the stare only while dark', (tester) async {

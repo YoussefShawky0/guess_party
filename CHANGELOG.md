@@ -9,6 +9,12 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 ## Unreleased
 
+## 1.1.6 (build of 29 December 2026)
+
+- The game stays upright on phones. Tablets still turn.
+- On iPhones with a Dynamic Island, the lamp on Home and over the category
+  table hangs from under the island instead of being cut by it.
+
 ## 1.1.5 (build of 29 December 2026)
 
 - Playing on one phone, every footballer, Islamic figure, place and daily

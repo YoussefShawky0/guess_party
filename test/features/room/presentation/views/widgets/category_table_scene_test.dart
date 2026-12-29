@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/category_catalog.dart';
+import 'package:guess_party/features/room/presentation/views/widgets/category_table_art.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/category_table_card.dart';
 import 'package:guess_party/features/room/presentation/views/widgets/category_table_scene.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
@@ -93,6 +95,36 @@ CategoryTableCard _visual(WidgetTester tester) =>
     tester.widget<CategoryTableCard>(find.byType(CategoryTableCard));
 
 void main() {
+  for (final (platform, top) in [
+    (TargetPlatform.iOS, -16.0),
+    (TargetPlatform.android, -62.0),
+  ]) {
+    testWidgets('the cord starts in the right place on ${platform.name}', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = platform;
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: TextDirection.ltr,
+          child: CategoryTableArt(
+            scale: 1,
+            inset: 62,
+            width: 360,
+            table: false,
+          ),
+        ),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(CategoryTableArt),
+          matching: find.byType(CustomPaint),
+        ),
+        paints..line(p1: Offset(180, top), p2: const Offset(180, 34)),
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+
   for (final language in ['en', 'ar']) {
     testWidgets('$language arrows and swipes wrap in reading direction', (
       tester,
