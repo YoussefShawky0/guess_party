@@ -6,7 +6,10 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:guess_party/core/network/timeout_http_client.dart';
 import 'package:guess_party/core/router/app_router.dart';
+import 'package:guess_party/core/router/session_end_redirect.dart';
+import 'package:http/http.dart' as http;
 import 'package:guess_party/core/theme/app_theme.dart';
 import 'package:guess_party/core/theme/theme_cubit.dart';
 import 'package:guess_party/features/rewards/presentation/cubit/rewards_cubit.dart';
@@ -46,6 +49,7 @@ void main() async {
     publishableKey: config.supabasePublishableKey,
     // The app's own handler (AuthLinkHandler) decides which links sign in.
     authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
+    httpClient: TimeoutHttpClient(http.Client()),
   );
 
   await di.init(config: config);
@@ -130,15 +134,24 @@ class GuessParty extends StatefulWidget {
 class _GuessPartyState extends State<GuessParty> {
   late final AuthNavigationCoordinator _authNavigationCoordinator;
   late final AuthLinkHandler _authLinks;
+  late final SessionEndRedirect _sessionEnd;
   late final AppLifecycleListener _rewardsLifecycle;
 
   @override
   void initState() {
     super.initState();
+    _sessionEnd = SessionEndRedirect(
+      location: AppRouter.router.routerDelegate,
+      atSharedTable: () {
+        final page = AppRouter.router.routerDelegate.currentConfiguration;
+        return isSharedDeviceTable(page.uri, page.extra);
+      },
+      goToSignIn: () =>
+          _navigateAfterFrame('${AppRoutes.auth}?reason=session-ended'),
+    );
     _authNavigationCoordinator = AuthNavigationCoordinator(
       sessionService: di.sl<AuthSessionService>(),
-      onSignedOut: () =>
-          _navigateAfterFrame('${AppRoutes.auth}?reason=session-ended'),
+      onSignedOut: _sessionEnd.sessionEnded,
       onIntentionalSignedOut: () => _navigateAfterFrame(AppRoutes.auth),
       onPasswordRecovery: () => _navigateAfterFrame(AppRoutes.resetPassword),
     )..start();
@@ -185,6 +198,7 @@ class _GuessPartyState extends State<GuessParty> {
   @override
   void dispose() {
     unawaited(_authLinks.close());
+    _sessionEnd.dispose();
     _rewardsLifecycle.dispose();
     unawaited(_authNavigationCoordinator.close());
     super.dispose();

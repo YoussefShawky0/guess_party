@@ -552,6 +552,25 @@ void main() {
     expect(verdict, findsOneWidget);
   });
 
+  testWidgets('the final leaderboard button ends the game only once', (
+    tester,
+  ) async {
+    cubit
+      ..show(_round(GamePhase.results).copyWith(roundNumber: 3))
+      ..finish = Completer<bool>();
+    await mount(tester);
+    final action = find.byKey(const Key('shared-device-results-action'));
+    expect(find.text(strings(tester).viewFinalLeaderboard), findsOneWidget);
+
+    await tester.tap(action);
+    await tester.pump();
+    await tester.tap(action, warnIfMissed: false);
+    await tester.pump();
+
+    expect(cubit.finishCalls, hasLength(1));
+    expect(tester.widget<GameButton>(action).onPressed, isNull);
+  });
+
   testWidgets('results require both pieces of reveal data', (tester) async {
     final round = _round(GamePhase.results);
     cubit.show(round.copyWith(character: null));

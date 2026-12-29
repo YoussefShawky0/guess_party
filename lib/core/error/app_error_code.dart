@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Minimum connected players needed to skip or advance a phase.
@@ -140,6 +141,8 @@ const _dbCodes = <String, AppErrorCode>{
   'CUP_NOT_FOUND': AppErrorCode.cupNotFound,
   'CUP_ROOM_LOCKED': AppErrorCode.cupRoomLocked,
   'TOO_MANY_ATTEMPTS': AppErrorCode.tooManyAttempts,
+  'TOO_MANY_CHANGES': AppErrorCode.rateLimited,
+  'TOO_MANY_ROOMS': AppErrorCode.rateLimited,
   'ACCOUNT_SUSPENDED': AppErrorCode.accountSuspended,
   'REPORT_RATE_LIMITED': AppErrorCode.reportRateLimited,
   'REPORT_TARGET_UNAVAILABLE': AppErrorCode.reportTargetUnavailable,
@@ -170,8 +173,7 @@ AppErrorCode appErrorCodeFrom(Object error) {
   if (error is AuthException) return _fromAuth(error);
   if (error is SocketException ||
       error is TimeoutException ||
-      // package:http ClientException is not a direct dependency.
-      error.runtimeType.toString() == 'ClientException') {
+      error is http.ClientException) {
     return AppErrorCode.network;
   }
   return _fromText(error.toString());

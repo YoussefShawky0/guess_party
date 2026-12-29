@@ -275,7 +275,9 @@ class _LocalModeGameScreenState extends State<LocalModeGameScreen> {
         key: key,
         label: context.l10n.viewFinalLeaderboard,
         variant: GameButtonVariant.reward,
-        onPressed: () => context.read<GameCubit>().finishGame(widget.roomId),
+        onPressed: _isEndingGame
+            ? null
+            : () => _endGame(context.read<GameCubit>()),
       );
     }
     return GameButton(

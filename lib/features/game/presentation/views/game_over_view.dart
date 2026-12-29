@@ -199,7 +199,20 @@ class _GameOverViewState extends State<GameOverView> {
     );
     await widget.adService.showAfterGameIfReady();
     if (!mounted) return;
-    context.go(AppRoutes.createRoom, extra: seed);
+    _leaveTo(AppRoutes.createRoom, extra: seed);
+  }
+
+  /// A redirect can send the router back here; then the screen must not stay
+  /// locked in "leaving".
+  void _leaveTo(String location, {Object? extra}) {
+    context.go(location, extra: extra);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      setState(() {
+        _leaving = false;
+        _preparingRematch = false;
+      });
+    });
   }
 
   Future<void> _goToRematchRoom(String newRoomId) async {
@@ -207,7 +220,7 @@ class _GameOverViewState extends State<GameOverView> {
     _leaving = true;
     await widget.adService.showAfterGameIfReady();
     if (!mounted) return;
-    context.go(AppRoutes.roomWaiting(newRoomId));
+    _leaveTo(AppRoutes.roomWaiting(newRoomId));
   }
 
   void _onInviteState(BuildContext context, RematchInviteState state) {
@@ -297,7 +310,7 @@ class _GameOverViewState extends State<GameOverView> {
     _leaving = true;
     await widget.adService.showAfterGameIfReady();
     if (!mounted) return;
-    context.go(AppRoutes.home);
+    _leaveTo(AppRoutes.home);
   }
 
   @override
