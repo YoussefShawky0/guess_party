@@ -1,1 +1,1 @@
-Connected social-deduction party game for friends. Play online or pass one device around.
+Connected party game: find the imposter online or on one shared device.

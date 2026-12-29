@@ -34,7 +34,8 @@ ownership, and production configuration.
 | Permanent Android application ID | Any public Android artifact | Git-tracked Gradle config after approval |
 | Android upload/release keystore | Production AAB build | CI secret store or approved local secret path |
 | Android key alias/passwords | Production AAB build | CI secret store only |
-| Production Dart define JSON | Production AAB build | CI secret store only |
+| Production Dart define JSON (`APP_DISTRIBUTION=play` and `SENTRY_DSN` are required) | Production AAB build | CI secret store only |
+| Production AdMob app ID (`ADMOB_APP_ID` secret) | Production AAB build; the build fails without it | CI secret store only |
 | Permanent iOS bundle ID | iOS archive validation | Xcode project after approval |
 | Apple team/signing strategy | iOS archive validation | Apple developer portal and CI secret store |
 | Store rollout owner | Any store upload | Release notes / issue tracker |

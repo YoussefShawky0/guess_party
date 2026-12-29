@@ -22,6 +22,39 @@ Map<String, String> _baseConfig({
 };
 
 void main() {
+  group('AppConfig.requirePlayRelease', () {
+    AppConfig production({String distribution = 'play', String? sentryDsn}) =>
+        AppConfig.fromMap(
+          _baseConfig(
+            environment: 'production',
+            distribution: distribution,
+            url: 'https://prod-project.supabase.co',
+            sentryDsn: sentryDsn,
+            release: 'guess-party@1.0.0+1',
+            dist: '1',
+          ),
+        );
+    const dsn = 'https://public@example.ingest.sentry.io/1';
+
+    test('accepts the Play distribution with a Sentry DSN', () {
+      production(sentryDsn: dsn).requirePlayRelease();
+    });
+
+    test('refuses another distribution', () {
+      expect(
+        production(distribution: 'appstore', sentryDsn: dsn).requirePlayRelease,
+        throwsA(isA<AppConfigException>()),
+      );
+    });
+
+    test('refuses a missing Sentry DSN', () {
+      expect(
+        production().requirePlayRelease,
+        throwsA(isA<AppConfigException>()),
+      );
+    });
+  });
+
   group('AppConfig', () {
     test('loads local development publishable client configuration', () {
       final config = AppConfig.fromMap(_baseConfig());

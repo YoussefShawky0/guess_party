@@ -42,8 +42,14 @@ class _RoomLifecycleManagerState extends State<RoomLifecycleManager>
   static const _heartbeatInterval = Duration(seconds: 25);
   static const _inFlightWait = Duration(seconds: 2);
 
+  // A host leaves the app for minutes to share the code and must keep the
+  // room, so only players silent for 5 minutes count as gone.
+  static const _cleanupInterval = Duration(minutes: 1);
+  static const _staleSeconds = 300;
+
   final _inFlight = <Future<void>>{};
   Timer? _heartbeatTimer;
+  Timer? _cleanupTimer;
   bool _inBackground = false;
   bool _leaving = false;
 
@@ -110,11 +116,26 @@ class _RoomLifecycleManagerState extends State<RoomLifecycleManager>
       _heartbeatInterval,
       (_) => _sendHeartbeat(),
     );
+    _cleanupTimer = Timer.periodic(_cleanupInterval, (_) => _cleanStale());
   }
 
   void _stopHeartbeat() {
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
+    _cleanupTimer?.cancel();
+    _cleanupTimer = null;
+  }
+
+  Future<void> _cleanStale() async {
+    if (_leaving) return;
+    try {
+      await context.read<RoomCubit>().markStalePlayersOffline(
+        roomId: widget.roomId,
+        staleSeconds: _staleSeconds,
+      );
+    } catch (_) {
+      // Best effort: the next minute tries again.
+    }
   }
 
   void _sendHeartbeat() {

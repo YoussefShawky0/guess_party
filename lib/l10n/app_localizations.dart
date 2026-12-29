@@ -866,12 +866,6 @@ abstract class AppLocalizations {
   /// **'Could not start safely. Please try again.'**
   String get couldNotStartSafely;
 
-  /// No description provided for @routeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Route: {route}'**
-  String routeLabel(String route);
-
   /// No description provided for @checkingForUpdates.
   ///
   /// In en, this message translates to:
@@ -1075,6 +1069,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session ended. Please sign in again.'**
   String get sessionEnded;
+
+  /// No description provided for @authLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That link didn\'t work. Ask for a new one and try again.'**
+  String get authLinkFailed;
 
   /// No description provided for @authStageTitle.
   ///
