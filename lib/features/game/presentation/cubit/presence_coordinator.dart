@@ -83,6 +83,8 @@ class PresenceCoordinator {
       StreamController<PresenceNotice>.broadcast();
 
   Timer? _heartbeatTimer;
+  final _inFlight = <Future<bool>>{};
+  bool _leaving = false;
   bool _started = false;
   bool _isOnlineMode = false;
   bool _running = false;
@@ -110,7 +112,7 @@ class PresenceCoordinator {
 
   /// Begins presence (widget mounted/activated). Idempotent.
   void start() {
-    if (_disposed || _started) return;
+    if (_disposed || _started || _leaving) return;
     _started = true;
     _syncRunning();
   }
@@ -234,9 +236,34 @@ class PresenceCoordinator {
     _heartbeatTimer = null;
   }
 
-  Future<bool> _writePresence(bool isOnline) async {
+  Future<void> leaveAfterHeartbeat(Future<void> Function() leave) async {
+    if (_leaving) return;
+    _leaving = true;
+    stop();
+    final pending = Future.wait(_inFlight.toList());
+    final timedOut = await pending
+        .then((_) => false)
+        .timeout(const Duration(seconds: 2), onTimeout: () => true);
+    try {
+      await leave();
+    } finally {
+      if (timedOut) {
+        // A slow heartbeat can restore presence after the first leave.
+        unawaited(pending.then((_) => leave()).catchError((_) {}));
+      }
+    }
+  }
+
+  Future<bool> _writePresence(bool isOnline) {
     final userId = currentUserId();
-    if (userId == null) return false;
+    if (userId == null || _leaving) return Future.value(false);
+    final write = _sendPresence(userId, isOnline);
+    _inFlight.add(write);
+    unawaited(write.then((_) => _inFlight.remove(write)));
+    return write;
+  }
+
+  Future<bool> _sendPresence(String userId, bool isOnline) async {
     try {
       return await setPresence(
         roomId: roomId,

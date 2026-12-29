@@ -3758,6 +3758,30 @@ abstract class AppLocalizations {
   /// **'You caught the imposter!'**
   String get roundImposterCaught;
 
+  /// No description provided for @roundImposterDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The imposter deleted their account.'**
+  String get roundImposterDeleted;
+
+  /// No description provided for @roundNeedsMorePlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'You need at least 4 players online to start the next round.'**
+  String get roundNeedsMorePlayers;
+
+  /// No description provided for @roundEndGame.
+  ///
+  /// In en, this message translates to:
+  /// **'End game'**
+  String get roundEndGame;
+
+  /// No description provided for @roundWaitingToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll join in the next round.'**
+  String get roundWaitingToJoin;
+
   /// No description provided for @roundImposterVotes.
   ///
   /// In en, this message translates to:

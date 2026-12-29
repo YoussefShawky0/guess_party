@@ -12,10 +12,12 @@ class OnlineResultAction extends StatelessWidget {
     required this.isLastRound,
     required this.onNextRound,
     required this.onGameEnd,
+    this.nextRoundBlocked = false,
   });
 
   final bool isHost;
   final bool isLastRound;
+  final bool nextRoundBlocked;
   final VoidCallback onNextRound;
   final VoidCallback onGameEnd;
 
@@ -37,10 +39,27 @@ class OnlineResultAction extends StatelessWidget {
         onPressed: onGameEnd,
       );
     }
-    return GameButton(
+    final nextRound = GameButton(
       key: const Key('results-next-round'),
       label: l10n.roundNext,
       onPressed: onNextRound,
+    );
+    if (!nextRoundBlocked) return nextRound;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.roundNeedsMorePlayers, textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        nextRound,
+        const SizedBox(height: 8),
+        GameButton(
+          key: const Key('results-finish-game'),
+          label: l10n.roundEndGame,
+          variant: GameButtonVariant.reward,
+          onPressed: onGameEnd,
+        ),
+      ],
     );
   }
 }

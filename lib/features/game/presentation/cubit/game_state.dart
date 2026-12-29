@@ -39,6 +39,21 @@ final class GameLoaded extends GameState {
   ];
 }
 
+final class GameWaitingForRound extends GameState {
+  const GameWaitingForRound({
+    required this.players,
+    required this.roundNumber,
+    this.isReconnecting = false,
+  });
+
+  final List<Player> players;
+  final int roundNumber;
+  final bool isReconnecting;
+
+  @override
+  List<Object?> get props => [players, roundNumber, isReconnecting];
+}
+
 final class GameEnded extends GameState {
   final List<Player> players;
   final Map<String, int> playerScores;

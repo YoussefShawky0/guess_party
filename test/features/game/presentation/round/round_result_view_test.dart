@@ -273,6 +273,21 @@ void main() {
     expect(find.byKey(const Key('rank-p0')), findsOneWidget);
   });
 
+  testWidgets('a revealed result with a deleted imposter keeps its action', (
+    tester,
+  ) async {
+    final round = onlineRound(
+      phase: GamePhase.results,
+      imposterId: null,
+    ).copyWith(imposterRevealed: true);
+    await tester.pumpWidget(_view(round, action: const Text('Next')));
+    expect(find.text('The imposter deleted their account.'), findsOneWidget);
+    expect(find.text('The word was: Cat'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
+    expect(find.byKey(const Key('result-imposter-face')), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
   testWidgets('until the imposter and the word are known it shows progress', (
     tester,
   ) async {

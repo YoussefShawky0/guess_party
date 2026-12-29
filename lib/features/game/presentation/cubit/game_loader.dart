@@ -1,6 +1,7 @@
 import 'package:guess_party/core/error/app_error_code.dart';
 import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/utils/time_sync_service.dart';
+import 'package:guess_party/features/game/domain/entities/online_round_unavailable.dart';
 import 'package:guess_party/features/game/domain/repositories/game_repository.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_state.dart';
 import 'package:guess_party/features/game/presentation/cubit/game_retry_scheduler.dart';
@@ -21,7 +22,9 @@ class GameLoader {
     required int Function(String roomId, String playerId) beginLoad,
     required void Function(GameLoaded) onLoaded,
     required void Function(AppErrorCode) onLoadError,
-    required void Function(String roundId, {required String roomId}) subscribe,
+    required void Function(String? roundId, {required String roomId}) subscribe,
+    required Future<void> Function(String roomId, OnlineRoundUnavailable result)
+    onUnavailable,
   }) : _timeSyncService = timeSyncService,
        _tracker = tracker,
        _retryScheduler = retryScheduler,
@@ -32,7 +35,8 @@ class GameLoader {
        _beginLoad = beginLoad,
        _onLoaded = onLoaded,
        _onLoadError = onLoadError,
-       _subscribe = subscribe;
+       _subscribe = subscribe,
+       _onUnavailable = onUnavailable;
 
   final GameRepository _repository;
   final TimeSyncService _timeSyncService;
@@ -45,7 +49,9 @@ class GameLoader {
   final int Function(String roomId, String playerId) _beginLoad;
   final void Function(GameLoaded) _onLoaded;
   final void Function(AppErrorCode) _onLoadError;
-  final void Function(String roundId, {required String roomId}) _subscribe;
+  final void Function(String? roundId, {required String roomId}) _subscribe;
+  final Future<void> Function(String roomId, OnlineRoundUnavailable result)
+  _onUnavailable;
   static const _snapshotMerger = GameSnapshotMerger();
 
   int _resumeGeneration = 0;
@@ -80,8 +86,18 @@ class GameLoader {
         currentPlayerId: currentPlayerId,
       );
       if (_isClosed() || session != _readSession()) return;
+      final current = _readState();
+      if (current is GameLoaded ||
+          current is GameWaitingForRound ||
+          current is GameEnded) {
+        return;
+      }
 
       final failure = result.fold<Failure?>((f) => f, (_) => null);
+      if (failure is OnlineRoundUnavailable) {
+        await _onUnavailable(roomId, failure);
+        return;
+      }
       if (failure != null) {
         _tracker.addBreadcrumb(
           'loadGameState:failure',
@@ -116,106 +132,85 @@ class GameLoader {
     }
   }
 
-  /// Refresh game state when app is resumed.
-  /// Keeps current UI state on transient network failures and retries silently.
-  Future<void> refreshOnResume({
+  Future<bool> refreshSnapshot({
     required String roomId,
     required String? sessionRoomId,
     required String currentPlayerId,
     required int maxRetries,
+    bool reconnectOnResume = false,
   }) async {
     if (_isClosed() ||
         currentPlayerId.isEmpty ||
         roomId != sessionRoomId ||
         maxRetries < 1 ||
         _readState() is GameEnded) {
-      return;
+      return false;
     }
 
-    final previousState = _readState();
     final session = _readSession();
     final request = ++_resumeGeneration;
-    if (previousState is GameLoaded) {
-      _onLoaded(GameLoaded(previousState.gameState, isReconnecting: true));
+    bool isCurrent() =>
+        !_isClosed() &&
+        session == _readSession() &&
+        request == _resumeGeneration &&
+        _readState() is! GameEnded;
+
+    final previous = _readState();
+    if (reconnectOnResume && previous is GameLoaded) {
+      _onLoaded(GameLoaded(previous.gameState, isReconnecting: true));
     }
 
-    _tracker.addBreadcrumb(
-      'resumeRefresh:start',
-      data: {'roomId': roomId, 'maxRetries': maxRetries},
-    );
-
-    for (var attempt = 1; attempt <= maxRetries; attempt++) {
-      if (_isClosed() ||
-          session != _readSession() ||
-          request != _resumeGeneration ||
-          _readState() is GameEnded) {
-        return;
-      }
+    for (var attempt = 1; attempt <= maxRetries && isCurrent(); attempt++) {
       final before = _readState();
       final result = await _repository.getGameState(
         roomId: roomId,
         currentPlayerId: currentPlayerId,
       );
+      if (!isCurrent()) return false;
 
-      if (_isClosed() ||
-          session != _readSession() ||
-          request != _resumeGeneration ||
-          _readState() is GameEnded) {
-        return;
-      }
-
-      final succeeded = result.fold((_) => false, (_) => true);
-      if (succeeded) {
-        final refreshed = result.fold((_) => null, (value) => value);
-        if (refreshed != null) {
-          final current = _readState();
-          var mergedState = refreshed;
-          if (current is GameLoaded) {
-            final merged = _snapshotMerger.mergeResume(
-              current: current.gameState,
-              before: before is GameLoaded ? before.gameState : null,
-              refreshed: refreshed,
-            );
-            if (merged == null) {
-              _onLoaded(GameLoaded(current.gameState));
-              return;
-            }
-            mergedState = merged;
-          }
-
-          _tracker.addBreadcrumb(
-            'resumeRefresh:success',
-            data: {
-              'roomId': roomId,
-              'attempt': attempt,
-              'roundId': mergedState.currentRound.id,
-            },
-          );
-
-          _onLoaded(GameLoaded(mergedState, isReconnecting: false));
-          _subscribe(mergedState.currentRound.id, roomId: mergedState.roomId);
+      final refreshed = result.fold((_) => null, (game) => game);
+      final current = _readState();
+      if (refreshed != null) {
+        final shown = current is GameLoaded ? current.gameState : null;
+        if (current is GameWaitingForRound &&
+            refreshed.currentRound.roundNumber < current.roundNumber) {
+          return false;
         }
-        return;
+        final merged = shown == null
+            ? refreshed
+            : _snapshotMerger.mergeResume(
+                current: shown,
+                before: before is GameLoaded ? before.gameState : null,
+                refreshed: refreshed,
+              );
+        _onLoaded(GameLoaded(merged ?? shown!));
+        if (merged != null &&
+            (reconnectOnResume ||
+                merged.currentRound.id != shown?.currentRound.id)) {
+          _subscribe(merged.currentRound.id, roomId: roomId);
+        }
+        return true;
       }
 
       final failure = result.fold((value) => value, (_) => null);
+      if (failure is OnlineRoundUnavailable) {
+        await _onUnavailable(roomId, failure);
+        return true;
+      }
       _tracker.addBreadcrumb(
-        'resumeRefresh:failure',
-        data: {
-          'roomId': roomId,
-          'attempt': attempt,
-          'error': failure?.message ?? 'unknown error',
-        },
+        'snapshotRefresh:failure',
+        data: {'roomId': roomId, 'attempt': attempt, 'error': failure?.message},
       );
-
       if (attempt < maxRetries) {
         await _retryScheduler.wait(Duration(seconds: attempt));
-      } else if (_readState() case final GameLoaded current) {
+      } else if (current is GameLoaded && current.isReconnecting) {
         _onLoaded(GameLoaded(current.gameState));
-      } else {
-        // If there is no previously visible game state, show the error.
+      } else if (reconnectOnResume &&
+          current is! GameLoaded &&
+          current is! GameWaitingForRound) {
         _onLoadError(failure?.code ?? AppErrorCode.network);
       }
     }
+    return false;
   }
 }

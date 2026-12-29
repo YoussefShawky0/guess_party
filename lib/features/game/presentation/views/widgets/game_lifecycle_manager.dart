@@ -28,6 +28,15 @@ class GameLifecycleManager extends StatefulWidget {
     required this.child,
   });
 
+  static Future<void> leaveAfterHeartbeat(
+    BuildContext context,
+    Future<void> Function() leave,
+  ) {
+    final manager = context
+        .findAncestorStateOfType<_GameLifecycleManagerState>();
+    return manager?._presence.leaveAfterHeartbeat(leave) ?? leave();
+  }
+
   @override
   State<GameLifecycleManager> createState() => _GameLifecycleManagerState();
 }
@@ -74,15 +83,18 @@ class _GameLifecycleManagerState extends State<GameLifecycleManager>
     _isActive = true;
     switch (WidgetsBinding.instance.lifecycleState) {
       case AppLifecycleState.resumed:
+        _gameCubit.setGameForeground(true);
         _presence.onResumed();
         break;
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
+        _gameCubit.setGameForeground(false);
         _presence.onBackgrounded();
         break;
       case AppLifecycleState.inactive:
       case null:
+        _gameCubit.setGameForeground(true);
         break;
     }
     _syncFromCubit(_gameCubit.state, notify: false);
@@ -95,9 +107,15 @@ class _GameLifecycleManagerState extends State<GameLifecycleManager>
   }
 
   void _syncFromCubit(GameState state, {bool notify = true}) {
-    if (state is! GameLoaded) return;
-    _presence.setGameMode(state.gameState.gameMode);
-    _presence.onPlayersUpdated(state.gameState.players, notify: notify);
+    if (state is GameLoaded) {
+      _presence.setGameMode(state.gameState.gameMode);
+      _presence.onPlayersUpdated(state.gameState.players, notify: notify);
+    } else if (state is GameWaitingForRound) {
+      _presence.setGameMode('online');
+      _presence.onPlayersUpdated(state.players, notify: notify);
+    } else if (state is GameEnded) {
+      _presence.stop();
+    }
   }
 
   void _showNotice(PresenceNotice notice) {
@@ -149,6 +167,7 @@ class _GameLifecycleManagerState extends State<GameLifecycleManager>
   @override
   void deactivate() {
     _isActive = false;
+    _gameCubit.setGameForeground(false);
     _presence.stop();
     _gameStateSubscription?.cancel();
     _gameStateSubscription = null;
@@ -193,6 +212,7 @@ class _GameLifecycleManagerState extends State<GameLifecycleManager>
 
     switch (state) {
       case AppLifecycleState.resumed:
+        _gameCubit.setGameForeground(true);
         _presence.onResumed();
 
         Sentry.addBreadcrumb(
@@ -211,6 +231,7 @@ class _GameLifecycleManagerState extends State<GameLifecycleManager>
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
       case AppLifecycleState.hidden:
+        _gameCubit.setGameForeground(false);
         final current = _gameCubit.state;
         _presence.onBackgrounded(
           sendOffline:

@@ -2259,6 +2259,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roundImposterCaught => 'You caught the imposter!';
 
   @override
+  String get roundImposterDeleted => 'The imposter deleted their account.';
+
+  @override
+  String get roundNeedsMorePlayers =>
+      'You need at least 4 players online to start the next round.';
+
+  @override
+  String get roundEndGame => 'End game';
+
+  @override
+  String get roundWaitingToJoin => 'You’ll join in the next round.';
+
+  @override
   String roundImposterVotes(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

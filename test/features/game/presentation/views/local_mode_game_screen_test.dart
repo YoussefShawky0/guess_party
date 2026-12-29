@@ -1036,14 +1036,16 @@ class _RoundCubit extends GameCubit {
       emit(GameLoaded(_game(round, count: count)));
 
   @override
-  Future<void> progressPhase(String roundId) async {
+  Future<bool> progressPhase(String roundId) async {
     progressCalls.add(roundId);
     await advance?.future;
+    return true;
   }
 
   @override
-  Future<void> finalizeVoting(String roundId, String reason) async {
+  Future<bool> finalizeVoting(String roundId, String reason) async {
     finalizeCalls.add((roundId, reason));
+    return true;
   }
 
   @override

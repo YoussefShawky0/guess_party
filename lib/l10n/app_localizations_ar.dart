@@ -2315,6 +2315,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roundImposterCaught => 'مسكتوا الإمبوستر!';
 
   @override
+  String get roundImposterDeleted => 'الإمبوستر مسح حسابه.';
+
+  @override
+  String get roundNeedsMorePlayers =>
+      'لازم يكون فيه ٤ لاعبين أونلاين على الأقل عشان تبدأ الجولة الجاية.';
+
+  @override
+  String get roundEndGame => 'إنهاء اللعبة';
+
+  @override
+  String get roundWaitingToJoin => 'هتلعب معانا من الجولة الجاية.';
+
+  @override
   String roundImposterVotes(int count, int total) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
