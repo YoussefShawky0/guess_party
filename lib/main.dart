@@ -147,9 +147,12 @@ class _GuessPartyState extends State<GuessParty> {
         final page = AppRouter.router.routerDelegate.currentConfiguration;
         return isSharedDeviceTable(page.uri, page.extra);
       },
-      goToSignIn: () =>
-          _navigateAfterFrame('${AppRoutes.auth}?reason=session-ended'),
-      hasSession: () => di.sl<AuthSessionService>().currentUserId != null,
+      goToSignIn: () => _navigateAfterFrame(
+        '${AppRoutes.auth}?reason=session-ended',
+        // Somebody may have signed in while this waited for the frame.
+        unless: _hasSession,
+      ),
+      hasSession: _hasSession,
     );
     _authNavigationCoordinator = AuthNavigationCoordinator(
       sessionService: di.sl<AuthSessionService>(),
@@ -180,9 +183,11 @@ class _GuessPartyState extends State<GuessParty> {
     });
   }
 
-  void _navigateAfterFrame(String location) {
+  bool _hasSession() => di.sl<AuthSessionService>().currentUserId != null;
+
+  void _navigateAfterFrame(String location, {bool Function()? unless}) {
     afterNextFrame(() {
-      if (mounted) AppRouter.router.go(location);
+      if (mounted && unless?.call() != true) AppRouter.router.go(location);
     });
   }
 

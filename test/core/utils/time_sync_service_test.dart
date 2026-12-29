@@ -31,6 +31,21 @@ void main() {
     expect(clock.calls, 2);
   });
 
+  test('a moved clock is not settled until the server answered', () async {
+    var wall = DateTime.utc(2026, 7, 13);
+    final service = TimeSyncService(_Clock((_) {}), wallNow: () => wall);
+    expect(service.isSettled, isTrue);
+    await service.syncWithServer();
+
+    wall = wall.add(const Duration(minutes: 5));
+    expect(service.isSettled, isFalse);
+    await service.syncWithServer();
+    expect(service.isSettled, isTrue);
+
+    wall = wall.subtract(const Duration(minutes: 5));
+    expect(service.isSettled, isTrue);
+  });
+
   test('a sample is repeated when the clocks disagree during it', () async {
     var wall = DateTime.utc(2026, 7, 13);
     final clock = _Clock((call) {

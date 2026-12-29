@@ -42,6 +42,11 @@ class GameCubit extends Cubit<GameState> implements OnlineGameCoordinator {
   /// Server-synchronized current time, used by phase timers.
   DateTime get serverNow => timeSyncService.serverTime;
 
+  /// Whether [serverNow] is sure enough to end a phase on.
+  bool get isClockSettled => timeSyncService.isSettled;
+
+  Future<void> settleClock() => timeSyncService.syncWithServer(maxRetries: 1);
+
   late final _subscriptions = GameSubscriptions(gameRepository, _tracker);
 
   @override
