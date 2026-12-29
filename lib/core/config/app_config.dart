@@ -103,6 +103,19 @@ class AppConfig {
   bool get analyticsCollectionEnabled =>
       environment != AppEnvironment.development || analyticsDebug;
 
+  /// Extra rules for the Play production build only; other builds (local
+  /// production runs, the App Store) stay valid without them.
+  void requirePlayRelease() {
+    if (distribution != AppDistribution.play) {
+      throw const AppConfigException(
+        'The Play release needs APP_DISTRIBUTION=play.',
+      );
+    }
+    if (!isSentryEnabled) {
+      throw const AppConfigException('The Play release needs SENTRY_DSN.');
+    }
+  }
+
   static AppConfig fromCompileTime() => fromMap(const {
     'APP_ENVIRONMENT': String.fromEnvironment('APP_ENVIRONMENT'),
     'APP_DISTRIBUTION': String.fromEnvironment('APP_DISTRIBUTION'),

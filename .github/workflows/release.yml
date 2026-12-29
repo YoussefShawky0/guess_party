@@ -24,6 +24,7 @@ jobs:
       ANDROID_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
       ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
       ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+      ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -93,7 +94,7 @@ jobs:
           production_define_file="$RUNNER_TEMP/production.defines.json"
           printf '%s' "${PRODUCTION_DART_DEFINES_JSON}" > "$production_define_file"
           echo "PRODUCTION_DEFINE_FILE=$production_define_file" >> "$GITHUB_ENV"
-          dart run tool/validate_dart_defines.dart "$production_define_file"
+          dart run tool/validate_dart_defines.dart "$production_define_file" --require-play-release
 
       - name: Restore release signing inputs
         shell: bash
@@ -105,6 +106,10 @@ jobs:
             echo "Production release signing is not configured."
             exit 78
           fi
+          if [ -z "${ADMOB_APP_ID}" ]; then
+            echo "The production AdMob app ID is not configured."
+            exit 78
+          fi
 
           mkdir -p "$RUNNER_TEMP/release-signing"
           printf '%s' "$ANDROID_RELEASE_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release-signing/upload.keystore"
@@ -113,6 +118,7 @@ jobs:
             echo "storePassword=$ANDROID_RELEASE_KEYSTORE_PASSWORD"
             echo "keyAlias=$ANDROID_RELEASE_KEY_ALIAS"
             echo "keyPassword=$ANDROID_RELEASE_KEY_PASSWORD"
+            echo "admobAppId=$ADMOB_APP_ID"
           } > android/key.properties
 
       - name: Build production AAB

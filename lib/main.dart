@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,6 +22,7 @@ import 'core/di/injection_container.dart' as di;
 import 'core/localization/locale_cubit.dart';
 import 'core/router/app_routes.dart';
 import 'core/services/app_version_service.dart';
+import 'core/services/auth_link.dart';
 import 'core/services/auth_navigation_coordinator.dart';
 import 'core/services/auth_session_service.dart';
 import 'core/services/avatar_trial_service.dart';
@@ -42,6 +44,8 @@ void main() async {
   await Supabase.initialize(
     url: config.supabaseUrl,
     publishableKey: config.supabasePublishableKey,
+    // The app's own handler (AuthLinkHandler) decides which links sign in.
+    authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
   );
 
   await di.init(config: config);
@@ -125,6 +129,7 @@ class GuessParty extends StatefulWidget {
 
 class _GuessPartyState extends State<GuessParty> {
   late final AuthNavigationCoordinator _authNavigationCoordinator;
+  late final AuthLinkHandler _authLinks;
   late final AppLifecycleListener _rewardsLifecycle;
 
   @override
@@ -136,6 +141,14 @@ class _GuessPartyState extends State<GuessParty> {
           _navigateAfterFrame('${AppRoutes.auth}?reason=session-ended'),
       onIntentionalSignedOut: () => _navigateAfterFrame(AppRoutes.auth),
       onPasswordRecovery: () => _navigateAfterFrame(AppRoutes.resetPassword),
+    )..start();
+    // After the coordinator: a recovery link must find it listening. The link
+    // that started the app also comes through this stream.
+    _authLinks = AuthLinkHandler(
+      links: AppLinks().uriLinkStream,
+      exchange: (code) =>
+          Supabase.instance.client.auth.exchangeCodeForSession(code),
+      onError: _showAuthLinkError,
     )..start();
     _rewardsLifecycle = AppLifecycleListener(
       onResume: () {
@@ -157,8 +170,21 @@ class _GuessPartyState extends State<GuessParty> {
     });
   }
 
+  void _showAuthLinkError() {
+    // After a frame: a link that starts the app comes before the first page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context =
+          AppRouter.router.routerDelegate.navigatorKey.currentContext;
+      if (!mounted || context == null) return;
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(context.l10n.authLinkFailed)));
+    });
+  }
+
   @override
   void dispose() {
+    unawaited(_authLinks.close());
     _rewardsLifecycle.dispose();
     unawaited(_authNavigationCoordinator.close());
     super.dispose();

@@ -448,11 +448,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get couldNotStartSafely => 'معرفناش نبدأ اللعبة. جرّب تاني.';
 
   @override
-  String routeLabel(String route) {
-    return 'المسار: $route';
-  }
-
-  @override
   String get checkingForUpdates => 'بندوّر على تحديثات...';
 
   @override
@@ -563,6 +558,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sessionEnded => 'خرجت من حسابك. سجّل دخول تاني.';
+
+  @override
+  String get authLinkFailed => 'الرابط ده مش شغال. اطلب رابط جديد وجرّب تاني.';
 
   @override
   String get authStageTitle => 'مين الإمبوستر؟';

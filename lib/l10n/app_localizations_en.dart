@@ -434,11 +434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotStartSafely => 'Could not start safely. Please try again.';
 
   @override
-  String routeLabel(String route) {
-    return 'Route: $route';
-  }
-
-  @override
   String get checkingForUpdates => 'Checking for updates...';
 
   @override
@@ -549,6 +544,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sessionEnded => 'Your session ended. Please sign in again.';
+
+  @override
+  String get authLinkFailed =>
+      'That link didn\'t work. Ask for a new one and try again.';
 
   @override
   String get authStageTitle => 'Who\'s the imposter?';

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8.1 and older, which cannot tell cloud backup from a phone-to-phone
+     transfer: the saved login (FlutterSharedPreferences.xml) is never saved.
+     Newer versions use xml-v28/backup_rules.xml and data_extraction_rules.xml. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="FlutterSharedPreferences.xml"/>
+</full-backup-content>
