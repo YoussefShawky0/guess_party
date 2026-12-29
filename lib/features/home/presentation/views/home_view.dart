@@ -30,6 +30,7 @@ class HomeView extends StatefulWidget {
     this.storeService = const DisabledStoreService(),
     this.trialService,
     this.analytics,
+    this.checkForUpdate = UpdateService.checkForUpdate,
     super.key,
   });
 
@@ -43,6 +44,8 @@ class HomeView extends StatefulWidget {
 
   /// Null: the app-wide one.
   final AnalyticsService? analytics;
+
+  final Future<AppUpdateInfo?> Function(AppConfig) checkForUpdate;
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -59,6 +62,8 @@ class _HomeViewState extends State<HomeView>
   @override
   AnalyticsService? get avatarAnalytics => widget.analytics;
 
+  bool _updateWaiting = false;
+
   @override
   void initState() {
     super.initState();
@@ -70,15 +75,34 @@ class _HomeViewState extends State<HomeView>
     // Wait a bit for the UI to settle
     await Future.delayed(const Duration(seconds: 2));
 
-    final updateInfo = await UpdateService.checkForUpdate(widget.config);
+    final updateInfo = await widget.checkForUpdate(widget.config);
 
     if (!mounted) return;
 
-    if (updateInfo?.updateAvailability == UpdateAvailability.updateAvailable) {
-      if (updateInfo!.flexibleUpdateAllowed) {
-        _showUpdateDialog();
-      }
+    if (updateInfo?.updateAvailability == UpdateAvailability.updateAvailable &&
+        updateInfo!.flexibleUpdateAllowed) {
+      _updateWaiting = true;
+      _offerUpdate();
     }
+  }
+
+  // The check can end at any time: only a visible Home may be interrupted, so
+  // otherwise the offer waits until Home is in front again.
+  void _offerUpdate() {
+    if (!_updateWaiting || !ShellTab.of(context, HomeTab.play)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_updateWaiting || !ShellTab.of(context, HomeTab.play)) {
+        return;
+      }
+      _updateWaiting = false;
+      _showUpdateDialog();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _offerUpdate();
   }
 
   // Show a dialog prompting the user to update the app

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:guess_party/shared/widgets/game_dialog.dart';
@@ -34,15 +36,22 @@ Future<void> confirmAccountDeletion({
 
   if (confirmed != true || !context.mounted) return;
 
-  showDialog<void>(
+  // Own the route: Back must not close it, and only it is removed afterwards,
+  // whichever navigator Settings sits in and whatever happened meanwhile.
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final progress = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator()),
+    builder: (_) => const PopScope(
+      canPop: false,
+      child: Center(child: CircularProgressIndicator()),
+    ),
   );
+  unawaited(navigator.push(progress));
 
   final result = await deleteAccount();
+  if (progress.isActive && navigator.mounted) navigator.removeRoute(progress);
   if (!context.mounted) return;
-  Navigator.of(context).pop();
 
   result.fold(
     (failure) => _showDeleteError(

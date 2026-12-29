@@ -86,4 +86,56 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     router.dispose();
   });
+
+  testWidgets('a leave the router turns back frees the screen again', (
+    tester,
+  ) async {
+    final ads = _FakeAdService()..closeAd.complete();
+    const player = Player(
+      id: 'p1',
+      roomId: 'r1',
+      userId: 'u1',
+      username: 'Sam',
+      score: 3,
+      isHost: true,
+    );
+    final router = GoRouter(
+      initialLocation: '/over',
+      redirect: (_, state) => state.uri.path == AppRoutes.home ? '/over' : null,
+      routes: [
+        GoRoute(
+          path: '/over',
+          builder: (_, __) => GameOverView(
+            players: const [player],
+            playerScores: const {'p1': 3},
+            adService: ads,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.home,
+          builder: (_, __) => const Scaffold(body: Text('Home')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.darkTheme,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final backHome = find.byIcon(Icons.home_rounded);
+    await tester.tap(backHome);
+    await tester.pumpAndSettle();
+    await tester.tap(backHome);
+    await tester.pumpAndSettle();
+
+    expect(ads.shows, 2, reason: 'the second try must not be swallowed');
+    expect(find.text('Home'), findsNothing);
+  });
 }

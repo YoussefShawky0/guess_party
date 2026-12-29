@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Minimum connected players needed to skip or advance a phase.
@@ -170,8 +171,7 @@ AppErrorCode appErrorCodeFrom(Object error) {
   if (error is AuthException) return _fromAuth(error);
   if (error is SocketException ||
       error is TimeoutException ||
-      // package:http ClientException is not a direct dependency.
-      error.runtimeType.toString() == 'ClientException') {
+      error is http.ClientException) {
     return AppErrorCode.network;
   }
   return _fromText(error.toString());

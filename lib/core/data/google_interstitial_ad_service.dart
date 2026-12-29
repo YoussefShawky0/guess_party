@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart'
+    show AppLifecycleListener, AppLifecycleState;
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:guess_party/core/data/mobile_ads_coordinator.dart';
 import 'package:guess_party/core/services/ad_consent_service.dart';
@@ -57,6 +59,9 @@ class GoogleInterstitialAdService implements InterstitialAdService {
   final MobileAdsCoordinator _coordinator;
   final AdFrequencyPolicy _policy;
   final DateTime Function() _now;
+
+  static const _appearTimeout = Duration(seconds: 10);
+  static const _resumeGrace = Duration(seconds: 5);
 
   Future<void>? _initialization;
   StreamSubscription<StoreSnapshot>? _storeChanges;
@@ -184,14 +189,23 @@ class GoogleInterstitialAdService implements InterstitialAdService {
     _ad = null;
     _showing = true;
     final closed = Completer<void>();
+    Timer? appearTimer;
+    Timer? resumeTimer;
+    AppLifecycleListener? lifecycle;
     void finish() {
       if (closed.isCompleted) return;
+      appearTimer?.cancel();
+      resumeTimer?.cancel();
+      lifecycle?.dispose();
       _showing = false;
       release();
       unawaited(_disposeAd(ad));
       closed.complete();
       preload();
     }
+
+    // The screen waits for this future, and the SDK may never call back.
+    appearTimer = Timer(_appearTimeout, finish);
 
     // Read the synchronous snapshot immediately before invoking the SDK.
     if (!canShowInterstitial(_store.current)) {
@@ -203,6 +217,18 @@ class GoogleInterstitialAdService implements InterstitialAdService {
         onShown: () {
           _lastShownAt = _now();
           _gamesSinceLastAd = 0;
+          appearTimer?.cancel();
+          // A watched ad may run long. Only an app that is back in front
+          // for a while without a dismiss call means the call got lost.
+          if (closed.isCompleted) return;
+          lifecycle = AppLifecycleListener(
+            onStateChange: (state) {
+              resumeTimer?.cancel();
+              resumeTimer = state == AppLifecycleState.resumed
+                  ? Timer(_resumeGrace, finish)
+                  : null;
+            },
+          );
         },
         onClosed: finish,
       );

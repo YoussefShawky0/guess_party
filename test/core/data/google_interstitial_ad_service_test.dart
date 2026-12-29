@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/core/data/google_interstitial_ad_service.dart';
+import 'package:guess_party/core/data/mobile_ads_coordinator.dart';
 import 'package:guess_party/core/services/ad_consent_service.dart';
 import 'package:guess_party/core/services/store_service.dart';
 
@@ -11,6 +12,7 @@ const pass = StoreProduct.partyPass;
 const pack = StoreProduct.avatarPack01;
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   const allowed = StoreSnapshot(ownership: OwnershipStatus.confirmed);
   const gateCases = [
     (
@@ -87,6 +89,7 @@ void main() {
       store: store,
       consent: consent,
       gateway: gateway,
+      coordinator: MobileAdsCoordinator(),
     );
   });
 
@@ -195,6 +198,84 @@ void main() {
       expect(gateway.loads, 2);
     },
   );
+
+  group('an ad that never reports back', () {
+    Future<_LoadedAd> loadAd(WidgetTester tester) async {
+      await ads.initialize();
+      final ad = _LoadedAd();
+      gateway.loaded.complete(ad);
+      await tester.runAsync(_flush);
+      return ad;
+    }
+
+    testWidgets('that never appears does not freeze the screen', (
+      tester,
+    ) async {
+      final ad = await loadAd(tester);
+      var finished = false;
+      unawaited(ads.showAfterGameIfReady().then((_) => finished = true));
+      await tester.pump(const Duration(seconds: 5));
+      expect(finished, isFalse);
+
+      await tester.pump(const Duration(seconds: 6));
+
+      expect(finished, isTrue);
+      expect(ad.disposals, 1);
+      expect(ads.hasShownAd, isFalse);
+    });
+
+    testWidgets('that is being watched is never cut off', (tester) async {
+      final ad = await loadAd(tester);
+      var finished = false;
+      unawaited(ads.showAfterGameIfReady().then((_) => finished = true));
+      await tester.runAsync(_flush);
+      ad.onShown!();
+
+      await tester.pump(const Duration(minutes: 3));
+
+      expect(finished, isFalse);
+    });
+
+    testWidgets('that left the app open without a dismiss call ends', (
+      tester,
+    ) async {
+      final ad = await loadAd(tester);
+      var finished = false;
+      unawaited(ads.showAfterGameIfReady().then((_) => finished = true));
+      await tester.runAsync(_flush);
+      ad.onShown!();
+      final binding = tester.binding;
+      _away(binding);
+      await tester.pump(const Duration(seconds: 30));
+      expect(finished, isFalse);
+
+      _back(binding);
+      await tester.pump(const Duration(seconds: 2));
+      expect(finished, isFalse);
+
+      await tester.pump(const Duration(seconds: 3));
+      expect(finished, isTrue);
+    });
+
+    testWidgets('that is hidden again right after a resume keeps waiting', (
+      tester,
+    ) async {
+      final ad = await loadAd(tester);
+      var finished = false;
+      unawaited(ads.showAfterGameIfReady().then((_) => finished = true));
+      await tester.runAsync(_flush);
+      ad.onShown!();
+      final binding = tester.binding;
+      _away(binding);
+      _back(binding);
+      await tester.pump(const Duration(seconds: 2));
+      _away(binding);
+
+      await tester.pump(const Duration(seconds: 30));
+
+      expect(finished, isFalse);
+    });
+  });
 
   test('drops a loaded ad when the ad privacy choice turns ads off', () async {
     await ads.initialize();
@@ -318,4 +399,24 @@ class _LoadedAd implements LoadedInterstitial {
 
   @override
   Future<void> dispose() async => disposals++;
+}
+
+void _away(TestWidgetsFlutterBinding binding) {
+  for (final state in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.paused,
+  ]) {
+    binding.handleAppLifecycleStateChanged(state);
+  }
+}
+
+void _back(TestWidgetsFlutterBinding binding) {
+  for (final state in [
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    binding.handleAppLifecycleStateChanged(state);
+  }
 }
