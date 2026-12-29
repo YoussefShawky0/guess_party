@@ -188,15 +188,33 @@ async function socialSetup(ctx, g) {
   await g.screens[bots.length - 1].openHome();
 }
 
+/**
+ * A host account makes at most this many rooms (create_room plus create_rematch)
+ * before the crew is replaced by new accounts. The server allows 30 new rooms
+ * per account and hour (20270109000000); bots finish a game in seconds, so
+ * without this a long load step would hit that limit and read as a bug.
+ */
+export const ROOMS_PER_HOST = 10;
+
 /** Plays games in one room until [deadlineAt]. Returns counters. */
 export async function playRoom(ctx, rng, { size, deadlineAt, index, roundsPerGame = 3 }) {
+  const total = { games: 0, rounds: 0, canaryMissing: 0, canaryChecked: 0, crews: 0 };
+  for (let crew = 0; Date.now() < deadlineAt - 15000; crew++) {
+    const g = await playCrew(ctx, rng.child(`crew-${crew}`), { size, deadlineAt, index: crew ? `${index}c${crew}` : index, roundsPerGame });
+    for (const k of ['games', 'rounds', 'canaryMissing', 'canaryChecked']) total[k] += g[k];
+    total.crews += 1;
+  }
+  return total;
+}
+
+async function playCrew(ctx, rng, { size, deadlineAt, index, roundsPerGame }) {
   const bots = await makeBots(ctx, size, { prefix: `g${index}_` });
   const g = { bots, host: bots[0], index, rounds_per_game: roundsPerGame, screens: bots.map((b) => new Screens(b)),
     rounds: 0, games: 0, qualifyingRounds: 0, canaryMissing: 0, canaryChecked: 0, roomIds: [] };
   try {
     await socialSetup(ctx, g);
     let previous = null;
-    while (Date.now() < deadlineAt - 15000) {
+    while (Date.now() < deadlineAt - 15000 && g.games < ROOMS_PER_HOST) {
       const room = await openRoom(ctx, rng, g, previous);
       g.roomIds.push(room.id);
       await Promise.all(g.screens.map((s) => s.closeLobby()));

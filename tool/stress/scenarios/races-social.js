@@ -3,7 +3,7 @@ import { readyRoom, startRound, toVoting, vote, pickTarget, together, okCount, c
 import { makeBots } from '../lib/users.js';
 import * as shape from '../lib/shapes.js';
 
-async function finishedRoom(ctx, rng, n) {
+export async function finishedRoom(ctx, rng, n) {
   const s = await readyRoom(ctx, rng, n, { maxRounds: 1, prefix: 'rm' });
   const { roundId, truth } = await startRound(ctx, s);
   await toVoting(s, roundId);
