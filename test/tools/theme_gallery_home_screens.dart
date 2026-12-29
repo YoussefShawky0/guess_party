@@ -338,15 +338,17 @@ Future<void> _terms(WidgetTester tester, bool light) async {
   );
 }
 
-Future<void> _auth(WidgetTester tester, bool light, Widget page) =>
-    pumpAuthPage(
-      tester,
-      page: page,
-      cubit: FakeAuthCubit(),
-      locale: galleryLocale,
-      dark: !light,
-      size: galleryPhone,
-    );
+Future<void> _auth(WidgetTester tester, bool light, Widget page) {
+  galleryView(tester);
+  return pumpAuthPage(
+    tester,
+    page: page,
+    cubit: FakeAuthCubit(),
+    locale: galleryLocale,
+    dark: !light,
+    size: galleryPhone,
+  );
+}
 
 class _GuestSession extends Fake implements AuthSessionService {
   @override

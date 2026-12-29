@@ -27,6 +27,7 @@ class AuthStage extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Container(
+        width: double.infinity,
         constraints: const BoxConstraints(minHeight: 330),
         padding: EdgeInsets.only(top: top),
         decoration: const BoxDecoration(

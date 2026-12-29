@@ -20,6 +20,7 @@ Future<void> _createRoom(
   bool allCategories = false,
   bool roster = false,
 }) async {
+  galleryView(tester);
   await pumpCreateRoom(
     tester,
     locale: galleryLocale,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guess_party/features/auth/presentation/views/widgets/auth_onboarding_content.dart';
+import 'package:guess_party/features/auth/presentation/views/widgets/auth_stage.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 
 import 'auth_test_harness.dart';
@@ -42,6 +43,16 @@ void main() {
           .textDirection,
       TextDirection.rtl,
     );
+  });
+
+  testWidgets('the blue stage reaches both sides of a wide screen', (
+    tester,
+  ) async {
+    await _pump(tester);
+    tester.view.physicalSize = const Size(1000, 956);
+    await tester.pump();
+
+    expect(tester.getSize(find.byType(AuthStage)).width, 1000);
   });
 
   testWidgets('the session-ended message stays on this screen', (tester) async {

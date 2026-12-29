@@ -117,7 +117,8 @@ flutter build apk --release --flavor development --split-per-abi --dart-define-f
 
 | Build | Can share a room with today's build? |
 |---|---|
-| 28 December, evening (1.1.2) | Yes. Use this one. |
+| 29 December (1.1.5) | Yes. Use this one. |
+| 28 December, evening (1.1.2) | Yes, but most words show an emoji instead of a picture. |
 | 28 December (1.1.1) | Yes, but it never asks for the minimum version. |
 | 27 December (1.1.0) | It can join, but it still reports itself offline when its player switches apps. Better to update. |
 | 23 and 24 December (1.0.3) | No. An online guest can stay behind when the host starts the next round. Update first. |

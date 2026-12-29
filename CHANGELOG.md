@@ -9,12 +9,16 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 ## Unreleased
 
+## 1.1.5 (build of 29 December 2026)
+
 - Playing on one phone, every footballer, Islamic figure, place and daily
   product now has its own picture on the word card. Footballers are a plain
   shirt with colours and a number; Islamic figures are objects only; a place is
   its best known sight.
 - A new word in one of these categories shows the category picture until it has
   its own. Other categories keep their emoji.
+- The scratch card says «خربش» instead of «اخربش».
+- The blue top of the name page reaches both sides of wide phones.
 
 ## 1.1.2 (build of 28 December 2026)
 

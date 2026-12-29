@@ -822,7 +822,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get protectRole => 'اتأكد إن محدش شايف!';
 
   @override
-  String get scratchToReveal => 'اخربش عشان تعرف دورك';
+  String get scratchToReveal => 'خربش عشان تعرف دورك';
 
   @override
   String get youAreThe => 'إنت';
