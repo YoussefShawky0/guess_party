@@ -31,7 +31,7 @@ def main() -> None:
                 sys.argv[1], "--headless=new", "--disable-gpu", "--hide-scrollbars",
                 "--allow-file-access-from-files", "--default-background-color=00000000",
                 f"--window-size={width},{height}", "--virtual-time-budget=3000",
-                f"--screenshot={target}", (ART / "words.html").as_uri(),
+                f"--screenshot={target}", (ART / "words.html").as_uri() + f"?{len(ids)}",
             ],
             check=True, capture_output=True, timeout=120,
         )
