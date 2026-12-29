@@ -34,6 +34,7 @@ class _RoundCountdownState extends State<RoundCountdown>
   Timer? _timer;
   int? _remaining;
   bool _reportedTimeUp = false;
+  bool _settling = false;
 
   @override
   void initState() {
@@ -87,6 +88,8 @@ class _RoundCountdownState extends State<RoundCountdown>
     }
     if (seconds > 0) {
       _timer = Timer(left - Duration(seconds: seconds - 1), _tick);
+    } else if (!_reportedTimeUp && !context.read<GameCubit>().isClockSettled) {
+      unawaited(_settleClock());
     } else if (!_reportedTimeUp) {
       // After the frame: this can run while the screen is still being built.
       final endTime = widget.phaseEndTime;
@@ -102,6 +105,23 @@ class _RoundCountdownState extends State<RoundCountdown>
           widget.onTimeUp();
         })
         ..ensureVisualUpdate();
+    }
+  }
+
+  /// The phone slept or its clock was moved: ask the server before saying that
+  /// the time is up.
+  Future<void> _settleClock() async {
+    if (_settling) return;
+    _settling = true;
+    final cubit = context.read<GameCubit>();
+    await cubit.settleClock();
+    _settling = false;
+    if (!mounted || _suspended) return;
+    _timer?.cancel();
+    if (cubit.isClockSettled) {
+      _tick();
+    } else {
+      _timer = Timer(const Duration(seconds: 2), _tick);
     }
   }
 

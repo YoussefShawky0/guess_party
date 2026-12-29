@@ -90,6 +90,32 @@ void main() {
     await pass(tester, const Duration(seconds: 1));
     expect(timeUps, 2);
   });
+
+  testWidgets('a moved phone clock is checked before the time is up', (
+    tester,
+  ) async {
+    final real = cubit.serverNow;
+    await pump(tester, real.add(const Duration(seconds: 30)));
+    // The phone's clock jumps ahead; the first question to the server fails.
+    cubit
+      ..isClockSettled = false
+      ..onSettle = () {};
+    await pass(tester, const Duration(minutes: 5));
+    expect(timeUps, 0);
+
+    cubit.onSettle = () => cubit
+      ..isClockSettled = true
+      ..serverNow = real.add(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(timeUps, 0);
+    expect(find.text('20'), findsOneWidget);
+
+    for (var i = 0; i < 20; i++) {
+      await pass(tester, const Duration(seconds: 1));
+    }
+    expect(timeUps, 1);
+  });
 }
 
 class _ClockCubit extends Cubit<GameState> implements GameCubit {
@@ -97,6 +123,14 @@ class _ClockCubit extends Cubit<GameState> implements GameCubit {
 
   @override
   DateTime serverNow = DateTime.utc(2026, 12, 24, 12);
+
+  @override
+  bool isClockSettled = true;
+
+  VoidCallback? onSettle;
+
+  @override
+  Future<void> settleClock() async => onSettle?.call();
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

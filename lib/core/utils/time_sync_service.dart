@@ -18,6 +18,15 @@ class TimeSyncService {
   Duration _nextJumpSync = Duration.zero;
   Future<bool>? _pendingSync;
 
+  /// False while the wall clock runs ahead of the stopwatch: the phone slept,
+  /// or somebody moved its clock. Do not end a phase on [serverTime] then.
+  bool get isSettled {
+    final anchor = _wallAnchor;
+    if (anchor == null) return true;
+    final sinceSync = _stopwatch.elapsed - _elapsedAnchor;
+    return _wallNow().toUtc().difference(anchor) - sinceSync <= _tolerance;
+  }
+
   DateTime get serverTime {
     final wall = _wallNow().toUtc();
     final server = _serverAnchor;

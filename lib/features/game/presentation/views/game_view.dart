@@ -107,7 +107,8 @@ class _GameViewContentState extends State<GameViewContent>
   int _timeoutGeneration = 0;
   bool _waitingForPlayers = false;
   bool _endingGame = false;
-  bool _quietTimeout = false;
+  bool _timeoutRunning = false;
+  AppErrorCode? _timeoutError;
   String? _blockedNextRound;
   bool _leaving = false;
 
@@ -287,7 +288,6 @@ class _GameViewContentState extends State<GameViewContent>
           _timeoutGeneration,
           0,
           'timer',
-          quiet: true,
         ),
       );
     }
@@ -300,6 +300,8 @@ class _GameViewContentState extends State<GameViewContent>
       final round = state.gameState.currentRound;
       final inheritedTimeout =
           hasBecomeOnlineHost(previous, state) &&
+          // Not sure of the time: the countdown asks the server, then reports.
+          context.read<GameCubit>().isClockSettled &&
           !round.phaseEndTime.isAfter(context.read<GameCubit>().serverNow);
       final autoFinalize = _shouldAutoFinalizeVoting(previous, state);
       if (inheritedTimeout) {
@@ -315,8 +317,10 @@ class _GameViewContentState extends State<GameViewContent>
       }
     }
 
-    if (_quietTimeout && state is GameLoaded && state.nonFatalError != null) {
-      return;
+    // One deadline tells the player about the same failure only once.
+    if (_timeoutRunning && state is GameLoaded && state.nonFatalError != null) {
+      if (state.nonFatalError == _timeoutError) return;
+      _timeoutError = state.nonFatalError;
     }
     if (!_shouldShowFeedback(previous, state)) return;
     if (state is GameError) {
@@ -521,6 +525,7 @@ class _GameViewContentState extends State<GameViewContent>
 
     _timeoutRetry?.cancel();
     _waitingForPlayers = false;
+    _timeoutError = null;
     _handledTimeout = timeout;
     final generation = ++_timeoutGeneration;
     unawaited(_runTimeout(cubit, timeout, generation, 0, reason));
@@ -531,21 +536,19 @@ class _GameViewContentState extends State<GameViewContent>
     (String, GamePhase, DateTime) timeout,
     int generation,
     int attempt,
-    String reason, {
-    bool quiet = false,
-  }) async {
+    String reason,
+  ) async {
     bool isCurrent() =>
         mounted &&
         !_leaving &&
         generation == _timeoutGeneration &&
         _matchesTimeout(cubit.state, timeout);
     if (!isCurrent()) return;
-    // Only the first failure of one deadline tells the player.
-    _quietTimeout = attempt > 0 || quiet;
+    _timeoutRunning = true;
     final accepted = timeout.$2 == GamePhase.hints
         ? await _advanceToVoting(cubit, timeout.$1)
         : await _finalizeVotingAndProgress(cubit, timeout.$1, reason: reason);
-    _quietTimeout = false;
+    _timeoutRunning = false;
     if (accepted || !isCurrent()) return;
 
     // Too few connected players is not a glitch to retry: the warning was
