@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:guess_party/shared/design/crew_scene_art.dart';
+import 'package:guess_party/shared/design/crew_scene_frame.dart';
 
 class CategoryTableArt extends StatelessWidget {
   const CategoryTableArt({
@@ -86,7 +87,8 @@ class _TablePainter extends CustomPainter {
       ..color = CrewSceneColors.ink
       ..strokeWidth = 5
       ..strokeJoin = StrokeJoin.round;
-    canvas.drawLine(Offset(180, -inset / scale), const Offset(180, 34), ink);
+    final hang = (lampHangTop(inset) - inset) / scale;
+    canvas.drawLine(Offset(180, hang), const Offset(180, 34), ink);
     final shade = Path()
       ..moveTo(156, 32)
       ..lineTo(204, 32)

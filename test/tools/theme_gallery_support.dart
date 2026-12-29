@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -118,14 +119,20 @@ void galleryShot(String name, GalleryPump pump, {String? dir}) {
       dir ?? (galleryIsland ? 'build/island-gallery' : 'build/theme-gallery');
   testWidgets(name, (tester) async {
     final shots = <ui.Image>[];
-    for (final light in [true, false]) {
-      // A fresh tree: an open sheet or a theme fade must not leak across.
-      await tester.pumpWidget(const SizedBox.shrink());
-      await pump(tester, light);
-      // Entry animations are done in both pictures, so they compare fairly.
-      await tester.pump(const Duration(milliseconds: 1500));
-      expect(tester.takeException(), isNull);
-      shots.add(await _capture(tester));
+    // The island pictures are drawn as an iPhone would draw them.
+    if (galleryIsland) debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      for (final light in [true, false]) {
+        // A fresh tree: an open sheet or a theme fade must not leak across.
+        await tester.pumpWidget(const SizedBox.shrink());
+        await pump(tester, light);
+        // Entry animations are done in both pictures, so they compare fairly.
+        await tester.pump(const Duration(milliseconds: 1500));
+        expect(tester.takeException(), isNull);
+        shots.add(await _capture(tester));
+      }
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
     }
     await _writeSideBySide(tester, folder, name, shots[0], shots[1]);
     await tester.pumpWidget(const SizedBox.shrink());
