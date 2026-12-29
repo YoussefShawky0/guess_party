@@ -133,7 +133,7 @@ export async function economy(ctx, rng) {
     // ---- the late price: 30 days after the season ends every price carries a 1.2x markup
     await season.set(LATE_NOW);
     const late = must(await call(lateBuyer, 'sync_my_season', {}), 'sync_my_season (late)');
-    const lateMummy = itemOf(late.data, 'mummy');
+    const lateMummy = itemOf(late, 'mummy');
     f.expect(lateMummy?.price === Math.ceil((price * 12) / 10), 'The late-season price is not the price times 1.2 rounded up', { price, late: lateMummy?.price }, { key: 'eco-late-price' });
     if (lateMummy) {
       await setCoins(lateBuyer, lateMummy.price);
