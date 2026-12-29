@@ -1,7 +1,7 @@
 # Store privacy answers
 
 What to enter in Google Play Console and App Store Connect, and what is still
-missing before submitting. Based on the code at app version 1.1.0 and on the
+missing before submitting. Based on the code at app version 1.1.7 and on the
 store rules read on December 27, 2026. Update this file and the
 [privacy policy](https://youssefshawky0.github.io/guess-party-privacy/)
 together whenever an SDK, a table with user data, or an ad setting changes.
@@ -104,6 +104,14 @@ Seasons records also fall under App interactions in Google Play and Gameplay
 content in App Store Connect. Add this sentence to the privacy policy.
 
 > We store your daily opening dates, coin balance, seasonal road progress, owned and equipped season items, and counted online game results to award coins and track your progress, we show your owned season items to accepted friends, and we delete these records when you delete your account.
+
+Limit counters: once `20270109000000_pre_launch_limits.sql` is live, the server
+keeps, per account, how many rooms were created and how often it came back
+online in the current time window, and how often a hint or vote changed in a
+round. They fall under App interactions (fraud prevention) and Gameplay content,
+and are deleted with the account. Add this sentence to the privacy policy.
+
+> We count how often your account creates rooms, reconnects, and changes hints or votes, to protect the game from abuse, and we delete these counts when you delete your account.
 
 ## Player reports and safety
 

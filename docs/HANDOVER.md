@@ -1,7 +1,7 @@
 # Handover
 
 For a new developer or a new AI session. It holds what the code does not say.
-Last updated: 28 December 2026. History: [CHANGELOG.md](../CHANGELOG.md).
+Last updated: 30 December 2026. History: [CHANGELOG.md](../CHANGELOG.md).
 
 ## 1. The game in one minute
 
@@ -117,8 +117,8 @@ flutter build apk --release --flavor development --split-per-abi --dart-define-f
 
 | Build | Can share a room with today's build? |
 |---|---|
-| 29 December (1.1.5) | Yes. |
-| 29 December (1.1.6) | Yes. Use this one. |
+| 30 December (1.1.7) | Yes. Use this one. |
+| 29 December (1.1.5 and 1.1.6) | Yes, but they do not find an online game again as well after a lost connection. |
 | 28 December, evening (1.1.2) | Yes, but most words show an emoji instead of a picture. |
 | 28 December (1.1.1) | Yes, but it never asks for the minimum version. |
 | 27 December (1.1.0) | It can join, but it still reports itself offline when its player switches apps. Better to update. |
@@ -139,8 +139,12 @@ light and dark themes, Arabic and English.
 - Real purchases, production ads, iPhone.
 - The launcher icon on phones other than a Samsung with Android 13.
 
+**Written and tested, not applied to the live project:**
+`20270109000000_pre_launch_limits.sql`. Older builds keep working with it.
+
 **Waiting for the owner:** Google Play account, ad unit IDs, a support contact,
-the friends' test.
+the friends' test. The steps up to publishing are in the
+[launch checklist](store/launch-checklist.md).
 
 ## 8. Next, in order
 

@@ -9,7 +9,7 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 ## Unreleased
 
-## 1.1.7 (build of 29 December 2026)
+## 1.1.7 (build of 30 December 2026)
 
 - An online game finds its way back after a lost connection: it reads the game
   again by itself, retries a phase that ended while offline, and shows the
@@ -18,7 +18,9 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
   one, and can leave.
 - If the imposter deletes their account, the round still shows its result. With
   fewer than four players left, the host can end the game.
-- Changing the phone's clock no longer breaks the round timer.
+- Changing the phone's clock, or a phone that slept, no longer breaks the
+  round timer.
+- A host with too few connected players is told once, not again and again.
 - Every request gives up after 20 seconds and says so, and an ad that never
   closes no longer freezes the result page.
 - A sign-in that ends during a Shared-Device round waits until the group
