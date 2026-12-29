@@ -45,6 +45,9 @@
 --   * A reconnect takes its action_windows row in a players row trigger, after
 --     the statement trigger's room locks, the players row and the capacity
 --     trigger's rooms row. create_room takes it after private.lock_room.
+--     The app updates one seat per statement. A hand-made statement over many
+--     seats of one account may take the row between two seats; two of them at
+--     once can only block each other, on that account's own seats.
 --   * delete_current_account is unchanged and takes no action_windows row
 --     until its final auth.users delete cascades to it, so it stays last there
 --     too. Unlike code_attempts, deletion must NOT take this row first: a
@@ -160,12 +163,15 @@ security invoker
 set search_path = ''
 as $$
 begin
+  if current_user not in ('anon', 'authenticated') then
+    return new;
+  end if;
+
   if to_jsonb(new) = to_jsonb(old) then
     return null;
   end if;
 
-  if current_user in ('anon', 'authenticated')
-     and (to_jsonb(new) - tg_argv[0]) is distinct from (to_jsonb(old) - tg_argv[0]) then
+  if (to_jsonb(new) - tg_argv[0]) is distinct from (to_jsonb(old) - tg_argv[0]) then
     raise exception using errcode = '42501', message = 'COLUMN_UPDATE_FORBIDDEN';
   end if;
 

@@ -177,6 +177,19 @@ select ok(
    where t.tgrelid = 'public.players'::regclass and t.tgname = 'trigger_limit_reconnects'),
   'the reconnect trigger is a row trigger with a WHEN clause, so heartbeats never call it'
 );
+select is(
+  (select count(*)::integer from pg_catalog.pg_trigger t
+   where t.tgenabled = 'O' and (t.tgrelid, t.tgname) in (
+     ('public.players'::regclass, 'trigger_absorb_client_heartbeat'),
+     ('public.players'::regclass, 'trigger_enforce_room_capacity'),
+     ('public.players'::regclass, 'trigger_stamp_client_presence'),
+     ('public.hints'::regclass, 'trigger_guard_hint_phase'),
+     ('public.votes'::regclass, 'trigger_guard_vote_phase'),
+     ('public.hints'::regclass, 'trigger_bump_revision_hints'),
+     ('public.votes'::regclass, 'trigger_bump_revision_votes'))),
+  7,
+  'the triggers named below exist and are enabled'
+);
 -- Row triggers of one timing fire in name (byte) order.
 select ok(
   ('trigger_absorb_client_heartbeat' collate "C") < 'trigger_limit_reconnects'
@@ -375,9 +388,11 @@ select is(
 -- A live imposter still never sees the word before results.
 set local role authenticated;
 select pg_temp.lp_as('04');
-select ok(
-  (select character_id from public.get_round_for_player_v2('b9400000-0000-4000-8000-000000000001')) is null,
-  'a live imposter still gets no word'
+select is(
+  (select count(*)::integer from public.get_round_for_player_v2('b9400000-0000-4000-8000-000000000001') g
+   where g.character_id is null),
+  1,
+  'a live imposter gets the round, still without the word'
 );
 select pg_temp.lp_as('02');
 select ok(
