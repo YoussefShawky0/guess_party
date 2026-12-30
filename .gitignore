@@ -17,6 +17,8 @@ migrate_working_dir/
 .env.local
 .env.*.local
 config/*.local.json
+/config/play-build-number.local.txt
+/release-kit/
 
 # IntelliJ related
 *.iml
