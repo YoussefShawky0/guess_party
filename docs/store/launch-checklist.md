@@ -6,7 +6,7 @@ What is left between today's build and a public release. Android first.
 
 - [ ] Google Play developer account. A new personal account needs a closed test
       with 12 testers for 14 days in a row. Gather 16 to 20.
-- [ ] Confirm the support email in `store_metadata/`. It becomes public.
+- [x] Confirm the support email in `store_metadata/`. It becomes public.
 - [ ] AdMob: the app ID and the ad unit IDs. They need a free AdMob account, not
       a Play account. The first build can go up without ads.
 - [ ] Only for building on GitHub, not for `make-play-aab.cmd`. Repository secrets: `PRODUCTION_DART_DEFINES_JSON`, `ADMOB_APP_ID`,
@@ -14,7 +14,8 @@ What is left between today's build and a public release. Android first.
       `ANDROID_RELEASE_KEY_ALIAS`, `ANDROID_RELEASE_KEY_PASSWORD`.
       `release.yml` stops without them, and checks that the defines hold
       `APP_DISTRIBUTION=play` and the crash reporting address.
-- [ ] A safe copy of the signing key, away from this computer.
+- [x] A safe copy of the signing key, away from this computer. Its passwords
+      still need their own safe place.
 - [ ] An online game of at least four people on their own phones.
 
 ## Play Console forms
@@ -28,7 +29,7 @@ What is left between today's build and a public release. Android first.
 
 - [x] Phone screenshots in Arabic and English, a 1024 x 500 feature graphic and
       a 512 x 512 icon. Drawn by [tool/campaign](../../tool/campaign/README.md).
-- [ ] A contact line in the full rules, once the support email is confirmed.
+- [x] A contact line in the full rules, once the support email is confirmed.
 - [x] Apply `20270109000000_pre_launch_limits.sql` to the live project.
 
 ## First production build

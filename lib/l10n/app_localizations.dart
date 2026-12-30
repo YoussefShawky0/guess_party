@@ -4430,6 +4430,24 @@ abstract class AppLocalizations {
   /// **'The game is for ages 13 and up.'**
   String get rulesAgeBody;
 
+  /// No description provided for @rulesContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get rulesContactTitle;
+
+  /// No description provided for @rulesContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a question, or think your account was suspended by mistake? Write to us at:'**
+  String get rulesContactBody;
+
+  /// No description provided for @emailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Email copied'**
+  String get emailCopied;
+
   /// No description provided for @framesTitle.
   ///
   /// In en, this message translates to:
