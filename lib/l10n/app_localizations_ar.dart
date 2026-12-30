@@ -2787,6 +2787,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rulesAgeBody => 'اللعبة لسن 13 سنة أو أكبر.';
 
   @override
+  String get rulesContactTitle => 'للتواصل معانا';
+
+  @override
+  String get rulesContactBody =>
+      'عندك سؤال، أو شايف إن حسابك اتوقف بالغلط؟ ابعتلنا على:';
+
+  @override
+  String get emailCopied => 'نسخنا الإيميل';
+
+  @override
   String get framesTitle => 'إطار الأفاتار';
 
   @override

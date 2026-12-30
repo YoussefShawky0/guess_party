@@ -1,8 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/core/constants/support_contact.dart';
 import 'package:guess_party/core/data/stored_usage_consent_service.dart';
 import 'package:guess_party/core/error/failures.dart';
 import 'package:guess_party/core/router/app_routes.dart';
@@ -15,6 +17,7 @@ import 'package:guess_party/features/home/domain/entities/user_info.dart';
 import 'package:guess_party/features/terms/presentation/views/rules_view.dart';
 import 'package:guess_party/features/terms/presentation/views/terms_view.dart';
 import 'package:guess_party/l10n/app_localizations.dart';
+import 'package:guess_party/shared/design/crew_scene_art.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/contrast.dart';
@@ -363,6 +366,128 @@ void main() {
       await tester.tap(find.byKey(const Key('rules-back')));
       await tester.pumpAndSettle();
       expect(find.byKey(_agree), findsOneWidget);
+    });
+  });
+
+  group('the support email', () {
+    const email = Key('rules-email');
+    late List<String> launched;
+    late List<String> copied;
+    late Object? launchResult;
+
+    setUp(() {
+      launched = [];
+      copied = [];
+      launchResult = true;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async {
+          launched.add((call.arguments as Map)['url'] as String);
+          if (launchResult is Exception) throw launchResult!;
+          return launchResult;
+        },
+      );
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/url_launcher'),
+          null,
+        );
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+    });
+
+    for (final locale in const [Locale('en'), Locale('ar')]) {
+      testWidgets('shows in ${locale.languageCode}, left to right', (
+        tester,
+      ) async {
+        await pump(tester, locale: locale, initial: AppRoutes.rules);
+        await tester.ensureVisible(find.byKey(email));
+
+        expect(find.text(supportEmail), findsOneWidget);
+        expect(find.text(l10n(tester).rulesContactTitle), findsOneWidget);
+        expect(find.text(l10n(tester).rulesContactBody), findsOneWidget);
+        expect(
+          Directionality.of(tester.element(find.text(supportEmail))),
+          TextDirection.ltr,
+        );
+        expect(tester.getSize(find.byKey(email)).height, greaterThan(44));
+      });
+    }
+
+    testWidgets('is announced as a link', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(tester, initial: AppRoutes.rules);
+      await tester.ensureVisible(find.byKey(email));
+      await tester.pump();
+
+      expect(
+        tester.getSemantics(find.byKey(email)),
+        isSemantics(isLink: true, isButton: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('opens the mail app with the address', (tester) async {
+      await pump(tester, initial: AppRoutes.rules);
+      await tester.ensureVisible(find.byKey(email));
+      await tester.tap(find.byKey(email));
+      await tester.pumpAndSettle();
+
+      expect(launched, ['mailto:$supportEmail']);
+      expect(copied, isEmpty);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    for (final failure in <Object?>[false, PlatformException(code: 'x')]) {
+      testWidgets(
+        'copies it when opening ${failure is bool ? 'says no' : 'throws'}',
+        (tester) async {
+          launchResult = failure;
+          await pump(tester, initial: AppRoutes.rules);
+          await tester.ensureVisible(find.byKey(email));
+          await tester.tap(find.byKey(email));
+          await tester.pumpAndSettle();
+
+          expect(copied, [supportEmail]);
+          expect(find.text('Email copied'), findsOneWidget);
+        },
+      );
+    }
+
+    testWidgets('fits a small phone at text scale 2', (tester) async {
+      await pump(
+        tester,
+        size: _sizes.first,
+        scale: 2,
+        initial: AppRoutes.rules,
+      );
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -4000),
+      );
+      await tester.pumpAndSettle();
+
+      await expectReachableAction(tester, find.byKey(email), _sizes.first);
+    });
+
+    testWidgets('has readable colours in both themes', (tester) async {
+      for (final light in const [false, true]) {
+        await pump(tester, light: light, initial: AppRoutes.rules);
+        final colors = AppColors.of(
+          tester.element(find.byType(Scaffold).first),
+        );
+        final background = light ? colors.background : CrewSceneColors.nightSky;
+        final link = tester.widget<Text>(find.text(supportEmail)).style!.color!;
+        expect(contrastOf(link, background), greaterThan(4.5));
+      }
     });
   });
 

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:guess_party/core/constants/app_colors.dart';
+import 'package:guess_party/core/constants/support_contact.dart';
 import 'package:guess_party/core/router/app_routes.dart';
 import 'package:guess_party/l10n/l10n.dart';
 import 'package:guess_party/shared/design/crew_scene_art.dart';
 import 'package:guess_party/shared/design/game_button.dart';
 import 'package:guess_party/shared/design/page_header.dart';
 import 'package:guess_party/shared/design/soft_text.dart';
+import 'package:guess_party/shared/widgets/error_snackbar.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// The full rules, always reachable: from the rules page and from Settings.
 class RulesView extends StatelessWidget {
@@ -15,6 +19,19 @@ class RulesView extends StatelessWidget {
   /// Opened by a link with nothing behind it: go to the start instead.
   void _back(BuildContext context) =>
       context.canPop() ? context.pop() : context.go(AppRoutes.splash);
+
+  /// Opens the mail app; with none, or if it fails, copies the address.
+  Future<void> _writeToUs(BuildContext context) async {
+    final copied = context.l10n.emailCopied;
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri(scheme: 'mailto', path: supportEmail));
+    } catch (_) {}
+    if (opened || !context.mounted) return;
+    await Clipboard.setData(const ClipboardData(text: supportEmail));
+    if (!context.mounted) return;
+    ErrorSnackBar.showSuccess(context, copied);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +46,7 @@ class RulesView extends StatelessWidget {
       (l10n.rulesBotheredTitle, l10n.rulesBotheredBody),
       (l10n.rulesBreakersTitle, l10n.rulesBreakersBody),
       (l10n.rulesAgeTitle, l10n.rulesAgeBody),
+      (l10n.rulesContactTitle, l10n.rulesContactBody),
     ];
     return Scaffold(
       // The drawing's night colour, the same as the splash, in the dark theme.
@@ -72,6 +90,37 @@ class RulesView extends StatelessWidget {
                             ).copyWith(height: 1.6),
                           ),
                         ],
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          // An address reads left to right in every language.
+                          child: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: TextButton(
+                              key: const Key('rules-email'),
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                                padding: EdgeInsets.zero,
+                              ),
+                              onPressed: () => _writeToUs(context),
+                              child: Semantics(
+                                link: true,
+                                child: Text(
+                                  supportEmail,
+                                  style:
+                                      softText(
+                                        context,
+                                        size: 16,
+                                        weight: 800,
+                                        color: heading,
+                                      ).copyWith(
+                                        decoration: TextDecoration.underline,
+                                        decorationColor: heading,
+                                      ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),

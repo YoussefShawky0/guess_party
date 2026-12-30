@@ -2710,6 +2710,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rulesAgeBody => 'The game is for ages 13 and up.';
 
   @override
+  String get rulesContactTitle => 'Contact us';
+
+  @override
+  String get rulesContactBody =>
+      'Have a question, or think your account was suspended by mistake? Write to us at:';
+
+  @override
+  String get emailCopied => 'Email copied';
+
+  @override
   String get framesTitle => 'Your frame';
 
   @override

@@ -11,6 +11,9 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 - Every word now has its own picture: 242 new drawings for animals, food, fruit
   and vegetables, countries, jobs, sports, transport and clothes.
+- The top of the Me page is now a case board with the crew's photos, red thread
+  and pins.
+- The full rules end with an email address for questions and appeals.
 
 ## 1.1.7 (build of 30 December 2026)
 

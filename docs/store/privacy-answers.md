@@ -181,5 +181,3 @@ Still open:
 - The iPhone project has not been built since the privacy file was added. On a
   Mac, build it and check that Xcode lists the file under Runner, Copy Bundle
   Resources, and that the archive's privacy report matches the Apple table.
-- The full rules have no contact line for questions or appeals, because the app
-  has no support contact yet. Add one when it does.
