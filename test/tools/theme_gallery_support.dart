@@ -30,7 +30,9 @@ final RRect _island = RRect.fromRectAndRadius(
   const Rect.fromLTWH(138, 14, 126, 37),
   const Radius.circular(19),
 );
-const galleryLocale = Locale('ar');
+
+/// Arabic, unless `store_shots_test.dart` asks for another language.
+Locale galleryLocale = const Locale('ar');
 
 /// Puts one screen on the test view in the given theme.
 typedef GalleryPump = Future<void> Function(WidgetTester tester, bool light);
@@ -39,10 +41,10 @@ ThemeData galleryTheme(bool light) =>
     light ? AppTheme.lightTheme : AppTheme.darkTheme;
 
 /// Fonts, icons and every picture of the app, once. Call from `setUpAll`.
-Future<void> loadGalleryAssets() async {
+Future<void> loadGalleryAssets({double scale = 1}) async {
   await loadGameFonts();
   await _loadIconFont();
-  await _precacheAssets();
+  await _precacheAssets(scale);
   // The "DEBUG" ribbon is not part of the screens.
   WidgetsApp.debugAllowBannerOverride = false;
 }
@@ -58,18 +60,26 @@ Future<void> _loadIconFont() async {
   await (FontLoader('MaterialIcons')..addFont(Future.value(bytes))).load();
 }
 
-Future<void> _precacheAssets() async {
+Future<void> _precacheAssets(double scale) async {
   PaintingBinding.instance.imageCache
     ..maximumSize = 5000
     ..maximumSizeBytes = 1 << 30;
   final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-  final config = ImageConfiguration(bundle: rootBundle, devicePixelRatio: 1);
+  final config = ImageConfiguration(
+    bundle: rootBundle,
+    devicePixelRatio: scale,
+  );
   final paths = manifest.listAssets().where((p) => p.endsWith('.png'));
   await Future.wait([
     for (final path in paths) _resolve(AssetImage(path), config),
-    // The category pictures are decoded small, at the widths the screens ask.
+    // The category pictures are decoded small, at the widths the screens ask:
+    // the strip and the table scene (times the pixel ratio), and the grid.
     for (final path in paths.where((p) => p.contains('/category/')))
-      for (final width in [44, 134, 224])
+      for (final width in [
+        (44 * scale).ceil(),
+        (116 * 1.15 * scale).ceil(),
+        224,
+      ])
         _resolve(ResizeImage(AssetImage(path), width: width), config),
   ]);
 }
@@ -92,11 +102,16 @@ Future<void> _resolve(ImageProvider provider, ImageConfiguration config) {
 }
 
 /// A phone-sized view, with the status bar and gesture bar insets of a phone.
-void galleryView(WidgetTester tester, {Size? size}) {
-  tester.view.physicalSize = size ?? galleryPhone;
-  tester.view.devicePixelRatio = 1;
-  tester.view.padding = galleryInsets;
-  tester.view.viewPadding = galleryInsets;
+/// [scale] is the device pixel ratio; the view keeps its logical size.
+void galleryView(WidgetTester tester, {Size? size, double scale = 1}) {
+  final insets = FakeViewPadding(
+    top: galleryInsets.top * scale,
+    bottom: galleryInsets.bottom * scale,
+  );
+  tester.view.physicalSize = (size ?? galleryPhone) * scale;
+  tester.view.devicePixelRatio = scale;
+  tester.view.padding = insets;
+  tester.view.viewPadding = insets;
   addTearDown(tester.view.reset);
 }
 
@@ -129,7 +144,7 @@ void galleryShot(String name, GalleryPump pump, {String? dir}) {
         // Entry animations are done in both pictures, so they compare fairly.
         await tester.pump(const Duration(milliseconds: 1500));
         expect(tester.takeException(), isNull);
-        shots.add(await _capture(tester));
+        shots.add(await galleryCapture(tester));
       }
     } finally {
       debugDefaultTargetPlatformOverride = null;
@@ -139,11 +154,12 @@ void galleryShot(String name, GalleryPump pump, {String? dir}) {
   });
 }
 
-/// The whole test view as a picture (sheets and dialogs included).
-Future<ui.Image> _capture(WidgetTester tester) async {
+/// The whole test view as a picture (sheets and dialogs included), one image
+/// pixel per physical pixel.
+Future<ui.Image> galleryCapture(WidgetTester tester) async {
   final view = tester.binding.renderViews.first;
   final layer = view.debugLayer! as OffsetLayer;
-  return (await tester.runAsync(() => layer.toImage(Offset.zero & view.size)))!;
+  return (await tester.runAsync(() => layer.toImage(view.paintBounds)))!;
 }
 
 Future<void> _writeSideBySide(

@@ -25,7 +25,7 @@ on. Both stores ask for the total across every version being distributed.
 | All data encrypted in transit | Yes |
 | Account creation | Username and password (email); guest play is also offered |
 | Users can request deletion | Yes, with the account deletion link above |
-| Contains ads | Yes, once the production AdMob IDs are set |
+| Contains ads | No for a build without ads. Yes once the production AdMob IDs are set |
 | Target audience | 13 and older. Do not select any group under 13 |
 
 Supabase, Sentry and Firebase Analytics act as service providers, so sending
@@ -105,8 +105,8 @@ content in App Store Connect. Add this sentence to the privacy policy.
 
 > We store your daily opening dates, coin balance, seasonal road progress, owned and equipped season items, and counted online game results to award coins and track your progress, we show your owned season items to accepted friends, and we delete these records when you delete your account.
 
-Limit counters: once `20270109000000_pre_launch_limits.sql` is live, the server
-keeps, per account, how many rooms were created and how often it came back
+Limit counters: since `20270109000000_pre_launch_limits.sql` (live since
+December 30, 2026) the server keeps, per account, how many rooms were created and how often it came back
 online in the current time window, and how often a hint or vote changed in a
 round. They fall under App interactions (fraud prevention) and Gameplay content,
 and are deleted with the account. Add this sentence to the privacy policy.

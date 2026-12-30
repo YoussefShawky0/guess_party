@@ -139,8 +139,9 @@ light and dark themes, Arabic and English.
 - Real purchases, production ads, iPhone.
 - The launcher icon on phones other than a Samsung with Android 13.
 
-**Written and tested, not applied to the live project:**
-`20270109000000_pre_launch_limits.sql`. Older builds keep working with it.
+**Live project:** every migration in the repository is applied, the last one
+(`20270109000000_pre_launch_limits.sql`) on 30 December 2026. Older builds keep
+working with it.
 
 **Waiting for the owner:** Google Play account, ad unit IDs, a support contact,
 the friends' test. The steps up to publishing are in the

@@ -1,11 +1,18 @@
-Guess Party is a social-deduction game for groups of friends.
+Everyone knows the word but one of you. Who's the imposter?
 
-Choose Online Mode for synchronized multiplayer on separate devices, or
-Shared-Device Mode for pass-and-play role reveals and voting on one connected
-device. Every mode requires an internet connection and an authenticated session.
+Each player sees the same word, and the imposter only learns that they are the imposter. Everyone drops a hint, you talk it over, then you vote. Catch the imposter and the group wins. Fool everyone and the imposter wins.
 
-Create a room, invite players, discover clues, submit hints, vote for the
-imposter, and compare scores across rounds. English and Arabic are supported.
+Two ways to play:
+- Online: everyone on their own phone. Open a room, send your friends the code and talk in the chat.
+- One phone: pass it around. Each player scratches the card and sees their role alone.
+
+In the game:
+- Words from many categories: places, food, animals, football and more.
+- Start a group with your friends and play for your own private cup.
+- Weekly challenges, badges and frames for your picture.
+- Arabic and English.
+
+Both ways to play need an internet connection. For ages 13 and up. Contains ads.
 
 Privacy policy: https://youssefshawky0.github.io/guess-party-privacy/
 Support: youssefshawky.work@gmail.com
