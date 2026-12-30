@@ -33,11 +33,42 @@ void main() {
 
   test('a production release build fails without the AdMob app ID', () {
     final check = RegExp(
-      r'if \(isProductionReleaseTask && productionAdMobAppId == null\) \{\s*throw GradleException\(',
+      r'if \(!noAds && productionAdMobAppId == null\) \{\s*'
+      r'throw GradleException\("admobAppId is not set in key\.properties\."\)',
     );
     expect(gradle, matches(check));
+    expect(
+      gradle,
+      matches(
+        RegExp(r'if \(isProductionReleaseTask\) \{\s*validateProductionAds\('),
+      ),
+    );
     expect(gradle, isNot(contains('production uses the AdMob test app ID')));
   });
+
+  test('only the owner build may leave ads out, and never by accident', () {
+    expect(gradle, contains('if (noAds && productionAdMobAppId != null)'));
+    expect(workflow, isNot(contains('GUESS_PARTY_NO_ADS')));
+  });
+
+  test(
+    'owner settings, build number and store files stay out of git',
+    () async {
+      final result = await Process.run('git', [
+        'check-ignore',
+        '--no-index',
+        '--',
+        'config/play.local.json',
+        'config/play-build-number.local.txt',
+        'release-kit/aab/example.aab',
+      ]);
+      expect(result.exitCode, 0, reason: result.stderr.toString());
+      expect(
+        result.stdout.toString().trim().split(RegExp(r'\r?\n')),
+        hasLength(3),
+      );
+    },
+  );
 
   test('development and staging keep the test AdMob app ID', () {
     expect(

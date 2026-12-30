@@ -1,5 +1,6 @@
 import java.util.Properties
 import java.io.FileInputStream
+import java.util.Base64
 
 plugins {
     id("com.android.application")
@@ -45,13 +46,44 @@ android {
         versionName = flutter.versionName
     }
 
-    // Google's public test AdMob app ID. Development and staging always use it;
-    // production reads admobAppId from key.properties (kept out of git).
+    // Google's public sample ID also satisfies the manifest for ad-free releases.
     val testAdMobAppId = "ca-app-pub-3940256099942544~3347511713"
-    val productionAdMobAppId = (keystoreProperties["admobAppId"] as String?)
-        ?.takeIf { it.isNotBlank() }
-    if (isProductionReleaseTask && productionAdMobAppId == null) {
-        throw GradleException("admobAppId is not set in key.properties.")
+    val productionAdMobAppId = providers.environmentVariable("GUESS_PARTY_ADMOB_APP_ID")
+        .orNull?.takeIf { it.isNotBlank() }
+        ?: keystoreProperties.getProperty("admobAppId")?.takeIf { it.isNotBlank() }
+    val noAds = providers.environmentVariable("GUESS_PARTY_NO_ADS")
+        .orElse(providers.gradleProperty("GUESS_PARTY_NO_ADS")).orNull == "true"
+
+    fun validateProductionAds() {
+        if (noAds && productionAdMobAppId != null) {
+            throw GradleException("GUESS_PARTY_NO_ADS=true conflicts with a configured admobAppId.")
+        }
+        if (!noAds && productionAdMobAppId == null) {
+            throw GradleException("admobAppId is not set in key.properties.")
+        }
+        if (noAds) {
+            val hasAdUnits = providers.gradleProperty("dart-defines").orNull.orEmpty()
+                .split(",").filter { it.isNotEmpty() }.any {
+                    val define = String(Base64.getDecoder().decode(it), Charsets.UTF_8)
+                    val key = define.substringBefore("=")
+                    (key == "ADMOB_INTERSTITIAL_ID" || key == "ADMOB_REWARDED_ID") &&
+                        define.substringAfter("=", "").isNotBlank()
+                }
+            if (hasAdUnits) {
+                throw GradleException("GUESS_PARTY_NO_ADS=true conflicts with configured AdMob ad units.")
+            }
+        }
+    }
+
+    if (isProductionReleaseTask) {
+        validateProductionAds()
+    } else {
+        // Aggregate tasks such as assemble can also include the production release.
+        gradle.taskGraph.whenReady {
+            if (hasTask(":app:processProductionReleaseMainManifest")) {
+                validateProductionAds()
+            }
+        }
     }
 
     flavorDimensions += "environment"
