@@ -30,13 +30,36 @@ List<_Row> _seedRows() {
   ];
 }
 
-/// A duplicate that is off on the live server (see
+/// Duplicates that are off on the live server (see
 /// `20261124000200_character_english_names.sql`) but still active in the seed.
-/// It has no word picture and shows the category picture.
-const _duplicates = {'هالاند'};
+/// They have no word picture and show the category picture.
+const _duplicates = {'هالاند', 'بيلكان'};
+
+/// The words that a migration adds without a fixed id, as "category: name".
+Set<String> _migrationWords() {
+  final sql = File(
+    'supabase/migrations/20261124000100_more_categories.sql',
+  ).readAsStringSync();
+  return {
+    for (final m in RegExp(
+      r"\('([^']+)', '[^']+', '([a-z_]+)', '(?:easy|medium|hard)'\)",
+    ).allMatches(sql))
+      '${m[2]}: ${m[1]}',
+  };
+}
+
+/// The drawings of the later categories: id to "category: name".
+Map<String, String> _drawnLater() => {
+  for (final f in Directory('tool/art/words').listSync().whereType<File>())
+    for (final m in RegExp(
+      r"\[\s*'([0-9a-f-]{36})',\s*'([^']+)'",
+    ).allMatches(f.readAsStringSync()))
+      m[1]!: '${f.uri.pathSegments.last.replaceAll('.js', '')}: ${m[2]}',
+};
 
 void main() {
   final rows = _seedRows();
+  final drawnLater = _drawnLater();
 
   test('the seed is read', () {
     expect(rows, isNotEmpty);
@@ -51,9 +74,26 @@ void main() {
     expect(files.difference(wordPictureIds), isEmpty, reason: 'not listed');
   });
 
-  test('every id is an active word of the seed', () {
+  test('every id is an active word of the seed or of the migration', () {
     final active = {for (final r in rows.where((r) => r.active)) r.id};
-    expect(wordPictureIds.difference(active), isEmpty);
+    final added = _migrationWords();
+    final unknown = wordPictureIds
+        .difference(active)
+        .where((id) => !added.contains(drawnLater[id]));
+    expect(unknown, isEmpty);
+  });
+
+  test('every word the migration adds has a picture', () {
+    final added = _migrationWords();
+    expect(added, hasLength(165));
+    expect(added.difference(drawnLater.values.toSet()), isEmpty);
+  });
+
+  test('a drawing carries the name its id has in the seed', () {
+    final names = {for (final r in rows) r.id: '${r.category}: ${r.name}'};
+    for (final MapEntry(key: id, value: word) in drawnLater.entries) {
+      if (names[id] case final name?) expect(word, name);
+    }
   });
 
   test('every drawn category has a category picture', () {

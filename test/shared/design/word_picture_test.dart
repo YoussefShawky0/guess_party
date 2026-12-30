@@ -62,8 +62,10 @@ void main() {
     expect(find.text(_emoji), findsNothing);
   });
 
-  testWidgets('an unknown word shows its emoji', (tester) async {
-    await tester.pumpWidget(_app('unknown', category: 'animals'));
+  testWidgets('a word of a category without drawings shows its emoji', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app('unknown', category: 'later_category'));
 
     final emoji = tester.widget<Text>(find.text(_emoji));
     expect(emoji.style, const TextStyle(fontSize: 76, height: 1.1));
