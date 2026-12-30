@@ -24,7 +24,7 @@ const pill=(t,cx,y,fs,bg=C.gold,c=C.navy)=>`<div style="position:absolute;z-inde
 const band=(t,x,y,w,h,fs,o={})=>`<div style="position:absolute;z-index:6;left:${x}px;top:${y}px;width:${w}px;height:${h}px;display:flex;align-items:center;justify-content:center"><div style="width:100%;font-size:${fs}px;font-weight:800;line-height:1.16;color:${o.c||'#fff'};text-align:center;direction:${AR?'rtl':'ltr'};text-wrap:balance;text-shadow:0 6px 0 rgba(5,13,24,.42)">${t}</div></div>`;
 const T=(a,e)=>AR?a:e;
 /* n pictures side by side; place(i)=left edge of picture i in reading order; seam(i)=line between i and i+1 */
-const strip=(n,w)=>({place:i=>AR?(n-1-i)*w:i*w,seam:i=>AR?(n-1-i)*w:(i+1)*w,d:AR?-1:1});
+const strip=(n,w,rtl=AR)=>({place:i=>rtl?(n-1-i)*w:i*w,seam:i=>rtl?(n-1-i)*w:(i+1)*w,d:rtl?-1:1});
 const SCENES={
  store(){const W=1080,H=1920,n=8,{place,seam,d}=strip(n,W),w=n*W;
   const caps=[T('مين فينا الإمبوستر؟','Who’s the imposter?'),T('كلكم عارفين الكلمة، إلا واحد','Everyone knows the word but one'),T('لمّح من غير ما تقولها','Hint at it, never say it'),T('شاكك في مين؟','Who do you suspect?'),T('عرفتوا تمسكوه؟','Did you catch them?'),T('موبايل واحد يلف عليكم','Pass one phone around'),T('أو كل واحد من موبايله','Or play on your own phones'),T('مين هيكسب القعدة؟','Who wins the night?')];

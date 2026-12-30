@@ -56,8 +56,10 @@ def draw(browser: str, lang: str, scene: str) -> None:
         return
     pages = []
     for index in range(count):
-        # Arabic is read from the right, so its first picture is the right one.
-        left = (count - 1 - index if lang == "ar" else index) * width
+        # Google Play lays an Arabic listing out from the right. Social apps
+        # follow the viewer's own language, so those always run left to right.
+        from_right = lang == "ar" and scene == "store"
+        left = (count - 1 - index if from_right else index) * width
         pages.append(whole.crop((left, 0, left + width, height)))
         pages[-1].save(target / f"{scene}-{index + 1}.png")
     if scene == "linkedin":

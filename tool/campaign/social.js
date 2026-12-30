@@ -14,7 +14,7 @@ function puzzle(h,word,hints,{top=96}={}){const w=P,row=(h-top-(h>1500?760:520))
 const melon=()=>[T('بطيخ','Watermelon'),T(['ساقع','بيتقشّر بإيدك','لبّه أسود','قشرته خضرا'],['Best served cold','You peel it by hand','Black seeds','Green skin'])];
 const step=(n,cx,y)=>`<div style="position:absolute;z-index:7;left:${cx-56}px;top:${y}px;width:112px;height:112px;border-radius:50%;background:${C.gold};border:8px solid ${C.ink};box-sizing:border-box;text-align:center;font-size:66px;font-weight:800;line-height:98px;color:${C.navy};box-shadow:0 9px 0 rgba(5,13,24,.3)">${T(['١','٢','٣','٤'][n],n+1)}</div>`;
 /* connected slides: caption above, phone running off the bottom edge */
-function slides(list,o={}){const n=list.length,{place,seam,d}=strip(n,P),w=n*P,ys=[560,900,520,860];const pts=[[AR?w+40:-40,o.start||360]];for(let i=0;i<n-1;i++)pts.push([seam(i),ys[i%4]]);pts.push([AR?-40:w+40,420]);
+function slides(list,o={}){const n=list.length,{place,seam,d}=strip(n,P,false),w=n*P,ys=[560,900,520,860];const pts=[[-40,o.start||360]];for(let i=0;i<n-1;i++)pts.push([seam(i),ys[i%4]]);pts.push([w+40,420]);
   let b=wall(w,PH,list.map((_,i)=>[place(i)+540,760,760,'lt']))+cord(pts,80,17),f='';
   for(let i=0;i<n-1;i++){const x=seam(i),y=ys[i%4];b+=(i%2?note(x,y+130,270,-6*d,[C.gold,C.red][(i>>1)%2],qm,220):photo(x,y+180,360,5*d,[C.mid,'#5B3FA8',C.gold][i%3],mug(['pear','box','round'][(i>>1)%3],360,{lx:5*d},[0,-95,-60][(i>>1)%3])))+pin(x,y);
     f+=who(['tall','imp','round','box'][i%4],x,PH+36,2.7,{lx:(i%2?-6:6)*d,m:i%4===1?'grin':'smile'},(i%2?-3:3)*d)}
