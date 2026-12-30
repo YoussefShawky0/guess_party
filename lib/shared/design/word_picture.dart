@@ -7,6 +7,14 @@ const Set<String> drawnWordCategories = {
   'islamic_figures',
   'places',
   'daily_products',
+  'animals',
+  'foods',
+  'fruits_vegetables',
+  'countries',
+  'professions',
+  'sports',
+  'transport',
+  'clothes',
 };
 
 /// Shows a word picture, a category picture, or the word's emoji.

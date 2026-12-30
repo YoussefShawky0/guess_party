@@ -9,6 +9,9 @@ testers, move the lines under the version in `pubspec.yaml` and the date.
 
 ## Unreleased
 
+- Every word now has its own picture: 242 new drawings for animals, food, fruit
+  and vegetables, countries, jobs, sports, transport and clothes.
+
 ## 1.1.7 (build of 30 December 2026)
 
 - An online game finds its way back after a lost connection: it reads the game
