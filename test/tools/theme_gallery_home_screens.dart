@@ -86,7 +86,7 @@ const _me = UserInfo(
 );
 
 /// A routed app: the page at `/`, theme and texts as the real app has them.
-Widget _routed(bool light, GoRouter router) =>
+Widget galleryRouted(bool light, GoRouter router) =>
     RepositoryProvider<GameFeedback>.value(
       value: SilentGameFeedback(),
       child: MaterialApp.router(
@@ -98,7 +98,7 @@ Widget _routed(bool light, GoRouter router) =>
       ),
     );
 
-Future<void> _page(WidgetTester tester, bool light, Widget page) async {
+Future<void> galleryPage(WidgetTester tester, bool light, Widget page) async {
   galleryView(tester);
   final router = GoRouter(
     routes: [
@@ -108,13 +108,13 @@ Future<void> _page(WidgetTester tester, bool light, Widget page) async {
     ],
   );
   addTearDown(router.dispose);
-  await tester.pumpWidget(_routed(light, router));
+  await tester.pumpWidget(galleryRouted(light, router));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
 }
 
 /// A tab inside the real shell, tab bar included.
-Future<void> _tab(
+Future<void> galleryTab(
   WidgetTester tester,
   bool light,
   String route,
@@ -122,13 +122,15 @@ Future<void> _tab(
   FriendsCubit? friends,
   ChallengesCubit? challenges,
   CupsCubit? cups,
+  UserInfo me = _me,
+  BadgeSummary summary = _summary,
 }) async {
   galleryView(tester);
-  final home = HomeCubit(repository: FakeHomeRepository(_me));
+  final home = HomeCubit(repository: FakeHomeRepository(me));
   final badges = BadgeSummaryCubit(
     repository: FakeStatsRepository(statsFailure),
-    store: FakeBadgeSummaryStore(initial: {_me.id: _summary}),
-    userId: _me.id,
+    store: FakeBadgeSummaryStore(initial: {me.id: summary}),
+    userId: me.id,
   );
   addTearDown(home.close);
   addTearDown(badges.close);
@@ -148,12 +150,12 @@ Future<void> _tab(
     ],
   );
   addTearDown(router.dispose);
-  await tester.pumpWidget(_routed(light, router));
+  await tester.pumpWidget(galleryRouted(light, router));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
 }
 
-Future<void> _profile(WidgetTester tester, bool light) => _tab(
+Future<void> _profile(WidgetTester tester, bool light) => galleryTab(
   tester,
   light,
   AppRoutes.profile,
@@ -175,7 +177,7 @@ Future<void> _arena(WidgetTester tester, bool light) {
     initial: ChallengesState(data: sampleChallenges()),
   );
   addTearDown(challenges.close);
-  return _tab(
+  return galleryTab(
     tester,
     light,
     AppRoutes.arena,
@@ -190,7 +192,7 @@ Future<void> _friends(WidgetTester tester, bool light) {
     initial: FriendsState(overview: sampleOverview()),
   );
   addTearDown(cubit.close);
-  return _tab(
+  return galleryTab(
     tester,
     light,
     AppRoutes.friends,
@@ -205,7 +207,7 @@ Future<void> _stats(WidgetTester tester, bool light) {
     seenBadgesStore: FakeSeenBadgesStore(),
   );
   addTearDown(cubit.close);
-  return _page(
+  return galleryPage(
     tester,
     light,
     BlocProvider.value(
@@ -225,7 +227,7 @@ Future<void> _settings(WidgetTester tester, bool light) async {
   final locale = LocaleCubit();
   addTearDown(theme.close);
   addTearDown(locale.close);
-  await _page(
+  await galleryPage(
     tester,
     light,
     SettingsView(
@@ -244,7 +246,7 @@ Future<void> _frames(WidgetTester tester, bool light) async {
     ),
   );
   addTearDown(() => tester.runAsync(rewards.close));
-  await _page(
+  await galleryPage(
     tester,
     light,
     BlocProvider.value(
@@ -260,7 +262,7 @@ Future<void> _store(WidgetTester tester, bool light) {
     analytics: const NoopAnalyticsService(),
   );
   addTearDown(cubit.close);
-  return _page(
+  return galleryPage(
     tester,
     light,
     BlocProvider.value(value: cubit, child: const StoreView()),
@@ -305,7 +307,7 @@ Future<void> _cup(WidgetTester tester, bool light) {
   );
   addTearDown(cubit.close);
   cubit.load();
-  return _page(
+  return galleryPage(
     tester,
     light,
     BlocProvider.value(
@@ -326,7 +328,7 @@ class _SignedIn extends Fake implements AuthSessionService {
 Future<void> _terms(WidgetTester tester, bool light) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
-  await _page(
+  await galleryPage(
     tester,
     light,
     TermsView(
@@ -443,7 +445,7 @@ void addHomeScreens() {
   galleryShot('21-cup', _cup);
   galleryShot('22-crew-friends', _friends);
   galleryShot('23-terms', _terms);
-  galleryShot('24-full-rules', (t, l) => _page(t, l, const RulesView()));
+  galleryShot('24-full-rules', (t, l) => galleryPage(t, l, const RulesView()));
   galleryShot('25-name-entry', (t, l) {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
