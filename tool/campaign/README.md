@@ -28,4 +28,7 @@ IPHONE_SHOTS=en flutter test test/tools/iphone_shots_test.dart
 python tool/campaign/iphone.py "C:/Program Files/Google/Chrome/Application/chrome.exe" build/iphone-shots build/iphone-mockups
 ```
 
+Add `IPHONE_DARK=1` for the dark theme (navy bar); those go to
+`build/iphone-shots-dark`.
+
 Not for the Google Play listing: use the store pictures there.

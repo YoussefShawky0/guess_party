@@ -50,13 +50,14 @@ import 'theme_gallery_season_screens.dart';
 import 'theme_gallery_support.dart';
 
 /// Not a test of behaviour: it draws the real screens of the store round (see
-/// `shots_story.dart`) exactly as an iPhone 16 Pro shows them, in the light
-/// theme: 402x874 logical at pixel ratio 3 = 1206x2622, top inset 62, bottom
+/// `shots_story.dart`) exactly as an iPhone 16 Pro shows them: 402x874 logical at pixel ratio 3 = 1206x2622, top inset 62, bottom
 /// 34, and the iOS look. No island, status bar or home indicator: another
 /// script adds them. PNGs go to `build/iphone-shots/<lang>/<name>.png`.
 /// Run it with `IPHONE_SHOTS=ar` or `IPHONE_SHOTS=en`; otherwise it skips.
+/// `IPHONE_DARK=1` draws the dark theme into `build/iphone-shots-dark`.
 
 final String? _lang = Platform.environment['IPHONE_SHOTS'];
+final bool _dark = Platform.environment['IPHONE_DARK'] != null;
 final bool _enabled = _lang == 'ar' || _lang == 'en';
 
 /// Sam, the owner of the phone.
@@ -145,7 +146,7 @@ Future<void> _shot(
         _problems.add('$name: "$text"');
       }
     }
-    File('build/iphone-shots-texts/$_lang/$name.txt')
+    File('$shotsRoot-texts/$_lang/$name.txt')
       ..parent.createSync(recursive: true)
       ..writeAsStringSync(texts.join('\n'));
   },
@@ -170,7 +171,7 @@ Future<void> _oneRoundPhone(WidgetTester tester, GamePhase phase) async {
   addTearDown(cubit.close);
   await tester.pumpWidget(
     galleryApp(
-      true,
+      shotsLight,
       BlocProvider<GameCubit>.value(
         value: cubit,
         child: LocalModeGameScreen(
@@ -189,7 +190,7 @@ Future<void> _joinRoom(WidgetTester tester) async {
   addTearDown(cubit.close);
   await tester.pumpWidget(
     galleryApp(
-      true,
+      shotsLight,
       BlocProvider<RoomCubit>.value(
         value: cubit,
         child: JoinRoomView(session: _MySession()),
@@ -230,7 +231,8 @@ void main() {
       galleryIphone = true;
       galleryScale = 3;
       shotsLang = _lang!;
-      shotsRoot = 'build/iphone-shots';
+      shotsLight = !_dark;
+      shotsRoot = 'build/iphone-shots${_dark ? '-dark' : ''}';
       shotsPixels = const Size(1206, 2622);
       galleryLocale = Locale(_lang!);
       await loadGalleryAssets(scale: 3);
@@ -248,7 +250,7 @@ void main() {
         size: galleryPhone,
         topInset: galleryInsets.top,
         locale: galleryLocale,
-        light: true,
+        light: shotsLight,
         user: _me,
       );
       shotView(tester);
@@ -260,7 +262,7 @@ void main() {
         tester,
         storeService: store,
         locale: galleryLocale,
-        theme: galleryTheme(true),
+        theme: galleryTheme(shotsLight),
         size: galleryPhone,
         username: shotNames[0],
       );
@@ -401,7 +403,7 @@ void main() {
       addTearDown(challenges.close);
       await galleryTab(
         tester,
-        true,
+        shotsLight,
         AppRoutes.arena,
         const ArenaView(),
         cups: cups,
@@ -418,7 +420,7 @@ void main() {
       addTearDown(friends.close);
       await galleryTab(
         tester,
-        true,
+        shotsLight,
         AppRoutes.friends,
         const FriendsView(),
         friends: friends,
@@ -434,7 +436,7 @@ void main() {
       addTearDown(friends.close);
       await galleryTab(
         tester,
-        true,
+        shotsLight,
         AppRoutes.profile,
         ProfileView(
           storeService: FakeStoreService(availableSnapshot()),
@@ -456,7 +458,7 @@ void main() {
       addTearDown(stats.close);
       await galleryPage(
         tester,
-        true,
+        shotsLight,
         BlocProvider.value(
           value: stats..load(),
           child: StatsView(
@@ -476,7 +478,7 @@ void main() {
     _iphone('21-season-road', (tester) async {
       await pumpSeasonPage(
         tester,
-        true,
+        shotsLight,
         seasonSnapshot(),
         RoadView(
           userId: 'u0',

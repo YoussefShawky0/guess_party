@@ -34,6 +34,9 @@ import 'theme_gallery_support.dart';
 /// `ar` or `en`; the test sets it in `setUpAll`, like [galleryLocale].
 String shotsLang = 'ar';
 
+/// Light theme, unless the script asks for the dark one.
+bool shotsLight = true;
+
 /// Where the PNGs go, `<root>/<lang>/<name>.png`, and their size in pixels.
 String shotsRoot = 'build/store-shots';
 Size shotsPixels = const Size(1170, 2532);
@@ -209,7 +212,7 @@ Future<void> roleCard(
   addTearDown(cubit.close);
   await tester.pumpWidget(
     galleryApp(
-      true,
+      shotsLight,
       BlocProvider.value(
         value: cubit,
         child: const LocalRoleRevealScreen(roomId: 'room-1'),
@@ -266,7 +269,7 @@ Future<void> onlineRoundScreen(
       cubit: FakeGameCubit(state),
       chat: repository,
       locale: galleryLocale,
-      brightness: Brightness.light,
+      brightness: shotsLight ? Brightness.light : Brightness.dark,
       child: OnlineGameContent(
         state: state,
         currentPlayer: state.gameState.players.first,
@@ -339,7 +342,7 @@ Future<void> podiumScreen(WidgetTester tester) async {
   shotView(tester);
   await tester.pumpWidget(
     galleryApp(
-      true,
+      shotsLight,
       GameOverView(
         players: shotFriends(finalScores),
         playerScores: finalScores,
@@ -356,7 +359,7 @@ Future<void> waitingRoomScreen(WidgetTester tester) async {
   addTearDown(cubit.close);
   await tester.pumpWidget(
     galleryApp(
-      true,
+      shotsLight,
       BlocProvider<RoomCubit>.value(
         value: cubit,
         child: WaitingRoomView(
