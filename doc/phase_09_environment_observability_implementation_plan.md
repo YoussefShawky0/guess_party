@@ -126,7 +126,7 @@ current base ID but use `.dev` and `.staging` suffixes. Production gets no
 suffix. Do not claim the placeholder production ID is release-ready.
 
 Add equivalent iOS schemes/configurations. Scheme names must be
-`GuessParty-Development`, `GuessParty-Staging`, and `GuessParty-Production`.
+`Development`, `Staging`, and `Production`.
 Only configuration plumbing is in scope; signing/team changes remain Phase 10.
 
 ### Sentry privacy
