@@ -27,8 +27,8 @@ import '../helpers/stats_fakes.dart';
 import 'theme_gallery_support.dart';
 
 /// A game cubit that shows what it is given and asks nobody.
-class _ShownCubit extends FakeGameCubit {
-  _ShownCubit(super.initial);
+class ShownGameCubit extends FakeGameCubit {
+  ShownGameCubit(super.initial);
 
   @override
   Future<void> loadGameState({
@@ -38,7 +38,7 @@ class _ShownCubit extends FakeGameCubit {
   }) async {}
 }
 
-class _Session implements AuthSessionService {
+class GalleryUserSession implements AuthSessionService {
   @override
   String get currentUserId => 'u0';
 
@@ -94,14 +94,17 @@ Future<void> _localScreen(
   GamePhase phase,
 ) async {
   galleryView(tester);
-  final cubit = _ShownCubit(_local(phase));
+  final cubit = ShownGameCubit(_local(phase));
   addTearDown(cubit.close);
   await tester.pumpWidget(
     galleryApp(
       light,
       BlocProvider<GameCubit>.value(
         value: cubit,
-        child: LocalModeGameScreen(roomId: 'room-1', session: _Session()),
+        child: LocalModeGameScreen(
+          roomId: 'room-1',
+          session: GalleryUserSession(),
+        ),
       ),
     ),
   );

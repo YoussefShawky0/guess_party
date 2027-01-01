@@ -19,13 +19,20 @@ import '../helpers/game_ui_helpers.dart';
 ///
 /// `GALLERY_ISLAND=1` draws them as an iPhone 16 Pro would show them, with its
 /// Dynamic Island on top, to see that nothing sits under it.
-final bool galleryIsland = Platform.environment['GALLERY_ISLAND'] != null;
-final Size galleryPhone = galleryIsland
+bool galleryIsland = Platform.environment['GALLERY_ISLAND'] != null;
+
+/// `iphone_shots_test.dart` turns this on: the size and insets of an iPhone 16
+/// Pro, and no island or side-by-side sheet (another script adds those).
+bool galleryIphone = false;
+Size get galleryPhone => galleryIsland || galleryIphone
     ? const Size(402, 874)
     : const Size(390, 844);
-final FakeViewPadding galleryInsets = galleryIsland
+FakeViewPadding get galleryInsets => galleryIsland || galleryIphone
     ? const FakeViewPadding(top: 62, bottom: 34)
     : const FakeViewPadding(top: 24, bottom: 16);
+
+/// The pixel ratio [galleryView] uses unless it is given one.
+double galleryScale = 1;
 final RRect _island = RRect.fromRectAndRadius(
   const Rect.fromLTWH(138, 14, 126, 37),
   const Radius.circular(19),
@@ -103,7 +110,8 @@ Future<void> _resolve(ImageProvider provider, ImageConfiguration config) {
 
 /// A phone-sized view, with the status bar and gesture bar insets of a phone.
 /// [scale] is the device pixel ratio; the view keeps its logical size.
-void galleryView(WidgetTester tester, {Size? size, double scale = 1}) {
+void galleryView(WidgetTester tester, {Size? size, double? scale}) {
+  scale ??= galleryScale;
   final insets = FakeViewPadding(
     top: galleryInsets.top * scale,
     bottom: galleryInsets.bottom * scale,

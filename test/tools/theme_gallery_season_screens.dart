@@ -108,7 +108,7 @@ Future<void> _dance(
   }
 }
 
-Future<void> _page(
+Future<void> pumpSeasonPage(
   WidgetTester tester,
   bool light,
   SeasonSnapshot snapshot,
@@ -150,7 +150,7 @@ Future<void> _seedCat(WidgetTester tester) async {
       .timeout(const Duration(seconds: 20));
 }
 
-Future<void> _road(WidgetTester tester, bool light) => _page(
+Future<void> _road(WidgetTester tester, bool light) => pumpSeasonPage(
   tester,
   light,
   seasonSnapshot(),
@@ -159,7 +159,7 @@ Future<void> _road(WidgetTester tester, bool light) => _page(
   still: false,
 );
 
-Future<void> _shop(WidgetTester tester, bool light) => _page(
+Future<void> _shop(WidgetTester tester, bool light) => pumpSeasonPage(
   tester,
   light,
   seasonSnapshot(),
@@ -168,7 +168,7 @@ Future<void> _shop(WidgetTester tester, bool light) => _page(
   size: const Size(390, 1020),
 );
 
-Future<void> _album(WidgetTester tester, bool light) => _page(
+Future<void> _album(WidgetTester tester, bool light) => pumpSeasonPage(
   tester,
   light,
   seasonSnapshot(
