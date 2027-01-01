@@ -38,7 +38,16 @@ jobs:
             --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_ci_development
       - name: Show what the build tool changed in the project
         if: always()
-        run: git status --short && git diff
+        run: |
+          git add -A ios && git diff --cached --stat
+          git diff --cached --binary > ios-migration.patch
+      - name: Keep that change, so it can be committed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-migration
+          path: ios-migration.patch
+          retention-days: 3
 
   ios-simulator-launch:
     runs-on: macos-latest
